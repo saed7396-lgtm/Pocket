@@ -8,6 +8,7 @@ import android.app.Service
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.hardware.display.DisplayManager
+import android.media.AudioManager
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
@@ -77,6 +78,8 @@ class PetOverlayService : Service() {
     private var settings: PetSettings = PetSettings()
     private var tickJob: Job? = null
     private var formSwitchJob: Job? = null
+    private var musicWatchJob: Job? = null
+    private var musicPlaybackActive = false
     private var isOverlayRunning = false
     private var currentJuggleCombo = 0
     private var touchGestureConsumed = false
@@ -161,6 +164,7 @@ class PetOverlayService : Service() {
         super.onDestroy()
         tickJob?.cancel()
         formSwitchJob?.cancel()
+        musicWatchJob?.cancel()
         stateMachine.stop()
         batteryMonitor.unregister()
         stepTracker.unregister()
@@ -195,6 +199,34 @@ class PetOverlayService : Service() {
         isOverlayRunning = true
         stateMachine.start()
         startTickLoop()
+        startMusicPlaybackWatcher()
+    }
+
+    /**
+     * Uses Android's public audio activity signal. No notification access or
+     * special permission is needed; the familiar reacts while media is playing.
+     */
+    private fun startMusicPlaybackWatcher() {
+        musicWatchJob?.cancel()
+        musicWatchJob = serviceScope.launch {
+            val audioManager = getSystemService(AUDIO_SERVICE) as AudioManager
+            while (true) {
+                delay(1_000L)
+                val playing = audioManager.isMusicActive
+                if (playing && !musicPlaybackActive) {
+                    musicPlaybackActive = true
+                    val state = stateMachine.currentState
+                    if (state is PetState.Idle || state is PetState.WalkLeft || state is PetState.WalkRight) {
+                        stateMachine.forceState(PetState.Music)
+                    }
+                } else if (!playing && musicPlaybackActive) {
+                    musicPlaybackActive = false
+                    if (stateMachine.currentState is PetState.Music) {
+                        stateMachine.forceState(PetState.Idle)
+                    }
+                }
+            }
+        }
     }
 
     private fun startTickLoop() {
