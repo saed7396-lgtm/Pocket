@@ -27,6 +27,13 @@ class StoryProgressRepository(private val context: Context) {
         )
     }
 
+    suspend fun restoreProgress(completedEpisodeIds: Set<String>, memoryFragmentIds: Set<String>) {
+        context.storyDataStore.edit { prefs ->
+            prefs[Keys.COMPLETED_EPISODES] = completedEpisodeIds
+            prefs[Keys.MEMORY_FRAGMENTS] = memoryFragmentIds
+        }
+    }
+
     /** Returns true only the first time this episode is completed. */
     suspend fun completeEpisode(episodeId: String, memoryFragmentId: String): Boolean {
         val snapshot = context.storyDataStore.data.first()
