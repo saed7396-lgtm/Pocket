@@ -15,7 +15,7 @@ data class PetSettings(
     val autoStartOnBoot: Boolean = false,
     /** Identifier for the selected pet sprite pack. */
     val selectedPetId: String = "default",
-    /** Manual form choice. EMK never change form based on the clock. */
+    /** Runtime form state. EMK forms are selected automatically from local time. */
     val useFamiliarForm: Boolean = false,
     /** Identifier for the active earned cosmetic screen theme. */
     val selectedThemeId: String = FamiliarThemeCatalog.DEFAULT_THEME_ID,
