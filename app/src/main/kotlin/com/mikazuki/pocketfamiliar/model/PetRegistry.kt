@@ -12,6 +12,7 @@ object PetRegistry {
     private var customBaseId: String = "emi"
     private var customName: String = "My Familiar"
     private var customPersonality: String = "balanced"
+    private var customTint: Int = 0x00000000
     private var customProfile: PetProfile? = null
     private var seraphiAscendedUnlocked: Boolean = false
 
@@ -40,20 +41,23 @@ object PetRegistry {
         customBaseId = prefs.getString("base_id", "emi") ?: "emi"
         customName = prefs.getString("display_name", "My Familiar") ?: "My Familiar"
         customPersonality = prefs.getString("personality", "balanced") ?: "balanced"
+        customTint = prefs.getInt("visual_tint", 0x00000000)
         customProfile = buildCustomProfile()
     }
 
-    fun saveCustomProfile(context: Context, name: String, baseId: String, personalityId: String = "balanced") {
+    fun saveCustomProfile(context: Context, name: String, baseId: String, personalityId: String = "balanced", visualTint: Int = 0x00000000) {
         val safeName = name.trim().take(24).ifBlank { "My Familiar" }
         val safeBase = baseId.takeIf { candidate -> builtInProfiles().any { it.id == candidate && candidate in setOf("emi", "kaelani", "mira") } } ?: "emi"
         context.getSharedPreferences("custom_familiar", Context.MODE_PRIVATE).edit()
             .putString("display_name", safeName)
             .putString("base_id", safeBase)
             .putString("personality", personalityId.takeIf { it in setOf("playful", "calm", "social", "balanced") } ?: "balanced")
+            .putInt("visual_tint", visualTint)
             .apply()
         customName = safeName
         customBaseId = safeBase
         customPersonality = personalityId.takeIf { it in setOf("playful", "calm", "social", "balanced") } ?: "balanced"
+        customTint = visualTint
         customProfile = buildCustomProfile()
     }
 
@@ -81,6 +85,7 @@ object PetRegistry {
                 )
                 else -> base.behavior
             },
+            visualTint = customTint.takeIf { it != 0 },
         )
     }
 
@@ -105,6 +110,7 @@ object PetRegistry {
                 behavior = customProfile?.behavior ?: base.behavior,
                 preferences = customProfile?.preferences ?: base.preferences,
                 physics = customProfile?.physics ?: base.physics,
+                visualTint = customProfile?.visualTint,
             )
         }
         if (!useFamiliarForm) {
