@@ -2,6 +2,7 @@ package com.mikazuki.pocketfamiliar.data
 
 import android.content.Context
 import android.net.Uri
+import androidx.documentfile.provider.DocumentFile
 import androidx.work.CoroutineWorker
 import androidx.work.Constraints
 import androidx.work.NetworkType
@@ -26,14 +27,19 @@ class PocketBackupSyncWorker(
     override suspend fun doWork(): Result {
         val prefs = applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         if (!prefs.getBoolean(KEY_ENABLED, false)) return Result.success()
-        val uriText = prefs.getString(KEY_URI, null) ?: return Result.failure()
+        val treeUriText = prefs.getString(KEY_URI, null) ?: return Result.failure()
         return runCatching {
+            val tree = DocumentFile.fromTreeUri(applicationContext, Uri.parse(treeUriText))
+                ?: error("The selected cloud folder is no longer accessible.")
+            val file = tree.findFile(BACKUP_FILE_NAME)
+                ?: tree.createFile("application/json", BACKUP_FILE_NAME)
+                ?: error("The cloud provider could not create the backup file.")
             val json = PocketBackupRepository(applicationContext).createBackup()
-            applicationContext.contentResolver.openOutputStream(Uri.parse(uriText), "wt")
+            applicationContext.contentResolver.openOutputStream(file.uri, "wt")
                 ?.bufferedWriter()
                 ?.use { it.write(json) }
                 ?: error("Backup provider could not open the destination file.")
-        }.fold({ Result.success() }, { error ->
+        }.fold({ Result.success() }, {
             if (runAttemptCount < 5) Result.retry() else Result.failure()
         })
     }
@@ -44,11 +50,12 @@ class PocketBackupSyncWorker(
         const val KEY_URI = "destination_uri"
         private const val PERIODIC_NAME = "pocket_familiar_cloud_backup"
         private const val IMMEDIATE_NAME = "pocket_familiar_cloud_backup_now"
+        private const val BACKUP_FILE_NAME = "pocket-familiar-auto-sync.json"
 
-        fun enable(context: Context, uri: Uri) {
+        fun enable(context: Context, treeUri: Uri) {
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                 .putBoolean(KEY_ENABLED, true)
-                .putString(KEY_URI, uri.toString())
+                .putString(KEY_URI, treeUri.toString())
                 .apply()
             val constraints = Constraints.Builder()
                 .setRequiredNetworkType(NetworkType.CONNECTED)
