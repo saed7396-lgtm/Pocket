@@ -60,4 +60,15 @@ class PetSettingsRepository(private val context: Context) {
     suspend fun clearDebugThemes() = context.dataStore.edit { prefs ->
         prefs[Keys.DEBUG_THEME_IDS] = emptySet()
     }
+
+    suspend fun restoreSettings(value: PetSettings) = context.dataStore.edit { prefs ->
+        prefs[Keys.PET_SIZE] = value.petSize
+        prefs[Keys.MOVEMENT_SPEED] = value.movementSpeed
+        prefs[Keys.SLEEP_ENABLED] = value.sleepEnabled
+        prefs[Keys.AUTO_START] = value.autoStartOnBoot
+        prefs[Keys.SELECTED_PET_ID] = value.selectedPetId
+        prefs[Keys.USE_FAMILIAR_FORM] = value.useFamiliarForm
+        prefs[Keys.SELECTED_THEME_ID] = value.selectedThemeId
+        prefs[Keys.DEBUG_THEME_IDS] = value.debugThemeIds
+    }
 }
