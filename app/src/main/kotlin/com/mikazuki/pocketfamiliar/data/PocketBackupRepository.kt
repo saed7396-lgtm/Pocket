@@ -1,13 +1,19 @@
 package com.mikazuki.pocketfamiliar.data
 
 import android.content.Context
+import androidx.datastore.preferences.core.Preferences
+import com.mikazuki.pocketfamiliar.model.PetSettings
+import com.mikazuki.pocketfamiliar.story.data.StoryProgressRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * Portable backup file for locally stored gameplay data. The user can place
- * the JSON file in Google Drive or another cloud-storage provider via Android's
- * document picker. This is user-controlled file backup, not live cloud sync.
+ * Portable backup file for gameplay, settings, discoveries and story progress.
+ * The user can place the JSON file in Google Drive or another provider through
+ * Android's document picker. This is manual cloud-file backup, not live sync.
  */
 class PocketBackupRepository(private val context: Context) {
     private val preferenceFiles = listOf(
@@ -37,7 +43,25 @@ class PocketBackupRepository(private val context: Context) {
             }
             stores.put(name, values)
         }
-        return root.put("stores", stores).toString(2)
+        root.put("stores", stores)
+
+        val settings = runBlocking(Dispatchers.IO) { PetSettingsRepository(context).settingsFlow.first() }
+        root.put("settings", JSONObject()
+            .put("petSize", settings.petSize.toDouble())
+            .put("movementSpeed", settings.movementSpeed.toDouble())
+            .put("sleepEnabled", settings.sleepEnabled)
+            .put("autoStartOnBoot", settings.autoStartOnBoot)
+            .put("selectedPetId", settings.selectedPetId)
+            .put("useFamiliarForm", settings.useFamiliarForm)
+            .put("selectedThemeId", settings.selectedThemeId)
+            .put("debugThemeIds", JSONArray(settings.debugThemeIds)))
+
+        val story = runBlocking(Dispatchers.IO) { StoryProgressRepository(context).progressFlow.first() }
+        root.put("story", JSONObject()
+            .put("completedEpisodes", JSONArray(story.completedEpisodeIds))
+            .put("memoryFragments", JSONArray(story.memoryFragmentIds)))
+
+        return root.toString(2)
     }
 
     fun restoreBackup(json: String): Int {
@@ -58,17 +82,38 @@ class PocketBackupRepository(private val context: Context) {
                     is Long -> editor.putLong(key, value)
                     is Boolean -> editor.putBoolean(key, value)
                     is Number -> editor.putFloat(key, value.toFloat())
-                    is JSONArray -> {
-                        val set = buildSet {
-                            for (i in 0 until value.length()) add(value.optString(i))
-                        }
-                        editor.putStringSet(key, set)
-                    }
+                    is JSONArray -> editor.putStringSet(key, value.toStringSet())
                 }
             }
             editor.apply()
             restored++
         }
+
+        root.optJSONObject("settings")?.let { value ->
+            val settings = PetSettings(
+                petSize = value.optDouble("petSize", 1.0).toFloat(),
+                movementSpeed = value.optDouble("movementSpeed", 80.0).toFloat(),
+                sleepEnabled = value.optBoolean("sleepEnabled", true),
+                autoStartOnBoot = value.optBoolean("autoStartOnBoot", false),
+                selectedPetId = value.optString("selectedPetId", "default"),
+                useFamiliarForm = value.optBoolean("useFamiliarForm", false),
+                selectedThemeId = value.optString("selectedThemeId", "default"),
+                debugThemeIds = value.optJSONArray("debugThemeIds")?.toStringSet() ?: emptySet(),
+            )
+            runBlocking(Dispatchers.IO) { PetSettingsRepository(context).restoreSettings(settings) }
+            restored++
+        }
+
+        root.optJSONObject("story")?.let { value ->
+            val episodes = value.optJSONArray("completedEpisodes")?.toStringSet() ?: emptySet()
+            val memories = value.optJSONArray("memoryFragments")?.toStringSet() ?: emptySet()
+            runBlocking(Dispatchers.IO) { StoryProgressRepository(context).restoreProgress(episodes, memories) }
+            restored++
+        }
         return restored
+    }
+
+    private fun JSONArray.toStringSet(): Set<String> = buildSet {
+        for (index in 0 until length()) add(optString(index))
     }
 }
