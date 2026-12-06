@@ -9,6 +9,7 @@ import android.provider.Settings
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.mikazuki.pocketfamiliar.data.FamiliarGameplayRepository
+import com.mikazuki.pocketfamiliar.data.FamiliarMemoryRepository
 import com.mikazuki.pocketfamiliar.data.FamiliarProgressRepository
 import com.mikazuki.pocketfamiliar.data.PetSettingsRepository
 import com.mikazuki.pocketfamiliar.model.BatteryState
@@ -39,6 +40,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repository = PetSettingsRepository(application)
     private val progressRepository = FamiliarProgressRepository(application)
+    private val memoryRepository = FamiliarMemoryRepository(application)
     private val gameplayRepository = FamiliarGameplayRepository(application)
     private val storyRepository = StoryProgressRepository(application)
     private val batteryMonitor = BatteryMonitor(application)
@@ -124,6 +126,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                 val rewardFamiliarId = episode.focusFamiliarId ?: settings.value.selectedPetId
                 val reward = FamiliarReward(bondXp = 25, charms = 10)
                 val updated = progressRepository.addReward(rewardFamiliarId, reward)
+                memoryRepository.discover(rewardFamiliarId, episode.memoryRewardId)
                 if (settings.value.selectedPetId == rewardFamiliarId) {
                     _progress.value = updated
                 }
