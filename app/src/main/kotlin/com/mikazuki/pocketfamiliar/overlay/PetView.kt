@@ -54,6 +54,13 @@ class PetView(context: Context) : View(context) {
     private val celestialParticlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
     }
+    private val spiritAuraPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 2.5f
+    }
+    private val spiritParticlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+    }
 
     fun setProfile(newProfile: PetProfile) {
         if (newProfile == profile) return
@@ -116,6 +123,7 @@ class PetView(context: Context) : View(context) {
         }
 
         drawSeraphiCelestialEffects(canvas, w.toFloat(), h.toFloat())
+        drawNightSpiritEffects(canvas, w.toFloat(), h.toFloat())
         when (val frame = currentAtlasFrame) {
             null -> currentDrawable?.let { drawable ->
                 drawable.colorFilter = visualColorFilter
@@ -137,6 +145,31 @@ class PetView(context: Context) : View(context) {
             }
         }
         canvas.restore()
+    }
+
+    /** Procedural night-form aura and floating spirit motes complement the single-image art. */
+    private fun drawNightSpiritEffects(canvas: Canvas, w: Float, h: Float) {
+        val form = when {
+            profile.displayName.endsWith("Sparkborn Trickster") -> 0
+            profile.displayName.endsWith("Bloom Spirit") -> 1
+            profile.displayName.endsWith("Dreamwatch Scholar") -> 2
+            else -> return
+        }
+        val t = SystemClock.uptimeMillis() / 1000f
+        val colors = intArrayOf(0xFFFFD84D.toInt(), 0xFFB9F3C8.toInt(), 0xFF8BC9FF.toInt())
+        val accent = colors[form]
+        spiritAuraPaint.color = accent
+        spiritAuraPaint.alpha = (105 + 45 * (sin(t * 2f) + 1f)).toInt().coerceIn(0, 195)
+        spiritAuraPaint.strokeWidth = (w * 0.012f).coerceAtLeast(1.5f)
+        canvas.drawOval(RectF(w * 0.16f, h * 0.12f, w * 0.84f, h * 0.84f), spiritAuraPaint)
+        spiritParticlePaint.color = accent
+        for (index in 0 until 5) {
+            val angle = t * (0.45f + index * 0.09f) + index * (Math.PI.toFloat() * 2f / 5f)
+            val x = w * 0.5f + kotlin.math.cos(angle) * w * 0.37f
+            val y = h * 0.5f + kotlin.math.sin(angle) * h * 0.34f
+            val radius = (w * (0.012f + 0.006f * (sin(t * 2.5f + index) + 1f))).coerceAtLeast(1.5f)
+            canvas.drawCircle(x, y, radius, spiritParticlePaint)
+        }
     }
 
     /** Gives Seraphi's forms a distinct, state-reactive celestial signature. */
