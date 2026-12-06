@@ -44,6 +44,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import java.util.Calendar
 import kotlin.math.hypot
 
 private const val TAG = "PetOverlayService"
@@ -75,6 +76,7 @@ class PetOverlayService : Service() {
 
     private var settings: PetSettings = PetSettings()
     private var tickJob: Job? = null
+    private var formSwitchJob: Job? = null
     private var isOverlayRunning = false
     private var currentJuggleCombo = 0
     private var touchGestureConsumed = false
@@ -143,29 +145,13 @@ class PetOverlayService : Service() {
         displayManager.registerDisplayListener(displayListener, Handler(Looper.getMainLooper()))
 
         serviceScope.launch {
-            settings = settingsRepository.settingsFlow.first()
+            settings = settingsRepository.settingsFlow.first().withAutomaticForm()
             startOverlay()
+            startFormSwitchWatcher()
             requestedDebugState?.let(::forceDebugState)
 
             settingsRepository.settingsFlow.collect { newSettings ->
-                val sizeChanged = newSettings.petSize != settings.petSize
-                val profileChanged = newSettings.selectedPetId != settings.selectedPetId ||
-                    newSettings.useFamiliarForm != settings.useFamiliarForm
-                settings = newSettings
-
-                if (sizeChanged) {
-                    overlayManager.updatePetSize(newSettings.petSize)
-                    physics.petWidth = overlayManager.petSizePx
-                    physics.petHeight = overlayManager.petSizePx
-                }
-                if (profileChanged) {
-                    val profile = PetRegistry.getRuntimeProfile(newSettings.selectedPetId, newSettings.useFamiliarForm)
-                    overlayManager.setProfile(profile)
-                    physics.profile = profile.physics
-                    currentJuggleCombo = 0
-                    pendingRewardSteps = 0
-                    stateMachine.forceState(PetState.Idle)
-                }
+                applySettings(newSettings.withAutomaticForm())
             }
         }
         return START_STICKY
@@ -369,6 +355,49 @@ class PetOverlayService : Service() {
     }
 
     private fun activeProfile() = PetRegistry.getRuntimeProfile(settings.selectedPetId, settings.useFamiliarForm)
+
+    private fun PetSettings.withAutomaticForm(): PetSettings =
+        copy(useFamiliarForm = isNightFormTime())
+
+    private fun isNightFormTime(): Boolean {
+        val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+        return hour >= 18 || hour < 6
+    }
+
+    private fun startFormSwitchWatcher() {
+        formSwitchJob?.cancel()
+        formSwitchJob = serviceScope.launch {
+            while (true) {
+                delay(60_000L)
+                val shouldUseNightForm = isNightFormTime()
+                if (settings.useFamiliarForm != shouldUseNightForm) {
+                    applySettings(settings.copy(useFamiliarForm = shouldUseNightForm))
+                    Log.d(TAG, "Automatic form switched to ${if (shouldUseNightForm) "night spirit" else "day attendant"}")
+                }
+            }
+        }
+    }
+
+    private fun applySettings(newSettings: PetSettings) {
+        val sizeChanged = newSettings.petSize != settings.petSize
+        val profileChanged = newSettings.selectedPetId != settings.selectedPetId ||
+            newSettings.useFamiliarForm != settings.useFamiliarForm
+        settings = newSettings
+
+        if (sizeChanged) {
+            overlayManager.updatePetSize(newSettings.petSize)
+            physics.petWidth = overlayManager.petSizePx
+            physics.petHeight = overlayManager.petSizePx
+        }
+        if (profileChanged) {
+            val profile = PetRegistry.getRuntimeProfile(newSettings.selectedPetId, newSettings.useFamiliarForm)
+            overlayManager.setProfile(profile)
+            physics.profile = profile.physics
+            currentJuggleCombo = 0
+            pendingRewardSteps = 0
+            stateMachine.forceState(PetState.Idle)
+        }
+    }
 
     private fun forceDebugState(name: String) {
         val state = when (name.uppercase()) {
