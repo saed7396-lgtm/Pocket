@@ -129,8 +129,10 @@ private fun SeraphiRestorationStory(onComplete: () -> Unit, onExit: () -> Unit) 
             when (page) {
                 0 -> Column(content, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     MangaPanel(Modifier.weight(1f), Color(0xFFC6A7FF)) {
-                        Text("THREE BONDS. ONE SIGNAL.", color = Color.White, fontWeight = FontWeight.Black)
-                        Text("Emi, Kaelani and Mira stand together. The fractured halo begins to close.", color = Color.White.copy(alpha = .8f))
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("THREE BONDS. ONE SIGNAL.", color = Color.White, fontWeight = FontWeight.Black)
+                            Text("Emi, Kaelani and Mira stand together. The fractured halo begins to close.", color = Color.White.copy(alpha = .8f), textAlign = TextAlign.Center)
+                        }
                     }
                     MangaPanel(Modifier.weight(1.3f), Color(0xFFC6A7FF)) {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -150,8 +152,10 @@ private fun SeraphiRestorationStory(onComplete: () -> Unit, onExit: () -> Unit) 
                         Text("THE HALO HOLDS", color = Color.White, fontWeight = FontWeight.Black)
                     }
                     MangaPanel(Modifier.weight(1f), Color(0xFFC6A7FF)) {
-                        Text("Emi: We were never going to leave you behind.", color = Color.White, fontWeight = FontWeight.SemiBold)
-                        Text("Seraphi: My name is Seraphi Astrea. And I remember who I am.", color = Color.White.copy(alpha = .85f))
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Text("Emi: We were never going to leave you behind.", color = Color.White, fontWeight = FontWeight.SemiBold)
+                            Text("Seraphi: My name is Seraphi Astrea. And I remember who I am.", color = Color.White.copy(alpha = .85f))
+                        }
                     }
                 }
                 else -> Column(content, verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -160,9 +164,11 @@ private fun SeraphiRestorationStory(onComplete: () -> Unit, onExit: () -> Unit) 
                         Text("SERAPHI ASTREA - RESTORED", color = Color.White, fontWeight = FontWeight.Black)
                     }
                     MangaPanel(Modifier.weight(.9f), Color(0xFFC6A7FF)) {
-                        Text("MEMORY RECOVERED", color = Color(0xFFC6A7FF), fontWeight = FontWeight.Black)
-                        Text("Seraphi's True Name", color = Color.White, style = MaterialTheme.typography.headlineSmall)
-                        Text("The lost name returns when three bonds become unbreakable.", color = Color.White.copy(alpha = .8f))
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("MEMORY RECOVERED", color = Color(0xFFC6A7FF), fontWeight = FontWeight.Black)
+                            Text("Seraphi's True Name", color = Color.White, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+                            Text("The lost name returns when three bonds become unbreakable.", color = Color.White.copy(alpha = .8f), textAlign = TextAlign.Center)
+                        }
                     }
                 }
             }
