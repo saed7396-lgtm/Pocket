@@ -48,6 +48,7 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel) {
 
     var customName by rememberSaveable { mutableStateOf("My Familiar") }
     var customBase by rememberSaveable { mutableStateOf("emi") }
+    var customPersonality by rememberSaveable { mutableStateOf(context.getSharedPreferences("custom_familiar", android.content.Context.MODE_PRIVATE).getString("personality", "balanced") ?: "balanced") }
     val attendantProgress = remember(settings.selectedPetId, activeProgress.bondXp, activeProgress.playXp, progressRepository, gameplayRepository, memoryRepository) {
         listOf("emi", "kaelani", "mira").map { id ->
             val progress = progressRepository.load(id)
@@ -168,9 +169,18 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel) {
                     }
                 }
             }
+            Text("Personality", style = MaterialTheme.typography.titleSmall)
+            Text("This changes autonomous behavior, not just the label.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf("playful", "calm", "social", "balanced").forEach { personality ->
+                    OutlinedButton(onClick = { customPersonality = personality }) {
+                        Text(if (customPersonality == personality) "✓ ${personality.replaceFirstChar { it.uppercase() }}" else personality.replaceFirstChar { it.uppercase() })
+                    }
+                }
+            }
             Button(
                 onClick = {
-                    PetRegistry.saveCustomProfile(context, customName, customBase)
+                    PetRegistry.saveCustomProfile(context, customName, customBase, customPersonality)
                     vm.setSelectedPetId("custom_familiar")
                     Toast.makeText(context, "Custom familiar saved and selected.", Toast.LENGTH_SHORT).show()
                 },
