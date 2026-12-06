@@ -121,6 +121,9 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
     fun completeStoryEpisode(episode: StoryEpisode) {
         viewModelScope.launch {
+            if (episode.id == "episode_seraphi_restored") {
+                PetRegistry.setSeraphiHumanUnlocked(getApplication(), true)
+            }
             val firstCompletion = storyRepository.completeEpisode(episode.id, episode.memoryRewardId)
             if (firstCompletion) {
                 val rewardFamiliarId = episode.focusFamiliarId ?: settings.value.selectedPetId
