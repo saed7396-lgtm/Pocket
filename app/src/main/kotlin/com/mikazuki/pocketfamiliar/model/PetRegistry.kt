@@ -12,13 +12,15 @@ object PetRegistry {
     private var customBaseId: String = "emi"
     private var customName: String = "My Familiar"
     private var customProfile: PetProfile? = null
+    private var seraphiAscendedUnlocked: Boolean = false
 
     val all: List<PetProfile>
         get() = builtInProfiles() + listOfNotNull(customProfile)
 
-    private fun builtInProfiles(): List<PetProfile> = listOf(
+    private fun builtInProfiles(): List<PetProfile> = listOfNotNull(
             familiar(),
             seraphiBase(),
+            seraphiAscended().takeIf { seraphiAscendedUnlocked },
             moonwing(),
             emi(),
             kaelani(),
@@ -28,6 +30,7 @@ object PetRegistry {
         )
 
     fun initializeCustomProfile(context: Context) {
+        seraphiAscendedUnlocked = context.getSharedPreferences("seraphi_progress", Context.MODE_PRIVATE).getBoolean("ascended_unlocked", false)
         val prefs = context.getSharedPreferences("custom_familiar", Context.MODE_PRIVATE)
         if (!prefs.contains("display_name")) {
             customProfile = null
@@ -90,6 +93,18 @@ object PetRegistry {
             else -> getById(id)
         }
     }
+
+    fun setSeraphiAscendedUnlocked(context: Context, unlocked: Boolean) {
+        seraphiAscendedUnlocked = unlocked
+        context.getSharedPreferences("seraphi_progress", Context.MODE_PRIVATE).edit()
+            .putBoolean("ascended_unlocked", unlocked).apply()
+    }
+
+    private fun seraphiAscended(): PetProfile = seraphiBase().copy(
+        id = "seraphi_ascended",
+        displayName = "Seraphi · Ascended Spirit",
+        description = "Seraphi\u2019s celestial power restored through the bonds of all three attendants.",
+    )
 
     private fun seraphiBase(): PetProfile {
         val celestial = PetAnimation(resourceFrames(R.drawable.seraphi_launcher_foreground), 520)
