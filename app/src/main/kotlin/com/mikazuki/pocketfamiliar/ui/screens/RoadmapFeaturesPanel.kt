@@ -91,7 +91,7 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel) {
     }
 
     val chooseSyncDestination = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.CreateDocument("application/json"),
+        contract = ActivityResultContracts.OpenDocumentTree(),
     ) { uri ->
         if (uri != null) {
             val permission = android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION
@@ -99,9 +99,9 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel) {
             if (persisted) {
                 PocketBackupSyncWorker.enable(context, uri)
                 autoSyncEnabled = true
-                Toast.makeText(context, "Automatic backup enabled. It syncs when online, at Android's scheduled interval.", Toast.LENGTH_LONG).show()
+                Toast.makeText(context, "Automatic backup enabled. The app writes a JSON backup into the selected folder when online.", Toast.LENGTH_LONG).show()
             } else {
-                Toast.makeText(context, "This provider did not grant persistent access. Automatic sync was not enabled.", Toast.LENGTH_LONG).show()
+                Toast.makeText(context, "This folder provider did not grant persistent access. Automatic sync was not enabled.", Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -245,14 +245,14 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel) {
                 }
             }
             Text(
-                if (autoSyncEnabled) "Automatic cloud backup is enabled. Android schedules it while connected."
-                else "Automatic sync is off. Choose a cloud-provider file to enable scheduled backups.",
+                if (autoSyncEnabled) "Automatic cloud backup is enabled. Android schedules folder sync while connected."
+                else "Automatic sync is off. Choose a cloud-provider folder to enable scheduled backups.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(
-                    onClick = { chooseSyncDestination.launch("pocket-familiar-auto-sync.json") },
+                    onClick = { chooseSyncDestination.launch(null) },
                     modifier = Modifier.weight(1f),
                 ) { Text(if (autoSyncEnabled) "Change sync file" else "Enable auto sync") }
                 OutlinedButton(
