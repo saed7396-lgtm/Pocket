@@ -34,6 +34,8 @@ import com.mikazuki.pocketfamiliar.model.PetRegistry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.text.DateFormat
+import java.util.Date
 
 @Composable
 fun RoadmapFeaturesPanel(vm: HomeViewModel) {
@@ -61,6 +63,7 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel) {
     }
     val restoration = BossRestorationState(attendants = attendantProgress)
     val selectedMemories = memoryRepository.memoryIds(settings.selectedPetId)
+    val selectedMemoryEntries = memoryRepository.memoryEntries(settings.selectedPetId)
 
     val createBackup = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/json"),
@@ -115,8 +118,15 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel) {
                 else "${selectedMemories.size} memories recovered: ${selectedMemories.sorted().joinToString(" · ") { it.replace('_', ' ') }}",
                 style = MaterialTheme.typography.bodySmall,
             )
+            selectedMemoryEntries.take(4).forEach { entry ->
+                Text(
+                    "• ${entry.title} · ${if (entry.discoveredAt > 0L) DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(entry.discoveredAt)) else "Date unavailable"}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             Text(
-                "Memories are discovered through bonding, play, gifts, achievements and walking. Each discovery is saved locally.",
+                "Memories are discovered through bonding, play, gifts, achievements, walking, music and form changes. Each discovery is saved locally.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
