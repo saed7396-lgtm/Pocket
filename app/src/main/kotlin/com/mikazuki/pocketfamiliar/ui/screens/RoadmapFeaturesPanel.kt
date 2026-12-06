@@ -51,6 +51,7 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel) {
     val backupRepository = remember(context) { PocketBackupRepository(context) }
     var autoSyncEnabled by rememberSaveable { mutableStateOf(context.getSharedPreferences(PocketBackupSyncWorker.PREFS, android.content.Context.MODE_PRIVATE).getBoolean(PocketBackupSyncWorker.KEY_ENABLED, false)) }
 
+    var showFullJournal by rememberSaveable { mutableStateOf(false) }
     var customName by rememberSaveable { mutableStateOf("My Familiar") }
     var customBase by rememberSaveable { mutableStateOf("emi") }
     var customPersonality by rememberSaveable { mutableStateOf(context.getSharedPreferences("custom_familiar", android.content.Context.MODE_PRIVATE).getString("personality", "balanced") ?: "balanced") }
@@ -138,7 +139,11 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel) {
                 else "${selectedMemories.size} memories recovered: ${selectedMemories.sorted().joinToString(" · ") { it.replace('_', ' ') }}",
                 style = MaterialTheme.typography.bodySmall,
             )
-            selectedMemoryEntries.take(4).forEach { entry ->
+            OutlinedButton(
+                onClick = { showFullJournal = !showFullJournal },
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text(if (showFullJournal) "Hide full journal" else "Open full journal (" + selectedMemoryEntries.size + ")") }
+            (if (showFullJournal) selectedMemoryEntries else selectedMemoryEntries.take(4)).forEach { entry ->
                 Text(
                     "• ${entry.title} · ${if (entry.discoveredAt > 0L) DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(entry.discoveredAt)) else "Date unavailable"}",
                     style = MaterialTheme.typography.labelSmall,
