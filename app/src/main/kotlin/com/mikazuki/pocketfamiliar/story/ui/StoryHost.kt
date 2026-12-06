@@ -1,6 +1,8 @@
 package com.mikazuki.pocketfamiliar.story.ui
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -36,8 +38,11 @@ fun PocketFamiliarStoryHost(vm: HomeViewModel = viewModel()) {
     val snackbarHostState = remember { SnackbarHostState() }
 
     var storyActive by rememberSaveable { mutableStateOf(false) }
+    var selectedEpisodeId by rememberSaveable { mutableStateOf(StoryCatalog.SIGNAL_EPISODE_ID) }
     val episode = remember(settings.selectedPetId) { StoryCatalog.signalEpisode(settings.selectedPetId) }
-    val storyCastId = episode.focusFamiliarId ?: settings.selectedPetId
+    val restorationUnlocked = vm.canRestoreSeraphiHumanForm()
+    val activeEpisode = if (selectedEpisodeId == StoryCatalog.SERAPHI_RESTORATION_EPISODE_ID && restorationUnlocked) StoryCatalog.seraphiRestorationEpisode() else episode
+    val storyCastId = activeEpisode.focusFamiliarId ?: settings.selectedPetId
 
     LaunchedEffect(storyMessage) {
         val message = storyMessage ?: return@LaunchedEffect
@@ -47,11 +52,11 @@ fun PocketFamiliarStoryHost(vm: HomeViewModel = viewModel()) {
 
     if (storyActive) {
         StoryboardStoryPlayer(
-            episode = episode,
+            episode = activeEpisode,
             selectedFamiliarId = storyCastId,
             onComplete = {
-                vm.completeStoryEpisode(episode)
-                if (hasOverlayPermission && settings.selectedPetId == episode.focusFamiliarId) {
+                vm.completeStoryEpisode(activeEpisode)
+                if (hasOverlayPermission && settings.selectedPetId == activeEpisode.focusFamiliarId) {
                     runCatching { vm.debugState("SPECIAL") }
                 }
                 storyActive = false
@@ -64,11 +69,20 @@ fun PocketFamiliarStoryHost(vm: HomeViewModel = viewModel()) {
     Box(Modifier.fillMaxSize()) {
         HomeScreen(vm)
         SnackbarHost(hostState = snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 92.dp))
-        ExtendedFloatingActionButton(
-            onClick = { storyActive = true },
-            modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp),
-            icon = { Icon(Icons.Default.AutoStories, contentDescription = null) },
-            text = { Text(if (storyProgress.hasCompleted(episode.id)) "Replay · The Signal" else "Story · The Signal") },
-        )
+        Column(modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            ExtendedFloatingActionButton(
+                onClick = { selectedEpisodeId = StoryCatalog.SIGNAL_EPISODE_ID; storyActive = true },
+                icon = { Icon(Icons.Default.AutoStories, contentDescription = null) },
+                text = { Text(if (storyProgress.hasCompleted(episode.id)) "Replay · The Signal" else "Story · The Signal") },
+            )
+            if (restorationUnlocked) {
+                val restored = storyProgress.hasCompleted(StoryCatalog.SERAPHI_RESTORATION_EPISODE_ID)
+                ExtendedFloatingActionButton(
+                    onClick = { selectedEpisodeId = StoryCatalog.SERAPHI_RESTORATION_EPISODE_ID; storyActive = true },
+                    icon = { Icon(Icons.Default.AutoStories, contentDescription = null) },
+                    text = { Text(if (restored) "Replay · Seraphi Restored" else "Seraphi · Final Chapter") },
+                )
+            }
+        }
     }
 }
