@@ -29,6 +29,7 @@ import com.mikazuki.pocketfamiliar.data.FamiliarGameplayRepository
 import com.mikazuki.pocketfamiliar.data.FamiliarMemoryRepository
 import com.mikazuki.pocketfamiliar.data.FamiliarProgressRepository
 import com.mikazuki.pocketfamiliar.data.PocketBackupRepository
+import com.mikazuki.pocketfamiliar.data.PocketBackupSyncWorker
 import com.mikazuki.pocketfamiliar.model.AttendantStoryProgress
 import com.mikazuki.pocketfamiliar.model.BossRestorationState
 import com.mikazuki.pocketfamiliar.model.PetRegistry
@@ -48,6 +49,7 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel) {
     val gameplayRepository = remember(context) { FamiliarGameplayRepository(context) }
     val memoryRepository = remember(context) { FamiliarMemoryRepository(context) }
     val backupRepository = remember(context) { PocketBackupRepository(context) }
+    var autoSyncEnabled by rememberSaveable { mutableStateOf(context.getSharedPreferences(PocketBackupSyncWorker.PREFS, android.content.Context.MODE_PRIVATE).getBoolean(PocketBackupSyncWorker.KEY_ENABLED, false)) }
 
     var customName by rememberSaveable { mutableStateOf("My Familiar") }
     var customBase by rememberSaveable { mutableStateOf("emi") }
@@ -84,6 +86,22 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel) {
                     if (result.isSuccess) "Pocket Familiar backup saved." else "Backup failed: ${result.exceptionOrNull()?.message}",
                     Toast.LENGTH_LONG,
                 ).show()
+            }
+        }
+    }
+
+    val chooseSyncDestination = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json"),
+    ) { uri ->
+        if (uri != null) {
+            val permission = android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+            val persisted = runCatching { context.contentResolver.takePersistableUriPermission(uri, permission) }.isSuccess
+            if (persisted) {
+                PocketBackupSyncWorker.enable(context, uri)
+                autoSyncEnabled = true
+                Toast.makeText(context, "Automatic backup enabled. It syncs when online, at Android's scheduled interval.", Toast.LENGTH_LONG).show()
+            } else {
+                Toast.makeText(context, "This provider did not grant persistent access. Automatic sync was not enabled.", Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -225,6 +243,27 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel) {
                 OutlinedButton(onClick = { importBackup.launch(arrayOf("application/json", "text/json")) }, modifier = Modifier.weight(1f)) {
                     Text("Restore backup")
                 }
+            }
+            Text(
+                if (autoSyncEnabled) "Automatic cloud backup is enabled. Android schedules it while connected."
+                else "Automatic sync is off. Choose a cloud-provider file to enable scheduled backups.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(
+                    onClick = { chooseSyncDestination.launch("pocket-familiar-auto-sync.json") },
+                    modifier = Modifier.weight(1f),
+                ) { Text(if (autoSyncEnabled) "Change sync file" else "Enable auto sync") }
+                OutlinedButton(
+                    onClick = {
+                        PocketBackupSyncWorker.disable(context)
+                        autoSyncEnabled = false
+                        Toast.makeText(context, "Automatic backup disabled.", Toast.LENGTH_SHORT).show()
+                    },
+                    enabled = autoSyncEnabled,
+                    modifier = Modifier.weight(1f),
+                ) { Text("Disable sync") }
             }
         }
     }
