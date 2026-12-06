@@ -173,7 +173,36 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     private fun refreshProgress(id: String) {
         _progress.value = progressRepository.load(id)
         _achievementCount.value = gameplayRepository.achievementIds(id).size
+        val attendants = listOf("emi", "kaelani", "mira").map { familiarId ->
+            val progress = progressRepository.load(familiarId)
+            AttendantRestorationSnapshot(
+                bondLevel = progress.bondLevel,
+                playLevel = progress.playLevel,
+                achievements = gameplayRepository.achievementIds(familiarId).size,
+                memories = memoryRepository.memoryCount(familiarId),
+            )
+        }
+        PetRegistry.setSeraphiAscendedUnlocked(
+            getApplication(),
+            attendants.all { it.bondLevel >= 5 && it.achievements >= 1 },
+        )
     }
+
+    fun canRestoreSeraphiHumanForm(): Boolean =
+        listOf("emi", "kaelani", "mira").all { familiarId ->
+            val progress = progressRepository.load(familiarId)
+            progress.bondLevel >= 10 &&
+                progress.playLevel >= 5 &&
+                gameplayRepository.achievementIds(familiarId).size >= 3 &&
+                memoryRepository.memoryCount(familiarId) >= 3
+        }
+
+    private data class AttendantRestorationSnapshot(
+        val bondLevel: Int,
+        val playLevel: Int,
+        val achievements: Int,
+        val memories: Int,
+    )
 
     fun setPetSize(value: Float) = viewModelScope.launch { repository.setPetSize(value) }
     fun setMovementSpeed(value: Float) = viewModelScope.launch { repository.setMovementSpeed(value) }
