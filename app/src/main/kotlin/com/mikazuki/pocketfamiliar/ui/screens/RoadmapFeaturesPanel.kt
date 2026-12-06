@@ -237,7 +237,7 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel) {
 
             Text("Backup & Cloud Storage", style = MaterialTheme.typography.titleMedium)
             Text(
-                "Save a backup file to Google Drive or another provider using Android's file picker. This is manual cloud-file backup, not automatic live sync.",
+                "Manual export/import is available below. Optional automatic scheduled backups can write to a cloud-provider folder you choose; Android runs these periodically while connected.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
