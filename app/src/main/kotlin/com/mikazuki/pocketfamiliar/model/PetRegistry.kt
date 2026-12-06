@@ -23,7 +23,7 @@ object PetRegistry {
     fun getById(id: String): PetProfile = all.find { it.id == id } ?: all.first()
 
     /**
-     * EMK form choice is manual. There is deliberately no clock/day-night switch.
+     * EMK form selection is driven by the overlay service's local-time schedule.
      * Attendant form automatically uses the new individual Runtime V2 strips when
      * the complete character pack is packaged; otherwise it safely falls back to
      * the existing 4x4 atlas. Familiar form continues using the spirit fallback
