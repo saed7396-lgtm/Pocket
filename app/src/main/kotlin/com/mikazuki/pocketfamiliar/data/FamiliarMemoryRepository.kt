@@ -2,6 +2,8 @@ package com.mikazuki.pocketfamiliar.data
 
 import android.content.Context
 
+data class FamiliarMemoryEntry(val id: String, val title: String, val discoveredAt: Long)
+
 /**
  * Small, local discovery journal. Memories are keyed per familiar and are
  * intentionally independent of XP so a repeated action cannot farm them.
@@ -15,8 +17,37 @@ class FamiliarMemoryRepository(context: Context) {
     fun discover(familiarId: String, memoryId: String): Boolean {
         val current = memoryIds(familiarId)
         if (memoryId in current) return false
-        store.edit().putStringSet("${familiarId}_memories", current + memoryId).apply()
+        store.edit()
+            .putStringSet("${familiarId}_memories", current + memoryId)
+            .putLong("${familiarId}_memory_at_${memoryId}", System.currentTimeMillis())
+            .apply()
         return true
+    }
+
+    fun memoryEntries(familiarId: String): List<FamiliarMemoryEntry> =
+        memoryIds(familiarId).map { id ->
+            FamiliarMemoryEntry(
+                id = id,
+                title = titleFor(id),
+                discoveredAt = store.getLong("${familiarId}_memory_at_${id}", 0L),
+            )
+        }.sortedByDescending { it.discoveredAt }
+
+    private fun titleFor(id: String): String = when (id) {
+        "bond_first" -> "A bond begins"
+        "bond_trust" -> "Trust earned"
+        "bond_devotion" -> "A devoted heart"
+        "play_first" -> "First play together"
+        "play_mastery" -> "Playful mastery"
+        "gift_first" -> "A first gift"
+        "gift_language" -> "The language of gifts"
+        "walk_together" -> "A thousand steps together"
+        "music_first" -> "A song shared"
+        "day_form_seen" -> "Daylight form discovered"
+        "night_form_seen" -> "Night spirit discovered"
+        "achievement_first" -> "First achievement"
+        "achievement_collection" -> "Achievement collection"
+        else -> id.removePrefix("achievement_").replace('_', ' ').replaceFirstChar { it.uppercase() }
     }
 
     fun discoverMilestones(familiarId: String, bondLevel: Int, playLevel: Int, giftsGiven: Int, lifetimeSteps: Int) {
