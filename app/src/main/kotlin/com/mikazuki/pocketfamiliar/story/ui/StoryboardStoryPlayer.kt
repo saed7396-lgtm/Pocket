@@ -112,6 +112,71 @@ fun StoryboardStoryPlayer(
 }
 
 @Composable
+private fun SeraphiRestorationStory(onComplete: () -> Unit, onExit: () -> Unit) {
+    var page by remember { mutableIntStateOf(0) }
+    BackHandler { if (page > 0) page-- else onExit() }
+    Box(Modifier.fillMaxSize().background(Color(0xFF07090D))) {
+        HalftoneBackdrop(Color(0xFFC6A7FF))
+        Column(
+            Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 18.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Column {
+                Text("POCKET FAMILIAR", color = Color.White, fontWeight = FontWeight.Black)
+                Text("FINAL CHAPTER - THE NAME SHE LOST", color = Color(0xFFC6A7FF), style = MaterialTheme.typography.labelMedium)
+            }
+            val content = Modifier.weight(1f)
+            when (page) {
+                0 -> Column(content, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    MangaPanel(Modifier.weight(1f), Color(0xFFC6A7FF)) {
+                        Text("THREE BONDS. ONE SIGNAL.", color = Color.White, fontWeight = FontWeight.Black)
+                        Text("Emi, Kaelani and Mira stand together. The fractured halo begins to close.", color = Color.White.copy(alpha = .8f))
+                    }
+                    MangaPanel(Modifier.weight(1.3f), Color(0xFFC6A7FF)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            SafeStoryImage(R.drawable.emi_avatar, Modifier.weight(1f))
+                            SafeStoryImage(R.drawable.kaelani_avatar, Modifier.weight(1f))
+                            SafeStoryImage(R.drawable.mira_avatar, Modifier.weight(1f))
+                        }
+                    }
+                    MangaPanel(Modifier.weight(.8f), Color(0xFFC6A7FF)) {
+                        SafeStoryImage(R.drawable.seraphi_launcher_foreground, Modifier.fillMaxSize())
+                        SpeechBubble("I remember the sound of your footsteps. All three of you stayed.")
+                    }
+                }
+                1 -> Column(content, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    MangaPanel(Modifier.weight(1.8f), Color(0xFFC6A7FF)) {
+                        SafeStoryImage(R.drawable.seraphi_launcher_foreground, Modifier.fillMaxSize())
+                        Text("THE HALO HOLDS", color = Color.White, fontWeight = FontWeight.Black)
+                    }
+                    MangaPanel(Modifier.weight(1f), Color(0xFFC6A7FF)) {
+                        Text("Emi: We were never going to leave you behind.", color = Color.White, fontWeight = FontWeight.SemiBold)
+                        Text("Seraphi: My name is Seraphi Astrea. And I remember who I am.", color = Color.White.copy(alpha = .85f))
+                    }
+                }
+                else -> Column(content, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    MangaPanel(Modifier.weight(1.7f), Color(0xFFC6A7FF)) {
+                        SafeStoryImage(R.drawable.seraphi_launcher_foreground, Modifier.fillMaxSize())
+                        Text("SERAPHI ASTREA - RESTORED", color = Color.White, fontWeight = FontWeight.Black)
+                    }
+                    MangaPanel(Modifier.weight(.9f), Color(0xFFC6A7FF)) {
+                        Text("MEMORY RECOVERED", color = Color(0xFFC6A7FF), fontWeight = FontWeight.Black)
+                        Text("Seraphi's True Name", color = Color.White, style = MaterialTheme.typography.headlineSmall)
+                        Text("The lost name returns when three bonds become unbreakable.", color = Color.White.copy(alpha = .8f))
+                    }
+                }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (page > 0) Button(onClick = { page-- }, modifier = Modifier.weight(1f)) { Text("Back") }
+                Button(onClick = { if (page < 2) page++ else onComplete() }, modifier = Modifier.weight(1f)) {
+                    Text(if (page == 2) "Restore Seraphi" else "Continue")
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun OpeningPage(cast: StoryCast, modifier: Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         MangaPanel(Modifier.weight(.9f), cast.accent) {
