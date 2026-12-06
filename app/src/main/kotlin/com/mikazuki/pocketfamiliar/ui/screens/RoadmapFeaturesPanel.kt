@@ -16,6 +16,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -51,6 +52,7 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel) {
     var customName by rememberSaveable { mutableStateOf("My Familiar") }
     var customBase by rememberSaveable { mutableStateOf("emi") }
     var customPersonality by rememberSaveable { mutableStateOf(context.getSharedPreferences("custom_familiar", android.content.Context.MODE_PRIVATE).getString("personality", "balanced") ?: "balanced") }
+    var customTint by rememberSaveable { mutableIntStateOf(context.getSharedPreferences("custom_familiar", android.content.Context.MODE_PRIVATE).getInt("visual_tint", 0xFFB58BFF.toInt())) }
     val attendantProgress = listOf("emi", "kaelani", "mira").map { id ->
         val progress = progressRepository.load(id)
         AttendantStoryProgress(
@@ -186,9 +188,22 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel) {
                     }
                 }
             }
+            Text("Appearance tint", style = MaterialTheme.typography.titleSmall)
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(
+                    "Violet" to 0xFFB58BFF.toInt(),
+                    "Cyan" to 0xFF7FE8FF.toInt(),
+                    "Rose" to 0xFFFF9FCB.toInt(),
+                    "Gold" to 0xFFFFD98A.toInt(),
+                ).forEach { (label, tint) ->
+                    OutlinedButton(onClick = { customTint = tint }) {
+                        Text(if (customTint == tint) "✓ $label" else label)
+                    }
+                }
+            }
             Button(
                 onClick = {
-                    PetRegistry.saveCustomProfile(context, customName, customBase, customPersonality)
+                    PetRegistry.saveCustomProfile(context, customName, customBase, customPersonality, customTint)
                     vm.setSelectedPetId("custom_familiar")
                     Toast.makeText(context, "Custom familiar saved and selected.", Toast.LENGTH_SHORT).show()
                 },
