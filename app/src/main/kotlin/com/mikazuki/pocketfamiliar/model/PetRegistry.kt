@@ -29,6 +29,10 @@ object PetRegistry {
 
     fun initializeCustomProfile(context: Context) {
         val prefs = context.getSharedPreferences("custom_familiar", Context.MODE_PRIVATE)
+        if (!prefs.contains("display_name")) {
+            customProfile = null
+            return
+        }
         customBaseId = prefs.getString("base_id", "emi") ?: "emi"
         customName = prefs.getString("display_name", "My Familiar") ?: "My Familiar"
         customProfile = buildCustomProfile()
