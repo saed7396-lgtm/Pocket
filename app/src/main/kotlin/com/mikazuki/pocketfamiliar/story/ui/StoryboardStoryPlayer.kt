@@ -56,6 +56,11 @@ fun StoryboardStoryPlayer(
     var staticCleared by remember { mutableStateOf(false) }
     val cast = storyCast(selectedFamiliarId)
 
+    if (episode.id == "episode_seraphi_restored") {
+        SeraphiRestorationStory(onComplete = onComplete, onExit = onExit)
+        return
+    }
+
     BackHandler {
         if (page > 0) page-- else onExit()
     }
