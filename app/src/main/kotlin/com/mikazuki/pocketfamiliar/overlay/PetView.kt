@@ -47,6 +47,13 @@ class PetView(context: Context) : View(context) {
         isFilterBitmap = false
         isDither = false
     }
+    private val celestialPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 3.5f
+    }
+    private val celestialParticlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+    }
 
     fun setProfile(newProfile: PetProfile) {
         if (newProfile == profile) return
@@ -108,6 +115,7 @@ class PetView(context: Context) : View(context) {
             applyProceduralMotion(canvas, w.toFloat(), h.toFloat())
         }
 
+        drawSeraphiCelestialEffects(canvas, w.toFloat(), h.toFloat())
         when (val frame = currentAtlasFrame) {
             null -> currentDrawable?.let { drawable ->
                 drawable.colorFilter = visualColorFilter
@@ -131,8 +139,31 @@ class PetView(context: Context) : View(context) {
         canvas.restore()
     }
 
+    /** Gives Seraphi's forms a distinct, state-reactive celestial signature. */
+    private fun drawSeraphiCelestialEffects(canvas: Canvas, w: Float, h: Float) {
+        if (profile.id != "seraphi_astrea" && profile.id != "seraphi_ascended") return
+        val t = SystemClock.uptimeMillis() / 1000f
+        val ascended = profile.id == "seraphi_ascended"
+        val primary = if (ascended) 0xFFFFD98A.toInt() else 0xFFC6A7FF.toInt()
+        val secondary = if (ascended) 0xFFFFF0C2.toInt() else 0xFF8E75D8.toInt()
+        val pulse = 0.88f + (sin(t * 2.2f) + 1f) * 0.06f
+        celestialPaint.color = primary
+        celestialPaint.alpha = (190 * pulse).toInt().coerceIn(0, 255)
+        celestialPaint.strokeWidth = (w * 0.018f).coerceAtLeast(2f)
+        val halo = RectF(w * 0.27f, h * 0.13f, w * 0.73f, h * 0.29f)
+        canvas.drawOval(halo, celestialPaint)
+        celestialParticlePaint.color = secondary
+        for (index in 0 until 3) {
+            val angle = t * (0.8f + index * 0.16f) + index * (Math.PI.toFloat() * 2f / 3f)
+            val x = w * 0.5f + kotlin.math.cos(angle) * w * 0.31f
+            val y = h * 0.21f + kotlin.math.sin(angle) * h * 0.10f
+            val radius = (w * (0.018f + 0.004f * sin(t * 3f + index))).coerceAtLeast(2f)
+            canvas.drawCircle(x, y, radius, celestialParticlePaint)
+        }
+    }
+
     /** Gives static art readable idle/walk/run/reaction animation. */
-    private fun applyProceduralMotion(canvas: Canvas, w: Float, h: Float) {
+       private fun applyProceduralMotion(canvas: Canvas, w: Float, h: Float) {
         val t = SystemClock.uptimeMillis() / 1000f
         val cx = w / 2f
         val cy = h / 2f
