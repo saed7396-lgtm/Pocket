@@ -33,6 +33,7 @@ import com.mikazuki.pocketfamiliar.ui.screens.HomeViewModel
 fun PocketFamiliarStoryHost(vm: HomeViewModel = viewModel()) {
     val settings by vm.settings.collectAsStateWithLifecycle()
     val storyProgress by vm.storyProgress.collectAsStateWithLifecycle()
+    val familiarProgress by vm.progress.collectAsStateWithLifecycle()
     val storyMessage by vm.storyMessage.collectAsStateWithLifecycle()
     val hasOverlayPermission by vm.hasOverlayPermission.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -40,7 +41,7 @@ fun PocketFamiliarStoryHost(vm: HomeViewModel = viewModel()) {
     var storyActive by rememberSaveable { mutableStateOf(false) }
     var selectedEpisodeId by rememberSaveable { mutableStateOf(StoryCatalog.SIGNAL_EPISODE_ID) }
     val episode = remember(settings.selectedPetId) { StoryCatalog.signalEpisode(settings.selectedPetId) }
-    val restorationUnlocked = vm.canRestoreSeraphiHumanForm()
+    val restorationUnlocked = remember(familiarProgress, settings.selectedPetId) { vm.canRestoreSeraphiHumanForm() }
     val activeEpisode = if (selectedEpisodeId == StoryCatalog.SERAPHI_RESTORATION_EPISODE_ID && restorationUnlocked) StoryCatalog.seraphiRestorationEpisode() else episode
     val storyCastId = activeEpisode.focusFamiliarId ?: settings.selectedPetId
 
