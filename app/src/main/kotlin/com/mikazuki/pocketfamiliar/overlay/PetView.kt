@@ -174,11 +174,12 @@ class PetView(context: Context) : View(context) {
 
     /** Gives Seraphi's forms a distinct, state-reactive celestial signature. */
     private fun drawSeraphiCelestialEffects(canvas: Canvas, w: Float, h: Float) {
-        if (profile.id != "seraphi_astrea" && profile.id != "seraphi_ascended") return
+        if (profile.id != "seraphi_astrea" && profile.id != "seraphi_ascended" && profile.id != "seraphi_restored_human") return
         val t = SystemClock.uptimeMillis() / 1000f
         val ascended = profile.id == "seraphi_ascended"
-        val primary = if (ascended) 0xFFFFD98A.toInt() else 0xFFC6A7FF.toInt()
-        val secondary = if (ascended) 0xFFFFF0C2.toInt() else 0xFF8E75D8.toInt()
+        val restoredHuman = profile.id == "seraphi_restored_human"
+        val primary = when { ascended -> 0xFFFFD98A.toInt(); restoredHuman -> 0xFFE7D6FF.toInt(); else -> 0xFFC6A7FF.toInt() }
+        val secondary = when { ascended -> 0xFFFFF0C2.toInt(); restoredHuman -> 0xFFFFFFFF.toInt(); else -> 0xFF8E75D8.toInt() }
         val pulse = 0.88f + (sin(t * 2.2f) + 1f) * 0.06f
         celestialPaint.color = primary
         celestialPaint.alpha = (190 * pulse).toInt().coerceIn(0, 255)
