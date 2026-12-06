@@ -18,6 +18,7 @@ object PetRegistry {
 
     private fun builtInProfiles(): List<PetProfile> = listOf(
             familiar(),
+            seraphiBase(),
             moonwing(),
             emi(),
             kaelani(),
@@ -84,6 +85,36 @@ object PetRegistry {
             "mira" -> staticFamiliarProfile(mira(), R.drawable.mira_night, "Dreamwatch Scholar")
             else -> getById(id)
         }
+    }
+
+    private fun seraphiBase(): PetProfile {
+        val celestial = PetAnimation(resourceFrames(R.drawable.seraphi_launcher_foreground), 520)
+        return familiar().copy(
+            id = "seraphi_astrea",
+            displayName = "Seraphi · Base Spirit",
+            description = "The sealed Celestial Keeper, waiting for her attendants.",
+            previewResId = R.drawable.seraphi_launcher_foreground,
+            idleAnim = celestial,
+            walkAnim = celestial,
+            runAnim = celestial,
+            sleepAnim = celestial,
+            fallAnim = celestial,
+            climbAnim = celestial,
+            jumpAnim = celestial,
+            holdAnim = celestial,
+            throwAnim = celestial,
+            hardLandAnim = celestial,
+            recoverAnim = celestial,
+            eatAnim = celestial,
+            groomAnim = celestial,
+            happyAnim = celestial,
+            musicAnim = celestial,
+            stepAnim = celestial,
+            chargingAnim = celestial,
+            lowBatteryAnim = celestial,
+            deepSleepAnim = celestial,
+            proceduralMotion = true,
+        )
     }
 
     private fun familiar() = PetProfile(
