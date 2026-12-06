@@ -49,17 +49,15 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel) {
     var customName by rememberSaveable { mutableStateOf("My Familiar") }
     var customBase by rememberSaveable { mutableStateOf("emi") }
     var customPersonality by rememberSaveable { mutableStateOf(context.getSharedPreferences("custom_familiar", android.content.Context.MODE_PRIVATE).getString("personality", "balanced") ?: "balanced") }
-    val attendantProgress = remember(settings.selectedPetId, activeProgress.bondXp, activeProgress.playXp, progressRepository, gameplayRepository, memoryRepository) {
-        listOf("emi", "kaelani", "mira").map { id ->
-            val progress = progressRepository.load(id)
-            AttendantStoryProgress(
-                familiarId = id,
-                bondLevel = progress.bondLevel,
-                playLevel = progress.playLevel,
-                achievementCount = gameplayRepository.achievementIds(id).size,
-                memoryCount = memoryRepository.memoryCount(id),
-            )
-        }
+    val attendantProgress = listOf("emi", "kaelani", "mira").map { id ->
+        val progress = progressRepository.load(id)
+        AttendantStoryProgress(
+            familiarId = id,
+            bondLevel = progress.bondLevel,
+            playLevel = progress.playLevel,
+            achievementCount = gameplayRepository.achievementIds(id).size,
+            memoryCount = memoryRepository.memoryCount(id),
+        )
     }
     val restoration = BossRestorationState(attendants = attendantProgress)
     val selectedMemories = memoryRepository.memoryIds(settings.selectedPetId)
