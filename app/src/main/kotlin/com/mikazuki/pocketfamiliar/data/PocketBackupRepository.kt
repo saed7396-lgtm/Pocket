@@ -20,6 +20,7 @@ class PocketBackupRepository(private val context: Context) {
         "familiar_gameplay",
         "familiar_memories",
         "custom_familiar",
+        "seraphi_progress",
     )
 
     fun createBackup(): String {
