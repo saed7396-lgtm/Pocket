@@ -31,7 +31,6 @@ import com.mikazuki.pocketfamiliar.data.PocketBackupRepository
 import com.mikazuki.pocketfamiliar.model.AttendantStoryProgress
 import com.mikazuki.pocketfamiliar.model.BossRestorationState
 import com.mikazuki.pocketfamiliar.model.PetRegistry
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -40,6 +39,7 @@ import kotlinx.coroutines.withContext
 fun RoadmapFeaturesPanel(vm: HomeViewModel) {
     val context = LocalContext.current
     val settings by vm.settings.collectAsStateWithLifecycle()
+    val activeProgress by vm.progress.collectAsStateWithLifecycle()
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val progressRepository = remember(context) { FamiliarProgressRepository(context) }
     val gameplayRepository = remember(context) { FamiliarGameplayRepository(context) }
@@ -48,7 +48,7 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel) {
 
     var customName by rememberSaveable { mutableStateOf("My Familiar") }
     var customBase by rememberSaveable { mutableStateOf("emi") }
-    val attendantProgress = remember(settings.selectedPetId, progressRepository, gameplayRepository, memoryRepository) {
+    val attendantProgress = remember(settings.selectedPetId, activeProgress.bondXp, activeProgress.playXp, progressRepository, gameplayRepository, memoryRepository) {
         listOf("emi", "kaelani", "mira").map { id ->
             val progress = progressRepository.load(id)
             AttendantStoryProgress(
