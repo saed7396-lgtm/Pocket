@@ -15,6 +15,7 @@ object PetRegistry {
     private var customTint: Int = 0x00000000
     private var customProfile: PetProfile? = null
     private var seraphiAscendedUnlocked: Boolean = false
+    private var seraphiHumanUnlocked: Boolean = false
 
     val all: List<PetProfile>
         get() = builtInProfiles() + listOfNotNull(customProfile)
@@ -23,6 +24,7 @@ object PetRegistry {
             familiar(),
             seraphiBase(),
             seraphiAscended().takeIf { seraphiAscendedUnlocked },
+            seraphiRestoredHuman().takeIf { seraphiHumanUnlocked },
             moonwing(),
             emi(),
             kaelani(),
@@ -33,6 +35,7 @@ object PetRegistry {
 
     fun initializeCustomProfile(context: Context) {
         seraphiAscendedUnlocked = context.getSharedPreferences("seraphi_progress", Context.MODE_PRIVATE).getBoolean("ascended_unlocked", false)
+        seraphiHumanUnlocked = context.getSharedPreferences("seraphi_progress", Context.MODE_PRIVATE).getBoolean("human_unlocked", false)
         val prefs = context.getSharedPreferences("custom_familiar", Context.MODE_PRIVATE)
         if (!prefs.contains("display_name")) {
             customProfile = null
@@ -130,6 +133,19 @@ object PetRegistry {
         context.getSharedPreferences("seraphi_progress", Context.MODE_PRIVATE).edit()
             .putBoolean("ascended_unlocked", unlocked).apply()
     }
+
+    fun setSeraphiHumanUnlocked(context: Context, unlocked: Boolean) {
+        seraphiHumanUnlocked = unlocked
+        context.getSharedPreferences("seraphi_progress", Context.MODE_PRIVATE).edit()
+            .putBoolean("human_unlocked", unlocked).apply()
+    }
+
+    private fun seraphiRestoredHuman(): PetProfile = seraphiBase().copy(
+        id = "seraphi_restored_human",
+        displayName = "Seraphi · Restored Human",
+        description = "Seraphi’s human form, restored through the completed final chapter.",
+        visualTint = 0xFFE7D6FF.toInt(),
+    )
 
     private fun seraphiAscended(): PetProfile = seraphiBase().copy(
         id = "seraphi_ascended",
