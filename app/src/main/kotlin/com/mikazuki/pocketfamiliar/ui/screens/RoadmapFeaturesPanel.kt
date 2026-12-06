@@ -1,0 +1,198 @@
+package com.mikazuki.pocketfamiliar.ui.screens
+
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.mikazuki.pocketfamiliar.data.FamiliarGameplayRepository
+import com.mikazuki.pocketfamiliar.data.FamiliarMemoryRepository
+import com.mikazuki.pocketfamiliar.data.FamiliarProgressRepository
+import com.mikazuki.pocketfamiliar.data.PocketBackupRepository
+import com.mikazuki.pocketfamiliar.model.AttendantStoryProgress
+import com.mikazuki.pocketfamiliar.model.BossRestorationState
+import com.mikazuki.pocketfamiliar.model.PetRegistry
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+@Composable
+fun RoadmapFeaturesPanel(vm: HomeViewModel) {
+    val context = LocalContext.current
+    val settings by vm.settings.collectAsStateWithLifecycle()
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val progressRepository = remember(context) { FamiliarProgressRepository(context) }
+    val gameplayRepository = remember(context) { FamiliarGameplayRepository(context) }
+    val memoryRepository = remember(context) { FamiliarMemoryRepository(context) }
+    val backupRepository = remember(context) { PocketBackupRepository(context) }
+
+    var customName by rememberSaveable { mutableStateOf("My Familiar") }
+    var customBase by rememberSaveable { mutableStateOf("emi") }
+    val attendantProgress = remember(settings.selectedPetId, progressRepository, gameplayRepository, memoryRepository) {
+        listOf("emi", "kaelani", "mira").map { id ->
+            val progress = progressRepository.load(id)
+            AttendantStoryProgress(
+                familiarId = id,
+                bondLevel = progress.bondLevel,
+                playLevel = progress.playLevel,
+                achievementCount = gameplayRepository.achievementIds(id).size,
+                memoryCount = memoryRepository.memoryCount(id),
+            )
+        }
+    }
+    val restoration = BossRestorationState(attendants = attendantProgress)
+    val selectedMemories = memoryRepository.memoryIds(settings.selectedPetId)
+
+    val createBackup = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json"),
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                val result = withContext(Dispatchers.IO) {
+                    runCatching {
+                        context.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use {
+                            it.write(backupRepository.createBackup())
+                        } ?: error("Could not open the selected backup location.")
+                    }
+                }
+                Toast.makeText(
+                    context,
+                    if (result.isSuccess) "Pocket Familiar backup saved." else "Backup failed: ${result.exceptionOrNull()?.message}",
+                    Toast.LENGTH_LONG,
+                ).show()
+            }
+        }
+    }
+
+    val importBackup = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                val result = withContext(Dispatchers.IO) {
+                    runCatching {
+                        val json = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+                            ?: error("Could not read the selected backup.")
+                        backupRepository.restoreBackup(json)
+                    }
+                }
+                Toast.makeText(
+                    context,
+                    result.fold({ "Restored ${it} data groups. Restart Pocket Familiar to refresh all screens." }, { "Restore failed: ${it.message}" }),
+                    Toast.LENGTH_LONG,
+                ).show()
+            }
+        }
+    }
+
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text("Memory & Discoveries", style = MaterialTheme.typography.titleMedium)
+            Text(
+                if (selectedMemories.isEmpty()) "Your familiar's journal is waiting for its first discovery."
+                else "${selectedMemories.size} memories recovered: ${selectedMemories.sorted().joinToString(" · ") { it.replace('_', ' ') }}",
+                style = MaterialTheme.typography.bodySmall,
+            )
+            Text(
+                "Memories are discovered through bonding, play, gifts, achievements and walking. Each discovery is saved locally.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+            Text("Seraphi Astrea · Restoration", style = MaterialTheme.typography.titleMedium)
+            Text(
+                if (restoration.canUnlockSeraphiAscendedSpirit) {
+                    "Ascended Spirit milestone reached. All three attendants have reached Bond Lv 5 and earned an achievement."
+                } else {
+                    "Ascended Spirit: each attendant needs Bond Lv 5 and at least one achievement."
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = if (restoration.canUnlockSeraphiAscendedSpirit) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                if (restoration.canRestoreSeraphiHumanForm) {
+                    "Restoration requirements reached. The story milestone is ready."
+                } else {
+                    "Restored Human: each attendant needs Bond Lv 10, Play Lv 5, three achievements and three memories."
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = if (restoration.canRestoreSeraphiHumanForm) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            attendantProgress.forEach { attendant ->
+                Text(
+                    "${attendant.familiarId.replaceFirstChar { it.uppercase() }} · Bond ${attendant.bondLevel} · Play ${attendant.playLevel} · ${attendant.achievementCount} achievements · ${attendant.memoryCount} memories",
+                    style = MaterialTheme.typography.labelSmall,
+                )
+            }
+
+            Text("Create Your Familiar", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "Choose an EMK foundation and give your familiar its own name. Its behavior and animations follow the chosen foundation.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            OutlinedTextField(
+                value = customName,
+                onValueChange = { customName = it.take(24) },
+                label = { Text("Familiar name") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf("emi", "kaelani", "mira").forEach { id ->
+                    OutlinedButton(onClick = { customBase = id }) {
+                        Text(if (customBase == id) "✓ ${id.replaceFirstChar { it.uppercase() }}" else id.replaceFirstChar { it.uppercase() })
+                    }
+                }
+            }
+            Button(
+                onClick = {
+                    PetRegistry.saveCustomProfile(context, customName, customBase)
+                    vm.setSelectedPetId("custom_familiar")
+                    Toast.makeText(context, "Custom familiar saved and selected.", Toast.LENGTH_SHORT).show()
+                },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text("Create and use familiar")
+            }
+
+            Text("Backup & Cloud Storage", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "Save a backup file to Google Drive or another provider using Android's file picker. This is manual cloud-file backup, not automatic live sync.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = { createBackup.launch("pocket-familiar-backup.json") }, modifier = Modifier.weight(1f)) {
+                    Text("Save backup")
+                }
+                OutlinedButton(onClick = { importBackup.launch(arrayOf("application/json", "text/json")) }, modifier = Modifier.weight(1f)) {
+                    Text("Restore backup")
+                }
+            }
+        }
+    }
+}
