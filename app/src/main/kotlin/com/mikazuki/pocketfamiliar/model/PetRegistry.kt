@@ -11,6 +11,7 @@ object PetRegistry {
 
     private var customBaseId: String = "emi"
     private var customName: String = "My Familiar"
+    private var customPersonality: String = "balanced"
     private var customProfile: PetProfile? = null
     private var seraphiAscendedUnlocked: Boolean = false
 
@@ -38,18 +39,21 @@ object PetRegistry {
         }
         customBaseId = prefs.getString("base_id", "emi") ?: "emi"
         customName = prefs.getString("display_name", "My Familiar") ?: "My Familiar"
+        customPersonality = prefs.getString("personality", "balanced") ?: "balanced"
         customProfile = buildCustomProfile()
     }
 
-    fun saveCustomProfile(context: Context, name: String, baseId: String) {
+    fun saveCustomProfile(context: Context, name: String, baseId: String, personalityId: String = "balanced") {
         val safeName = name.trim().take(24).ifBlank { "My Familiar" }
         val safeBase = baseId.takeIf { candidate -> builtInProfiles().any { it.id == candidate && candidate in setOf("emi", "kaelani", "mira") } } ?: "emi"
         context.getSharedPreferences("custom_familiar", Context.MODE_PRIVATE).edit()
             .putString("display_name", safeName)
             .putString("base_id", safeBase)
+            .putString("personality", personalityId.takeIf { it in setOf("playful", "calm", "social", "balanced") } ?: "balanced")
             .apply()
         customName = safeName
         customBaseId = safeBase
+        customPersonality = personalityId.takeIf { it in setOf("playful", "calm", "social", "balanced") } ?: "balanced"
         customProfile = buildCustomProfile()
     }
 
@@ -58,7 +62,25 @@ object PetRegistry {
         return base.copy(
             id = "custom_familiar",
             displayName = customName,
-            description = "Your original familiar, inspired by ${base.displayName}.",
+            description = "Your original familiar, inspired by ${base.displayName}, with a ${customPersonality} personality.",
+            behavior = when (customPersonality) {
+                "playful" -> FamiliarBehaviorProfile(
+                    sleepWeight = 0.03f, eatWeight = 0.05f, groomWeight = 0.04f,
+                    happyWeight = 0.18f, walkWeight = 0.28f, runWeight = 0.42f,
+                    idleDelayMs = 700L..2_000L,
+                )
+                "calm" -> FamiliarBehaviorProfile(
+                    sleepWeight = 0.24f, eatWeight = 0.08f, groomWeight = 0.16f,
+                    happyWeight = 0.05f, walkWeight = 0.38f, runWeight = 0.09f,
+                    idleDelayMs = 2_500L..5_500L,
+                )
+                "social" -> FamiliarBehaviorProfile(
+                    sleepWeight = 0.07f, eatWeight = 0.06f, groomWeight = 0.08f,
+                    happyWeight = 0.20f, walkWeight = 0.42f, runWeight = 0.17f,
+                    idleDelayMs = 1_000L..2_800L,
+                )
+                else -> base.behavior
+            },
         )
     }
 
