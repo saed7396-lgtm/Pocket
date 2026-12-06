@@ -1,7 +1,6 @@
 package com.mikazuki.pocketfamiliar.data
 
 import android.content.Context
-import androidx.datastore.preferences.core.Preferences
 import com.mikazuki.pocketfamiliar.model.PetSettings
 import com.mikazuki.pocketfamiliar.story.data.StoryProgressRepository
 import kotlinx.coroutines.Dispatchers
@@ -97,7 +96,7 @@ class PocketBackupRepository(private val context: Context) {
                 autoStartOnBoot = value.optBoolean("autoStartOnBoot", false),
                 selectedPetId = value.optString("selectedPetId", "default"),
                 useFamiliarForm = value.optBoolean("useFamiliarForm", false),
-                selectedThemeId = value.optString("selectedThemeId", "default"),
+                selectedThemeId = value.optString("selectedThemeId", PetSettings().selectedThemeId),
                 debugThemeIds = value.optJSONArray("debugThemeIds")?.toStringSet() ?: emptySet(),
             )
             runBlocking(Dispatchers.IO) { PetSettingsRepository(context).restoreSettings(settings) }
