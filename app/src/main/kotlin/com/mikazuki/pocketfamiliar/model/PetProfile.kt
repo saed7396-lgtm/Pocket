@@ -45,6 +45,8 @@ data class PetProfile(
     val behavior: FamiliarBehaviorProfile = FamiliarBehaviorProfile(),
     /** Enables state-aware bob/squash/lean motion for a single-frame familiar-form sprite. */
     val proceduralMotion: Boolean = false,
+    /** Optional overlay tint for earned character forms. */
+    val visualTint: Int? = null,
 ) {
     fun animationForState(state: PetState): PetAnimation = when (state) {
         is PetState.Idle -> idleAnim
