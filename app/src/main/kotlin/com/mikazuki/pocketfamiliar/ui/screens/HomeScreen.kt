@@ -38,7 +38,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Switch
+import java.util.Calendar
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -72,7 +72,9 @@ fun HomeScreen(vm: HomeViewModel = viewModel()) {
     val battery by vm.batteryState.collectAsStateWithLifecycle()
     val hasPermission by vm.hasOverlayPermission.collectAsStateWithLifecycle()
     val supportsForms = settings.selectedPetId in setOf("emi", "kaelani", "mira")
-    val runtimeProfile = PetRegistry.getRuntimeProfile(settings.selectedPetId, supportsForms && settings.useFamiliarForm)
+    val currentHour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+    val isNightForm = currentHour >= 18 || currentHour < 6
+    val runtimeProfile = PetRegistry.getRuntimeProfile(settings.selectedPetId, supportsForms && isNightForm)
 
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
@@ -162,19 +164,17 @@ fun HomeScreen(vm: HomeViewModel = viewModel()) {
                         )
                     }
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(if (settings.useFamiliarForm && supportsForms) "Familiar form" else "Attendant form", fontWeight = FontWeight.SemiBold)
                         Text(
-                            if (supportsForms) "Manual selection only. It never changes based on time of day."
+                            if (supportsForms && isNightForm) "Night spirit form" else "Day attendant form",
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Text(
+                            if (supportsForms) "Automatic local-time switch: day 6:00 AM–5:59 PM, night 6:00 PM–5:59 AM."
                             else "This character currently has one runtime form.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    Switch(
-                        checked = supportsForms && settings.useFamiliarForm,
-                        onCheckedChange = vm::setUseFamiliarForm,
-                        enabled = supportsForms,
-                    )
                 }
             }
         }
