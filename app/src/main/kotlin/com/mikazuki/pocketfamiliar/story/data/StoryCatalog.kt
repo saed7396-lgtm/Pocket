@@ -182,4 +182,58 @@ object StoryCatalog {
             ),
         )
     }
+
+    const val SERAPHI_RESTORATION_EPISODE_ID = "episode_seraphi_restored"
+    const val SERAPHI_RESTORATION_MEMORY_ID = "memory_seraphi_restored"
+
+    fun seraphiRestorationEpisode(): StoryEpisode = StoryEpisode(
+        id = SERAPHI_RESTORATION_EPISODE_ID,
+        title = "Final Chapter · The Name She Lost",
+        subtitle = "Three bonds. One forgotten name.",
+        memoryRewardId = SERAPHI_RESTORATION_MEMORY_ID,
+        memoryRewardTitle = "Seraphi's True Name",
+        focusFamiliarId = "emi",
+        beats = listOf(
+            StoryBeat.InkShadow(
+                id = "restored_halo",
+                caption = "The three recovered memories orbit a fractured halo. The signal is no longer distant.",
+                accent = StoryAccent.CELESTIAL,
+                transition = StoryTransition.WHITE_FLASH,
+                halo = true,
+            ),
+            StoryBeat.Dialogue(
+                id = "seraphi_voice",
+                speaker = "Seraphi",
+                text = "I remember the sound of your footsteps. All three of you stayed.",
+                accent = StoryAccent.CELESTIAL,
+            ),
+            StoryBeat.Dialogue(
+                id = "emi_reply",
+                speaker = "Emi",
+                text = "We were never going to leave you behind.",
+                accent = StoryAccent.ELECTRIC,
+            ),
+            StoryBeat.InkShadow(
+                id = "human_outline",
+                caption = "The celestial outline settles. For the first time, the silhouette does not break apart.",
+                accent = StoryAccent.CELESTIAL,
+                transition = StoryTransition.PETAL_REVEAL,
+                halo = true,
+            ),
+            StoryBeat.Dialogue(
+                id = "seraphi_name",
+                speaker = "Seraphi",
+                text = "My name is Seraphi Astrea. And I remember who I am.",
+                accent = StoryAccent.CELESTIAL,
+            ),
+            StoryBeat.MemoryUnlock(
+                id = "seraphi_memory",
+                title = "Seraphi's True Name",
+                description = "The lost name returns when three bonds become unbreakable.",
+                accent = StoryAccent.CELESTIAL,
+            ),
+            StoryBeat.End("seraphi_restoration_end", 900L),
+        ),
+    )
+
 }
