@@ -43,6 +43,8 @@ class FamiliarMemoryRepository(context: Context) {
         "gift_language" -> "The language of gifts"
         "walk_together" -> "A thousand steps together"
         "music_first" -> "A song shared"
+        "memory_signal_fragment_00" -> "Signal Fragment 00"
+        "memory_seraphi_restored" -> "Seraphi's True Name"
         "day_form_seen" -> "Daylight form discovered"
         "night_form_seen" -> "Night spirit discovered"
         "achievement_first" -> "First achievement"
