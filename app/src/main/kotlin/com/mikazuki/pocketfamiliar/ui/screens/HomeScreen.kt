@@ -72,7 +72,7 @@ fun HomeScreen(vm: HomeViewModel = viewModel()) {
     val settings by vm.settings.collectAsStateWithLifecycle()
     val battery by vm.batteryState.collectAsStateWithLifecycle()
     val hasPermission by vm.hasOverlayPermission.collectAsStateWithLifecycle()
-    val supportsForms = settings.selectedPetId in setOf("emi", "kaelani", "mira")
+    val supportsForms = settings.selectedPetId in setOf("emi", "kaelani", "mira", "custom_familiar")
     val currentHour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
     val isNightForm = currentHour >= 18 || currentHour < 6
     val runtimeProfile = PetRegistry.getRuntimeProfile(settings.selectedPetId, supportsForms && isNightForm)
