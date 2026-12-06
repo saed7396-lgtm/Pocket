@@ -70,6 +70,7 @@ fun HomeScreen(vm: HomeViewModel = viewModel()) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val settings by vm.settings.collectAsStateWithLifecycle()
+    val familiarProgress by vm.progress.collectAsStateWithLifecycle()
     val battery by vm.batteryState.collectAsStateWithLifecycle()
     val hasPermission by vm.hasOverlayPermission.collectAsStateWithLifecycle()
     val supportsForms = settings.selectedPetId in setOf("emi", "kaelani", "mira", "custom_familiar")
@@ -166,7 +167,7 @@ fun HomeScreen(vm: HomeViewModel = viewModel()) {
                     }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            if (supportsForms && isNightForm) "Night spirit form" else "Day attendant form",
+                            if (supportsForms && isNightForm) "Night spirit form" else if (supportsForms) "Day attendant form" else "Spirit form",
                             fontWeight = FontWeight.SemiBold,
                         )
                         Text(
