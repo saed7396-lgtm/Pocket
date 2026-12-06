@@ -1,5 +1,6 @@
 package com.mikazuki.pocketfamiliar.model
 
+import android.content.Context
 import com.mikazuki.pocketfamiliar.R
 import com.mikazuki.pocketfamiliar.pet.animation.PetAnimation
 import com.mikazuki.pocketfamiliar.pet.animation.atlasFrames
@@ -8,8 +9,14 @@ import com.mikazuki.pocketfamiliar.pet.physics.FamiliarPhysicsProfile
 
 object PetRegistry {
 
-    val all: List<PetProfile> by lazy {
-        listOf(
+    private var customBaseId: String = "emi"
+    private var customName: String = "My Familiar"
+    private var customProfile: PetProfile? = null
+
+    val all: List<PetProfile>
+        get() = builtInProfiles() + listOfNotNull(customProfile)
+
+    private fun builtInProfiles(): List<PetProfile> = listOf(
             familiar(),
             moonwing(),
             emi(),
@@ -18,9 +25,38 @@ object PetRegistry {
             shinobuKocho(),
             shinobuOshino(),
         )
+
+    fun initializeCustomProfile(context: Context) {
+        val prefs = context.getSharedPreferences("custom_familiar", Context.MODE_PRIVATE)
+        customBaseId = prefs.getString("base_id", "emi") ?: "emi"
+        customName = prefs.getString("display_name", "My Familiar") ?: "My Familiar"
+        customProfile = buildCustomProfile()
     }
 
-    fun getById(id: String): PetProfile = all.find { it.id == id } ?: all.first()
+    fun saveCustomProfile(context: Context, name: String, baseId: String) {
+        val safeName = name.trim().take(24).ifBlank { "My Familiar" }
+        val safeBase = baseId.takeIf { candidate -> builtInProfiles().any { it.id == candidate && candidate in setOf("emi", "kaelani", "mira") } } ?: "emi"
+        context.getSharedPreferences("custom_familiar", Context.MODE_PRIVATE).edit()
+            .putString("display_name", safeName)
+            .putString("base_id", safeBase)
+            .apply()
+        customName = safeName
+        customBaseId = safeBase
+        customProfile = buildCustomProfile()
+    }
+
+    private fun buildCustomProfile(): PetProfile {
+        val base = builtInProfiles().firstOrNull { it.id == customBaseId } ?: emi()
+        return base.copy(
+            id = "custom_familiar",
+            displayName = customName,
+            description = "Your original familiar, inspired by ${base.displayName}.",
+        )
+    }
+
+    fun getById(id: String): PetProfile =
+        if (id == "custom_familiar") customProfile ?: builtInProfiles().first()
+        else builtInProfiles().find { it.id == id } ?: builtInProfiles().first()
 
     /**
      * EMK form selection is driven by the overlay service's local-time schedule.
@@ -30,6 +66,14 @@ object PetRegistry {
      * until dedicated familiar-form animation strips are drawn.
      */
     fun getRuntimeProfile(id: String, useFamiliarForm: Boolean): PetProfile {
+        if (id == "custom_familiar") {
+            val base = getRuntimeProfile(customBaseId, useFamiliarForm)
+            return base.copy(
+                id = "custom_familiar",
+                displayName = customName,
+                description = "Your original familiar, inspired by ${base.displayName}.",
+            )
+        }
         if (!useFamiliarForm) {
             val base = getById(id)
             return EmkRuntimeV2.profileOrNull(base) ?: base
