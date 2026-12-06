@@ -6,6 +6,7 @@ import com.mikazuki.pocketfamiliar.model.FamiliarReward
 
 class FamiliarProgressRepository(context: Context) {
     private val store = context.getSharedPreferences("familiar_progress", Context.MODE_PRIVATE)
+    private val memories = FamiliarMemoryRepository(context)
 
     fun load(id: String): FamiliarProgress = FamiliarProgress(
         familiarId = id,
@@ -24,6 +25,7 @@ class FamiliarProgressRepository(context: Context) {
             charms = current.charms + reward.charms,
         )
         save(next)
+        memories.discoverMilestones(id, next.bondLevel, next.playLevel, 0, next.lifetimeSteps)
         return next
     }
 
@@ -31,6 +33,7 @@ class FamiliarProgressRepository(context: Context) {
         val current = load(id)
         val next = current.copy(lifetimeSteps = current.lifetimeSteps + amount.coerceAtLeast(0))
         save(next)
+        memories.discoverMilestones(id, next.bondLevel, next.playLevel, 0, next.lifetimeSteps)
         return next
     }
 
@@ -41,6 +44,8 @@ class FamiliarProgressRepository(context: Context) {
         save(next)
         return next
     }
+
+    fun memoryIds(id: String): Set<String> = memories.memoryIds(id)
 
     private fun save(value: FamiliarProgress) {
         store.edit()
