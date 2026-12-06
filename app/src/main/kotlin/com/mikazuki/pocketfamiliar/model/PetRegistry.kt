@@ -101,7 +101,10 @@ object PetRegistry {
             return base.copy(
                 id = "custom_familiar",
                 displayName = customName,
-                description = "Your original familiar, inspired by ${base.displayName}.",
+                description = "Your original familiar, inspired by ${base.displayName}, with a ${customPersonality} personality.",
+                behavior = customProfile?.behavior ?: base.behavior,
+                preferences = customProfile?.preferences ?: base.preferences,
+                physics = customProfile?.physics ?: base.physics,
             )
         }
         if (!useFamiliarForm) {
