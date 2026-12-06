@@ -160,6 +160,7 @@ class PetOverlayService : Service() {
     override fun onDestroy() {
         super.onDestroy()
         tickJob?.cancel()
+        formSwitchJob?.cancel()
         stateMachine.stop()
         batteryMonitor.unregister()
         stepTracker.unregister()
