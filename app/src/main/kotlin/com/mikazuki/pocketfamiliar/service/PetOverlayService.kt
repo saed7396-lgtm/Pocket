@@ -19,6 +19,7 @@ import androidx.core.app.NotificationCompat
 import com.mikazuki.pocketfamiliar.MainActivity
 import com.mikazuki.pocketfamiliar.R
 import com.mikazuki.pocketfamiliar.data.FamiliarGameplayRepository
+import com.mikazuki.pocketfamiliar.data.FamiliarMemoryRepository
 import com.mikazuki.pocketfamiliar.data.FamiliarProgressRepository
 import com.mikazuki.pocketfamiliar.data.PetSettingsRepository
 import com.mikazuki.pocketfamiliar.model.FamiliarAchievement
@@ -73,6 +74,7 @@ class PetOverlayService : Service() {
     private lateinit var settingsRepository: PetSettingsRepository
     private lateinit var progressRepository: FamiliarProgressRepository
     private lateinit var gameplayRepository: FamiliarGameplayRepository
+    private lateinit var memoryRepository: FamiliarMemoryRepository
     private lateinit var displayManager: DisplayManager
 
     private var settings: PetSettings = PetSettings()
@@ -96,6 +98,7 @@ class PetOverlayService : Service() {
         settingsRepository = PetSettingsRepository(applicationContext)
         progressRepository = FamiliarProgressRepository(applicationContext)
         gameplayRepository = FamiliarGameplayRepository(applicationContext)
+        memoryRepository = FamiliarMemoryRepository(applicationContext)
         batteryMonitor = BatteryMonitor(applicationContext)
         stepTracker = StepTracker(applicationContext, ::onSteps)
         displayManager = getSystemService(DisplayManager::class.java)
@@ -215,6 +218,7 @@ class PetOverlayService : Service() {
                 val playing = audioManager.isMusicActive
                 if (playing && !musicPlaybackActive) {
                     musicPlaybackActive = true
+                    memoryRepository.discover(activeProfile().id, "music_first")
                     val state = stateMachine.currentState
                     if (state is PetState.Idle || state is PetState.WalkLeft || state is PetState.WalkRight) {
                         stateMachine.forceState(PetState.Music)
@@ -305,6 +309,7 @@ class PetOverlayService : Service() {
 
     private fun onTouchInteraction(interaction: TouchInteraction) {
         touchGestureConsumed = true
+        memoryRepository.discover(activeProfile().id, "touch_${interaction.name.lowercase()}")
         rewardTouch(interaction, currentJuggleCombo.coerceAtLeast(1))
 
         if (interaction == TouchInteraction.BOOP) {
@@ -405,6 +410,7 @@ class PetOverlayService : Service() {
                 val shouldUseNightForm = isNightFormTime()
                 if (settings.useFamiliarForm != shouldUseNightForm) {
                     applySettings(settings.copy(useFamiliarForm = shouldUseNightForm))
+                    memoryRepository.discover(activeProfile().id, if (shouldUseNightForm) "night_form_seen" else "day_form_seen")
                     Log.d(TAG, "Automatic form switched to ${if (shouldUseNightForm) "night spirit" else "day attendant"}")
                 }
             }
