@@ -4,6 +4,9 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
+import android.graphics.ColorFilter
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffColorFilter
 import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.drawable.BitmapDrawable
@@ -35,6 +38,7 @@ class PetView(context: Context) : View(context) {
     private var currentAtlasBitmap: Bitmap? = null
     private var flipped: Boolean = false
     private var usingAtlasFallback: Boolean = false
+    private var visualColorFilter: ColorFilter? = null
 
     private val atlasCache = mutableMapOf<Int, Bitmap>()
     private val failedAtlasResources = mutableSetOf<Int>()
@@ -47,6 +51,8 @@ class PetView(context: Context) : View(context) {
     fun setProfile(newProfile: PetProfile) {
         if (newProfile == profile) return
         profile = newProfile
+        visualColorFilter = newProfile.visualTint?.let { PorterDuffColorFilter(it, PorterDuff.Mode.SRC_ATOP) }
+        pixelPaint.colorFilter = visualColorFilter
         currentAnimation = null
         currentDrawable = null
         currentAtlasFrame = null
@@ -104,6 +110,7 @@ class PetView(context: Context) : View(context) {
 
         when (val frame = currentAtlasFrame) {
             null -> currentDrawable?.let { drawable ->
+                drawable.colorFilter = visualColorFilter
                 drawable.setBounds(0, 0, w, h)
                 drawable.draw(canvas)
             }
