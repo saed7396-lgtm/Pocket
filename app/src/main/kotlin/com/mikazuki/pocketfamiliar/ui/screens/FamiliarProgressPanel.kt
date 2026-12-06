@@ -156,6 +156,7 @@ fun FamiliarProgressPanel(vm: HomeViewModel) {
                     Text("Turn off all debug overlays")
                 }
             }
+            RoadmapFeaturesPanel(vm)
         }
     }
 }
