@@ -129,6 +129,7 @@ object PetRegistry {
         id = "seraphi_ascended",
         displayName = "Seraphi · Ascended Spirit",
         description = "Seraphi\u2019s celestial power restored through the bonds of all three attendants.",
+        visualTint = 0xFFFFD98A.toInt(),
     )
 
     private fun seraphiBase(): PetProfile {
