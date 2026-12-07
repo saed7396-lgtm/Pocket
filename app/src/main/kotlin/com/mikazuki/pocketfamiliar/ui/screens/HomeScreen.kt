@@ -40,11 +40,14 @@ import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import java.util.Calendar
+import kotlinx.coroutines.delay
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -74,7 +77,13 @@ fun HomeScreen(vm: HomeViewModel = viewModel()) {
     val battery by vm.batteryState.collectAsStateWithLifecycle()
     val hasPermission by vm.hasOverlayPermission.collectAsStateWithLifecycle()
     val supportsForms = settings.selectedPetId in setOf("emi", "kaelani", "mira", "custom_familiar")
-    val currentHour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+    var currentHour by remember { mutableIntStateOf(Calendar.getInstance().get(Calendar.HOUR_OF_DAY)) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            currentHour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+            delay(60_000L)
+        }
+    }
     val isNightForm = when (settings.formMode) {
         "day" -> false
         "night" -> true
