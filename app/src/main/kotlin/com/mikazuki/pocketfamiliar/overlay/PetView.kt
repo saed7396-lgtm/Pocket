@@ -62,6 +62,10 @@ class PetView(context: Context) : View(context) {
     private val spiritParticlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
     }
+    private val accessoryPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 3f
+    }
 
     fun setProfile(newProfile: PetProfile) {
         if (newProfile == profile) return
@@ -145,7 +149,47 @@ class PetView(context: Context) : View(context) {
                 canvas.drawBitmap(bitmap, source, Rect(0, 0, w, h), pixelPaint)
             }
         }
+        drawCustomAccessory(canvas, w.toFloat(), h.toFloat())
         canvas.restore()
+    }
+
+    private fun drawCustomAccessory(canvas: Canvas, w: Float, h: Float) {
+        if (profile.id != "custom_familiar") return
+        val cx = w * 0.5f
+        val top = h * 0.16f
+        val accent = profile.visualTint ?: 0xFFFFD98A.toInt()
+        accessoryPaint.color = accent
+        accessoryPaint.alpha = 245
+        accessoryPaint.strokeWidth = (w * 0.025f).coerceAtLeast(2f)
+        when (profile.visualAccessory) {
+            "halo" -> {
+                accessoryPaint.style = Paint.Style.STROKE
+                canvas.drawOval(RectF(w * 0.30f, h * 0.08f, w * 0.70f, h * 0.25f), accessoryPaint)
+            }
+            "crown" -> {
+                accessoryPaint.style = Paint.Style.FILL
+                val crown = android.graphics.Path().apply {
+                    moveTo(w * 0.30f, h * 0.22f); lineTo(w * 0.27f, h * 0.08f)
+                    lineTo(w * 0.42f, h * 0.17f); lineTo(cx, h * 0.045f)
+                    lineTo(w * 0.58f, h * 0.17f); lineTo(w * 0.73f, h * 0.08f)
+                    lineTo(w * 0.70f, h * 0.22f); close()
+                }
+                canvas.drawPath(crown, accessoryPaint)
+            }
+            "star" -> {
+                accessoryPaint.style = Paint.Style.FILL
+                canvas.drawCircle(cx, top, w * 0.075f, accessoryPaint)
+                accessoryPaint.color = android.graphics.Color.WHITE
+                canvas.drawCircle(cx, top, w * 0.025f, accessoryPaint)
+            }
+            "bow" -> {
+                accessoryPaint.style = Paint.Style.FILL
+                canvas.drawCircle(w * 0.34f, h * 0.20f, w * 0.075f, accessoryPaint)
+                canvas.drawCircle(w * 0.48f, h * 0.20f, w * 0.075f, accessoryPaint)
+                canvas.drawCircle(w * 0.41f, h * 0.20f, w * 0.035f, accessoryPaint)
+            }
+        }
+        accessoryPaint.style = Paint.Style.STROKE
     }
 
     /** Procedural night-form aura and floating spirit motes complement the single-image art. */
