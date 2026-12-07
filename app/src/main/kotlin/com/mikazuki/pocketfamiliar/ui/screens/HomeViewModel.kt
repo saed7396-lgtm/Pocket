@@ -214,6 +214,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     fun setSleepEnabled(value: Boolean) = viewModelScope.launch { repository.setSleepEnabled(value) }
     fun setAutoStartOnBoot(value: Boolean) = viewModelScope.launch { repository.setAutoStartOnBoot(value) }
     fun setSelectedPetId(id: String) = viewModelScope.launch { repository.setSelectedPetId(id) }
+    fun setFormMode(mode: String) = viewModelScope.launch { repository.setFormMode(mode) }
 
     fun setFormMode(mode: String) = viewModelScope.launch { repository.setFormMode(mode) }
     fun setUseFamiliarForm(value: Boolean) = viewModelScope.launch { repository.setUseFamiliarForm(value) }
