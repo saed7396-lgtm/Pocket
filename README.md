@@ -17,7 +17,7 @@ Pocket Familiar combines overlay pets, tactile physics, touch play, progression,
 - Bond XP, Play XP, per-familiar saved progression, achievements, steps, Charms, and gifts
 - Character preferences that provide bonus flavor/rewards without ever blocking progression
 - Cute autonomous behaviors including eating, grooming, happy reactions, sleep, and deep sleep
-- Atlas-backed multi-character animation system
+- Character-specific action-strip animation runtime with safe idle fallback
 - Battery/activity reaction hooks for charging, low battery, music, and walking
 
 ---
