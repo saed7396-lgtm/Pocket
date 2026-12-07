@@ -51,7 +51,7 @@
       ],
       "frameMs": 138,
       "loop": false,
-      "fallbackReason": "Uses the clean atlas row because the reference strip contains presentation lettering or embedded marks."
+      "fallbackReason": "No clean action strip is packaged yet; runtime uses the character idle strip."
     },
     "special": {
       "frames": [
