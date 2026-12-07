@@ -110,7 +110,7 @@ Pocket Familiar should reward normal life rather than dictate it.
 - [x] Touch play and juggle/catch scoring foundation
 - [x] Bond XP, Play XP, Charms, gifts, achievements, step rewards
 - [x] Locked EMK + Seraphi Astrea canon/story foundation
-- [ ] Day/night form switching
+- [x] Day/night form switching
 - [ ] EMK production day-form sprite packs
 - [ ] EMK production night spirit-animal sprite packs
 - [ ] Seraphi Base Spirit runtime character
