@@ -127,3 +127,8 @@ Pocket Familiar should reward normal life rather than dictate it.
 ## License
 
 MIT
+
+
+### Additional CC0 companions
+
+The familiar selector also includes three locally bundled animal companions from Kenney's Animal Pack Remastered: Owl Spirit, Rabbit Spirit, and Frog Spirit. Their artwork is included in the APK, so no network access is needed at runtime. The assets are CC0; the source and license are recorded in `docs/art/third-party/kenney-animal-pack-remastered-LICENSE.txt`. These are static illustrations with procedural motion, not full frame-by-frame animation atlases.
