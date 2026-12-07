@@ -82,6 +82,7 @@ class PetOverlayService : Service() {
     private var formSwitchJob: Job? = null
     private var musicWatchJob: Job? = null
     private var musicPlaybackActive = false
+    private var stateBeforeMusic: PetState? = null
     private var isOverlayRunning = false
     private var currentJuggleCombo = 0
     private var touchGestureConsumed = false
@@ -168,6 +169,7 @@ class PetOverlayService : Service() {
         tickJob?.cancel()
         formSwitchJob?.cancel()
         musicWatchJob?.cancel()
+        stateBeforeMusic = null
         stateMachine.stop()
         batteryMonitor.unregister()
         stepTracker.unregister()
@@ -220,14 +222,21 @@ class PetOverlayService : Service() {
                     musicPlaybackActive = true
                     memoryRepository.discover(activeProfile().id, "music_first")
                     val state = stateMachine.currentState
-                    if (state is PetState.Idle || state is PetState.WalkLeft || state is PetState.WalkRight) {
+                    if (state is PetState.Idle ||
+                        state is PetState.WalkLeft ||
+                        state is PetState.WalkRight ||
+                        state is PetState.Sleep ||
+                        state is PetState.DeepSleep
+                    ) {
+                        stateBeforeMusic = state
                         stateMachine.forceState(PetState.Music)
                     }
                 } else if (!playing && musicPlaybackActive) {
                     musicPlaybackActive = false
                     if (stateMachine.currentState is PetState.Music) {
-                        stateMachine.forceState(PetState.Idle)
+                        stateMachine.forceState(stateBeforeMusic ?: PetState.Idle)
                     }
+                    stateBeforeMusic = null
                 }
             }
         }
