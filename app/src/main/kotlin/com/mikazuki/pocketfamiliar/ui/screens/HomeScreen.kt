@@ -323,8 +323,8 @@ fun HomeScreen(vm: HomeViewModel = viewModel()) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text("Beta Target", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
                 Text("✓ Stable overlay and decoder fallbacks", style = MaterialTheme.typography.bodySmall)
-                Text("✓ EMK 4×4 attendant animation mapping", style = MaterialTheme.typography.bodySmall)
-                Text("✓ Manual, animated familiar forms", style = MaterialTheme.typography.bodySmall)
+                Text("✓ EMK day-form action-strip runtime with safe idle fallback", style = MaterialTheme.typography.bodySmall)
+                Text("✓ Automatic and manual day/night form selection", style = MaterialTheme.typography.bodySmall)
                 Text("✓ Character-specific autonomous behavior and touch reactions", style = MaterialTheme.typography.bodySmall)
                 Text("✓ Persistent Bond / Play XP, Charms, gifts, themes and achievements", style = MaterialTheme.typography.bodySmall)
                 Text("Next gate: device soak test with zero crashes and clean sprite cropping.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
