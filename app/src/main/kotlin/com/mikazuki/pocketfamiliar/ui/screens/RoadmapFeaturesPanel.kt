@@ -54,6 +54,7 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel) {
     var autoSyncEnabled by rememberSaveable { mutableStateOf(context.getSharedPreferences(PocketBackupSyncWorker.PREFS, android.content.Context.MODE_PRIVATE).getBoolean(PocketBackupSyncWorker.KEY_ENABLED, false)) }
 
     var showFullJournal by rememberSaveable { mutableStateOf(false) }
+    var journalCategory by rememberSaveable { mutableStateOf("All") }
     val customPrefs = remember(context) { context.getSharedPreferences("custom_familiar", android.content.Context.MODE_PRIVATE) }
     var customName by rememberSaveable { mutableStateOf(customPrefs.getString("display_name", "My Familiar") ?: "My Familiar") }
     var customBase by rememberSaveable { mutableStateOf(customPrefs.getString("base_id", "emi") ?: "emi") }
@@ -72,7 +73,10 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel) {
     }
     val restoration = BossRestorationState(attendants = attendantProgress)
     val selectedMemories = memoryRepository.memoryIds(settings.selectedPetId)
-    val selectedMemoryEntries = memoryRepository.memoryEntries(settings.selectedPetId)
+    val allMemoryEntries = memoryRepository.memoryEntries(settings.selectedPetId)
+    val journalCategories = listOf("All") + allMemoryEntries.map { it.category }.distinct().sorted()
+    val selectedMemoryEntries = if (journalCategory == "All") allMemoryEntries
+        else allMemoryEntries.filter { it.category == journalCategory }
 
     val createBackup = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/json"),
@@ -144,10 +148,25 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel) {
                 style = MaterialTheme.typography.bodySmall,
             )
             OutlinedButton(
-                onClick = { showFullJournal = !showFullJournal },
+                onClick = {
+                    showFullJournal = !showFullJournal
+                    if (!showFullJournal) journalCategory = "All"
+                },
                 modifier = Modifier.fillMaxWidth(),
-            ) { Text(if (showFullJournal) "Hide full journal" else "Open full journal (" + selectedMemoryEntries.size + ")") }
-            (if (showFullJournal) selectedMemoryEntries else selectedMemoryEntries.take(4)).forEach { entry ->
+            ) { Text(if (showFullJournal) "Hide full journal" else "Open full journal (" + allMemoryEntries.size + ")") }
+            if (showFullJournal && allMemoryEntries.isNotEmpty()) {
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    journalCategories.forEach { category ->
+                        OutlinedButton(onClick = { journalCategory = category }) {
+                            Text(if (journalCategory == category) "✓ $category" else category)
+                        }
+                    }
+                }
+            }
+            (if (showFullJournal) selectedMemoryEntries else allMemoryEntries.take(4)).forEach { entry ->
                 Column(
                     modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
                     verticalArrangement = Arrangement.spacedBy(2.dp),
