@@ -100,6 +100,11 @@ object EmkRuntimeV2 {
         val run = anim("run", 4, spec.runMs, true)
         val jumpLand = anim("jump_land", 4, spec.jumpLandMs, false)
         val special = anim("special", 4, spec.specialMs, false)
+        val music = PetAnimation(
+            frames = strip("special", 4) ?: idleFrames,
+            frameDurationMs = spec.specialMs,
+            loop = true,
+        )
         val reaction = anim(spec.reactionAction, 3, spec.reactionMs, false)
         val sleep = anim("sleep", 2, spec.sleepMs, true)
 
@@ -124,7 +129,7 @@ object EmkRuntimeV2 {
             eatAnim = reaction,
             groomAnim = reaction,
             happyAnim = reaction,
-            musicAnim = special,
+            musicAnim = music,
             stepAnim = run,
             chargingAnim = sleep,
             lowBatteryAnim = sleep,
