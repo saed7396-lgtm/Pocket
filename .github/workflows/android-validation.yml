@@ -20,6 +20,8 @@ permissions:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
+    env:
+      POCKET_RELEASE_KEYSTORE_BASE64: ${{ secrets.POCKET_RELEASE_KEYSTORE_BASE64 }}
     steps:
       - name: Check out development branch
         uses: actions/checkout@v4
@@ -34,9 +36,9 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Prepare release signing (when repository secrets are configured)
-        if: ${{ secrets.POCKET_RELEASE_KEYSTORE_BASE64 != '' }}
+        if: ${{ env.POCKET_RELEASE_KEYSTORE_BASE64 != '' }}
         env:
-          KEYSTORE_BASE64: ${{ secrets.POCKET_RELEASE_KEYSTORE_BASE64 }}
+          KEYSTORE_BASE64: ${{ env.POCKET_RELEASE_KEYSTORE_BASE64 }}
         run: |
           echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/pocket-release.jks"
           echo "POCKET_RELEASE_STORE_FILE=$RUNNER_TEMP/pocket-release.jks" >> "$GITHUB_ENV"
