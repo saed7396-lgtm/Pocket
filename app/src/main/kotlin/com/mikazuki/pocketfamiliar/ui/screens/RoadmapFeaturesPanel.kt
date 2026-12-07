@@ -54,8 +54,9 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel) {
     var autoSyncEnabled by rememberSaveable { mutableStateOf(context.getSharedPreferences(PocketBackupSyncWorker.PREFS, android.content.Context.MODE_PRIVATE).getBoolean(PocketBackupSyncWorker.KEY_ENABLED, false)) }
 
     var showFullJournal by rememberSaveable { mutableStateOf(false) }
-    var customName by rememberSaveable { mutableStateOf("My Familiar") }
-    var customBase by rememberSaveable { mutableStateOf("emi") }
+    val customPrefs = remember(context) { context.getSharedPreferences("custom_familiar", android.content.Context.MODE_PRIVATE) }
+    var customName by rememberSaveable { mutableStateOf(customPrefs.getString("display_name", "My Familiar") ?: "My Familiar") }
+    var customBase by rememberSaveable { mutableStateOf(customPrefs.getString("base_id", "emi") ?: "emi") }
     var customPersonality by rememberSaveable { mutableStateOf(context.getSharedPreferences("custom_familiar", android.content.Context.MODE_PRIVATE).getString("personality", "balanced") ?: "balanced") }
     var customTint by rememberSaveable { mutableIntStateOf(context.getSharedPreferences("custom_familiar", android.content.Context.MODE_PRIVATE).getInt("visual_tint", 0xFFB58BFF.toInt())) }
     var customAccessory by rememberSaveable { mutableStateOf(context.getSharedPreferences("custom_familiar", android.content.Context.MODE_PRIVATE).getString("visual_accessory", "none") ?: "none") }
