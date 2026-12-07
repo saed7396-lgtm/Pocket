@@ -1,7 +1,6 @@
 {
   "character": "emi",
-  "format": "4x7_runtime_atlas",
-  "resource": "emi_runtime_v2_atlas",
+  "format": "action_strips_with_idle_fallback",
   "cell": {
     "columns": 4,
     "rows": 7
@@ -89,5 +88,5 @@
       "frameCount": 2
     }
   },
-  "note": "Runtime prefers packaged horizontal action strips where present and falls back to the 4x7 atlas for any action without a clean strip. See docs/EMK_RUNTIME_ASSETS.md."
+  "note": "Runtime prefers packaged horizontal action strips where present and falls back to the character's idle strip for any action without a clean strip. See docs/EMK_RUNTIME_ASSETS.md."
 }
