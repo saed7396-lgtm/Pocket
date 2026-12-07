@@ -84,7 +84,7 @@ When the exported resources are present, `PetRegistry` should map states approxi
 - `Sleep/DeepSleep/Charging/LowBattery` → `*_anim_sleep`
 - Character Lab `SPECIAL` → `*_anim_special`
 
-The runtime should not apply procedural bobbing to a character while a genuine multi-frame strip is playing. Procedural motion remains a fallback for one-image Familiar-form prototypes only.
+The runtime should not apply procedural bobbing to a character while a genuine multi-frame strip is playing. Procedural motion remains a fallback for one-image Familiar-form prototypes only. The original character-specific strips stored in `docs/art/character-bibles/` are now packaged as `*_anim_*.webp` drawable resources and preferred per action. Kaelani and Mira retain the atlas jump/land fallback because their reference strips contain presentation marks.
 
 ## Reproducible exporter
 
@@ -108,4 +108,4 @@ python -m pip install pillow numpy
 python tools/build_emk_runtime_assets.py
 ```
 
-The generated binary art is intentionally separate from the showcase/reference sheets. The showcase art remains useful as a character bible, but presentation sheets must never be sliced directly by the Android runtime.
+The packaged action strips are runtime resources and are sliced horizontally by the Android renderer. The larger showcase/reference boards remain design references only and must never be sliced directly by the Android runtime.
