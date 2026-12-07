@@ -150,7 +150,7 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel) {
             OutlinedButton(
                 onClick = {
                     showFullJournal = !showFullJournal
-                    if (!showFullJournal) journalCategory = "All"
+                    if (showFullJournal) journalCategory = "All"
                 },
                 modifier = Modifier.fillMaxWidth(),
             ) { Text(if (showFullJournal) "Hide full journal" else "Open full journal (" + allMemoryEntries.size + ")") }
