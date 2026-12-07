@@ -15,7 +15,9 @@
         3
       ],
       "frameMs": 380,
-      "loop": true
+      "loop": true,
+      "stripResource": "mira_anim_idle",
+      "frameCount": 4
     },
     "walk": {
       "frames": [
@@ -25,7 +27,9 @@
         7
       ],
       "frameMs": 172,
-      "loop": true
+      "loop": true,
+      "stripResource": "mira_anim_walk",
+      "frameCount": 4
     },
     "run": {
       "frames": [
@@ -35,7 +39,9 @@
         11
       ],
       "frameMs": 118,
-      "loop": true
+      "loop": true,
+      "stripResource": "mira_anim_run",
+      "frameCount": 4
     },
     "jump_land": {
       "frames": [
@@ -45,7 +51,8 @@
         15
       ],
       "frameMs": 138,
-      "loop": false
+      "loop": false,
+      "fallbackReason": "Uses the clean atlas row because the reference strip contains presentation lettering or embedded marks."
     },
     "special": {
       "frames": [
@@ -55,7 +62,9 @@
         19
       ],
       "frameMs": 180,
-      "loop": false
+      "loop": false,
+      "stripResource": "mira_anim_special",
+      "frameCount": 4
     },
     "reaction": {
       "frames": [
@@ -64,7 +73,9 @@
         22
       ],
       "frameMs": 275,
-      "loop": false
+      "loop": false,
+      "stripResource": "mira_anim_happy",
+      "frameCount": 3
     },
     "sleep": {
       "frames": [
@@ -72,8 +83,10 @@
         25
       ],
       "frameMs": 800,
-      "loop": true
+      "loop": true,
+      "stripResource": "mira_anim_sleep",
+      "frameCount": 2
     }
   },
-  "note": "This manifest documents the atlas currently loaded by EmkRuntimeV2. The individual horizontal-strip resources from the earlier art contract are not present in this repository."
+  "note": "Runtime prefers packaged horizontal action strips where present and falls back to the 4x7 atlas for any action without a clean strip. See docs/EMK_RUNTIME_ASSETS.md."
 }
