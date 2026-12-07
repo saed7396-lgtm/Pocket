@@ -4,7 +4,7 @@ This document records what is actually implemented on `pocket-development`. It i
 
 | # | Feature | Current implementation | Remaining gap |
 |---|---|---|---|
-| 1 | Day/night form switching | Overlay service switches EMK forms using local time: day 06:00–17:59, night 18:00–05:59. | Device soak test and daylight-saving/time-change verification. |
+| 1 | Day/night form switching | Overlay service supports automatic local-time switching (06:00–17:59 day, 18:00–05:59 night) plus persisted manual Day/Night overrides and an Automatic setting in the home screen. The selected mode is included in JSON backup/restore. | Device soak test and daylight-saving/time-change verification. |
 | 2 | EMK day-form sprite packs | Emi, Kaelani, and Mira use their packaged 4x7 Runtime V2 atlases when available, with legacy atlas fallback. | Verify every frame visually on-device; legacy art contract still differs from the original horizontal-strip specification. |
 | 3 | EMK night spirit-animal sprite packs | Each attendant has a night-form image with animated character-specific aura and orbiting motes, plus state-aware procedural motion. | Dedicated multi-frame night sprite atlases for all three attendants are not yet packaged. |
 | 4 | Seraphi Base Spirit | Selectable runtime character with state routing, procedural motion, pulsing celestial halo, and orbiting particles. | Current character frames reuse the Seraphi launcher foreground asset; production character animation art is still needed. |
