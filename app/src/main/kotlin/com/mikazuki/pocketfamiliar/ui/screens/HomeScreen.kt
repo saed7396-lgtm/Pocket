@@ -66,6 +66,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mikazuki.pocketfamiliar.R
 import com.mikazuki.pocketfamiliar.model.BatteryMood
+import com.mikazuki.pocketfamiliar.model.FamiliarFormMode
 import com.mikazuki.pocketfamiliar.model.PetRegistry
 
 @Composable
@@ -84,11 +85,7 @@ fun HomeScreen(vm: HomeViewModel = viewModel()) {
             delay(60_000L)
         }
     }
-    val isNightForm = when (settings.formMode) {
-        "day" -> false
-        "night" -> true
-        else -> currentHour >= 18 || currentHour < 6
-    }
+    val isNightForm = FamiliarFormMode.isNight(settings.formMode, currentHour)
     val runtimeProfile = PetRegistry.getRuntimeProfile(settings.selectedPetId, supportsForms && isNightForm)
 
     DisposableEffect(lifecycleOwner) {
