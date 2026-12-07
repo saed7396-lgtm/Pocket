@@ -28,6 +28,11 @@ class PocketBackupSyncWorker(
         val prefs = applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         if (!prefs.getBoolean(KEY_ENABLED, false)) return Result.success()
         val treeUriText = prefs.getString(KEY_URI, null) ?: return Result.failure()
+        prefs.edit()
+            .putLong(KEY_LAST_ATTEMPT_AT, System.currentTimeMillis())
+            .putString(KEY_LAST_ERROR, null)
+            .apply()
+
         return runCatching {
             val tree = DocumentFile.fromTreeUri(applicationContext, Uri.parse(treeUriText))
                 ?: error("The selected cloud folder is no longer accessible.")
@@ -35,19 +40,36 @@ class PocketBackupSyncWorker(
                 ?: tree.createFile("application/json", BACKUP_FILE_NAME)
                 ?: error("The cloud provider could not create the backup file.")
             val json = PocketBackupRepository(applicationContext).createBackup()
-            applicationContext.contentResolver.openOutputStream(file.uri, "wt")
-                ?.bufferedWriter()
-                ?.use { it.write(json) }
+            val output = applicationContext.contentResolver.openOutputStream(file.uri, "wt")
                 ?: error("Backup provider could not open the destination file.")
-        }.fold({ Result.success() }, {
-            if (runAttemptCount < 5) Result.retry() else Result.failure()
-        })
+            output.bufferedWriter().use { it.write(json) }
+        }.fold(
+            {
+                prefs.edit()
+                    .putLong(KEY_LAST_SUCCESS_AT, System.currentTimeMillis())
+                    .putString(KEY_LAST_ERROR, null)
+                    .putString(KEY_LAST_STATUS, "success")
+                    .apply()
+                Result.success()
+            },
+            { error ->
+                prefs.edit()
+                    .putString(KEY_LAST_ERROR, error.message ?: error.javaClass.simpleName)
+                    .putString(KEY_LAST_STATUS, "failed")
+                    .apply()
+                if (runAttemptCount < 5) Result.retry() else Result.failure()
+            },
+        )
     }
 
     companion object {
         const val PREFS = "backup_sync"
         const val KEY_ENABLED = "enabled"
         const val KEY_URI = "destination_uri"
+        const val KEY_LAST_STATUS = "last_status"
+        const val KEY_LAST_ERROR = "last_error"
+        const val KEY_LAST_ATTEMPT_AT = "last_attempt_at"
+        const val KEY_LAST_SUCCESS_AT = "last_success_at"
         private const val PERIODIC_NAME = "pocket_familiar_cloud_backup"
         private const val IMMEDIATE_NAME = "pocket_familiar_cloud_backup_now"
         private const val BACKUP_FILE_NAME = "pocket-familiar-auto-sync.json"
