@@ -1,3 +1,3 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@drawable/emi_runtime_v2_atlas,@drawable/kaelani_runtime_v2_atlas,@drawable/mira_runtime_v2_atlas,@drawable/emi_anim_*,@drawable/kaelani_anim_*,@drawable/mira_anim_*" />
+    tools:keep="@drawable/emi_anim_*,@drawable/kaelani_anim_*,@drawable/mira_anim_*" />
