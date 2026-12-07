@@ -84,7 +84,7 @@ When the exported resources are present, `PetRegistry` should map states approxi
 - `Sleep/DeepSleep/Charging/LowBattery` → `*_anim_sleep`
 - Character Lab `SPECIAL` → `*_anim_special`
 
-The runtime should not apply procedural bobbing to a character while a genuine multi-frame strip is playing. Procedural motion remains a fallback for one-image Familiar-form prototypes only. The original character-specific strips stored in `docs/art/character-bibles/` are now packaged as `*_anim_*.webp` drawable resources and preferred per action. Kaelani and Mira retain the atlas jump/land fallback because their reference strips contain presentation marks.
+The runtime should not apply procedural bobbing to a character while a genuine multi-frame strip is playing. Procedural motion remains a fallback for one-image Familiar-form prototypes only. The original character-specific strips stored in `docs/art/character-bibles/` are now packaged as `*_anim_*.webp` drawable resources and preferred per action. Kaelani and Mira currently use their idle strip for jump/land until clean action strips are available.
 
 ## Reproducible exporter
 
