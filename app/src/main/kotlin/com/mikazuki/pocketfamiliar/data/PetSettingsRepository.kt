@@ -26,6 +26,7 @@ class PetSettingsRepository(private val context: Context) {
         val AUTO_START = booleanPreferencesKey("auto_start_on_boot")
         val SELECTED_PET_ID = stringPreferencesKey("selected_pet_id")
         val USE_FAMILIAR_FORM = booleanPreferencesKey("use_familiar_form")
+        val FORM_MODE = stringPreferencesKey("form_mode")
         val SELECTED_THEME_ID = stringPreferencesKey("selected_theme_id")
         val DEBUG_THEME_IDS = stringSetPreferencesKey("debug_theme_ids")
     }
@@ -38,6 +39,7 @@ class PetSettingsRepository(private val context: Context) {
             autoStartOnBoot = prefs[Keys.AUTO_START] ?: false,
             selectedPetId = prefs[Keys.SELECTED_PET_ID] ?: "default",
             useFamiliarForm = prefs[Keys.USE_FAMILIAR_FORM] ?: false,
+            formMode = prefs[Keys.FORM_MODE] ?: "auto",
             selectedThemeId = prefs[Keys.SELECTED_THEME_ID] ?: FamiliarThemeCatalog.DEFAULT_THEME_ID,
             debugThemeIds = prefs[Keys.DEBUG_THEME_IDS]?.toSet() ?: emptySet(),
         )
@@ -49,6 +51,7 @@ class PetSettingsRepository(private val context: Context) {
     suspend fun setAutoStartOnBoot(value: Boolean) = context.dataStore.edit { it[Keys.AUTO_START] = value }
     suspend fun setSelectedPetId(value: String) = context.dataStore.edit { it[Keys.SELECTED_PET_ID] = value }
     suspend fun setUseFamiliarForm(value: Boolean) = context.dataStore.edit { it[Keys.USE_FAMILIAR_FORM] = value }
+    suspend fun setFormMode(value: String) = context.dataStore.edit { it[Keys.FORM_MODE] = value.takeIf { mode -> mode in setOf("auto", "day", "night") } ?: "auto" }
     suspend fun setSelectedThemeId(value: String) = context.dataStore.edit { it[Keys.SELECTED_THEME_ID] = value }
 
     suspend fun setDebugThemeEnabled(themeId: String, enabled: Boolean) = context.dataStore.edit { prefs ->
@@ -68,6 +71,7 @@ class PetSettingsRepository(private val context: Context) {
         prefs[Keys.AUTO_START] = value.autoStartOnBoot
         prefs[Keys.SELECTED_PET_ID] = value.selectedPetId
         prefs[Keys.USE_FAMILIAR_FORM] = value.useFamiliarForm
+        prefs[Keys.FORM_MODE] = value.formMode.takeIf { it in setOf("auto", "day", "night") } ?: "auto"
         prefs[Keys.SELECTED_THEME_ID] = value.selectedThemeId
         prefs[Keys.DEBUG_THEME_IDS] = value.debugThemeIds
     }
