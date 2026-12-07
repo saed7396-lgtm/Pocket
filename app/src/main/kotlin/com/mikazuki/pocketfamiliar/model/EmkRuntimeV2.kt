@@ -64,13 +64,16 @@ object EmkRuntimeV2 {
         ),
     )
 
-    /** Returns null unless the character's fallback atlas is packaged. */
+    /** Returns null only when the base profile or required idle strip is unavailable. */
     fun profileOrNull(base: PetProfile): PetProfile? {
         val context = appContext ?: return null
         val spec = specs[base.id] ?: return null
         val resources = context.resources
 
-        fun strip(action: String, frameCount: Int): List<com.mikazuki.pocketfamiliar.pet.animation.PetFrame>? {
+        fun strip(
+            action: String,
+            frameCount: Int,
+        ): List<com.mikazuki.pocketfamiliar.pet.animation.PetFrame>? {
             @Suppress("DEPRECATION")
             val resId = resources.getIdentifier(
                 "${base.id}_anim_${action}",
