@@ -13,6 +13,7 @@ object PetRegistry {
     private var customName: String = "My Familiar"
     private var customPersonality: String = "balanced"
     private var customTint: Int = 0x00000000
+    private var customAccessory: String = "none"
     private var customProfile: PetProfile? = null
     private var seraphiAscendedUnlocked: Boolean = false
     private var seraphiHumanUnlocked: Boolean = false
@@ -45,10 +46,11 @@ object PetRegistry {
         customName = prefs.getString("display_name", "My Familiar") ?: "My Familiar"
         customPersonality = prefs.getString("personality", "balanced") ?: "balanced"
         customTint = prefs.getInt("visual_tint", 0x00000000)
+        customAccessory = prefs.getString("visual_accessory", "none")?.takeIf { it in setOf("none", "halo", "crown", "star", "bow") } ?: "none"
         customProfile = buildCustomProfile()
     }
 
-    fun saveCustomProfile(context: Context, name: String, baseId: String, personalityId: String = "balanced", visualTint: Int = 0x00000000) {
+    fun saveCustomProfile(context: Context, name: String, baseId: String, personalityId: String = "balanced", visualTint: Int = 0x00000000, visualAccessory: String = "none") {
         val safeName = name.trim().take(24).ifBlank { "My Familiar" }
         val safeBase = baseId.takeIf { candidate -> builtInProfiles().any { it.id == candidate && candidate in setOf("emi", "kaelani", "mira") } } ?: "emi"
         context.getSharedPreferences("custom_familiar", Context.MODE_PRIVATE).edit()
@@ -56,11 +58,13 @@ object PetRegistry {
             .putString("base_id", safeBase)
             .putString("personality", personalityId.takeIf { it in setOf("playful", "calm", "social", "balanced") } ?: "balanced")
             .putInt("visual_tint", visualTint)
+            .putString("visual_accessory", visualAccessory.takeIf { it in setOf("none", "halo", "crown", "star", "bow") } ?: "none")
             .apply()
         customName = safeName
         customBaseId = safeBase
         customPersonality = personalityId.takeIf { it in setOf("playful", "calm", "social", "balanced") } ?: "balanced"
         customTint = visualTint
+        customAccessory = visualAccessory.takeIf { it in setOf("none", "halo", "crown", "star", "bow") } ?: "none"
         customProfile = buildCustomProfile()
     }
 
@@ -89,6 +93,7 @@ object PetRegistry {
                 else -> base.behavior
             },
             visualTint = customTint.takeIf { it != 0 },
+            visualAccessory = customAccessory,
         )
     }
 
@@ -114,6 +119,7 @@ object PetRegistry {
                 preferences = customProfile?.preferences ?: base.preferences,
                 physics = customProfile?.physics ?: base.physics,
                 visualTint = customProfile?.visualTint,
+                visualAccessory = customProfile?.visualAccessory ?: "none",
             )
         }
         if (!useFamiliarForm) {
