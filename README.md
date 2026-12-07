@@ -111,15 +111,16 @@ Pocket Familiar should reward normal life rather than dictate it.
 - [x] Bond XP, Play XP, Charms, gifts, achievements, step rewards
 - [x] Locked EMK + Seraphi Astrea canon/story foundation
 - [x] Day/night form switching
+- [x] EMK day-form atlas runtime with fallback (production frame verification remains)
 - [ ] EMK production day-form sprite packs
 - [ ] EMK production night spirit-animal sprite packs
-- [ ] Seraphi Base Spirit runtime character
-- [ ] Seraphi Ascended Spirit unlock
-- [ ] Memory/discovery system
-- [ ] Seraphi Restored Human story unlock
-- [ ] Music playback reactions
-- [ ] Cloud backup/sync
-- [ ] Original-character familiar creator
+- [x] Seraphi Base Spirit runtime character (production character art remains)
+- [x] Seraphi Ascended Spirit progression unlock (production character art remains)
+- [x] Memory/discovery system
+- [x] Seraphi Restored Human story unlock (production character art remains)
+- [x] Music playback reactions (Android public playback signal; no track metadata or beat analysis yet)
+- [x] Cloud backup/sync (opt-in scheduled folder backup)
+- [x] Original-character familiar creator (foundation, personality, tint and procedural accessories; original sprite authoring remains)
 
 ---
 
