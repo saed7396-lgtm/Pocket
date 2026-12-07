@@ -3,22 +3,16 @@ package com.mikazuki.pocketfamiliar.model
 import android.content.Context
 import com.mikazuki.pocketfamiliar.pet.animation.PetAnimation
 import com.mikazuki.pocketfamiliar.pet.animation.atlasFrames
+import com.mikazuki.pocketfamiliar.pet.animation.stripFrames
 
 /**
- * Runtime bridge for the clean EMK Runtime V2 character atlases.
+ * Runtime bridge for the original character-specific EMK action strips.
  *
- * Each character owns one transparent 4x7 production atlas. Frames were isolated
- * individually from the locked character boards before assembly, so animation
- * cells never rely on broad poster slicing that can clip hair, effects, or limbs.
- *
- * Atlas rows:
- * 0 = idle / blink (4)
- * 1 = walk (4)
- * 2 = run (4)
- * 3 = jump / land (4)
- * 4 = signature special (4)
- * 5 = reaction / recover (3 useful frames; fourth cell is padding)
- * 6 = sleep / rest (2 useful frames; remaining cells are padding)
+ * Clean strips are packaged as drawable-nodpi resources and preferred per action.
+ * The 4x7 atlas remains a safe fallback for actions whose source strip contains
+ * presentation lettering or has not yet been exported (currently Kaelani/Mira
+ * jump-land). This keeps all three characters playable if an individual strip
+ * is missing or renamed in a future asset pass.
  */
 object EmkRuntimeV2 {
 
@@ -30,6 +24,7 @@ object EmkRuntimeV2 {
 
     private data class CharacterSpec(
         val atlasResourceName: String,
+        val reactionAction: String,
         val idleMs: Long,
         val walkMs: Long,
         val runMs: Long,
@@ -42,6 +37,7 @@ object EmkRuntimeV2 {
     private val specs = mapOf(
         "emi" to CharacterSpec(
             atlasResourceName = "emi_runtime_v2_atlas",
+            reactionAction = "recover",
             idleMs = 300,
             walkMs = 145,
             runMs = 95,
@@ -52,6 +48,7 @@ object EmkRuntimeV2 {
         ),
         "kaelani" to CharacterSpec(
             atlasResourceName = "kaelani_runtime_v2_atlas",
+            reactionAction = "happy",
             idleMs = 360,
             walkMs = 165,
             runMs = 112,
@@ -62,6 +59,7 @@ object EmkRuntimeV2 {
         ),
         "mira" to CharacterSpec(
             atlasResourceName = "mira_runtime_v2_atlas",
+            reactionAction = "happy",
             idleMs = 380,
             walkMs = 172,
             runMs = 118,
@@ -72,7 +70,7 @@ object EmkRuntimeV2 {
         ),
     )
 
-    /** Returns null unless the character's clean Runtime V2 atlas is packaged. */
+    /** Returns null unless the character's fallback atlas is packaged. */
     fun profileOrNull(base: PetProfile): PetProfile? {
         val context = appContext ?: return null
         val spec = specs[base.id] ?: return null
@@ -86,30 +84,45 @@ object EmkRuntimeV2 {
         )
         if (atlasResId == 0) return null
 
-        fun anim(duration: Long, loop: Boolean = true, vararg frames: Int) = PetAnimation(
-            frames = atlasFrames(
-                atlasResId,
-                *frames,
-                columns = 4,
-                rows = 7,
-            ),
-            frameDurationMs = duration,
-            loop = loop,
-        )
+        fun anim(
+            action: String,
+            frameCount: Int,
+            duration: Long,
+            loop: Boolean,
+            fallbackFrames: IntArray,
+        ): PetAnimation {
+            @Suppress("DEPRECATION")
+            val stripResId = resources.getIdentifier(
+                "${base.id}_anim_${action}",
+                "drawable",
+                context.packageName,
+            )
+            val frames = if (stripResId != 0) {
+                stripFrames(stripResId, frameCount)
+            } else {
+                atlasFrames(
+                    atlasResId,
+                    *fallbackFrames,
+                    columns = 4,
+                    rows = 7,
+                )
+            }
+            return PetAnimation(frames, duration, loop)
+        }
 
-        val idle = anim(spec.idleMs, true, 0, 1, 2, 3)
-        val walk = anim(spec.walkMs, true, 4, 5, 6, 7)
-        val run = anim(spec.runMs, true, 8, 9, 10, 11)
-        val jumpLand = anim(spec.jumpLandMs, false, 12, 13, 14, 15)
-        val special = anim(spec.specialMs, false, 16, 17, 18, 19)
-        val reaction = anim(spec.reactionMs, false, 20, 21, 22)
-        val sleep = anim(spec.sleepMs, true, 24, 25)
+        val idle = anim("idle", 4, spec.idleMs, true, intArrayOf(0, 1, 2, 3))
+        val walk = anim("walk", 4, spec.walkMs, true, intArrayOf(4, 5, 6, 7))
+        val run = anim("run", 4, spec.runMs, true, intArrayOf(8, 9, 10, 11))
+        val jumpLand = anim("jump_land", 4, spec.jumpLandMs, false, intArrayOf(12, 13, 14, 15))
+        val special = anim("special", 4, spec.specialMs, false, intArrayOf(16, 17, 18, 19))
+        val reaction = anim(spec.reactionAction, 3, spec.reactionMs, false, intArrayOf(20, 21, 22))
+        val sleep = anim("sleep", 2, spec.sleepMs, true, intArrayOf(24, 25))
 
         return base.copy(
             description = when (base.id) {
-                "emi" -> "Tech-royal attendant · clean multi-frame Runtime V2."
-                "kaelani" -> "Bloom attendant · clean multi-frame Runtime V2."
-                "mira" -> "Red-haired scholar attendant · clean multi-frame Runtime V2."
+                "emi" -> "Tech-royal attendant · original multi-action sprite strips."
+                "kaelani" -> "Bloom attendant · original multi-action sprite strips."
+                "mira" -> "Red-haired scholar attendant · original multi-action sprite strips."
                 else -> base.description
             },
             idleAnim = idle,
