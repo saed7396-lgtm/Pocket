@@ -148,11 +148,26 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel) {
                 modifier = Modifier.fillMaxWidth(),
             ) { Text(if (showFullJournal) "Hide full journal" else "Open full journal (" + selectedMemoryEntries.size + ")") }
             (if (showFullJournal) selectedMemoryEntries else selectedMemoryEntries.take(4)).forEach { entry ->
-                Text(
-                    "• ${entry.title} · ${if (entry.discoveredAt > 0L) DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(entry.discoveredAt)) else "Date unavailable"}",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    Text(
+                        "${entry.category} · ${entry.title}",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        entry.description,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        if (entry.discoveredAt > 0L) DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(entry.discoveredAt)) else "Date unavailable",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.outline,
+                    )
+                }
             }
             Text(
                 "Memories are discovered through bonding, play, gifts, achievements, walking, music and form changes. Each discovery is saved locally.",
