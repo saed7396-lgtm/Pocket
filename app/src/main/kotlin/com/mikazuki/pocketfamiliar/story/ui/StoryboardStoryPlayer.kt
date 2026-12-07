@@ -52,21 +52,47 @@ fun StoryboardStoryPlayer(
     onComplete: () -> Unit,
     onExit: () -> Unit,
 ) {
-    var page by remember(episode.id) { mutableIntStateOf(0) }
-    var staticCleared by remember { mutableStateOf(false) }
-    val cast = storyCast(selectedFamiliarId)
-
     if (episode.id == "episode_seraphi_restored") {
         SeraphiRestorationStory(onComplete = onComplete, onExit = onExit)
         return
     }
 
+    val panels = remember {
+        listOf(
+            R.drawable.story_ep0_01,
+            R.drawable.story_ep0_02,
+            R.drawable.story_ep0_03,
+            R.drawable.story_ep0_04,
+            R.drawable.story_ep0_05,
+            R.drawable.story_ep0_06,
+            R.drawable.story_ep0_07,
+            R.drawable.story_ep0_08,
+            R.drawable.story_ep0_09,
+            R.drawable.story_ep0_10,
+            R.drawable.story_ep0_11,
+            R.drawable.story_ep0_12,
+            R.drawable.story_ep0_13,
+            R.drawable.story_ep0_14,
+            R.drawable.story_ep0_15,
+            null, // Panel 16 is a native memory-unlock card.
+            R.drawable.story_ep0_17,
+            R.drawable.story_ep0_18,
+        )
+    }
+    var panelIndex by remember(episode.id) { mutableIntStateOf(0) }
+    var dragProgress by remember(panelIndex) { mutableFloatStateOf(0f) }
+    var staticCleared by remember(panelIndex) { mutableStateOf(false) }
+
     BackHandler {
-        if (page > 0) page-- else onExit()
+        if (panelIndex > 0) panelIndex-- else onExit()
     }
 
+    val isStaticInteraction = panelIndex == 9
+    val canContinue = !isStaticInteraction || staticCleared
+    val isLastPanel = panelIndex == panels.lastIndex
+
     Box(Modifier.fillMaxSize().background(Color(0xFF07090D))) {
-        HalftoneBackdrop(cast.accent)
+        HalftoneBackdrop(Color(0xFFFFD400))
         Column(
             Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 18.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -74,37 +100,87 @@ fun StoryboardStoryPlayer(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Column {
                     Text("POCKET FAMILIAR", color = Color.White, fontWeight = FontWeight.Black)
-                    Text("EPISODE 0 · THE SIGNAL", color = cast.accent, style = MaterialTheme.typography.labelMedium)
+                    Text("EPISODE 0 · THE SIGNAL", color = Color(0xFFFFD400), style = MaterialTheme.typography.labelMedium)
                 }
-                Text("${page + 1} / 3", color = Color.White.copy(alpha = .55f))
+                Text("${panelIndex + 1} / ${panels.size}", color = Color.White.copy(alpha = .65f))
             }
 
-            val pageModifier = Modifier.weight(1f)
-            when (page) {
-                0 -> OpeningPage(cast, pageModifier)
-                1 -> ContactPage(cast, staticCleared, pageModifier) { staticCleared = true }
-                else -> AftermathPage(cast, pageModifier)
-            }
-
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                if (page > 0) {
-                    Button(onClick = { page-- }, modifier = Modifier.weight(1f)) { Text("Back") }
-                }
-                Button(
-                    onClick = {
-                        when {
-                            page == 1 && !staticCleared -> Unit
-                            page < 2 -> page++
-                            else -> onComplete()
+            Box(
+                Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(Color(0xFF10131A))
+                    .pointerInput(panelIndex, staticCleared) {
+                        if (isStaticInteraction && !staticCleared) {
+                            detectDragGestures { change, amount ->
+                                change.consume()
+                                dragProgress = (dragProgress + abs(amount.x) + abs(amount.y)).coerceAtMost(1_800f)
+                                if (dragProgress >= 1_400f) staticCleared = true
+                            }
                         }
                     },
-                    enabled = page != 1 || staticCleared,
+                contentAlignment = Alignment.Center,
+            ) {
+                val panelRes = panels[panelIndex]
+                if (panelRes != null) {
+                    SafeStoryImage(panelRes, Modifier.fillMaxSize())
+                } else {
+                    Column(
+                        Modifier.fillMaxSize().padding(24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
+                    ) {
+                        Text("MEMORY FRAGMENT 00", color = Color(0xFFFFD400), fontWeight = FontWeight.Black)
+                        Text(
+                            "SIGNAL FRAGMENT 00",
+                            color = Color.White,
+                            style = MaterialTheme.typography.headlineMedium,
+                            textAlign = TextAlign.Center,
+                        )
+                        Text(
+                            "A voice behind the screen called through a broken halo.",
+                            color = Color.White.copy(alpha = .78f),
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                }
+
+                if (isStaticInteraction) {
+                    Column(
+                        Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                            .background(Color(0xCC07090D)).padding(14.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text(
+                            if (staticCleared) "SIGNAL CLEARED" else "DRAG ACROSS THE STATIC",
+                            color = if (staticCleared) Color(0xFFFFD400) else Color.White,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        if (!staticCleared) {
+                            Text(
+                                "${(dragProgress / 1_400f * 100).toInt().coerceIn(0, 100)}% restored",
+                                color = Color.White.copy(alpha = .7f),
+                                style = MaterialTheme.typography.labelSmall,
+                            )
+                        }
+                    }
+                }
+            }
+
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Button(
+                    onClick = { if (panelIndex > 0) panelIndex-- else onExit() },
                     modifier = Modifier.weight(1f),
                 ) {
-                    Text(if (page == 2) "Return to familiar" else if (page == 1 && !staticCleared) "Clear the static" else "Continue")
+                    Text(if (panelIndex == 0) "Exit" else "Back")
+                }
+                Button(
+                    onClick = { if (isLastPanel) onComplete() else panelIndex++ },
+                    enabled = canContinue,
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text(if (isLastPanel) "Complete Episode" else if (!canContinue) "Clear the static" else "Continue")
                 }
             }
         }
