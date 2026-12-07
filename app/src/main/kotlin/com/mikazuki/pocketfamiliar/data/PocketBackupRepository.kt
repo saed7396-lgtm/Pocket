@@ -53,6 +53,7 @@ class PocketBackupRepository(private val context: Context) {
             .put("autoStartOnBoot", settings.autoStartOnBoot)
             .put("selectedPetId", settings.selectedPetId)
             .put("useFamiliarForm", settings.useFamiliarForm)
+            .put("formMode", settings.formMode)
             .put("selectedThemeId", settings.selectedThemeId)
             .put("debugThemeIds", JSONArray(settings.debugThemeIds)))
 
@@ -97,6 +98,7 @@ class PocketBackupRepository(private val context: Context) {
                 autoStartOnBoot = value.optBoolean("autoStartOnBoot", false),
                 selectedPetId = value.optString("selectedPetId", "default"),
                 useFamiliarForm = value.optBoolean("useFamiliarForm", false),
+                formMode = value.optString("formMode", "auto").takeIf { it in setOf("auto", "day", "night") } ?: "auto",
                 selectedThemeId = value.optString("selectedThemeId", PetSettings().selectedThemeId),
                 debugThemeIds = value.optJSONArray("debugThemeIds")?.toStringSet() ?: emptySet(),
             )
