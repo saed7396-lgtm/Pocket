@@ -19,17 +19,27 @@ data class BossRestorationState(
     val requirements: BossRestorationRequirements = BossRestorationRequirements(),
     val attendants: List<AttendantStoryProgress> = emptyList(),
 ) {
+    private val progressByAttendant: Map<String, AttendantStoryProgress>
+        get() = attendants
+            .filter { it.familiarId in PocketFamiliarStory.attendantIds }
+            .associateBy { it.familiarId }
+
+    private fun hasAllAttendants(): Boolean =
+        PocketFamiliarStory.attendantIds.all { it in progressByAttendant }
+
     val canUnlockSeraphiAscendedSpirit: Boolean
-        get() = attendants.size >= 3 && attendants.all {
-            it.bondLevel >= 5 && it.achievementCount >= 1
+        get() = hasAllAttendants() && PocketFamiliarStory.attendantIds.all { id ->
+            val progress = progressByAttendant.getValue(id)
+            progress.bondLevel >= 5 && progress.achievementCount >= 1
         }
 
     val canRestoreSeraphiHumanForm: Boolean
-        get() = attendants.size >= 3 && attendants.all {
-            it.bondLevel >= requirements.requiredBondLevelPerAttendant &&
-                it.playLevel >= requirements.requiredPlayLevelPerAttendant &&
-                it.achievementCount >= requirements.requiredAchievementsPerAttendant &&
-                it.memoryCount >= requirements.requiredMemoriesPerAttendant
+        get() = hasAllAttendants() && PocketFamiliarStory.attendantIds.all { id ->
+            val progress = progressByAttendant.getValue(id)
+            progress.bondLevel >= requirements.requiredBondLevelPerAttendant &&
+                progress.playLevel >= requirements.requiredPlayLevelPerAttendant &&
+                progress.achievementCount >= requirements.requiredAchievementsPerAttendant &&
+                progress.memoryCount >= requirements.requiredMemoriesPerAttendant
         }
 }
 
