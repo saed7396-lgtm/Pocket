@@ -9,6 +9,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -155,34 +159,13 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel) {
             )
             OutlinedButton(
                 onClick = {
-                    showFullJournal = !showFullJournal
-                    if (showFullJournal) {
-                        journalCategory = "All"
-                        journalSearch = ""
-                    }
+                    showFullJournal = true
+                    journalCategory = "All"
+                    journalSearch = ""
                 },
                 modifier = Modifier.fillMaxWidth(),
-            ) { Text(if (showFullJournal) "Hide full journal" else "Open full journal (" + allMemoryEntries.size + ")") }
-            if (showFullJournal && allMemoryEntries.isNotEmpty()) {
-                OutlinedTextField(
-                    value = journalSearch,
-                    onValueChange = { journalSearch = it.take(60) },
-                    label = { Text("Search memories") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    journalCategories.forEach { category ->
-                        OutlinedButton(onClick = { journalCategory = category }) {
-                            Text(if (journalCategory == category) "✓ $category" else category)
-                        }
-                    }
-                }
-            }
-            (if (showFullJournal) selectedMemoryEntries else allMemoryEntries.take(4)).forEach { entry ->
+            ) { Text("Open full journal (" + allMemoryEntries.size + ")") }
+            allMemoryEntries.take(4).forEach { entry ->
                 Column(
                     modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
                     verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -331,6 +314,71 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel) {
                     enabled = autoSyncEnabled,
                     modifier = Modifier.weight(1f),
                 ) { Text("Disable sync") }
+            }
+        }
+    }
+
+    if (showFullJournal) {
+        Dialog(
+            onDismissRequest = { showFullJournal = false },
+            properties = DialogProperties(
+                usePlatformDefaultWidth = false,
+                decorFitsSystemWindows = false,
+            ),
+        ) {
+            Card(modifier = Modifier.fillMaxSize().padding(12.dp)) {
+                Column(
+                    modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text("Memory journal", style = MaterialTheme.typography.titleLarge)
+                        OutlinedButton(onClick = { showFullJournal = false }) { Text("Close") }
+                    }
+                    Text(
+                        "${allMemoryEntries.size} discoveries for ${settings.selectedPetId.replace('_', ' ')}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    OutlinedTextField(
+                        value = journalSearch,
+                        onValueChange = { journalSearch = it.take(60) },
+                        label = { Text("Search title, category or description") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        journalCategories.forEach { category ->
+                            OutlinedButton(onClick = { journalCategory = category }) {
+                                Text(if (journalCategory == category) "✓ $category" else category)
+                            }
+                        }
+                    }
+                    if (selectedMemoryEntries.isEmpty()) {
+                        Text("No memories match this search.", style = MaterialTheme.typography.bodyMedium)
+                    } else {
+                        selectedMemoryEntries.forEach { entry ->
+                            Column(
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                                verticalArrangement = Arrangement.spacedBy(3.dp),
+                            ) {
+                                Text("${entry.category} · ${entry.title}", style = MaterialTheme.typography.titleSmall)
+                                Text(entry.description, style = MaterialTheme.typography.bodyMedium)
+                                Text(
+                                    if (entry.discoveredAt > 0L) DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(entry.discoveredAt)) else "Date unavailable",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.outline,
+                                )
+                            }
+                        }
+                    }
+                }
             }
         }
     }
