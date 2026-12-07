@@ -56,6 +56,7 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel) {
     var customBase by rememberSaveable { mutableStateOf("emi") }
     var customPersonality by rememberSaveable { mutableStateOf(context.getSharedPreferences("custom_familiar", android.content.Context.MODE_PRIVATE).getString("personality", "balanced") ?: "balanced") }
     var customTint by rememberSaveable { mutableIntStateOf(context.getSharedPreferences("custom_familiar", android.content.Context.MODE_PRIVATE).getInt("visual_tint", 0xFFB58BFF.toInt())) }
+    var customAccessory by rememberSaveable { mutableStateOf(context.getSharedPreferences("custom_familiar", android.content.Context.MODE_PRIVATE).getString("visual_accessory", "none") ?: "none") }
     val attendantProgress = listOf("emi", "kaelani", "mira").map { id ->
         val progress = progressRepository.load(id)
         AttendantStoryProgress(
@@ -224,9 +225,17 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel) {
                     }
                 }
             }
+            Text("Accessory", style = MaterialTheme.typography.titleSmall)
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf("none" to "None", "halo" to "Halo", "crown" to "Crown", "star" to "Star", "bow" to "Bow").forEach { (id, label) ->
+                    OutlinedButton(onClick = { customAccessory = id }) {
+                        Text(if (customAccessory == id) "✓ $label" else label)
+                    }
+                }
+            }
             Button(
                 onClick = {
-                    PetRegistry.saveCustomProfile(context, customName, customBase, customPersonality, customTint)
+                    PetRegistry.saveCustomProfile(context, customName, customBase, customPersonality, customTint, customAccessory)
                     vm.setSelectedPetId("custom_familiar")
                     Toast.makeText(context, "Custom familiar saved and selected.", Toast.LENGTH_SHORT).show()
                 },
