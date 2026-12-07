@@ -47,6 +47,8 @@ data class PetProfile(
     val proceduralMotion: Boolean = false,
     /** Optional overlay tint for earned character forms. */
     val visualTint: Int? = null,
+    /** Procedural cosmetic overlay for user-created familiars. */
+    val visualAccessory: String = "none",
 ) {
     fun animationForState(state: PetState): PetAnimation = when (state) {
         is PetState.Idle -> idleAnim
