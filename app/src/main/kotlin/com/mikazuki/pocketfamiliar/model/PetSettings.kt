@@ -17,6 +17,8 @@ data class PetSettings(
     val selectedPetId: String = "default",
     /** Runtime form state. EMK forms are selected automatically from local time. */
     val useFamiliarForm: Boolean = false,
+    /** Form selection: auto, day, or night. */
+    val formMode: String = "auto",
     /** Identifier for the active earned cosmetic screen theme. */
     val selectedThemeId: String = FamiliarThemeCatalog.DEFAULT_THEME_ID,
     /** Debug-only theme ids that can be stacked regardless of unlock state. */
