@@ -2,15 +2,23 @@
 
 ## Day attendant forms
 
-Emi, Kaelani, and Mira are selectable runtime characters. Each has a packaged transparent 4×7 Runtime V2 atlas:
+Emi, Kaelani, and Mira are selectable runtime characters. Each has a packaged transparent 4×7 Runtime V2 fallback atlas:
 
 - `emi_runtime_v2_atlas.png`
 - `kaelani_runtime_v2_atlas.png`
 - `mira_runtime_v2_atlas.webp`
 
-The Android runtime slices these atlases into idle, walk, run, jump/land, special, reaction, and sleep animations. The three JSON manifests in `app/src/main/assets/characters/` now describe the atlas resources and exact frame mapping that the runtime actually loads.
+The original character-specific horizontal action strips from `docs/art/character-bibles/` are now also packaged in `app/src/main/res/drawable-nodpi/` and preferred by the runtime:
 
-The older individual horizontal-strip contract remains a future art-export target. Those separate `*_anim_*.webp` strips are not present and are not referenced by the current runtime.
+| Character | Packaged action strips | Atlas fallback |
+|---|---|---|
+| Emi | idle, walk, run, jump/land, special, recover, sleep | All actions |
+| Kaelani | idle, walk, run, special, happy, sleep | jump/land and any missing strip |
+| Mira | idle, walk, run, special, happy, sleep | jump/land and any missing strip |
+
+The strips retain transparent backgrounds and use horizontal equal-width frames. Runtime slices each strip into the known frame count and uses nearest-neighbor atlas drawing. The 4×7 atlas remains available as a safety fallback. Kaelani's and Mira's reference jump/land strips were intentionally not promoted because they contain presentation marks; their clean atlas rows are used instead.
+
+The JSON manifests under `app/src/main/assets/characters/` document the strip resource names, frame counts, timing and atlas fallback indices.
 
 ## Night spirit-animal forms
 
@@ -24,7 +32,19 @@ These are single-image prototypes. The overlay reuses each image across states a
 
 ## Seraphi
 
-Seraphi Astrea is registered as the Base Spirit runtime familiar using the existing launcher foreground artwork, with a procedural pulsing celestial halo and orbiting particles. Ascended Spirit is a progression-unlocked selectable profile with a gold tint and halo accent. This is runtime functionality, not finished production character sprite packs. Distinct animation artwork for the Base Spirit and Ascended Spirit, plus restored-human story illustrations, remains outstanding.
+Seraphi Astrea is registered as the Base Spirit runtime familiar using the existing launcher foreground artwork, with a procedural pulsing celestial halo and orbiting particles. Ascended Spirit is a progression-unlocked selectable profile with a gold tint and halo accent. Restored Human is unlocked after the final story chapter and uses a pale celestial tint. These are runtime progression states, not finished production character sprite packs. Distinct animation artwork for Base Spirit, Ascended Spirit, and Restored Human remains outstanding.
+
+## Additional CC0 companions and online sources
+
+Owl Spirit, Rabbit Spirit, and Frog Spirit are bundled locally from Kenney's Animal Pack Remastered. The assets are CC0 and the license/source are recorded in `docs/art/third-party/kenney-animal-pack-remastered-LICENSE.txt`. They remain available offline after installation.
+
+Additional free CC0 sources reviewed for future generic companions and effects:
+
+- Benchmoth's 16-character CC0 pixel pack: https://benchmoth.itch.io/free-pixel-art-characters-cc0
+- SpriteCanvas CC0 character and effects packs: https://spritecanvas.itch.io/
+- OpenGameArt's CC0 animated character example: https://opengameart.org/content/simple-animated-character
+
+These are source options, not claimed as packaged app assets. Their generic character designs are not substituted for the locked EMK canon. Check the included license and attribution file for each pack before importing it.
 
 ## Asset integrity
 
