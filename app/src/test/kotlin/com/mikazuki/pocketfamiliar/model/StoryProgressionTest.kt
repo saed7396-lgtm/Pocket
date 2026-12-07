@@ -44,4 +44,13 @@ class StoryProgressionTest {
         assertFalse(state.canUnlockSeraphiAscendedSpirit)
         assertFalse(state.canRestoreSeraphiHumanForm)
     }
+
+    @Test
+    fun duplicateAttendantCannotReplaceAnotherAttendant() {
+        val duplicated = attendants().take(2) + attendants().first()
+        val state = BossRestorationState(attendants = duplicated)
+
+        assertFalse(state.canUnlockSeraphiAscendedSpirit)
+        assertFalse(state.canRestoreSeraphiHumanForm)
+    }
 }
