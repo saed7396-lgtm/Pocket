@@ -15,7 +15,9 @@
         3
       ],
       "frameMs": 300,
-      "loop": true
+      "loop": true,
+      "stripResource": "emi_anim_idle",
+      "frameCount": 4
     },
     "walk": {
       "frames": [
@@ -25,7 +27,9 @@
         7
       ],
       "frameMs": 145,
-      "loop": true
+      "loop": true,
+      "stripResource": "emi_anim_walk",
+      "frameCount": 4
     },
     "run": {
       "frames": [
@@ -35,7 +39,9 @@
         11
       ],
       "frameMs": 95,
-      "loop": true
+      "loop": true,
+      "stripResource": "emi_anim_run",
+      "frameCount": 4
     },
     "jump_land": {
       "frames": [
@@ -45,7 +51,9 @@
         15
       ],
       "frameMs": 120,
-      "loop": false
+      "loop": false,
+      "stripResource": "emi_anim_jump_land",
+      "frameCount": 4
     },
     "special": {
       "frames": [
@@ -55,7 +63,9 @@
         19
       ],
       "frameMs": 140,
-      "loop": false
+      "loop": false,
+      "stripResource": "emi_anim_special",
+      "frameCount": 4
     },
     "reaction": {
       "frames": [
@@ -64,7 +74,9 @@
         22
       ],
       "frameMs": 180,
-      "loop": false
+      "loop": false,
+      "stripResource": "emi_anim_recover",
+      "frameCount": 3
     },
     "sleep": {
       "frames": [
@@ -72,8 +84,10 @@
         25
       ],
       "frameMs": 720,
-      "loop": true
+      "loop": true,
+      "stripResource": "emi_anim_sleep",
+      "frameCount": 2
     }
   },
-  "note": "This manifest documents the atlas currently loaded by EmkRuntimeV2. The individual horizontal-strip resources from the earlier art contract are not present in this repository."
+  "note": "Runtime prefers packaged horizontal action strips where present and falls back to the 4x7 atlas for any action without a clean strip. See docs/EMK_RUNTIME_ASSETS.md."
 }
