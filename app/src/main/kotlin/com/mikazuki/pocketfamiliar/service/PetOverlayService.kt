@@ -394,8 +394,13 @@ class PetOverlayService : Service() {
 
     private fun activeProfile() = PetRegistry.getRuntimeProfile(settings.selectedPetId, settings.useFamiliarForm)
 
-    private fun PetSettings.withAutomaticForm(): PetSettings =
-        copy(useFamiliarForm = isNightFormTime())
+    private fun PetSettings.withAutomaticForm(): PetSettings = copy(
+        useFamiliarForm = when (formMode) {
+            "day" -> false
+            "night" -> true
+            else -> isNightFormTime()
+        },
+    )
 
     private fun isNightFormTime(): Boolean {
         val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
@@ -408,7 +413,7 @@ class PetOverlayService : Service() {
             while (true) {
                 delay(60_000L)
                 val shouldUseNightForm = isNightFormTime()
-                if (settings.useFamiliarForm != shouldUseNightForm) {
+                if (settings.formMode == "auto" && settings.useFamiliarForm != shouldUseNightForm) {
                     applySettings(settings.copy(useFamiliarForm = shouldUseNightForm))
                     memoryRepository.discover(activeProfile().id, if (shouldUseNightForm) "night_form_seen" else "day_form_seen")
                     Log.d(TAG, "Automatic form switched to ${if (shouldUseNightForm) "night spirit" else "day attendant"}")
