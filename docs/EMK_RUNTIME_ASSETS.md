@@ -2,7 +2,7 @@
 
 ## Day attendant forms
 
-Emi, Kaelani, and Mira are selectable runtime characters. Each has a packaged transparent 4×7 Runtime V2 fallback atlas:
+Emi, Kaelani, and Mira are selectable runtime characters. Each has a packaged transparent 4×7 Runtime V2 idle-strip fallback:
 
 - `emi_runtime_v2_atlas.png`
 - `kaelani_runtime_v2_atlas.png`
@@ -10,7 +10,7 @@ Emi, Kaelani, and Mira are selectable runtime characters. Each has a packaged tr
 
 The original character-specific horizontal action strips from `docs/art/character-bibles/` are now also packaged in `app/src/main/res/drawable-nodpi/` and preferred by the runtime:
 
-| Character | Packaged action strips | Atlas fallback |
+| Character | Packaged action strips | idle-strip fallback |
 |---|---|---|
 | Emi | idle, walk, run, jump/land, special, recover, sleep | All actions |
 | Kaelani | idle, walk, run, special, happy, sleep | jump/land and any missing strip |
@@ -18,7 +18,7 @@ The original character-specific horizontal action strips from `docs/art/characte
 
 The strips retain transparent backgrounds and use horizontal equal-width frames. Runtime slices each strip into the known frame count and uses nearest-neighbor atlas drawing. The 4×7 atlas remains available as a safety fallback. Kaelani's and Mira's reference jump/land strips were intentionally not promoted because they contain presentation marks; their clean atlas rows are used instead.
 
-The JSON manifests under `app/src/main/assets/characters/` document the strip resource names, frame counts, timing and atlas fallback indices.
+The JSON manifests under `app/src/main/assets/characters/` document the strip resource names, frame counts, timing and idle-strip fallback indices.
 
 ## Night spirit-animal forms
 
