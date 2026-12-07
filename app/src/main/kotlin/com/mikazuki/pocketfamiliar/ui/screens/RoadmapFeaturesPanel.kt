@@ -55,6 +55,7 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel) {
 
     var showFullJournal by rememberSaveable { mutableStateOf(false) }
     var journalCategory by rememberSaveable { mutableStateOf("All") }
+    var journalSearch by rememberSaveable { mutableStateOf("") }
     val customPrefs = remember(context) { context.getSharedPreferences("custom_familiar", android.content.Context.MODE_PRIVATE) }
     var customName by rememberSaveable { mutableStateOf(customPrefs.getString("display_name", "My Familiar") ?: "My Familiar") }
     var customBase by rememberSaveable { mutableStateOf(customPrefs.getString("base_id", "emi") ?: "emi") }
@@ -75,8 +76,13 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel) {
     val selectedMemories = memoryRepository.memoryIds(settings.selectedPetId)
     val allMemoryEntries = memoryRepository.memoryEntries(settings.selectedPetId)
     val journalCategories = listOf("All") + allMemoryEntries.map { it.category }.distinct().sorted()
-    val selectedMemoryEntries = if (journalCategory == "All") allMemoryEntries
-        else allMemoryEntries.filter { it.category == journalCategory }
+    val selectedMemoryEntries = allMemoryEntries.filter { entry ->
+        (journalCategory == "All" || entry.category == journalCategory) &&
+            (journalSearch.isBlank() ||
+                entry.title.contains(journalSearch, ignoreCase = true) ||
+                entry.category.contains(journalSearch, ignoreCase = true) ||
+                entry.description.contains(journalSearch, ignoreCase = true))
+    }
 
     val createBackup = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/json"),
@@ -150,11 +156,21 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel) {
             OutlinedButton(
                 onClick = {
                     showFullJournal = !showFullJournal
-                    if (showFullJournal) journalCategory = "All"
+                    if (showFullJournal) {
+                        journalCategory = "All"
+                        journalSearch = ""
+                    }
                 },
                 modifier = Modifier.fillMaxWidth(),
             ) { Text(if (showFullJournal) "Hide full journal" else "Open full journal (" + allMemoryEntries.size + ")") }
             if (showFullJournal && allMemoryEntries.isNotEmpty()) {
+                OutlinedTextField(
+                    value = journalSearch,
+                    onValueChange = { journalSearch = it.take(60) },
+                    label = { Text("Search memories") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
                 Row(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
