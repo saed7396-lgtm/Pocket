@@ -23,6 +23,9 @@ object PetRegistry {
 
     private fun builtInProfiles(): List<PetProfile> = listOfNotNull(
             familiar(),
+            kenneyOwl(),
+            kenneyRabbit(),
+            kenneyFrog(),
             seraphiBase(),
             seraphiAscended().takeIf { seraphiAscendedUnlocked },
             seraphiRestoredHuman().takeIf { seraphiHumanUnlocked },
@@ -231,6 +234,92 @@ object PetRegistry {
         ),
         physics = FamiliarPhysicsProfile(mass = 0.55f, gravityScale = 0.78f, airDrag = 0.82f, restitution = 0.30f),
     )
+
+
+    /**
+     * Third-party CC0 companions from Kenney's Animal Pack Remastered.
+     * Their still artwork is paired with the existing state-aware procedural motion
+     * until dedicated frame sequences are authored.
+     */
+    private fun kenneyOwl() = staticAnimalCompanion(
+        id = "kenney_owl",
+        name = "Owl Spirit",
+        description = "A watchful woodland companion from Kenney's CC0 Animal Pack.",
+        drawableId = R.drawable.kenney_owl,
+        behavior = FamiliarBehaviorProfile(
+            sleepWeight = 0.18f, eatWeight = 0.04f, groomWeight = 0.12f,
+            happyWeight = 0.08f, walkWeight = 0.43f, runWeight = 0.15f,
+            idleDelayMs = 2_000L..4_800L,
+        ),
+        physics = FamiliarPhysicsProfile(mass = 0.62f, gravityScale = 0.72f, airDrag = 0.84f, restitution = 0.28f),
+    )
+
+    private fun kenneyRabbit() = staticAnimalCompanion(
+        id = "kenney_rabbit",
+        name = "Rabbit Spirit",
+        description = "A gentle, quick-footed woodland companion from Kenney's CC0 Animal Pack.",
+        drawableId = R.drawable.kenney_rabbit,
+        behavior = FamiliarBehaviorProfile(
+            sleepWeight = 0.08f, eatWeight = 0.10f, groomWeight = 0.08f,
+            happyWeight = 0.14f, walkWeight = 0.34f, runWeight = 0.26f,
+            idleDelayMs = 1_200L..3_000L,
+        ),
+        physics = FamiliarPhysicsProfile(mass = 0.48f, gravityScale = 0.88f, airDrag = 0.72f, restitution = 0.46f),
+    )
+
+    private fun kenneyFrog() = staticAnimalCompanion(
+        id = "kenney_frog",
+        name = "Frog Spirit",
+        description = "A cheerful pond companion from Kenney's CC0 Animal Pack.",
+        drawableId = R.drawable.kenney_frog,
+        behavior = FamiliarBehaviorProfile(
+            sleepWeight = 0.12f, eatWeight = 0.07f, groomWeight = 0.05f,
+            happyWeight = 0.12f, walkWeight = 0.38f, runWeight = 0.26f,
+            idleDelayMs = 1_400L..3_400L,
+        ),
+        physics = FamiliarPhysicsProfile(mass = 0.70f, gravityScale = 0.82f, airDrag = 0.68f, restitution = 0.58f),
+    )
+
+    private fun staticAnimalCompanion(
+        id: String,
+        name: String,
+        description: String,
+        drawableId: Int,
+        behavior: FamiliarBehaviorProfile,
+        physics: FamiliarPhysicsProfile,
+    ): PetProfile {
+        val still = PetAnimation(resourceFrames(drawableId), 520)
+        val moving = PetAnimation(resourceFrames(drawableId), 190)
+        val resting = PetAnimation(resourceFrames(drawableId), 900)
+        return familiar().copy(
+            id = id,
+            displayName = name,
+            description = description,
+            previewResId = drawableId,
+            idleAnim = still,
+            walkAnim = moving,
+            runAnim = moving,
+            sleepAnim = resting,
+            fallAnim = still,
+            climbAnim = moving,
+            jumpAnim = still,
+            holdAnim = still,
+            throwAnim = still,
+            hardLandAnim = still,
+            recoverAnim = still,
+            eatAnim = still,
+            groomAnim = still,
+            happyAnim = still,
+            musicAnim = still,
+            stepAnim = moving,
+            chargingAnim = resting,
+            lowBatteryAnim = resting,
+            deepSleepAnim = resting,
+            behavior = behavior,
+            physics = physics,
+            proceduralMotion = true,
+        )
+    }
 
     private val emiBehavior = FamiliarBehaviorProfile(
         sleepWeight = 0.04f, eatWeight = 0.05f, groomWeight = 0.03f,
