@@ -16,7 +16,7 @@ The original character-specific horizontal action strips from `docs/art/characte
 | Kaelani | idle, walk, run, special, happy, sleep | jump/land and any missing strip |
 | Mira | idle, walk, run, special, happy, sleep | jump/land and any missing strip |
 
-The strips retain transparent backgrounds and use horizontal equal-width frames. Runtime slices each strip into the known frame count and uses nearest-neighbor atlas drawing. The 4×7 atlas remains available as a safety fallback. Kaelani's and Mira's reference jump/land strips were intentionally not promoted because they contain presentation marks; their clean atlas rows are used instead.
+The strips retain transparent backgrounds and use horizontal equal-width frames. Runtime slices each strip into the known frame count and uses nearest-neighbor drawing. If an action strip is unavailable, the character's idle strip is used as a safe fallback. Kaelani's and Mira's clean jump/land strips are not yet packaged, so those actions currently reuse idle frames.
 
 The JSON manifests under `app/src/main/assets/characters/` document the strip resource names, frame counts, timing and idle-strip fallback indices.
 
@@ -48,4 +48,4 @@ These are source options, not claimed as packaged app assets. Their generic char
 
 ## Asset integrity
 
-Showcase/reference artwork remains separate from runtime resources. Runtime animation resources must use the atlas or strip layouts documented by the code, with stable anchors and transparent backgrounds. Missing art must continue to fall back safely rather than crash the overlay.
+Showcase/reference artwork remains separate from runtime resources. Runtime animation resources must use the strip layouts documented by the code, with stable anchors and transparent backgrounds. Missing art must continue to fall back safely rather than crash the overlay.
