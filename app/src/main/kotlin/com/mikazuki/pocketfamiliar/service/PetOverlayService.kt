@@ -26,6 +26,7 @@ import com.mikazuki.pocketfamiliar.model.FamiliarAchievement
 import com.mikazuki.pocketfamiliar.model.FamiliarAchievements
 import com.mikazuki.pocketfamiliar.model.FamiliarReward
 import com.mikazuki.pocketfamiliar.model.FamiliarRewardEngine
+import com.mikazuki.pocketfamiliar.model.FamiliarFormMode
 import com.mikazuki.pocketfamiliar.model.PetRegistry
 import com.mikazuki.pocketfamiliar.model.PetSettings
 import com.mikazuki.pocketfamiliar.model.TouchInteraction
@@ -404,17 +405,11 @@ class PetOverlayService : Service() {
     private fun activeProfile() = PetRegistry.getRuntimeProfile(settings.selectedPetId, settings.useFamiliarForm)
 
     private fun PetSettings.withAutomaticForm(): PetSettings = copy(
-        useFamiliarForm = when (formMode) {
-            "day" -> false
-            "night" -> true
-            else -> isNightFormTime()
-        },
+        useFamiliarForm = FamiliarFormMode.isNight(formMode, Calendar.getInstance().get(Calendar.HOUR_OF_DAY)),
     )
 
-    private fun isNightFormTime(): Boolean {
-        val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-        return hour >= 18 || hour < 6
-    }
+    private fun isNightFormTime(): Boolean =
+        FamiliarFormMode.isNight("auto", Calendar.getInstance().get(Calendar.HOUR_OF_DAY))
 
     private fun startFormSwitchWatcher() {
         formSwitchJob?.cancel()
