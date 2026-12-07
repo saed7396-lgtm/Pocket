@@ -105,11 +105,10 @@ object PetRegistry {
         else builtInProfiles().find { it.id == id } ?: builtInProfiles().first()
 
     /**
-     * EMK form selection is driven by the overlay service's local-time schedule.
-     * Attendant form automatically uses the new individual Runtime V2 strips when
-     * the complete character pack is packaged; otherwise it safely falls back to
-     * the existing 4x4 atlas. Familiar form continues using the spirit fallback
-     * until dedicated familiar-form animation strips are drawn.
+     * EMK form selection is driven by the overlay service's persisted local-time
+     * mode. Day attendants use Runtime V2 action strips; night forms currently use
+     * bundled spirit illustrations with state-aware procedural motion. Missing
+     * day actions fall back to that character's idle strip.
      */
     fun getRuntimeProfile(id: String, useFamiliarForm: Boolean): PetProfile {
         if (id == "custom_familiar") {
@@ -339,7 +338,7 @@ object PetRegistry {
         idleDelayMs = 2_200L..5_500L,
     )
 
-    /** EMK attendant forms use the legacy 4x4 atlas as the V2 fallback. */
+    /** Legacy atlas profile supplies behavior/physics defaults; Runtime V2 replaces day-form animation with packaged action strips. */
     private fun emi() = pixelAtlasProfile(
         id = "emi",
         displayName = "Emi",
