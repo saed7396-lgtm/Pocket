@@ -75,7 +75,11 @@ fun HomeScreen(vm: HomeViewModel = viewModel()) {
     val hasPermission by vm.hasOverlayPermission.collectAsStateWithLifecycle()
     val supportsForms = settings.selectedPetId in setOf("emi", "kaelani", "mira", "custom_familiar")
     val currentHour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-    val isNightForm = currentHour >= 18 || currentHour < 6
+    val isNightForm = when (settings.formMode) {
+        "day" -> false
+        "night" -> true
+        else -> currentHour >= 18 || currentHour < 6
+    }
     val runtimeProfile = PetRegistry.getRuntimeProfile(settings.selectedPetId, supportsForms && isNightForm)
 
     DisposableEffect(lifecycleOwner) {
@@ -177,6 +181,27 @@ fun HomeScreen(vm: HomeViewModel = viewModel()) {
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
+                }
+                if (supportsForms) {
+                    Text("Form selection", style = MaterialTheme.typography.labelLarge)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf("auto" to "Automatic", "day" to "Day", "night" to "Night").forEach { (mode, label) ->
+                            if (settings.formMode == mode) {
+                                Button(onClick = { vm.setFormMode(mode) }) { Text(label) }
+                            } else {
+                                OutlinedButton(onClick = { vm.setFormMode(mode) }) { Text(label) }
+                            }
+                        }
+                    }
+                    Text(
+                        when (settings.formMode) {
+                            "day" -> "Day form is locked until you choose another mode."
+                            "night" -> "Night spirit form is locked until you choose another mode."
+                            else -> "Automatic mode follows local time: day 6 AM–6 PM, night 6 PM–6 AM."
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
         }
