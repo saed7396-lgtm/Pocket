@@ -4,24 +4,43 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+val releaseStoreFile = System.getenv("POCKET_RELEASE_STORE_FILE")
+val releaseStorePassword = System.getenv("POCKET_RELEASE_STORE_PASSWORD")
+val releaseKeyAlias = System.getenv("POCKET_RELEASE_KEY_ALIAS")
+val releaseKeyPassword = System.getenv("POCKET_RELEASE_KEY_PASSWORD")
+val hasReleaseSigning = listOf(
+    releaseStoreFile, releaseStorePassword, releaseKeyAlias, releaseKeyPassword
+).all { !it.isNullOrBlank() }
+
 android {
     namespace = "com.mikazuki.pocketfamiliar"
-    // API 35 (Android 15) is the compile target; TYPE_APPLICATION_OVERLAY requires minSdk 26.
     compileSdk = 35
 
     defaultConfig {
         applicationId = "com.mikazuki.pocketfamiliar"
-        // minSdk 26 = Android 8.0 Oreo, the first version with TYPE_APPLICATION_OVERLAY.
         minSdk = 26
         targetSdk = 35
         versionCode = 1
         versionName = "0.1.0"
-
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = file(requireNotNull(releaseStoreFile))
+                storePassword = requireNotNull(releaseStorePassword)
+                keyAlias = requireNotNull(releaseKeyAlias)
+                keyPassword = requireNotNull(releaseKeyPassword)
+            }
+        }
     }
 
     buildTypes {
         release {
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -72,7 +91,6 @@ dependencies {
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.documentfile)
 
-    // Compose BOM manages all Compose library versions
     val composeBom = platform(libs.androidx.compose.bom)
     implementation(composeBom)
     androidTestImplementation(composeBom)
