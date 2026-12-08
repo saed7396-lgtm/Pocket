@@ -146,6 +146,7 @@ class PetOverlayService : Service() {
                 gravityInverted = invertedNow
                 val state = stateMachine.currentState
                 if (isOverlayRunning && !keyboardWasVisible &&
+                    !stateMachine.holdSleep &&
                     state !is PetState.Held && !state.isAirborne &&
                     state !is PetState.ClimbLeft && state !is PetState.ClimbRight
                 ) {
@@ -302,12 +303,13 @@ class PetOverlayService : Service() {
                     musicPlaybackActive = true
                     memoryRepository.discover(activeProfile().id, "music_first")
                     val state = stateMachine.currentState
-                    if (state is PetState.Idle ||
+                    if (!stateMachine.holdSleep && (
+                        state is PetState.Idle ||
                         state is PetState.WalkLeft ||
                         state is PetState.WalkRight ||
                         state is PetState.Sleep ||
                         state is PetState.DeepSleep
-                    ) {
+                    )) {
                         stateBeforeMusic = state
                         stateMachine.forceState(PetState.Music)
                     }
@@ -375,7 +377,12 @@ class PetOverlayService : Service() {
             physics.keyboardInsetPx = imeInset + clearancePx
         }
         if (keyboardVisible) {
+            val wasResting = restActive
             restActive = false
+            if (wasResting) {
+                stateMachine.holdSleep = false
+                if (stateMachine.currentState == PetState.Sleep) stateMachine.forceState(PetState.Idle)
+            }
             hangoutOverlay.hideSwing()
             if (visitorActive) finishVisitor()
         }
@@ -501,6 +508,7 @@ class PetOverlayService : Service() {
                     physics.x = restTargetX
                     physics.y = topY
                     restStage = 3
+                    stateMachine.holdSleep = true
                     stateMachine.forceState(PetState.Sleep)
                 }
             }
@@ -518,6 +526,7 @@ class PetOverlayService : Service() {
                     restActive = false
                     restStage = 0
                     restDurationMs = 0f
+                    stateMachine.holdSleep = false
                     hangoutOverlay.hideSwing()
                     physics.velocityX = if (physics.x < physics.screenWidth / 2f) 65f else -65f
                     physics.velocityY = 35f
@@ -646,8 +655,10 @@ class PetOverlayService : Service() {
     }
 
     private fun onDragStarted(startX: Float, startY: Float) {
+        val wasResting = restActive
         restActive = false
         restStage = 0
+        if (wasResting) stateMachine.holdSleep = false
         hangoutOverlay.hideSwing()
         touchGestureConsumed = false
         val previousState = stateMachine.currentState
@@ -694,6 +705,10 @@ class PetOverlayService : Service() {
     }
 
     private fun onTouchInteraction(interaction: TouchInteraction) {
+        stateMachine.holdSleep = false
+        restActive = false
+        restStage = 0
+        hangoutOverlay.hideSwing()
         touchGestureConsumed = true
         memoryRepository.discover(activeProfile().id, "touch_${interaction.name.lowercase()}")
         rewardTouch(interaction, currentJuggleCombo.coerceAtLeast(1))
@@ -813,8 +828,13 @@ class PetOverlayService : Service() {
         if (!newSettings.surpriseVisitorsEnabled && visitorActive) finishVisitor()
         if (visitorToggleChanged && newSettings.surpriseVisitorsEnabled) visitorTimerMs = nextVisitorDelayMs()
         if (!newSettings.topRestingEnabled) {
+            val wasResting = restActive
             restActive = false
             restStage = 0
+            if (wasResting) {
+                stateMachine.holdSleep = false
+                if (stateMachine.currentState == PetState.Sleep) stateMachine.forceState(PetState.Idle)
+            }
             hangoutOverlay.hideSwing()
         }
         if (visitorIntervalChanged) {
@@ -832,6 +852,10 @@ class PetOverlayService : Service() {
             hangoutOverlay.updateVisitorSize((physics.petWidth * newSettings.visitorSizeMultiplier).toInt())
         }
         if (profileChanged) {
+            stateMachine.holdSleep = false
+            restActive = false
+            restStage = 0
+            hangoutOverlay.hideSwing()
             val profile = PetRegistry.getRuntimeProfile(newSettings.selectedPetId, newSettings.useFamiliarForm)
             overlayManager.setProfile(profile)
             physics.profile = profile.physics
