@@ -23,7 +23,7 @@ data class SpecialCharacterProfile(
 
 object SpecialCharacterRepository {
     fun load(context: Context, characterId: String): SpecialCharacterProfile? = runCatching {
-        val assetDirectory = "special_characters/\${characterId.lowercase()}"
+        val assetDirectory = "special_characters/${characterId.lowercase()}"
         val manifest = context.assets.open("$assetDirectory/manifest.json").bufferedReader().use { it.readText() }
         val root = JSONObject(manifest)
         require(root.optString("category") == "SpecialCharacter") { "Not a SpecialCharacter manifest" }
