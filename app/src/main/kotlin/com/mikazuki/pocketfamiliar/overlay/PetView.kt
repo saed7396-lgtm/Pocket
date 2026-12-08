@@ -25,6 +25,7 @@ import com.mikazuki.pocketfamiliar.pet.animation.PetFrame
 import com.mikazuki.pocketfamiliar.pet.behavior.PetState
 import kotlin.math.abs
 import kotlin.math.sin
+import kotlin.random.Random
 
 private const val TAG = "PetView"
 
@@ -36,6 +37,7 @@ class PetView(context: Context) : View(context) {
     private var specialAnimationController: SpecialCharacterAnimationController? = null
     private var specialOverrideAnimation: PetAnimation? = null
     private var specialReturnAnimation: PetAnimation? = null
+    private var nextSpecialIdleActionAtMs: Long = 0L
     private var currentAnimation: PetAnimation? = null
     private var currentState: PetState = PetState.Idle
     private var currentFrameIndex: Int = 0
@@ -106,6 +108,7 @@ class PetView(context: Context) : View(context) {
         specialAnimationController = newProfile?.let(::SpecialCharacterAnimationController)
         specialOverrideAnimation = null
         specialReturnAnimation = null
+        nextSpecialIdleActionAtMs = System.currentTimeMillis() + 5_000L
         assetStripCache.clear()
         currentAnimation = null
         currentFrameIndex = 0
@@ -121,6 +124,11 @@ class PetView(context: Context) : View(context) {
         val animation = controller.animation(category) ?: return false
         specialReturnAnimation = controller.animationForState(currentState)
         specialOverrideAnimation = animation.copy(loop = false)
+        if (currentState is PetState.Idle) {
+            val actionDuration = animation.frames.size * animation.frameDurationMs
+            nextSpecialIdleActionAtMs = System.currentTimeMillis() + actionDuration +
+                Random.nextLong(7_000L, 13_001L)
+        }
         currentAnimation = null
         loadAnimationForCurrentState()
         return true
@@ -144,6 +152,9 @@ class PetView(context: Context) : View(context) {
             specialOverrideAnimation = null
             specialReturnAnimation = null
         }
+        nextSpecialIdleActionAtMs = if (state is PetState.Idle && specialAnimationController != null) {
+            System.currentTimeMillis() + Random.nextLong(3_500L, 6_501L)
+        } else 0L
         loadAnimationForCurrentState()
     }
 
@@ -170,6 +181,18 @@ class PetView(context: Context) : View(context) {
     fun tick() {
         if (currentAnimation == null) return
         val now = System.currentTimeMillis()
+        if (specialAnimationController != null &&
+            currentState is PetState.Idle &&
+            specialOverrideAnimation == null &&
+            now >= nextSpecialIdleActionAtMs
+        ) {
+            val category = specialAnimationController?.nextIdleActionCategory()
+            if (category != null) {
+                playSpecialAnimation(category)
+            } else {
+                nextSpecialIdleActionAtMs = now + Random.nextLong(8_000L, 14_001L)
+            }
+        }
         var advanced = false
         // Catch up elapsed frames instead of dropping animation time when the
         // main thread is briefly busy. This keeps imported cycles steady.
