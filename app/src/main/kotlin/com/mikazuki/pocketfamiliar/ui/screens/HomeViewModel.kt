@@ -218,4 +218,5 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     fun setUseFamiliarForm(value: Boolean) = viewModelScope.launch { repository.setUseFamiliarForm(value) }
     fun setCleanMode(value: Boolean) = viewModelScope.launch { repository.setCleanMode(value) }
     fun setGyroscopeEnabled(value: Boolean) = viewModelScope.launch { repository.setGyroscopeEnabled(value) }
+    fun setKeyboardClimbingLoopEnabled(value: Boolean) = viewModelScope.launch { repository.setKeyboardClimbingLoopEnabled(value) }
 }
