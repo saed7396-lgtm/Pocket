@@ -216,4 +216,5 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     fun setSelectedPetId(id: String) = viewModelScope.launch { repository.setSelectedPetId(id) }
     fun setFormMode(mode: String) = viewModelScope.launch { repository.setFormMode(mode) }
     fun setUseFamiliarForm(value: Boolean) = viewModelScope.launch { repository.setUseFamiliarForm(value) }
+    fun setCleanMode(value: Boolean) = viewModelScope.launch { repository.setCleanMode(value) }
 }

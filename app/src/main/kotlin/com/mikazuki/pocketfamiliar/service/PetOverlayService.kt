@@ -190,6 +190,7 @@ class PetOverlayService : Service() {
 
         overlayManager.create(settings.petSize, sw / 2, sh / 4)
         overlayManager.setProfile(profile)
+        overlayManager.setCleanMode(settings.cleanMode)
 
         physics.apply {
             this.profile = profile.physics
@@ -431,6 +432,7 @@ class PetOverlayService : Service() {
         val profileChanged = newSettings.selectedPetId != settings.selectedPetId ||
             newSettings.useFamiliarForm != settings.useFamiliarForm
         settings = newSettings
+        overlayManager.setCleanMode(newSettings.cleanMode)
 
         if (sizeChanged) {
             overlayManager.updatePetSize(newSettings.petSize)

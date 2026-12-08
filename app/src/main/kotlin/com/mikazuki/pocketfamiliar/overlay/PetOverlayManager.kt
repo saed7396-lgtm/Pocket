@@ -6,6 +6,7 @@ import android.graphics.Point
 import android.os.Build
 import android.util.Log
 import android.view.Gravity
+import android.view.View
 import android.view.MotionEvent
 import android.view.VelocityTracker
 import android.view.WindowManager
@@ -97,6 +98,11 @@ class PetOverlayManager(
     fun applyState(state: PetState) { petView?.applyState(state) }
     fun setProfile(profile: PetProfile) { petView?.setProfile(profile) }
     fun setTheme(theme: FamiliarTheme) { themeView?.setTheme(theme) }
+
+    fun setCleanMode(enabled: Boolean) {
+        themeView?.visibility = if (enabled) View.INVISIBLE else View.VISIBLE
+        petView?.setCleanMode(enabled)
+    }
     fun tick() { petView?.tick() }
 
     fun updatePetSize(petScale: Float) {
