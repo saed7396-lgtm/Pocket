@@ -4,7 +4,7 @@ on:
   push:
     branches: [pocket-development]
     paths:
-      - "docs/art/source-packs/*.zip"
+      - "docs/art/source-packs/**/*.zip"
       - ".github/workflows/inspect-character-packs.yml"
   workflow_dispatch:
 
@@ -29,13 +29,18 @@ jobs:
           from PIL import Image
 
           root = Path("docs/art/source-packs")
-          for archive in sorted(root.glob("*.zip")):
+          for archive in sorted(root.rglob("*.zip")):
               print(f"\n===== {archive.name} =====")
               with ZipFile(archive) as z:
                   bad = z.testzip()
                   if bad:
                       raise SystemExit(f"CRC failure: {bad}")
                   entries = [x for x in z.infolist() if not x.is_dir()]
+                  manifests = [x for x in entries if x.filename.lower().endswith("manifest.json")]
+                  for manifest in manifests:
+                      print("MANIFEST_BEGIN")
+                      print(z.read(manifest).decode("utf-8"))
+                      print("MANIFEST_END")
                   print(f"FILES={len(entries)}")
                   for entry in entries:
                       print(f"FILE {entry.filename} bytes={entry.file_size}")
