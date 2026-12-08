@@ -18,6 +18,7 @@ Pocket Familiar combines overlay pets, tactile physics, touch play, progression,
 - Character preferences that provide bonus flavor/rewards without ever blocking progression
 - Cute autonomous behaviors including eating, grooming, happy reactions, sleep, and deep sleep
 - Character-specific action-strip animation runtime with safe idle fallback
+- Three additional selectable companions: Pimon, Hsin, and Pet, each with seven genuine animation strips
 - Battery/activity reaction hooks for charging, low battery, music, and walking
 
 ---
@@ -123,6 +124,7 @@ Pocket Familiar should reward normal life rather than dictate it.
 - [x] Original-character familiar creator (foundation, personality, tint and procedural accessories; original sprite authoring remains)
 - [x] Clean character-only overlay mode (default on; hides theme overlays and decorative character effects while preserving character animation and touch interaction)
 - [x] Four-section app navigation (Home, Progress, Collection, Settings), per-character Bond/Play levels on the roster, grouped settings, and refreshed visual theme
+- [x] Pimon, Hsin, and Pet original character packs imported as seven-action animated companions
 
 ---
 
