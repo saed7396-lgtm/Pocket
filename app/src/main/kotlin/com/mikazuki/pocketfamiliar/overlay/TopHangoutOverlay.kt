@@ -5,11 +5,13 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PixelFormat
+import android.os.SystemClock
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
 import com.mikazuki.pocketfamiliar.model.PetProfile
 import com.mikazuki.pocketfamiliar.pet.behavior.PetState
+import kotlin.math.sin
 import kotlin.math.roundToInt
 
 /**
@@ -134,6 +136,9 @@ class TopHangoutOverlay(private val context: Context) {
             val d = resources.displayMetrics.density
             val cx = width / 2f
             val seatY = height * 0.72f
+            val angle = sin(SystemClock.uptimeMillis() / 1000f * 2.8f) * 9f
+            canvas.save()
+            canvas.rotate(angle, cx, 0f)
             canvas.drawLine(cx - 25f * d, 0f, cx - 18f * d, seatY, rope)
             canvas.drawLine(cx + 25f * d, 0f, cx + 18f * d, seatY, rope)
             val shape = Path().apply {
@@ -145,6 +150,8 @@ class TopHangoutOverlay(private val context: Context) {
             }
             canvas.drawPath(shape, seat)
             canvas.drawLine(cx - 18f * d, seatY + 2f * d, cx + 18f * d, seatY + 2f * d, highlight)
+            canvas.restore()
+            if (visibility == View.VISIBLE) postInvalidateOnAnimation()
         }
     }
 }
