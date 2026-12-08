@@ -21,6 +21,9 @@ class PetStateMachine(
 
     private var transitionJob: Job? = null
 
+    /** Keeps a familiar attached to the wall while the keyboard is open. */
+    var holdClimb: Boolean = false
+
     fun start() { transitionTo(PetState.Idle) }
 
     fun stop() {
@@ -112,7 +115,7 @@ class PetStateMachine(
 
     private fun scheduleFromClimb(): Job = scope.launch {
         delay(Random.nextLong(800, 2_500))
-        transitionTo(PetState.Jumping)
+        if (!holdClimb) transitionTo(PetState.Jumping)
     }
 
     private fun scheduleReactionReturn(duration: LongRange): Job = scope.launch {
