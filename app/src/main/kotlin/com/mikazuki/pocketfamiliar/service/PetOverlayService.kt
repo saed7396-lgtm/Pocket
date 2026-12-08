@@ -110,7 +110,9 @@ class PetOverlayService : Service() {
     private var restTimerMs = Random.nextLong(18_000L, 30_001L).toFloat()
     private var restDurationMs = 0f
     private var restUseSwing = false
-    private var visitorTimerMs = Random.nextLong(15_000L, 25_001L).toFloat()
+    private var restStage = 0
+    private var restWallLeft = true
+    private var visitorTimerMs = 60_000f
     private var visitorActive = false
     private var visitorX = 0f
     private var visitorDirection = 1f
@@ -262,6 +264,7 @@ class PetOverlayService : Service() {
         val profile = activeProfile()
 
         hangoutOverlay.prepareSwing()
+        visitorTimerMs = nextVisitorDelayMs()
         overlayManager.create(settings.petSize, sw / 2, sh / 4)
         overlayManager.setProfile(profile)
         overlayManager.setCleanMode(settings.cleanMode)
@@ -410,7 +413,7 @@ class PetOverlayService : Service() {
                     if (candidates.isNotEmpty() && Random.nextFloat() < 0.90f) {
                         val id = candidates.random()
                         val fromLeft = Random.nextBoolean()
-                        val size = dp(64)
+                        val size = (physics.petWidth * settings.visitorSizeMultiplier).toInt().coerceAtLeast(dp(24))
                         val shown = hangoutOverlay.showVisitor(PetRegistry.getById(id), fromLeft, size, physics.screenWidth)
                         if (shown) {
                             visitorDirection = if (fromLeft) 1f else -1f
@@ -418,7 +421,7 @@ class PetOverlayService : Service() {
                             visitorActive = true
                         }
                     }
-                    visitorTimerMs = Random.nextLong(45_000L, 75_001L).toFloat()
+                    visitorTimerMs = nextVisitorDelayMs()
                 }
             }
         } else if (visitorActive) {
@@ -448,37 +451,79 @@ class PetOverlayService : Service() {
                 }
                 restTargetX = (if (Random.nextFloat() < 0.62f) favorite else Random.nextFloat() * maxX).coerceIn(0f, maxX)
                 restActive = true
+                restStage = 0
+                restWallLeft = physics.x + physics.petWidth / 2f < physics.screenWidth / 2f
                 restDurationMs = 0f
                 restUseSwing = Random.nextFloat() < 0.78f
-                stateMachine.forceState(if (physics.x < restTargetX) PetState.WalkRight else PetState.WalkLeft)
             }
             return false
         }
 
         val topY = dp(6).toFloat()
-        val distance = restTargetX - physics.x
-        if (kotlin.math.abs(distance) > 5f) {
-            stateMachine.forceState(if (distance > 0f) PetState.WalkRight else PetState.WalkLeft)
-            physics.x = (physics.x + distance.coerceIn(-95f * delta, 95f * delta)).coerceIn(0f, (physics.screenWidth - physics.petWidth).toFloat())
-            physics.y = topY
-        } else {
-            physics.x = restTargetX
-            physics.y = topY
-            stateMachine.forceState(PetState.Sleep)
-            if (restUseSwing) {
-                hangoutOverlay.showSwing((physics.x + physics.petWidth / 2f).toInt(), physics.screenWidth)
-            } else {
-                hangoutOverlay.hideSwing()
+        val leftX = 0f
+        val rightX = (physics.screenWidth - physics.petWidth).coerceAtLeast(0).toFloat()
+        val wallX = if (restWallLeft) leftX else rightX
+        when (restStage) {
+            0 -> {
+                // First walk to the nearest wall without changing vertical position.
+                val dx = wallX - physics.x
+                if (kotlin.math.abs(dx) > 5f) {
+                    val walking = if (dx > 0f) PetState.WalkRight else PetState.WalkLeft
+                    if (stateMachine.currentState != walking) stateMachine.forceState(walking)
+                    physics.x = (physics.x + dx.coerceIn(-95f * delta, 95f * delta)).coerceIn(leftX, rightX)
+                } else {
+                    physics.x = wallX
+                    restStage = 1
+                    stateMachine.forceState(if (restWallLeft) PetState.ClimbLeft else PetState.ClimbRight)
+                }
             }
-            restDurationMs += deltaMs
-            if (restDurationMs >= 7_000f) {
-                restActive = false
-                restDurationMs = 0f
-                hangoutOverlay.hideSwing()
-                physics.velocityX = if (physics.x < physics.screenWidth / 2f) 65f else -65f
-                physics.velocityY = 35f
-                stateMachine.forceState(PetState.Falling)
-                restTimerMs = Random.nextLong(40_000L, 65_001L).toFloat()
+            1 -> {
+                // Climb the wall at the normal climb speed. No position snapping.
+                physics.x = wallX
+                if (stateMachine.currentState != (if (restWallLeft) PetState.ClimbLeft else PetState.ClimbRight)) {
+                    stateMachine.forceState(if (restWallLeft) PetState.ClimbLeft else PetState.ClimbRight)
+                }
+                physics.y = (physics.y - 120f * delta).coerceAtLeast(topY)
+                if (physics.y <= topY) {
+                    physics.y = topY
+                    restStage = 2
+                }
+            }
+            2 -> {
+                // Once at the top, travel horizontally to the familiar's favorite perch.
+                val dx = restTargetX - physics.x
+                if (kotlin.math.abs(dx) > 5f) {
+                    val walking = if (dx > 0f) PetState.WalkRight else PetState.WalkLeft
+                    if (stateMachine.currentState != walking) stateMachine.forceState(walking)
+                    physics.x = (physics.x + dx.coerceIn(-95f * delta, 95f * delta)).coerceIn(leftX, rightX)
+                    physics.y = topY
+                } else {
+                    physics.x = restTargetX
+                    physics.y = topY
+                    restStage = 3
+                    stateMachine.forceState(PetState.Sleep)
+                }
+            }
+            else -> {
+                physics.x = restTargetX
+                physics.y = topY
+                if (stateMachine.currentState != PetState.Sleep) stateMachine.forceState(PetState.Sleep)
+                if (restUseSwing) {
+                    hangoutOverlay.showSwing((physics.x + physics.petWidth / 2f).toInt(), physics.screenWidth)
+                } else {
+                    hangoutOverlay.hideSwing()
+                }
+                restDurationMs += deltaMs
+                if (restDurationMs >= 7_000f) {
+                    restActive = false
+                    restStage = 0
+                    restDurationMs = 0f
+                    hangoutOverlay.hideSwing()
+                    physics.velocityX = if (physics.x < physics.screenWidth / 2f) 65f else -65f
+                    physics.velocityY = 35f
+                    stateMachine.forceState(PetState.Falling)
+                    restTimerMs = Random.nextLong(40_000L, 65_001L).toFloat()
+                }
             }
         }
         overlayManager.updatePosition(physics.x, physics.y)
@@ -488,6 +533,11 @@ class PetOverlayService : Service() {
     private fun finishVisitor() {
         hangoutOverlay.hideVisitor()
         visitorActive = false
+    }
+
+    private fun nextVisitorDelayMs(): Float {
+        val base = settings.visitorIntervalSeconds.coerceIn(15f, 300f)
+        return (base * Random.nextFloat().coerceIn(0.85f, 1.15f) * 1_000f)
     }
 
     private fun dp(value: Int): Int =
@@ -597,6 +647,7 @@ class PetOverlayService : Service() {
 
     private fun onDragStarted(startX: Float, startY: Float) {
         restActive = false
+        restStage = 0
         hangoutOverlay.hideSwing()
         touchGestureConsumed = false
         val previousState = stateMachine.currentState
@@ -759,7 +810,11 @@ class PetOverlayService : Service() {
         if (!newSettings.surpriseVisitorsEnabled && visitorActive) finishVisitor()
         if (!newSettings.topRestingEnabled) {
             restActive = false
+            restStage = 0
             hangoutOverlay.hideSwing()
+        }
+        if (newSettings.visitorIntervalSeconds != settings.visitorIntervalSeconds) {
+            visitorTimerMs = newSettings.visitorIntervalSeconds * 1_000f
         }
         updateGyroscopeRegistration()
         overlayManager.setCleanMode(newSettings.cleanMode)
