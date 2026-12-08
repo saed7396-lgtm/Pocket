@@ -1,6 +1,5 @@
 package com.mikazuki.pocketfamiliar.story.ui
 
-import android.graphics.BitmapFactory
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -29,9 +28,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -413,17 +412,11 @@ private fun BoxScope.SpeechBubble(text: String) {
 
 @Composable
 private fun SafeStoryImage(resId: Int, modifier: Modifier = Modifier) {
-    val context = LocalContext.current
-    val bitmap = remember(resId) {
-        runCatching { BitmapFactory.decodeResource(context.resources, resId)?.asImageBitmap() }.getOrNull()
-    }
-    if (bitmap != null) {
-        Image(bitmap = bitmap, contentDescription = null, modifier = modifier)
-    } else {
-        Box(modifier.background(Color(0xFF171923)), contentAlignment = Alignment.Center) {
-            Text("ART SIGNAL LOST", color = Color.White.copy(alpha=.45f), style = MaterialTheme.typography.labelSmall)
-        }
-    }
+    Image(
+        painter = painterResource(resId),
+        contentDescription = null,
+        modifier = modifier,
+    )
 }
 
 @Composable

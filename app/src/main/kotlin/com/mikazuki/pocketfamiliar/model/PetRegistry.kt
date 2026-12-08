@@ -338,13 +338,12 @@ object PetRegistry {
         idleDelayMs = 2_200L..5_500L,
     )
 
-    /** Legacy atlas profile supplies behavior/physics defaults; Runtime V2 replaces day-form animation with packaged action strips. */
-    private fun emi() = pixelAtlasProfile(
+    /** Runtime V2 supplies the animated action strips; this valid still image is the safe fallback. */
+    private fun emi() = staticAttendantProfile(
         id = "emi",
         displayName = "Emi",
         description = "Playful tech-royal attendant · kinetic pixel familiar.",
         previewResId = R.drawable.emi_avatar,
-        atlasResId = R.drawable.emi_runtime_pixel_atlas,
         behavior = emiBehavior,
         preferences = FamiliarPreferences(
             favoriteInterests = setOf(FamiliarInterest.PLAY, FamiliarInterest.MUSIC),
@@ -368,12 +367,12 @@ object PetRegistry {
         physics = FamiliarPhysicsProfile(mass = 0.68f, gravityScale = 0.82f, airDrag = 0.80f, restitution = 0.30f),
     )
 
-    private fun mira() = pixelAtlasProfile(
+    /** Runtime V2 supplies the animated action strips; this valid still image is the safe fallback. */
+    private fun mira() = staticAttendantProfile(
         id = "mira",
         displayName = "Mira",
         description = "Cozy red-haired scholar attendant · bookish pixel familiar.",
         previewResId = R.drawable.mira_avatar,
-        atlasResId = R.drawable.mira_runtime_pixel_atlas,
         behavior = miraBehavior,
         preferences = FamiliarPreferences(
             favoriteInterests = setOf(FamiliarInterest.SLEEP, FamiliarInterest.FOOD, FamiliarInterest.READING),
@@ -382,6 +381,53 @@ object PetRegistry {
         ),
         physics = FamiliarPhysicsProfile(mass = 0.90f, gravityScale = 1.0f, airDrag = 0.65f, restitution = 0.28f),
     )
+
+    /**
+     * Safe static fallback for attendants whose legacy atlas files were truncated.
+     * Runtime V2 replaces these still frames with the valid per-action sprite strips.
+     */
+    private fun staticAttendantProfile(
+        id: String,
+        displayName: String,
+        description: String,
+        previewResId: Int,
+        behavior: FamiliarBehaviorProfile,
+        preferences: FamiliarPreferences,
+        physics: FamiliarPhysicsProfile,
+    ): PetProfile {
+        val still = PetAnimation(resourceFrames(previewResId), 420)
+        val moving = PetAnimation(resourceFrames(previewResId), 160)
+        val resting = PetAnimation(resourceFrames(previewResId), 1_100)
+        return familiar().copy(
+            id = id,
+            displayName = displayName,
+            description = description,
+            previewResId = previewResId,
+            idleAnim = still,
+            walkAnim = moving,
+            runAnim = moving,
+            sleepAnim = resting,
+            fallAnim = still,
+            climbAnim = moving,
+            jumpAnim = still,
+            holdAnim = still,
+            throwAnim = still,
+            hardLandAnim = still,
+            recoverAnim = still,
+            eatAnim = still,
+            groomAnim = still,
+            happyAnim = still,
+            musicAnim = still,
+            stepAnim = moving,
+            chargingAnim = resting,
+            lowBatteryAnim = resting,
+            deepSleepAnim = resting,
+            preferences = preferences,
+            physics = physics,
+            behavior = behavior,
+            proceduralMotion = true,
+        )
+    }
 
     private fun pixelAtlasProfile(
         id: String,
