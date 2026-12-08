@@ -35,6 +35,9 @@ object PetRegistry {
             emi(),
             kaelani(),
             mira(),
+            pimon(),
+            hsin(),
+            petCompanion(),
             shinobuKocho(),
             shinobuOshino(),
         )
@@ -557,6 +560,98 @@ object PetRegistry {
             proceduralMotion = true,
         )
     }
+
+    /**
+     * Original imported horizontal-strip characters. Each action uses its own
+     * transparent 200x200-cell strip; genuine frame animation replaces procedural
+     * bobbing so movement remains faithful to the supplied artwork.
+     */
+    private fun sourcePackCharacter(
+        id: String,
+        name: String,
+        description: String,
+        idleResId: Int,
+        walkResId: Int,
+        runResId: Int,
+        jumpLandResId: Int,
+        specialResId: Int,
+        happyResId: Int,
+        sleepResId: Int,
+    ): PetProfile {
+        val idle = PetAnimation(stripFrames(idleResId, 4), 320)
+        val walk = PetAnimation(stripFrames(walkResId, 4), 150)
+        val run = PetAnimation(stripFrames(runResId, 4), 105)
+        val jumpLand = PetAnimation(stripFrames(jumpLandResId, 4), 130, loop = false)
+        val special = PetAnimation(stripFrames(specialResId, 4), 160, loop = false)
+        val happy = PetAnimation(stripFrames(happyResId, 3), 230, loop = false)
+        val sleep = PetAnimation(stripFrames(sleepResId, 2), 900)
+
+        return familiar().copy(
+            id = id,
+            displayName = name,
+            description = description,
+            previewResId = idleResId,
+            idleAnim = idle,
+            walkAnim = walk,
+            runAnim = run,
+            sleepAnim = sleep,
+            fallAnim = jumpLand,
+            climbAnim = walk,
+            jumpAnim = jumpLand,
+            holdAnim = jumpLand,
+            throwAnim = jumpLand,
+            hardLandAnim = jumpLand,
+            recoverAnim = happy,
+            eatAnim = happy,
+            groomAnim = happy,
+            happyAnim = happy,
+            musicAnim = special.copy(loop = true),
+            stepAnim = run,
+            chargingAnim = sleep,
+            lowBatteryAnim = sleep,
+            deepSleepAnim = sleep,
+            proceduralMotion = false,
+        )
+    }
+
+    private fun pimon() = sourcePackCharacter(
+        id = "pimon",
+        name = "Pimon",
+        description = "A bright little adventurer with a full set of animated actions.",
+        idleResId = R.drawable.pimon_anim_idle,
+        walkResId = R.drawable.pimon_anim_walk,
+        runResId = R.drawable.pimon_anim_run,
+        jumpLandResId = R.drawable.pimon_anim_jump_land,
+        specialResId = R.drawable.pimon_anim_special,
+        happyResId = R.drawable.pimon_anim_happy,
+        sleepResId = R.drawable.pimon_anim_sleep,
+    )
+
+    private fun hsin() = sourcePackCharacter(
+        id = "hsin",
+        name = "Hsin",
+        description = "A thoughtful companion with expressive movement and reactions.",
+        idleResId = R.drawable.hsin_anim_idle,
+        walkResId = R.drawable.hsin_anim_walk,
+        runResId = R.drawable.hsin_anim_run,
+        jumpLandResId = R.drawable.hsin_anim_jump_land,
+        specialResId = R.drawable.hsin_anim_special,
+        happyResId = R.drawable.hsin_anim_happy,
+        sleepResId = R.drawable.hsin_anim_sleep,
+    )
+
+    private fun petCompanion() = sourcePackCharacter(
+        id = "pet",
+        name = "Pet",
+        description = "Your animated little companion, ready to wander, play, and nap.",
+        idleResId = R.drawable.pet_anim_idle,
+        walkResId = R.drawable.pet_anim_walk,
+        runResId = R.drawable.pet_anim_run,
+        jumpLandResId = R.drawable.pet_anim_jump_land,
+        specialResId = R.drawable.pet_anim_special,
+        happyResId = R.drawable.pet_anim_happy,
+        sleepResId = R.drawable.pet_anim_sleep,
+    )
 
     private fun shinobuKocho() = PetProfile(
         id = "shinobu_kocho",
