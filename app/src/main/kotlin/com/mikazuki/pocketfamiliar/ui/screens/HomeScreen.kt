@@ -276,6 +276,18 @@ fun HomeScreen(
                 PocketTab.SETTINGS -> {
                     PageHeading("Settings", "Controls are grouped by what they change.")
 
+                    SettingsGroup("Movement", "Control how your companion explores.") {
+                        SettingSlider(stringResource(R.string.label_movement_speed), settings.movementSpeed, 30f..200f, { "${it.toInt()} px/s" }, vm::setMovementSpeed)
+                        HorizontalDivider()
+                        SettingToggle("Gyroscope steering", settings.gyroscopeEnabled, vm::setGyroscopeEnabled)
+                        Text(
+                            if (settings.gyroscopeEnabled) "ON · Start your companion, then tilt the phone left or right to steer it."
+                            else "OFF · Enable this to steer your active companion by tilting the phone.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (settings.gyroscopeEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+
                     SettingsGroup("Character form", "Choose how your companion changes between day and night.") {
                         Text("Current form: ${if (supportsForms && isNightForm) "Night spirit" else if (supportsForms) "Day attendant" else "Single form"}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
                         if (supportsForms) {
@@ -293,13 +305,6 @@ fun HomeScreen(
                         SettingSlider(stringResource(R.string.label_pet_size), settings.petSize, 0.35f..3f, { "${"%.1f".format(it)}×" }, vm::setPetSize)
                         HorizontalDivider()
                         SettingToggle("Clean mode · character only", settings.cleanMode, vm::setCleanMode)
-                    }
-
-                    SettingsGroup("Movement", "Set how quickly your companion explores.") {
-                        SettingSlider(stringResource(R.string.label_movement_speed), settings.movementSpeed, 30f..200f, { "${it.toInt()} px/s" }, vm::setMovementSpeed)
-                        HorizontalDivider()
-                        SettingToggle("Gyroscope steering", settings.gyroscopeEnabled, vm::setGyroscopeEnabled)
-                        Text("Tilt your phone left or right to guide your companion. Requires a rotation sensor.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
 
                     SettingsGroup("Behavior", "Small preferences for your companion's daily routine.") {
