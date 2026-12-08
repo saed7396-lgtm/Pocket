@@ -183,9 +183,6 @@ class PetView(context: Context) : View(context) {
             specialOverrideAnimation = null
             specialReturnAnimation = null
         }
-        nextSpecialIdleActionAtMs = if (state is PetState.Idle && specialAnimationController != null) {
-            System.currentTimeMillis() + Random.nextLong(3_500L, 6_501L)
-        } else 0L
         loadAnimationForCurrentState()
     }
 
