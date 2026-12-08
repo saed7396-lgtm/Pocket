@@ -97,6 +97,10 @@ class PetOverlayManager(
 
     fun applyState(state: PetState) { petView?.applyState(state) }
     fun setProfile(profile: PetProfile) { petView?.setProfile(profile) }
+    fun setSpecialCharacterProfile(profile: com.mikazuki.pocketfamiliar.model.SpecialCharacterProfile?) {
+        petView?.setSpecialCharacterProfile(profile)
+    }
+    fun playSpecialAnimation(category: String): Boolean = petView?.playSpecialAnimation(category) ?: false
     fun setTheme(theme: FamiliarTheme) { themeView?.setTheme(theme) }
 
     fun setCleanMode(enabled: Boolean) {
