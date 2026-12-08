@@ -91,7 +91,7 @@ jobs:
           if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
             TAG="$INPUT_TAG"
           elif [ "$EVENT_NAME" = "push" ] && [[ "$GITHUB_REF" == refs/heads/* ]]; then
-            TAG="v0.1.5"
+            TAG="v0.1.6"
           else
             TAG="$REF_NAME"
           fi
