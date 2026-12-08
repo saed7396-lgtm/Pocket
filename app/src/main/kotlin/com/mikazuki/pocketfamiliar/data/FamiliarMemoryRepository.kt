@@ -91,12 +91,7 @@ class FamiliarMemoryRepository(context: Context) {
         else -> id.removePrefix("achievement_").replace('_', ' ').replaceFirstChar { it.uppercase() }
     }
 
-    fun discoverMilestones(familiarId: String, bondLevel: Int, playLevel: Int, giftsGiven: Int, lifetimeSteps: Int) {
-        if (bondLevel >= 2) discover(familiarId, "bond_first")
-        if (bondLevel >= 5) discover(familiarId, "bond_trust")
-        if (bondLevel >= 10) discover(familiarId, "bond_devotion")
-        if (playLevel >= 2) discover(familiarId, "play_first")
-        if (playLevel >= 5) discover(familiarId, "play_mastery")
+    fun discoverMilestones(familiarId: String, giftsGiven: Int, lifetimeSteps: Int) {
         if (giftsGiven >= 1) discover(familiarId, "gift_first")
         if (giftsGiven >= 3) discover(familiarId, "gift_language")
         if (lifetimeSteps >= 1_000) discover(familiarId, "walk_together")
