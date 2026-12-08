@@ -1,0 +1,49 @@
+name: Import and validate Abby
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  convert-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: pocket-development
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install image converter
+        run: python -m pip install --disable-pip-version-check Pillow numpy
+      - name: Download Abby source parts and UI card
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/abby-source
+          curl -fL "https://raw.githubusercontent.com/saed7396-lgtm/nothing-browser/main/abby%201.zip" -o "/tmp/abby-source/abby 1.zip"
+          curl -fL "https://raw.githubusercontent.com/saed7396-lgtm/nothing-browser/main/abby%202.zip" -o "/tmp/abby-source/abby 2.zip"
+          curl -fL "https://raw.githubusercontent.com/saed7396-lgtm/nothing-browser/main/AbbyCard2.webp" -o "/tmp/abby-source/AbbyCard2.webp"
+      - name: Convert and validate all animations
+        run: python tools/import_abby_pack.py
+      - name: Build Android app
+        run: |
+          chmod +x ./gradlew
+          ./gradlew testDebugUnitTest assembleDebug --no-daemon
+      - name: Commit Abby assets
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/src/main/assets/special_characters/abby app/src/main/res/drawable-nodpi/special_abby_avatar.png
+          if git diff --cached --quiet; then
+            echo "No Abby asset changes to commit"
+          else
+            git commit -m "Add converted Abby special character assets"
+            git push origin HEAD:pocket-development
+          fi
+      - name: Upload build APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: pocket-abby-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
