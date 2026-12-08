@@ -270,6 +270,12 @@ fun HomeScreen(vm: HomeViewModel = viewModel()) {
                     onValueChangeFinished = vm::setMovementSpeed,
                 )
                 HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+                SettingToggle("Clean mode · character only", settings.cleanMode, vm::setCleanMode)
+                Text(
+                    "Hides screen-wide themes, particles and character auras. Character movement and touch reactions stay on.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 SettingToggle(stringResource(R.string.label_sleep_behavior), settings.sleepEnabled, vm::setSleepEnabled)
                 SettingToggle(stringResource(R.string.label_auto_start), settings.autoStartOnBoot, vm::setAutoStartOnBoot)
             }
