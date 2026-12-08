@@ -496,6 +496,7 @@ class PetOverlayService : Service() {
                 if (physics.y <= topY) {
                     physics.y = topY
                     restStage = 2
+                    overlayManager.playSpecialAnimation("ceiling_crawl")
                 }
             }
             2 -> {
@@ -510,6 +511,7 @@ class PetOverlayService : Service() {
                     physics.x = restTargetX
                     physics.y = topY
                     restStage = 3
+                    overlayManager.playSpecialAnimation(if (restUseSwing) "swing" else "climb_idle")
                     stateMachine.holdSleep = true
                     stateMachine.forceState(PetState.Sleep)
                 }
@@ -725,7 +727,7 @@ class PetOverlayService : Service() {
         if (!wasSleeping) {
             val category = when (interaction) {
                 TouchInteraction.PET -> "happy"
-                TouchInteraction.TAP -> "curious"
+                TouchInteraction.TAP -> if (Random.nextBoolean()) "curious" else "shy"
                 TouchInteraction.DOUBLE_TAP -> "wave"
                 TouchInteraction.BOOP -> "surprise"
                 TouchInteraction.TICKLE -> "laugh"
