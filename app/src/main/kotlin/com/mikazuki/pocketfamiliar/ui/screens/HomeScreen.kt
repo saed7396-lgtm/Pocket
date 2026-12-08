@@ -278,6 +278,15 @@ fun HomeScreen(
                         HorizontalDivider()
                         SettingToggle("Surprise visitors", settings.surpriseVisitorsEnabled, vm::setSurpriseVisitorsEnabled)
                         Text(if (settings.surpriseVisitorsEnabled) "ON by default · Other familiars may peek in from the top corners now and then." else "OFF · No extra visitors appear.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (settings.surpriseVisitorsEnabled) {
+                            HorizontalDivider()
+                            SettingSlider("Visitor size · relative to main", settings.visitorSizeMultiplier, 0.5f..2f, { "${"%.1f".format(it)}× main" }, vm::setVisitorSizeMultiplier)
+                            Text("1.0× matches your active character exactly. Changing the main character's size also changes the default visitor size.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            HorizontalDivider()
+                            SettingSlider("Visitor frequency", settings.visitorIntervalSeconds, 15f..300f, {
+                                if (it < 60f) "${it.toInt()} sec" else "${(it / 60f).toInt()} min"
+                            }, vm::setVisitorIntervalSeconds)
+                        }
                     }
 
                     SettingsGroup("Movement", "Control how your companion explores.") {
