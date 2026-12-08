@@ -64,6 +64,14 @@ class TopHangoutOverlay(private val context: Context) {
         }.isSuccess
     }
 
+    fun updateVisitorSize(sizePx: Int) {
+        val view = visitorView ?: return
+        val params = visitorParams ?: return
+        params.width = sizePx.coerceAtLeast(dp(24))
+        params.height = params.width
+        runCatching { windows.updateViewLayout(view, params) }
+    }
+
     fun moveVisitor(x: Int, screenWidth: Int) {
         val view = visitorView ?: return
         val params = visitorParams ?: return
