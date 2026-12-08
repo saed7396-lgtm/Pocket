@@ -19,13 +19,13 @@ import androidx.core.content.ContextCompat
 import com.mikazuki.pocketfamiliar.model.PetProfile
 import com.mikazuki.pocketfamiliar.model.PetRegistry
 import com.mikazuki.pocketfamiliar.model.SpecialCharacterAnimationController
+import com.mikazuki.pocketfamiliar.model.SpecialCharacterPlaybackEngine
 import com.mikazuki.pocketfamiliar.model.SpecialCharacterProfile
 import com.mikazuki.pocketfamiliar.pet.animation.PetAnimation
 import com.mikazuki.pocketfamiliar.pet.animation.PetFrame
 import com.mikazuki.pocketfamiliar.pet.behavior.PetState
 import kotlin.math.abs
 import kotlin.math.sin
-import kotlin.random.Random
 
 private const val TAG = "PetView"
 
@@ -35,11 +35,11 @@ class PetView(context: Context) : View(context) {
     private var profile: PetProfile = PetRegistry.all.first()
     private var specialCharacterProfile: SpecialCharacterProfile? = null
     private var specialAnimationController: SpecialCharacterAnimationController? = null
+    private var specialPlaybackEngine: SpecialCharacterPlaybackEngine? = null
+    private var playingPlaylistCategory: Boolean = false
     private var specialOverrideAnimation: PetAnimation? = null
     private var specialOverrideCategory: String? = null
     private var specialReturnAnimation: PetAnimation? = null
-    private var nextSpecialIdleActionAtMs: Long = 0L
-    private var lastSpecialIdleActionCategory: String? = null
     private var currentAnimation: PetAnimation? = null
     private var currentState: PetState = PetState.Idle
     private var currentFrameIndex: Int = 0
@@ -84,6 +84,8 @@ class PetView(context: Context) : View(context) {
         profile = newProfile
         specialCharacterProfile = null
         specialAnimationController = null
+        specialPlaybackEngine = null
+        playingPlaylistCategory = false
         specialOverrideAnimation = null
         specialOverrideCategory = null
         specialReturnAnimation = null
@@ -109,10 +111,11 @@ class PetView(context: Context) : View(context) {
     fun setSpecialCharacterProfile(newProfile: SpecialCharacterProfile?) {
         specialCharacterProfile = newProfile
         specialAnimationController = newProfile?.let(::SpecialCharacterAnimationController)
+        specialPlaybackEngine = newProfile?.let(::SpecialCharacterPlaybackEngine)
+        playingPlaylistCategory = false
         specialOverrideAnimation = null
         specialOverrideCategory = null
         specialReturnAnimation = null
-        nextSpecialIdleActionAtMs = System.currentTimeMillis() + 5_000L
         assetStripCache.clear()
         currentAnimation = null
         currentFrameIndex = 0
@@ -120,21 +123,24 @@ class PetView(context: Context) : View(context) {
     }
 
     /** Plays a manifest category as a one-shot action, then returns to the current state. */
-    fun playSpecialAnimation(category: String, loop: Boolean = false): Boolean {
-        // Do not restart an action that is already playing. Repeated touch/state
-        // callbacks used to reset the strip to frame zero, making it look spammed.
-        if (specialOverrideAnimation != null) return false
+    fun playSpecialAnimation(
+        category: String,
+        loop: Boolean = false,
+        forceRestart: Boolean = false,
+    ): Boolean {
+        // Explicit interactions may interrupt and replay the same action.
+        if (specialOverrideAnimation != null && !forceRestart) return false
         val controller = specialAnimationController ?: return false
         val animation = controller.animation(category) ?: return false
-        lastSpecialIdleActionCategory = category
-        specialReturnAnimation = controller.animationForState(currentState)
+        specialReturnAnimation = if (currentState is PetState.Idle) {
+            specialPlaybackEngine?.currentAnimation()?.copy(loop = false)
+                ?: controller.animationForState(currentState)
+        } else {
+            controller.animationForState(currentState)
+        }
+        playingPlaylistCategory = false
         specialOverrideCategory = category
         specialOverrideAnimation = animation.copy(loop = loop)
-        if (currentState is PetState.Idle) {
-            val actionDuration = animation.frames.size * animation.frameDurationMs
-            nextSpecialIdleActionAtMs = System.currentTimeMillis() + actionDuration +
-                Random.nextLong(7_000L, 13_001L)
-        }
         currentAnimation = null
         loadAnimationForCurrentState()
         return true
@@ -162,8 +168,14 @@ class PetView(context: Context) : View(context) {
             specialOverrideCategory = null
             specialReturnAnimation = null
         } else if (specialOverrideAnimation != null) {
-            // One-shot reactions finish even when the behavior state changes.
-            specialReturnAnimation = specialAnimationController?.animationForState(state)
+            // One-shot reactions finish, then return to the paused playlist
+            // when the character is idle again.
+            specialReturnAnimation = if (state is PetState.Idle) {
+                specialPlaybackEngine?.currentAnimation()?.copy(loop = false)
+                    ?: specialAnimationController?.animationForState(state)
+            } else {
+                specialAnimationController?.animationForState(state)
+            }
         } else if (wakeAnimation != null) {
             specialOverrideAnimation = wakeAnimation.copy(loop = false)
             specialReturnAnimation = specialAnimationController?.animationForState(state)
@@ -178,7 +190,12 @@ class PetView(context: Context) : View(context) {
     }
 
     private fun loadAnimationForCurrentState() {
+        val playlistAnimation = if (specialOverrideAnimation == null && currentState is PetState.Idle) {
+            specialPlaybackEngine?.currentAnimation()
+        } else null
+        playingPlaylistCategory = playlistAnimation != null
         val newAnim = specialOverrideAnimation
+            ?: playlistAnimation?.copy(loop = false)
             ?: specialAnimationController?.animationForState(currentState)
             ?: profile.animationForState(currentState)
         // Abby's directional strips face right by default. Mirror them when
@@ -200,18 +217,6 @@ class PetView(context: Context) : View(context) {
     fun tick() {
         if (currentAnimation == null) return
         val now = System.currentTimeMillis()
-        if (specialAnimationController != null &&
-            currentState is PetState.Idle &&
-            specialOverrideAnimation == null &&
-            now >= nextSpecialIdleActionAtMs
-        ) {
-            val category = specialAnimationController?.nextIdleActionCategory(lastSpecialIdleActionCategory)
-            if (category != null) {
-                playSpecialAnimation(category)
-            } else {
-                nextSpecialIdleActionAtMs = now + Random.nextLong(8_000L, 14_001L)
-            }
-        }
         var advanced = false
         // Catch up elapsed frames instead of dropping animation time when the
         // main thread is briefly busy. This keeps imported cycles steady.
@@ -222,13 +227,20 @@ class PetView(context: Context) : View(context) {
             if (specialOverrideAnimation != null && !anim.loop && currentFrameIndex >= anim.frames.lastIndex) {
                 specialOverrideAnimation = null
                 specialOverrideCategory = null
-                currentAnimation = specialReturnAnimation
-                    ?: specialAnimationController?.animationForState(currentState)
-                    ?: profile.animationForState(currentState)
                 specialReturnAnimation = null
+                currentAnimation = null
                 currentFrameIndex = 0
                 lastFrameTimeMs = now
-                loadCurrentFrame()
+                loadAnimationForCurrentState()
+                advanced = true
+                break
+            } else if (playingPlaylistCategory && !anim.loop && currentFrameIndex >= anim.frames.lastIndex) {
+                specialPlaybackEngine?.advance()
+                playingPlaylistCategory = false
+                currentAnimation = null
+                currentFrameIndex = 0
+                lastFrameTimeMs = now
+                loadAnimationForCurrentState()
                 advanced = true
                 break
             } else {
