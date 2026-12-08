@@ -1,6 +1,13 @@
 name: Import and validate Abby
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - pocket-development
+    paths:
+      - 'tools/import_abby_pack.py'
+      - '.github/workflows/import-abby.yml'
+      - 'app/src/main/kotlin/com/mikazuki/pocketfamiliar/model/PetRegistry.kt'
 permissions:
   contents: write
 jobs:
