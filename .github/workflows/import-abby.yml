@@ -28,6 +28,20 @@ jobs:
           curl -fL "https://raw.githubusercontent.com/saed7396-lgtm/nothing-browser/main/AbbyCard2.webp" -o "/tmp/abby-source/AbbyCard2.webp"
       - name: Convert and validate all animations
         run: python tools/import_abby_pack.py
+      - name: Commit Abby assets
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin pocket-development
+          git rebase origin/pocket-development
+          git add app/src/main/assets/special_characters/abby app/src/main/res/drawable-nodpi/special_abby_avatar.png
+          if git diff --cached --quiet; then
+            echo "No Abby asset changes to commit"
+          else
+            git commit -m "Add converted Abby special character assets"
+            git push origin HEAD:pocket-development
+          fi
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
@@ -39,18 +53,6 @@ jobs:
         run: |
           chmod +x ./gradlew
           ./gradlew testDebugUnitTest assembleDebug --no-daemon --stacktrace
-      - name: Commit Abby assets
-        run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add app/src/main/assets/special_characters/abby app/src/main/res/drawable-nodpi/special_abby_avatar.png
-          if git diff --cached --quiet; then
-            echo "No Abby asset changes to commit"
-          else
-            git commit -m "Add converted Abby special character assets"
-            git push origin HEAD:pocket-development
-          fi
       - name: Upload build APK
         uses: actions/upload-artifact@v4
         with:
