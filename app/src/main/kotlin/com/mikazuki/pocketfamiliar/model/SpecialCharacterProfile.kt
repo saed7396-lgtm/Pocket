@@ -67,6 +67,12 @@ object SpecialCharacterRepository {
         }
 
         require(animations.containsKey("idle")) { "SpecialCharacter requires an idle animation" }
+        root.optJSONArray("supported_categories")?.let { supported ->
+            val declared = (0 until supported.length()).map { supported.getString(it) }.toSet()
+            require(declared == animations.keys) {
+                "Supported categories and animation definitions differ: declared=${declared.size}, loaded=${animations.size}"
+            }
+        }
         SpecialCharacterProfile(id, displayName, frameWidth, frameHeight, animations, weights)
     }.getOrNull()
 }
@@ -125,4 +131,5 @@ class SpecialCharacterAnimationController(
             if (cursor <= 0f) return category
         }
         return available.last().key
-    }}
+    }
+}
