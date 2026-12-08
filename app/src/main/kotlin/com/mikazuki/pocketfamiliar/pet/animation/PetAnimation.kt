@@ -10,6 +10,13 @@ package com.mikazuki.pocketfamiliar.pet.animation
 sealed interface PetFrame {
     data class Resource(val resId: Int) : PetFrame
 
+    /** One frame from a manifest-driven horizontal strip stored in app assets. */
+    data class AssetStrip(
+        val assetPath: String,
+        val frameIndex: Int,
+        val frameCount: Int,
+    ) : PetFrame
+
     data class Atlas(
         val resId: Int,
         val frameIndex: Int,
