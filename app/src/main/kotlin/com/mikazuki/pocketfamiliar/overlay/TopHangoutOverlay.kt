@@ -24,10 +24,10 @@ class TopHangoutOverlay(private val context: Context) {
     private var visitorParams: WindowManager.LayoutParams? = null
 
     fun showSwing(centerX: Int, screenWidth: Int) {
-        val view = swingView ?: SwingView(context).also {
+        val view = swingView ?: SwingView(context).also { created ->
             val params = overlayParams(dp(104), dp(76), centerX - dp(52), 0, touchable = false)
-            runCatching { windows.addView(it, params) }.onSuccess {
-                swingView = it
+            if (runCatching { windows.addView(created, params) }.isSuccess) {
+                swingView = created
                 swingParams = params
             }
         }
