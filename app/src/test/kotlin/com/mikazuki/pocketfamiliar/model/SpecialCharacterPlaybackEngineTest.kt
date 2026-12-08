@@ -75,12 +75,15 @@ class SpecialCharacterPlaybackEngineTest {
 
         val engine = SpecialCharacterPlaybackEngine(builtIn)
         val categories = mutableListOf<String>()
-        repeat(4) {
+        repeat(6) {
             categories += requireNotNull(engine.currentCategory())
             engine.advance()
         }
 
-        assertEquals(listOf("idle", "sleep", "happy", "throw"), categories)
+        assertEquals(
+            listOf("idle", "sleep", "happy", "hold", "throw", "hard_land"),
+            categories,
+        )
     }
 
     @Test
