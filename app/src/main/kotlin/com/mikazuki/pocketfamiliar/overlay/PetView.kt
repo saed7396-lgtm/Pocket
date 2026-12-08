@@ -18,6 +18,8 @@ import android.view.View
 import androidx.core.content.ContextCompat
 import com.mikazuki.pocketfamiliar.model.PetProfile
 import com.mikazuki.pocketfamiliar.model.PetRegistry
+import com.mikazuki.pocketfamiliar.model.SpecialCharacterAnimationController
+import com.mikazuki.pocketfamiliar.model.SpecialCharacterProfile
 import com.mikazuki.pocketfamiliar.pet.animation.PetAnimation
 import com.mikazuki.pocketfamiliar.pet.animation.PetFrame
 import com.mikazuki.pocketfamiliar.pet.behavior.PetState
@@ -30,6 +32,10 @@ private const val TAG = "PetView"
 class PetView(context: Context) : View(context) {
 
     private var profile: PetProfile = PetRegistry.all.first()
+    private var specialCharacterProfile: SpecialCharacterProfile? = null
+    private var specialAnimationController: SpecialCharacterAnimationController? = null
+    private var specialOverrideAnimation: PetAnimation? = null
+    private var specialReturnAnimation: PetAnimation? = null
     private var currentAnimation: PetAnimation? = null
     private var currentState: PetState = PetState.Idle
     private var currentFrameIndex: Int = 0
@@ -43,6 +49,7 @@ class PetView(context: Context) : View(context) {
     private var cleanMode: Boolean = true
 
     private val atlasCache = mutableMapOf<Int, Bitmap>()
+    private val assetStripCache = mutableMapOf<String, Bitmap>()
     private val failedAtlasResources = mutableSetOf<Int>()
     private val pixelPaint = Paint().apply {
         isAntiAlias = false
@@ -69,8 +76,13 @@ class PetView(context: Context) : View(context) {
     }
 
     fun setProfile(newProfile: PetProfile) {
-        if (newProfile == profile) return
+        if (newProfile == profile && specialCharacterProfile == null) return
         profile = newProfile
+        specialCharacterProfile = null
+        specialAnimationController = null
+        specialOverrideAnimation = null
+        specialReturnAnimation = null
+        assetStripCache.clear()
         visualColorFilter = newProfile.visualTint?.let { PorterDuffColorFilter(it, PorterDuff.Mode.SRC_ATOP) }
         pixelPaint.colorFilter = visualColorFilter
         currentAnimation = null
@@ -89,13 +101,49 @@ class PetView(context: Context) : View(context) {
         invalidate()
     }
 
+    fun setSpecialCharacterProfile(newProfile: SpecialCharacterProfile?) {
+        specialCharacterProfile = newProfile
+        specialAnimationController = newProfile?.let(::SpecialCharacterAnimationController)
+        specialOverrideAnimation = null
+        specialReturnAnimation = null
+        assetStripCache.clear()
+        currentAnimation = null
+        currentFrameIndex = 0
+        loadAnimationForCurrentState()
+    }
+
+    /** Plays a manifest category as a one-shot action, then returns to the current state. */
+    fun playSpecialAnimation(category: String): Boolean {
+        val controller = specialAnimationController ?: return false
+        val animation = controller.animation(category) ?: return false
+        specialReturnAnimation = controller.animationForState(currentState)
+        specialOverrideAnimation = animation.copy(loop = false)
+        currentAnimation = null
+        loadAnimationForCurrentState()
+        return true
+    }
+
     fun applyState(state: PetState) {
+        val wasSleeping = currentState is PetState.Sleep || currentState is PetState.DeepSleep
         currentState = state
+        val wakeAnimation = if (wasSleeping && state !is PetState.Sleep && state !is PetState.DeepSleep) {
+            specialAnimationController?.animation("wake_up")
+        } else null
+
+        if (wakeAnimation != null) {
+            specialOverrideAnimation = wakeAnimation.copy(loop = false)
+            specialReturnAnimation = specialAnimationController?.animationForState(state)
+        } else {
+            specialOverrideAnimation = null
+            specialReturnAnimation = null
+        }
         loadAnimationForCurrentState()
     }
 
     private fun loadAnimationForCurrentState() {
-        val newAnim = profile.animationForState(currentState)
+        val newAnim = specialOverrideAnimation
+            ?: specialAnimationController?.animationForState(currentState)
+            ?: profile.animationForState(currentState)
         val newFlip = profile.isFlippedForState(currentState)
         if (newAnim != currentAnimation || newFlip != flipped) {
             currentAnimation = newAnim
@@ -111,13 +159,26 @@ class PetView(context: Context) : View(context) {
         val anim = currentAnimation ?: return
         val now = System.currentTimeMillis()
         if (now - lastFrameTimeMs >= anim.frameDurationMs) {
-            lastFrameTimeMs = now
-            currentFrameIndex = if (anim.loop) {
-                (currentFrameIndex + 1) % anim.frames.size
+            if (specialOverrideAnimation != null && !anim.loop && currentFrameIndex >= anim.frames.lastIndex) {
+                specialOverrideAnimation = null
+                val returnAnimation = specialReturnAnimation
+                    ?: specialAnimationController?.animationForState(currentState)
+                    ?: profile.animationForState(currentState)
+                specialReturnAnimation = null
+                currentAnimation = returnAnimation
+                currentFrameIndex = 0
+                lastFrameTimeMs = now
+                loadCurrentFrame()
             } else {
-                (currentFrameIndex + 1).coerceAtMost(anim.frames.size - 1)
+                lastFrameTimeMs = now
+                currentFrameIndex = if (anim.loop) {
+                    (currentFrameIndex + 1) % anim.frames.size
+                } else {
+                    (currentFrameIndex + 1).coerceAtMost(anim.frames.size - 1)
+                }
+                loadCurrentFrame()
             }
-            loadCurrentFrame()
+            invalidate()
         }
         if (profile.proceduralMotion || usingAtlasFallback) invalidate()
     }
@@ -333,6 +394,32 @@ class PetView(context: Context) : View(context) {
                     usingAtlasFallback = false
                     currentDrawable = null
                     currentAtlasFrame = frame
+                    currentAtlasBitmap = decoded
+                }
+            }
+            is PetFrame.AssetStrip -> {
+                val decoded = runCatching {
+                    assetStripCache.getOrPut(frame.assetPath) {
+                        context.assets.open(frame.assetPath).use { stream ->
+                            BitmapFactory.decodeStream(stream)
+                                ?: throw IllegalArgumentException("Unable to decode ${frame.assetPath}")
+                        }
+                    }
+                }.onFailure { error ->
+                    Log.e(TAG, "Special sprite strip decode failed: ${frame.assetPath}", error)
+                }.getOrNull()
+
+                if (decoded == null) {
+                    usePreviewFallback(0)
+                } else {
+                    usingAtlasFallback = false
+                    currentDrawable = null
+                    currentAtlasFrame = PetFrame.Atlas(
+                        resId = 0,
+                        frameIndex = frame.frameIndex,
+                        columns = frame.frameCount,
+                        rows = 1,
+                    )
                     currentAtlasBitmap = decoded
                 }
             }
