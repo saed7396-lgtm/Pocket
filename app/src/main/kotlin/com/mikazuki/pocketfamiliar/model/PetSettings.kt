@@ -33,4 +33,8 @@ data class PetSettings(
     val surpriseVisitorsEnabled: Boolean = true,
     /** Let the active familiar choose top-edge perches and its personal favorite spot. */
     val topRestingEnabled: Boolean = true,
+    /** Visitor size relative to the active familiar; 1.0 means exactly the same size. */
+    val visitorSizeMultiplier: Float = 1.0f,
+    /** Average interval between surprise visitors, in seconds. */
+    val visitorIntervalSeconds: Float = 60f,
 )
