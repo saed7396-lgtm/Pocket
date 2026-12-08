@@ -397,11 +397,16 @@ class PetOverlayService : Service() {
             if (!hangoutOwnsMovement) {
                 applyGyroscopeSteering()
                 val state = stateMachine.currentState
-                if (state !is PetState.Held) {
+                if (state is PetState.Sleep || state is PetState.DeepSleep) {
+                    // Sleep is a hard stationary state. Clear stale momentum so
+                    // a previous walk/throw cannot drift the familiar while asleep.
+                    physics.velocityX = 0f
+                    physics.velocityY = 0f
+                } else if (state !is PetState.Held) {
                     val transition = physics.update(state, delta, settings.movementSpeed)
                     transition?.let(::handleForcedTransition)
-                    overlayManager.updatePosition(physics.x, physics.y)
                 }
+                overlayManager.updatePosition(physics.x, physics.y)
             }
         }
         overlayManager.tick(delta)
@@ -481,7 +486,8 @@ class PetOverlayService : Service() {
                 // First walk to the nearest wall without changing vertical position.
                 val dx = wallX - physics.x
                 if (kotlin.math.abs(dx) > 5f) {
-                    // Keep the looping ceiling-crawl strip active while physics moves the familiar.
+                    val walking = if (dx > 0f) PetState.WalkRight else PetState.WalkLeft
+                    if (stateMachine.currentState != walking) stateMachine.forceState(walking)
                     physics.x = (physics.x + dx.coerceIn(-topWalkSpeed * delta, topWalkSpeed * delta)).coerceIn(leftX, rightX)
                 } else {
                     physics.x = wallX
@@ -498,10 +504,13 @@ class PetOverlayService : Service() {
                 physics.y = (physics.y - topClimbSpeed * delta).coerceAtLeast(topY)
                 if (physics.y <= topY) {
                     physics.y = topY
-                    // Select horizontal direction first; a later state change would cancel the crawl strip.
+                    // Keep Abby in a wall-attached locomotion state while the
+                    // ceiling-crawl strip owns the visuals. A Walk state here
+                    // lets unrelated state updates replace the crawl animation.
                     val dx = restTargetX - physics.x
-                    stateMachine.forceState(if (dx >= 0f) PetState.WalkRight else PetState.WalkLeft)
-                    overlayManager.playSpecialAnimation("ceiling_crawl", loop = true)
+                    val crawlState = if (dx >= 0f) PetState.ClimbRight else PetState.ClimbLeft
+                    stateMachine.forceState(crawlState)
+                    overlayManager.playSpecialAnimation("ceiling_crawl", loop = true, forceRestart = true)
                     restStage = 2
                 }
             }
@@ -509,8 +518,11 @@ class PetOverlayService : Service() {
                 // Once at the top, travel horizontally to the familiar's favorite perch.
                 val dx = restTargetX - physics.x
                 if (kotlin.math.abs(dx) > 5f) {
-                    val walking = if (dx > 0f) PetState.WalkRight else PetState.WalkLeft
-                    if (stateMachine.currentState != walking) stateMachine.forceState(walking)
+                    val crawlState = if (dx > 0f) PetState.ClimbRight else PetState.ClimbLeft
+                    if (stateMachine.currentState != crawlState) {
+                        stateMachine.forceState(crawlState)
+                        overlayManager.playSpecialAnimation("ceiling_crawl", loop = true, forceRestart = true)
+                    }
                     physics.x = (physics.x + dx.coerceIn(-topWalkSpeed * delta, topWalkSpeed * delta)).coerceIn(leftX, rightX)
                     physics.y = topY
                 } else {
