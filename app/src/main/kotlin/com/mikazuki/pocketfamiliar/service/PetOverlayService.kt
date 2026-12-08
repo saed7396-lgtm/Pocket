@@ -97,6 +97,8 @@ class PetOverlayService : Service() {
     private var gyroRegistered = false
     private var tiltRoll = 0f
     private var keyboardWasVisible = false
+    private var keyboardLoopStage = 0
+    private var keyboardLoopStartsLeft = true
 
     private val rotationListener = object : SensorEventListener {
         override fun onSensorChanged(event: SensorEvent) {
@@ -289,40 +291,106 @@ class PetOverlayService : Service() {
         if (keyboardVisible != keyboardWasVisible) {
             keyboardWasVisible = keyboardVisible
             if (keyboardVisible) {
-                // Add a small clearance so the familiar rests above the keyboard,
-                // rather than overlapping the top row or space bar.
                 val clearancePx = (12f * resources.displayMetrics.density).toInt()
                 physics.keyboardInsetPx = imeInset + clearancePx
-                val useLeftWall = physics.x + physics.petWidth / 2f < physics.screenWidth / 2f
+                keyboardLoopStartsLeft = physics.x + physics.petWidth / 2f < physics.screenWidth / 2f
+                keyboardLoopStage = 0
                 stateMachine.holdClimb = true
-                stateMachine.forceState(if (useLeftWall) PetState.ClimbLeft else PetState.ClimbRight)
+                if (settings.keyboardClimbingLoopEnabled) {
+                    setKeyboardLoopState(if (keyboardLoopStartsLeft) PetState.ClimbLeft else PetState.ClimbRight)
+                } else {
+                    stateMachine.forceState(if (keyboardLoopStartsLeft) PetState.ClimbLeft else PetState.ClimbRight)
+                }
             } else {
                 physics.keyboardInsetPx = 0
                 stateMachine.holdClimb = false
-                if (stateMachine.currentState is PetState.ClimbLeft || stateMachine.currentState is PetState.ClimbRight) {
+                if (settings.keyboardClimbingLoopEnabled) {
+                    // A small upward impulse followed by gravity creates a natural hop down,
+                    // even if the keyboard disappears halfway through a climb.
+                    physics.velocityX = if (physics.x < physics.screenWidth / 2f) 170f else -170f
+                    physics.velocityY = -260f
+                    stateMachine.forceState(PetState.Falling)
+                } else if (stateMachine.currentState is PetState.ClimbLeft || stateMachine.currentState is PetState.ClimbRight) {
                     stateMachine.forceState(PetState.Idle)
                 }
+                keyboardLoopStage = 0
             }
-        } else if (keyboardVisible) {
+        }
+        if (keyboardVisible) {
             val clearancePx = (12f * resources.displayMetrics.density).toInt()
             physics.keyboardInsetPx = imeInset + clearancePx
-            // Keyboard mode takes priority over autonomous behavior transitions.
-            if (stateMachine.currentState !is PetState.ClimbLeft &&
-                stateMachine.currentState !is PetState.ClimbRight
-            ) {
-                val useLeftWall = physics.x + physics.petWidth / 2f < physics.screenWidth / 2f
-                stateMachine.holdClimb = true
-                stateMachine.forceState(if (useLeftWall) PetState.ClimbLeft else PetState.ClimbRight)
+        }
+        val loopingKeyboard = keyboardVisible && settings.keyboardClimbingLoopEnabled
+        if (loopingKeyboard) {
+            updateKeyboardClimbingLoop(delta)
+        } else {
+            applyGyroscopeSteering()
+            val state = stateMachine.currentState
+            if (state !is PetState.Held) {
+                val transition = physics.update(state, delta, settings.movementSpeed)
+                transition?.let(::handleForcedTransition)
+                overlayManager.updatePosition(physics.x, physics.y)
             }
         }
-        applyGyroscopeSteering()
-        val state = stateMachine.currentState
-        if (state !is PetState.Held) {
-            val transition = physics.update(state, delta, settings.movementSpeed)
-            transition?.let(::handleForcedTransition)
-            overlayManager.updatePosition(physics.x, physics.y)
-        }
         overlayManager.tick(delta)
+    }
+
+    private fun setKeyboardLoopState(state: PetState) {
+        if (stateMachine.currentState != state) stateMachine.forceState(state)
+    }
+
+    /** Four-stage perimeter loop: climb, cross above the keyboard, descend, cross back. */
+    private fun updateKeyboardClimbingLoop(delta: Float) {
+        val leftX = 0f
+        val rightX = (physics.screenWidth - physics.petWidth).toFloat().coerceAtLeast(0f)
+        val topY = (physics.screenHeight - physics.keyboardInsetPx - physics.petHeight).coerceAtLeast(0).toFloat()
+        val bottomY = (physics.screenHeight - physics.petHeight - physics.bottomInsetPx).coerceAtLeast(0).toFloat()
+        val horizontalSpeed = settings.movementSpeed.coerceAtLeast(45f)
+        val verticalSpeed = (settings.movementSpeed * 1.15f).coerceAtLeast(65f)
+
+        when (keyboardLoopStage) {
+            0 -> {
+                val onLeft = keyboardLoopStartsLeft
+                physics.x = if (onLeft) leftX else rightX
+                setKeyboardLoopState(if (onLeft) PetState.ClimbLeft else PetState.ClimbRight)
+                physics.y = (physics.y - verticalSpeed * delta).coerceAtLeast(topY)
+                if (physics.y <= topY + 1f) {
+                    physics.y = topY
+                    keyboardLoopStage = 1
+                }
+            }
+            1 -> {
+                setKeyboardLoopState(if (keyboardLoopStartsLeft) PetState.WalkRight else PetState.WalkLeft)
+                physics.y = topY
+                physics.x += (if (keyboardLoopStartsLeft) 1f else -1f) * horizontalSpeed * delta
+                val reachedOppositeWall = if (keyboardLoopStartsLeft) physics.x >= rightX else physics.x <= leftX
+                if (reachedOppositeWall) {
+                    physics.x = if (keyboardLoopStartsLeft) rightX else leftX
+                    keyboardLoopStage = 2
+                }
+            }
+            2 -> {
+                val onLeft = !keyboardLoopStartsLeft
+                physics.x = if (onLeft) leftX else rightX
+                setKeyboardLoopState(if (onLeft) PetState.ClimbLeft else PetState.ClimbRight)
+                physics.y = (physics.y + verticalSpeed * delta).coerceAtMost(bottomY)
+                if (physics.y >= bottomY - 1f) {
+                    physics.y = bottomY
+                    keyboardLoopStage = 3
+                }
+            }
+            else -> {
+                setKeyboardLoopState(if (keyboardLoopStartsLeft) PetState.WalkLeft else PetState.WalkRight)
+                physics.y = bottomY
+                physics.x += (if (keyboardLoopStartsLeft) -1f else 1f) * horizontalSpeed * delta
+                val returnedToStart = if (keyboardLoopStartsLeft) physics.x <= leftX else physics.x >= rightX
+                if (returnedToStart) {
+                    physics.x = if (keyboardLoopStartsLeft) leftX else rightX
+                    keyboardLoopStage = 0
+                }
+            }
+        }
+        overlayManager.updatePosition(physics.x, physics.y)
     }
 
     private fun applyGyroscopeSteering() {
