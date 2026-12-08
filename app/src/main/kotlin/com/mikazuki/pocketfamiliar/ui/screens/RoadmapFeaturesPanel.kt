@@ -70,8 +70,6 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel) {
         val progress = progressRepository.load(id)
         AttendantStoryProgress(
             familiarId = id,
-            bondLevel = progress.bondLevel,
-            playLevel = progress.playLevel,
             achievementCount = gameplayRepository.achievementIds(id).size,
             memoryCount = memoryRepository.memoryCount(id),
         )
@@ -196,9 +194,9 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel) {
             Text("Seraphi Astrea · Restoration", style = MaterialTheme.typography.titleMedium)
             Text(
                 if (restoration.canUnlockSeraphiAscendedSpirit) {
-                    "Ascended Spirit milestone reached. All three attendants have reached Bond Lv 5 and earned an achievement."
+                    "Ascended Spirit milestone reached. All three attendants have made three discoveries and earned an achievement."
                 } else {
-                    "Ascended Spirit: each attendant needs Bond Lv 5 and at least one achievement."
+                    "Ascended Spirit: each attendant needs at least one achievement and three discoveries."
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = if (restoration.canUnlockSeraphiAscendedSpirit) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -207,7 +205,7 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel) {
                 if (restoration.canRestoreSeraphiHumanForm) {
                     "Restoration requirements reached. The story milestone is ready."
                 } else {
-                    "Restored Human: each attendant needs Bond Lv 10, Play Lv 5, three achievements and three memories."
+                    "Restored Human: each attendant needs three achievements and five discoveries."
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = if (restoration.canRestoreSeraphiHumanForm) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
