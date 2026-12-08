@@ -144,14 +144,7 @@ class PetView(context: Context) : View(context) {
         val newAnim = specialOverrideAnimation
             ?: specialAnimationController?.animationForState(currentState)
             ?: profile.animationForState(currentState)
-        // Abby's imported walk/run strips are front-facing, not side-facing.
-        // Mirroring them for leftward travel makes the motion read as backward walking.
-        // Keep Abby facing forward while she moves horizontally; retain normal flipping
-        // for her rear-facing climb cycle and for every other familiar.
-        val isAbbyHorizontalMove = specialCharacterProfile?.id == "abby" &&
-            (currentState is PetState.WalkLeft || currentState is PetState.WalkRight ||
-                currentState is PetState.RunLeft || currentState is PetState.RunRight)
-        val newFlip = if (isAbbyHorizontalMove) false else profile.isFlippedForState(currentState)
+        val newFlip = profile.isFlippedForState(currentState)
         if (newAnim != currentAnimation || newFlip != flipped) {
             currentAnimation = newAnim
             currentFrameIndex = 0
