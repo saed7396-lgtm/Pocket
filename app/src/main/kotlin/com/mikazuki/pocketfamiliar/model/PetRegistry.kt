@@ -5,6 +5,7 @@ import com.mikazuki.pocketfamiliar.R
 import com.mikazuki.pocketfamiliar.pet.animation.PetAnimation
 import com.mikazuki.pocketfamiliar.pet.animation.atlasFrames
 import com.mikazuki.pocketfamiliar.pet.animation.resourceFrames
+import com.mikazuki.pocketfamiliar.pet.animation.stripFrames
 import com.mikazuki.pocketfamiliar.pet.physics.FamiliarPhysicsProfile
 
 object PetRegistry {
@@ -23,6 +24,7 @@ object PetRegistry {
 
     private fun builtInProfiles(): List<PetProfile> = listOfNotNull(
             familiar(),
+            monoPixelTest(),
             kenneyOwl(),
             kenneyRabbit(),
             kenneyFrog(),
@@ -339,6 +341,50 @@ object PetRegistry {
     )
 
     /** Runtime V2 supplies the animated action strips; this valid still image is the safe fallback. */
+    /** Separate MonoPixelArt test character. Uses the pack's no-weapon sprite strips. */
+    private fun monoPixelTest(): PetProfile {
+        fun animation(resId: Int, frameCount: Int, frameMs: Long, loop: Boolean = true) =
+            PetAnimation(stripFrames(resId, frameCount), frameMs, loop)
+
+        val idle = animation(R.drawable.mono_test_idle, 11, 260)
+        val walk = animation(R.drawable.mono_test_walk, 10, 135)
+        val run = animation(R.drawable.mono_test_run, 8, 105)
+        val jump = animation(R.drawable.mono_test_jump, 6, 115, loop = false)
+        val fall = animation(R.drawable.mono_test_fall, 4, 145)
+        val climb = animation(R.drawable.mono_test_climb, 6, 165)
+        val sleep = animation(R.drawable.mono_test_sleep, 5, 650)
+        val special = animation(R.drawable.mono_test_special, 11, 125, loop = false)
+        val dash = animation(R.drawable.mono_test_dash, 5, 90, loop = false)
+        val hurt = animation(R.drawable.mono_test_hurt, 3, 180, loop = false)
+
+        return familiar().copy(
+            id = "mono_pixel_test",
+            displayName = "MonoPixelArt · Test Warrior",
+            description = "A test familiar using MonoPixelArt's free animated character pack.",
+            previewResId = R.drawable.mono_test_preview,
+            idleAnim = idle,
+            walkAnim = walk,
+            runAnim = run,
+            sleepAnim = sleep,
+            fallAnim = fall,
+            climbAnim = climb,
+            jumpAnim = jump,
+            holdAnim = fall,
+            throwAnim = dash,
+            hardLandAnim = hurt,
+            recoverAnim = hurt,
+            eatAnim = idle,
+            groomAnim = idle,
+            happyAnim = special,
+            musicAnim = special,
+            stepAnim = run,
+            chargingAnim = sleep,
+            lowBatteryAnim = sleep,
+            deepSleepAnim = sleep,
+            physics = FamiliarPhysicsProfile(mass = 0.78f, gravityScale = 0.95f, airDrag = 0.70f, restitution = 0.35f),
+        )
+    }
+
     private fun emi() = staticAttendantProfile(
         id = "emi",
         displayName = "Emi",
