@@ -48,7 +48,7 @@ class PetStateMachine(
             is PetState.Sleep -> scheduleFromSleep()
             is PetState.DeepSleep -> scheduleReactionReturn(6_000L..12_000L)
             is PetState.ClimbLeft,
-            is PetState.ClimbRight -> scheduleFromClimb()
+            is PetState.ClimbRight -> null
             is PetState.Eating -> scheduleReactionReturn(1_800L..3_200L)
             is PetState.Grooming -> scheduleReactionReturn(1_800L..3_000L)
             is PetState.Happy -> scheduleReactionReturn(1_200L..2_400L)
@@ -111,11 +111,6 @@ class PetStateMachine(
     private fun scheduleFromSleep(): Job = scope.launch {
         delay(Random.nextLong(4_000, 9_000))
         transitionTo(if (isSleepEnabled() && Random.nextFloat() < 0.35f) PetState.DeepSleep else PetState.Idle)
-    }
-
-    private fun scheduleFromClimb(): Job = scope.launch {
-        delay(Random.nextLong(800, 2_500))
-        if (!holdClimb) transitionTo(PetState.Jumping)
     }
 
     private fun scheduleReactionReturn(duration: LongRange): Job = scope.launch {
