@@ -84,7 +84,13 @@ private enum class PocketTab(val label: String) {
 }
 
 @Composable
-fun HomeScreen(vm: HomeViewModel = viewModel()) {
+fun HomeScreen(
+    vm: HomeViewModel = viewModel(),
+    onReplaySignal: (() -> Unit)? = null,
+    onReplayRestored: (() -> Unit)? = null,
+    signalLabel: String = "Story · The Signal",
+    restoredLabel: String = "Seraphi · Final Chapter",
+) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val settings by vm.settings.collectAsStateWithLifecycle()
@@ -241,6 +247,20 @@ fun HomeScreen(vm: HomeViewModel = viewModel()) {
                             }
                         }
                     }
+                    if (onReplaySignal != null || onReplayRestored != null) {
+                        SettingsGroup("Stories", "Continue your companion's story.") {
+                            if (onReplaySignal != null) OutlinedButton(onClick = onReplaySignal, modifier = Modifier.fillMaxWidth()) {
+                                Icon(Icons.Default.CollectionsBookmark, contentDescription = null)
+                                Spacer(Modifier.width(8.dp))
+                                Text(signalLabel)
+                            }
+                            if (onReplayRestored != null) OutlinedButton(onClick = onReplayRestored, modifier = Modifier.fillMaxWidth()) {
+                                Icon(Icons.Default.CollectionsBookmark, contentDescription = null)
+                                Spacer(Modifier.width(8.dp))
+                                Text(restoredLabel)
+                            }
+                        }
+                    }
                 }
 
                 PocketTab.PROGRESS -> {
@@ -270,13 +290,16 @@ fun HomeScreen(vm: HomeViewModel = viewModel()) {
                     }
 
                     SettingsGroup("Display", "Adjust the floating character and keep the screen uncluttered.") {
-                        SettingSlider(stringResource(R.string.label_pet_size), settings.petSize, 0.5f..2f, { "${"%.1f".format(it)}×" }, vm::setPetSize)
+                        SettingSlider(stringResource(R.string.label_pet_size), settings.petSize, 0.35f..3f, { "${"%.1f".format(it)}×" }, vm::setPetSize)
                         HorizontalDivider()
                         SettingToggle("Clean mode · character only", settings.cleanMode, vm::setCleanMode)
                     }
 
                     SettingsGroup("Movement", "Set how quickly your companion explores.") {
                         SettingSlider(stringResource(R.string.label_movement_speed), settings.movementSpeed, 30f..200f, { "${it.toInt()} px/s" }, vm::setMovementSpeed)
+                        HorizontalDivider()
+                        SettingToggle("Gyroscope steering", settings.gyroscopeEnabled, vm::setGyroscopeEnabled)
+                        Text("Tilt your phone left or right to guide your companion. Requires a rotation sensor.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
 
                     SettingsGroup("Behavior", "Small preferences for your companion's daily routine.") {
