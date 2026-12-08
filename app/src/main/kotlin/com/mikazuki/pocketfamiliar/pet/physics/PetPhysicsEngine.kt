@@ -31,6 +31,7 @@ class PetPhysicsEngine {
     var petWidth: Int = 128
     var petHeight: Int = 128
     var bottomInsetPx: Int = 0
+    var keyboardInsetPx: Int = 0
 
     private val climbCeilingFraction = 0.15f
     private val maxX get() = (screenWidth - petWidth).toFloat().coerceAtLeast(0f)
@@ -70,9 +71,12 @@ class PetPhysicsEngine {
     private fun updateClimb(onLeftWall: Boolean, delta: Float): ForcedTransition? {
         x = if (onLeftWall) 0f else maxX
         y -= CLIMB_SPEED * delta
-        return if (y <= climbCeiling) {
-            y = climbCeiling
-            ForcedTransition.JumpOff
+        val targetY = if (keyboardInsetPx > 0) {
+            (screenHeight - keyboardInsetPx - petHeight).coerceAtLeast(0).toFloat()
+        } else climbCeiling
+        return if (y <= targetY) {
+            y = targetY
+            if (keyboardInsetPx > 0) null else ForcedTransition.JumpOff
         } else null
     }
 
