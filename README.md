@@ -121,6 +121,7 @@ Pocket Familiar should reward normal life rather than dictate it.
 - [x] Music playback reactions (Android public playback signal; no track metadata or beat analysis yet)
 - [x] Cloud backup/sync (opt-in scheduled folder backup)
 - [x] Original-character familiar creator (foundation, personality, tint and procedural accessories; original sprite authoring remains)
+- [x] Clean character-only overlay mode (default on; hides theme overlays and decorative character effects while preserving character animation and touch interaction)
 
 ---
 
