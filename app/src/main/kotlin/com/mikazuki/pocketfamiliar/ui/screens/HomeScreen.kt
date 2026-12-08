@@ -272,6 +272,14 @@ fun HomeScreen(
                 PocketTab.SETTINGS -> {
                     PageHeading("Settings", "Controls are grouped by what they change.")
 
+                    SettingsGroup("Top hangouts", "Let your familiars find favorite perches and occasionally visit one another.") {
+                        SettingToggle("Favorite resting places", settings.topRestingEnabled, vm::setTopRestingEnabled)
+                        Text(if (settings.topRestingEnabled) "ON by default · Your active familiar chooses a personal favorite spot and sometimes rests elsewhere along the top edge." else "OFF · Familiar stays with its normal movement routine.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        HorizontalDivider()
+                        SettingToggle("Surprise visitors", settings.surpriseVisitorsEnabled, vm::setSurpriseVisitorsEnabled)
+                        Text(if (settings.surpriseVisitorsEnabled) "ON by default · Other familiars may peek in from the top corners now and then." else "OFF · No extra visitors appear.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+
                     SettingsGroup("Movement", "Control how your companion explores.") {
                         SettingToggle("Keyboard climbing loop", settings.keyboardClimbingLoopEnabled, vm::setKeyboardClimbingLoopEnabled)
                         Text(if (settings.keyboardClimbingLoopEnabled) "ON by default · Your companion loops around the keyboard while it is open, then jumps down when it closes." else "OFF · Uses the original keyboard climbing behavior.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
