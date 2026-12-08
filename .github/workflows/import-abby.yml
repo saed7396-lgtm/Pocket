@@ -26,6 +26,7 @@ jobs:
           curl -fL "https://raw.githubusercontent.com/saed7396-lgtm/nothing-browser/main/abby%201.zip" -o "/tmp/abby-source/abby 1.zip"
           curl -fL "https://raw.githubusercontent.com/saed7396-lgtm/nothing-browser/main/abby%202.zip" -o "/tmp/abby-source/abby 2.zip"
           curl -fL "https://raw.githubusercontent.com/saed7396-lgtm/nothing-browser/main/AbbyCard2.webp" -o "/tmp/abby-source/AbbyCard2.webp"
+          curl -fL "https://raw.githubusercontent.com/saed7396-lgtm/nothing-browser/main/1796764299709.png" -o "/tmp/abby-source/abby-walk.png"
       - name: Convert and validate all animations
         run: python tools/import_abby_pack.py
       - name: Commit Abby assets
