@@ -353,15 +353,17 @@ class PetOverlayService : Service() {
                 val onLeft = keyboardLoopStartsLeft
                 physics.x = if (onLeft) leftX else rightX
                 setKeyboardLoopState(if (onLeft) PetState.ClimbLeft else PetState.ClimbRight)
-                physics.y = (physics.y - verticalSpeed * delta).coerceAtLeast(topY)
+                if (physics.y > topY) {
+                    physics.y = (physics.y - verticalSpeed * delta).coerceAtLeast(topY)
+                }
                 if (physics.y <= topY + 1f) {
-                    physics.y = topY
+                    if (physics.y > topY) physics.y = topY
                     keyboardLoopStage = 1
                 }
             }
             1 -> {
                 setKeyboardLoopState(if (keyboardLoopStartsLeft) PetState.WalkRight else PetState.WalkLeft)
-                physics.y = topY
+                physics.y = minOf(physics.y, topY)
                 physics.x += (if (keyboardLoopStartsLeft) 1f else -1f) * horizontalSpeed * delta
                 val reachedOppositeWall = if (keyboardLoopStartsLeft) physics.x >= rightX else physics.x <= leftX
                 if (reachedOppositeWall) {
