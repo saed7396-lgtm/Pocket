@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Convert Abby's exported animation panels into Pocket's 200x200 strip format."""
+# Frame geometry is detected from alpha occupancy rather than the source canvas size.
 from __future__ import annotations
 import json
 from io import BytesIO
