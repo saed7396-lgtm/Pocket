@@ -68,22 +68,15 @@ fun PocketFamiliarStoryHost(vm: HomeViewModel = viewModel()) {
     }
 
     Box(Modifier.fillMaxSize()) {
-        HomeScreen(vm)
+        HomeScreen(
+            vm,
+            onReplaySignal = { selectedEpisodeId = StoryCatalog.SIGNAL_EPISODE_ID; storyActive = true },
+            onReplayRestored = if (restorationUnlocked) {
+                { selectedEpisodeId = StoryCatalog.SERAPHI_RESTORATION_EPISODE_ID; storyActive = true }
+            } else null,
+            signalLabel = if (storyProgress.hasCompleted(episode.id)) "Replay · The Signal" else "Story · The Signal",
+            restoredLabel = if (storyProgress.hasCompleted(StoryCatalog.SERAPHI_RESTORATION_EPISODE_ID)) "Replay · Seraphi Restored" else "Seraphi · Final Chapter",
+        )
         SnackbarHost(hostState = snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 92.dp))
-        Column(modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            ExtendedFloatingActionButton(
-                onClick = { selectedEpisodeId = StoryCatalog.SIGNAL_EPISODE_ID; storyActive = true },
-                icon = { Icon(Icons.Default.AutoStories, contentDescription = null) },
-                text = { Text(if (storyProgress.hasCompleted(episode.id)) "Replay · The Signal" else "Story · The Signal") },
-            )
-            if (restorationUnlocked) {
-                val restored = storyProgress.hasCompleted(StoryCatalog.SERAPHI_RESTORATION_EPISODE_ID)
-                ExtendedFloatingActionButton(
-                    onClick = { selectedEpisodeId = StoryCatalog.SERAPHI_RESTORATION_EPISODE_ID; storyActive = true },
-                    icon = { Icon(Icons.Default.AutoStories, contentDescription = null) },
-                    text = { Text(if (restored) "Replay · Seraphi Restored" else "Seraphi · Final Chapter") },
-                )
-            }
-        }
     }
 }
