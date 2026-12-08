@@ -49,3 +49,24 @@ These are source options, not claimed as packaged app assets. Their generic char
 ## Asset integrity
 
 Showcase/reference artwork remains separate from runtime resources. Runtime animation resources must use the strip layouts documented by the code, with stable anchors and transparent backgrounds. Missing art must continue to fall back safely rather than crash the overlay.
+
+## Original sprite-pack companions
+
+Pimon, Hsin, and Pet are selectable built-in characters. Their source ZIPs remain
+in `docs/art/source-packs/` and are imported by
+`tools/import_character_sprite_packs.py` before both validation and release
+builds. The importer verifies archive CRCs, expected PNG dimensions, RGBA
+encoding, and 200x200 frame cells before copying the seven strips into Android
+drawable resources.
+
+| Character | Idle | Walk | Run | Jump/land | Special | Happy | Sleep |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Pimon | 4 | 4 | 4 | 4 | 4 | 3 | 2 |
+| Hsin | 4 | 4 | 4 | 4 | 4 | 3 | 2 |
+| Pet | 4 | 4 | 4 | 4 | 4 | 3 | 2 |
+
+All strips are transparent RGBA PNGs with 200x200 cells. The runtime uses the
+real multi-frame strips for locomotion and reactions, with no procedural
+bobbing layered over the authored animation. Sleep loops; jump/land and
+character reactions play as one-shots. The supplied source archives are kept
+unchanged for reproducible builds.
