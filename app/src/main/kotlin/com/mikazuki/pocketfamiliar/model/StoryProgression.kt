@@ -2,7 +2,7 @@ package com.mikazuki.pocketfamiliar.model
 
 data class BossRestorationRequirements(
     val requiredAchievementsPerAttendant: Int = 3,
-    val requiredMemoriesPerAttendant: Int = 3,
+    val requiredMemoriesPerAttendant: Int = 5,
 )
 
 data class AttendantStoryProgress(
