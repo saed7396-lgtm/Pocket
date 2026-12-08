@@ -8,6 +8,8 @@ on:
         required: true
         type: string
   push:
+    branches:
+      - pocket-development
     tags:
       - "v*"
 
@@ -89,7 +91,7 @@ jobs:
           if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
             TAG="$INPUT_TAG"
           elif [ "$EVENT_NAME" = "push" ] && [[ "$GITHUB_REF" == refs/heads/* ]]; then
-            TAG="v0.1.1"
+            TAG="v0.1.2"
           else
             TAG="$REF_NAME"
           fi
