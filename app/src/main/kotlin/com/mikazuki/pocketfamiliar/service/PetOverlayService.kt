@@ -106,6 +106,7 @@ class PetOverlayService : Service() {
     private var restTargetX = 0f
     private var restTimerMs = Random.nextLong(45_000L, 90_001L).toFloat()
     private var restDurationMs = 0f
+    private var restUseSwing = false
     private var visitorTimerMs = Random.nextLong(120_000L, 240_001L).toFloat()
     private var visitorActive = false
     private var visitorX = 0f
@@ -412,6 +413,7 @@ class PetOverlayService : Service() {
                 restTargetX = (if (Random.nextFloat() < 0.62f) favorite else Random.nextFloat() * maxX).coerceIn(0f, maxX)
                 restActive = true
                 restDurationMs = 0f
+                restUseSwing = settings.selectedPetId == "pimon" || Random.nextFloat() < 0.28f
                 stateMachine.forceState(if (physics.x < restTargetX) PetState.WalkRight else PetState.WalkLeft)
             }
             return false
@@ -427,7 +429,7 @@ class PetOverlayService : Service() {
             physics.x = restTargetX
             physics.y = topY
             stateMachine.forceState(PetState.Sleep)
-            if (settings.selectedPetId == "pimon" || Random.nextFloat() < 0.28f) {
+            if (restUseSwing) {
                 hangoutOverlay.showSwing((physics.x + physics.petWidth / 2f).toInt(), physics.screenWidth)
             } else {
                 hangoutOverlay.hideSwing()
@@ -549,6 +551,8 @@ class PetOverlayService : Service() {
     }
 
     private fun onDragStarted(startX: Float, startY: Float) {
+        restActive = false
+        hangoutOverlay.hideSwing()
         touchGestureConsumed = false
         val previousState = stateMachine.currentState
         val catchSpeed = hypot(physics.velocityX, physics.velocityY)
