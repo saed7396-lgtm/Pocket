@@ -1,9 +1,8 @@
 name: Import and validate Abby
 on:
+  # Importing the external source pack is an explicit maintenance action.
+  # Ordinary app commits must not rerun the importer and race to commit assets.
   workflow_dispatch:
-  push:
-    branches:
-      - pocket-development
 permissions:
   contents: write
 jobs:
