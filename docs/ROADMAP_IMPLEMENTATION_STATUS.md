@@ -23,3 +23,5 @@ This document records what is actually implemented on `pocket-development`. It i
 - `main` is not modified or merged.
 - Backup restore is user-initiated through Android's document picker.
 - A successful CI build verifies compilation and configured tests, not visual quality or on-device behavior.
+
+| 13 | App UI redesign | Four-section bottom navigation separates Home, Progress, Collection, and Settings. Home shows each selectable character's individual Bond and Play levels; settings are grouped by form, display, movement, behavior, and developer tools. Light/dark color schemes use a consistent Pocket Familiar palette instead of Android dynamic colors. | Verify layout, roster readability, and navigation on a small phone screen. |
