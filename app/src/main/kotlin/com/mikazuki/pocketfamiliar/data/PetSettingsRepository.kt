@@ -32,6 +32,8 @@ class PetSettingsRepository(private val context: Context) {
         val CLEAN_MODE = booleanPreferencesKey("clean_mode")
         val GYROSCOPE_ENABLED = booleanPreferencesKey("gyroscope_enabled")
         val KEYBOARD_CLIMBING_LOOP_ENABLED = booleanPreferencesKey("keyboard_climbing_loop_enabled")
+        val SURPRISE_VISITORS_ENABLED = booleanPreferencesKey("surprise_visitors_enabled")
+        val TOP_RESTING_ENABLED = booleanPreferencesKey("top_resting_enabled")
     }
 
     val settingsFlow: Flow<PetSettings> = context.dataStore.data.map { prefs ->
@@ -48,6 +50,8 @@ class PetSettingsRepository(private val context: Context) {
             cleanMode = prefs[Keys.CLEAN_MODE] ?: true,
             gyroscopeEnabled = prefs[Keys.GYROSCOPE_ENABLED] ?: false,
             keyboardClimbingLoopEnabled = prefs[Keys.KEYBOARD_CLIMBING_LOOP_ENABLED] ?: true,
+            surpriseVisitorsEnabled = prefs[Keys.SURPRISE_VISITORS_ENABLED] ?: true,
+            topRestingEnabled = prefs[Keys.TOP_RESTING_ENABLED] ?: true,
         )
     }
 
@@ -62,6 +66,8 @@ class PetSettingsRepository(private val context: Context) {
     suspend fun setCleanMode(value: Boolean) = context.dataStore.edit { it[Keys.CLEAN_MODE] = value }
     suspend fun setGyroscopeEnabled(value: Boolean) = context.dataStore.edit { it[Keys.GYROSCOPE_ENABLED] = value }
     suspend fun setKeyboardClimbingLoopEnabled(value: Boolean) = context.dataStore.edit { it[Keys.KEYBOARD_CLIMBING_LOOP_ENABLED] = value }
+    suspend fun setSurpriseVisitorsEnabled(value: Boolean) = context.dataStore.edit { it[Keys.SURPRISE_VISITORS_ENABLED] = value }
+    suspend fun setTopRestingEnabled(value: Boolean) = context.dataStore.edit { it[Keys.TOP_RESTING_ENABLED] = value }
 
     suspend fun setDebugThemeEnabled(themeId: String, enabled: Boolean) = context.dataStore.edit { prefs ->
         val current = prefs[Keys.DEBUG_THEME_IDS]?.toMutableSet() ?: mutableSetOf()
@@ -86,5 +92,7 @@ class PetSettingsRepository(private val context: Context) {
         prefs[Keys.CLEAN_MODE] = value.cleanMode
         prefs[Keys.GYROSCOPE_ENABLED] = value.gyroscopeEnabled
         prefs[Keys.KEYBOARD_CLIMBING_LOOP_ENABLED] = value.keyboardClimbingLoopEnabled
+        prefs[Keys.SURPRISE_VISITORS_ENABLED] = value.surpriseVisitorsEnabled
+        prefs[Keys.TOP_RESTING_ENABLED] = value.topRestingEnabled
     }
 }
