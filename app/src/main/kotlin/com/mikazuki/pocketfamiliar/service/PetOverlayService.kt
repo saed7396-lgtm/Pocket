@@ -35,6 +35,7 @@ import com.mikazuki.pocketfamiliar.model.PetRegistry
 import com.mikazuki.pocketfamiliar.model.PetSettings
 import com.mikazuki.pocketfamiliar.model.TouchInteraction
 import com.mikazuki.pocketfamiliar.overlay.PetOverlayManager
+import com.mikazuki.pocketfamiliar.overlay.TopHangoutOverlay
 import com.mikazuki.pocketfamiliar.pet.behavior.PetState
 import com.mikazuki.pocketfamiliar.pet.behavior.PetStateMachine
 import com.mikazuki.pocketfamiliar.pet.behavior.isAirborne
@@ -52,6 +53,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.util.Calendar
+import kotlin.random.Random
 import kotlin.math.hypot
 
 private const val TAG = "PetOverlayService"
@@ -72,6 +74,7 @@ class PetOverlayService : Service() {
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     private lateinit var overlayManager: PetOverlayManager
+    private lateinit var hangoutOverlay: TopHangoutOverlay
     private lateinit var physics: PetPhysicsEngine
     private lateinit var stateMachine: PetStateMachine
     private lateinit var batteryMonitor: BatteryMonitor
@@ -99,6 +102,14 @@ class PetOverlayService : Service() {
     private var keyboardWasVisible = false
     private var keyboardLoopStage = 0
     private var keyboardLoopStartsLeft = true
+    private var restActive = false
+    private var restTargetX = 0f
+    private var restTimerMs = Random.nextLong(45_000L, 90_001L).toFloat()
+    private var restDurationMs = 0f
+    private var visitorTimerMs = Random.nextLong(120_000L, 240_001L).toFloat()
+    private var visitorActive = false
+    private var visitorX = 0f
+    private var visitorDirection = 1f
 
     private val rotationListener = object : SensorEventListener {
         override fun onSensorChanged(event: SensorEvent) {
@@ -130,6 +141,7 @@ class PetOverlayService : Service() {
         sensorManager = getSystemService(SENSOR_SERVICE) as SensorManager
         rotationSensor = sensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
         physics = PetPhysicsEngine()
+        hangoutOverlay = TopHangoutOverlay(applicationContext)
 
         stateMachine = PetStateMachine(
             scope = serviceScope,
@@ -202,6 +214,7 @@ class PetOverlayService : Service() {
         displayManager.unregisterDisplayListener(displayListener)
         unregisterGyroscope()
         overlayManager.remove()
+        hangoutOverlay.remove()
         serviceScope.cancel()
         isOverlayRunning = false
     }
@@ -323,20 +336,124 @@ class PetOverlayService : Service() {
             val clearancePx = (12f * resources.displayMetrics.density).toInt()
             physics.keyboardInsetPx = imeInset + clearancePx
         }
+        if (keyboardVisible) {
+            restActive = false
+            hangoutOverlay.hideSwing()
+            if (visitorActive) finishVisitor()
+        }
         val loopingKeyboard = keyboardVisible && settings.keyboardClimbingLoopEnabled
         if (loopingKeyboard) {
             updateKeyboardClimbingLoop(delta)
         } else {
-            applyGyroscopeSteering()
-            val state = stateMachine.currentState
-            if (state !is PetState.Held) {
-                val transition = physics.update(state, delta, settings.movementSpeed)
-                transition?.let(::handleForcedTransition)
-                overlayManager.updatePosition(physics.x, physics.y)
+            val hangoutOwnsMovement = updateHangouts(delta, keyboardVisible)
+            if (!hangoutOwnsMovement) {
+                applyGyroscopeSteering()
+                val state = stateMachine.currentState
+                if (state !is PetState.Held) {
+                    val transition = physics.update(state, delta, settings.movementSpeed)
+                    transition?.let(::handleForcedTransition)
+                    overlayManager.updatePosition(physics.x, physics.y)
+                }
             }
         }
         overlayManager.tick(delta)
     }
+
+    /** Personal top-edge routines plus occasional non-interactive corner visitors. */
+    private fun updateHangouts(delta: Float, keyboardVisible: Boolean): Boolean {
+        val deltaMs = delta * 1000f
+        if (settings.surpriseVisitorsEnabled && !keyboardVisible) {
+            if (visitorActive) {
+                visitorX += visitorDirection * 105f * delta
+                hangoutOverlay.moveVisitor(visitorX.toInt(), physics.screenWidth)
+                val passed = if (visitorDirection > 0f) visitorX > physics.screenWidth else visitorX < -dp(72)
+                if (passed) finishVisitor()
+            } else {
+                visitorTimerMs -= deltaMs
+                if (visitorTimerMs <= 0f) {
+                    val candidates = listOf("pimon", "hsin", "pet").filter { it != settings.selectedPetId }
+                    if (candidates.isNotEmpty() && Random.nextFloat() < 0.72f) {
+                        val id = candidates.random()
+                        val fromLeft = Random.nextBoolean()
+                        val size = dp(64)
+                        hangoutOverlay.showVisitor(PetRegistry.getById(id), fromLeft, size, physics.screenWidth)
+                        visitorDirection = if (fromLeft) 1f else -1f
+                        visitorX = if (fromLeft) -size.toFloat() else physics.screenWidth.toFloat()
+                        visitorActive = true
+                    }
+                    visitorTimerMs = Random.nextLong(120_000L, 240_001L).toFloat()
+                }
+            }
+        } else if (visitorActive) {
+            finishVisitor()
+        }
+
+        if (!settings.topRestingEnabled || keyboardVisible) {
+            if (restActive) {
+                restActive = false
+                hangoutOverlay.hideSwing()
+            }
+            return false
+        }
+
+        val state = stateMachine.currentState
+        if (!restActive) {
+            restTimerMs -= deltaMs
+            if (restTimerMs <= 0f && state !is PetState.Held && !state.isAirborne &&
+                state !is PetState.ClimbLeft && state !is PetState.ClimbRight
+            ) {
+                val maxX = (physics.screenWidth - physics.petWidth).coerceAtLeast(0).toFloat()
+                val favorite = when (settings.selectedPetId) {
+                    "pimon" -> physics.screenWidth * 0.5f - physics.petWidth * 0.5f
+                    "hsin" -> maxX
+                    "pet" -> 0f
+                    else -> physics.screenWidth * 0.5f - physics.petWidth * 0.5f
+                }
+                restTargetX = (if (Random.nextFloat() < 0.62f) favorite else Random.nextFloat() * maxX).coerceIn(0f, maxX)
+                restActive = true
+                restDurationMs = 0f
+                stateMachine.forceState(if (physics.x < restTargetX) PetState.WalkRight else PetState.WalkLeft)
+            }
+            return false
+        }
+
+        val topY = dp(6).toFloat()
+        val distance = restTargetX - physics.x
+        if (kotlin.math.abs(distance) > 5f) {
+            stateMachine.forceState(if (distance > 0f) PetState.WalkRight else PetState.WalkLeft)
+            physics.x = (physics.x + distance.coerceIn(-95f * delta, 95f * delta)).coerceIn(0f, (physics.screenWidth - physics.petWidth).toFloat())
+            physics.y = topY
+        } else {
+            physics.x = restTargetX
+            physics.y = topY
+            stateMachine.forceState(PetState.Sleep)
+            if (settings.selectedPetId == "pimon" || Random.nextFloat() < 0.28f) {
+                hangoutOverlay.showSwing((physics.x + physics.petWidth / 2f).toInt(), physics.screenWidth)
+            } else {
+                hangoutOverlay.hideSwing()
+            }
+            restDurationMs += deltaMs
+            if (restDurationMs >= 7_000f) {
+                restActive = false
+                restDurationMs = 0f
+                hangoutOverlay.hideSwing()
+                physics.velocityX = if (physics.x < physics.screenWidth / 2f) 65f else -65f
+                physics.velocityY = 35f
+                stateMachine.forceState(PetState.Falling)
+                restTimerMs = Random.nextLong(55_000L, 105_001L).toFloat()
+            }
+        }
+        overlayManager.updatePosition(physics.x, physics.y)
+        return true
+    }
+
+    private fun finishVisitor() {
+        hangoutOverlay.hideVisitor()
+        visitorActive = false
+    }
+
+    private fun dp(value: Int): Int =
+        (value * resources.displayMetrics.density).toInt()
 
     private fun setKeyboardLoopState(state: PetState) {
         if (stateMachine.currentState != state) stateMachine.forceState(state)
@@ -590,6 +707,11 @@ class PetOverlayService : Service() {
         val profileChanged = newSettings.selectedPetId != settings.selectedPetId ||
             newSettings.useFamiliarForm != settings.useFamiliarForm
         settings = newSettings
+        if (!newSettings.surpriseVisitorsEnabled && visitorActive) finishVisitor()
+        if (!newSettings.topRestingEnabled) {
+            restActive = false
+            hangoutOverlay.hideSwing()
+        }
         updateGyroscopeRegistration()
         overlayManager.setCleanMode(newSettings.cleanMode)
 
