@@ -212,7 +212,7 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel) {
             )
             attendantProgress.forEach { attendant ->
                 Text(
-                    "${attendant.familiarId.replaceFirstChar { it.uppercase() }} · Bond ${attendant.bondLevel} · Play ${attendant.playLevel} · ${attendant.achievementCount} achievements · ${attendant.memoryCount} memories",
+                    "${attendant.familiarId.replaceFirstChar { it.uppercase() }} · ${attendant.achievementCount} achievements · ${attendant.memoryCount} discoveries",
                     style = MaterialTheme.typography.labelSmall,
                 )
             }
