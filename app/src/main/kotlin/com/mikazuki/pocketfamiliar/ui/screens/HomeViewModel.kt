@@ -205,6 +205,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setPetSize(value: Float) = viewModelScope.launch { repository.setPetSize(value) }
     fun setMovementSpeed(value: Float) = viewModelScope.launch { repository.setMovementSpeed(value) }
+    fun setAnimationSpeed(value: Float) = viewModelScope.launch { repository.setAnimationSpeed(value) }
     fun setSleepEnabled(value: Boolean) = viewModelScope.launch { repository.setSleepEnabled(value) }
     fun setAutoStartOnBoot(value: Boolean) = viewModelScope.launch { repository.setAutoStartOnBoot(value) }
     fun setSelectedPetId(id: String) = viewModelScope.launch { repository.setSelectedPetId(id) }

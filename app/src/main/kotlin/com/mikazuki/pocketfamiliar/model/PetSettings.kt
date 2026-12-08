@@ -9,6 +9,8 @@ data class PetSettings(
     val petSize: Float = 1.0f,
     /** Pixels per second the pet walks. */
     val movementSpeed: Float = 80f,
+    /** Animation playback multiplier; 1.0 is the sprite pack's authored frame rate. */
+    val animationSpeed: Float = 1.0f,
     /** Whether the pet is allowed to enter the SLEEP state. */
     val sleepEnabled: Boolean = true,
     /** Whether the service should restart automatically after device boot. */
