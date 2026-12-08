@@ -806,6 +806,7 @@ class PetOverlayService : Service() {
         val sizeChanged = newSettings.petSize != settings.petSize
         val profileChanged = newSettings.selectedPetId != settings.selectedPetId ||
             newSettings.useFamiliarForm != settings.useFamiliarForm
+        val visitorIntervalChanged = newSettings.visitorIntervalSeconds != settings.visitorIntervalSeconds
         settings = newSettings
         if (!newSettings.surpriseVisitorsEnabled && visitorActive) finishVisitor()
         if (!newSettings.topRestingEnabled) {
@@ -813,7 +814,7 @@ class PetOverlayService : Service() {
             restStage = 0
             hangoutOverlay.hideSwing()
         }
-        if (newSettings.visitorIntervalSeconds != settings.visitorIntervalSeconds) {
+        if (visitorIntervalChanged) {
             visitorTimerMs = newSettings.visitorIntervalSeconds * 1_000f
         }
         updateGyroscopeRegistration()
