@@ -125,6 +125,15 @@ class PetOverlayManager(
         @Suppress("DEPRECATION") Point().also { windowManager.defaultDisplay.getSize(it) }.y
     }
 
+    fun getImeInsetPx(): Int = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        runCatching {
+            val metrics = windowManager.currentWindowMetrics
+            if (metrics.windowInsets.isVisible(android.view.WindowInsets.Type.ime())) {
+                metrics.windowInsets.getInsets(android.view.WindowInsets.Type.ime()).bottom
+            } else 0
+        }.getOrDefault(0)
+    } else 0
+
     fun getNavBarHeightPx(): Int = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
         windowManager.currentWindowMetrics.windowInsets.getInsets(android.view.WindowInsets.Type.navigationBars()).bottom
     } else {
@@ -209,7 +218,7 @@ class PetOverlayManager(
 
     private fun scaleToPx(petScale: Float): Int {
         val density = context.resources.displayMetrics.density
-        return (petScale * 64f * density).roundToInt().coerceAtLeast(32)
+        return (petScale.coerceIn(0.35f, 3f) * 64f * density).roundToInt().coerceIn((24f * density).roundToInt(), (192f * density).roundToInt())
     }
 
     private fun buildLayoutParams(sizePx: Int, x: Int, y: Int): WindowManager.LayoutParams = WindowManager.LayoutParams(
