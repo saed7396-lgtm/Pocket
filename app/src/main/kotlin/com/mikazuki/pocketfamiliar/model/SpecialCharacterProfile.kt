@@ -5,7 +5,6 @@ import com.mikazuki.pocketfamiliar.pet.animation.PetAnimation
 import com.mikazuki.pocketfamiliar.pet.animation.PetFrame
 import com.mikazuki.pocketfamiliar.pet.behavior.PetState
 import org.json.JSONObject
-import kotlin.random.Random
 import kotlin.math.roundToLong
 
 /**
@@ -116,32 +115,7 @@ class SpecialCharacterAnimationController(
             ?: profile.animations.values.first()
     }
 
-    /**
-     * Selects a weighted, non-locomotion personality action for Abby's idle
-     * scheduler. Movement and sleep categories are driven by real pet states.
-     */
-    fun nextIdleActionCategory(previousCategory: String? = null): String? {
-        val autonomousCategories = setOf(
-            "idle_variation", "happy", "sad", "angry", "surprise", "curious",
-            "shy", "wave", "dance", "laugh", "confused", "sit", "swing",
-            "play", "eat", "drink", "push", "interact", "special_ability",
-        )
-        val available = profile.idleBehaviorWeights.entries
-            .filter { it.key in autonomousCategories && it.value > 0f && profile.animations.containsKey(it.key) }
-        if (available.isEmpty()) return null
-        val varied = if (available.size > 1 && previousCategory != null) {
-            available.filter { it.key != previousCategory }.ifEmpty { available }
-        } else available
-        val total = varied.sumOf { it.value.toDouble() }.toFloat()
-        if (total <= 0f) return null
 
-        var cursor = Random.nextFloat() * total
-        for ((category, weight) in varied) {
-            cursor -= weight
-            if (cursor <= 0f) return category
-        }
-        return varied.last().key
-    }
 }
 
 
