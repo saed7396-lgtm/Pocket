@@ -297,6 +297,9 @@ class PetOverlayService : Service() {
                 keyboardLoopStage = 0
                 stateMachine.holdClimb = true
                 if (settings.keyboardClimbingLoopEnabled) {
+                    // Start exactly at the keyboard's upper edge, never behind the IME.
+                    physics.x = if (keyboardLoopStartsLeft) 0f else (physics.screenWidth - physics.petWidth).coerceAtLeast(0).toFloat()
+                    physics.y = keyboardTopY()
                     setKeyboardLoopState(if (keyboardLoopStartsLeft) PetState.ClimbLeft else PetState.ClimbRight)
                 } else {
                     stateMachine.forceState(if (keyboardLoopStartsLeft) PetState.ClimbLeft else PetState.ClimbRight)
@@ -339,31 +342,31 @@ class PetOverlayService : Service() {
         if (stateMachine.currentState != state) stateMachine.forceState(state)
     }
 
-    /** Four-stage perimeter loop: climb, cross above the keyboard, descend, cross back. */
+    /** Four-stage loop entirely above the keyboard: climb, cross the top, descend, return along the keyboard edge. */
+    private fun keyboardTopY(): Float =
+        (physics.screenHeight - physics.keyboardInsetPx - physics.petHeight).coerceAtLeast(0).toFloat()
+
     private fun updateKeyboardClimbingLoop(delta: Float) {
         val leftX = 0f
         val rightX = (physics.screenWidth - physics.petWidth).toFloat().coerceAtLeast(0f)
-        val topY = (physics.screenHeight - physics.keyboardInsetPx - physics.petHeight).coerceAtLeast(0).toFloat()
-        val bottomY = (physics.screenHeight - physics.petHeight - physics.bottomInsetPx).coerceAtLeast(0).toFloat()
+        val keyboardEdgeY = keyboardTopY()
+        val screenTopY = 0f
         val horizontalSpeed = settings.movementSpeed.coerceAtLeast(45f)
         val verticalSpeed = (settings.movementSpeed * 1.15f).coerceAtLeast(65f)
 
         when (keyboardLoopStage) {
             0 -> {
+                // Climb from the keyboard's top corner to the top of the display.
                 val onLeft = keyboardLoopStartsLeft
                 physics.x = if (onLeft) leftX else rightX
                 setKeyboardLoopState(if (onLeft) PetState.ClimbLeft else PetState.ClimbRight)
-                if (physics.y > topY) {
-                    physics.y = (physics.y - verticalSpeed * delta).coerceAtLeast(topY)
-                }
-                if (physics.y <= topY + 1f) {
-                    if (physics.y > topY) physics.y = topY
-                    keyboardLoopStage = 1
-                }
+                physics.y = (physics.y - verticalSpeed * delta).coerceAtLeast(screenTopY)
+                if (physics.y <= screenTopY) keyboardLoopStage = 1
             }
             1 -> {
+                // Cross the full screen width along the top edge.
                 setKeyboardLoopState(if (keyboardLoopStartsLeft) PetState.WalkRight else PetState.WalkLeft)
-                physics.y = minOf(physics.y, topY)
+                physics.y = screenTopY
                 physics.x += (if (keyboardLoopStartsLeft) 1f else -1f) * horizontalSpeed * delta
                 val reachedOppositeWall = if (keyboardLoopStartsLeft) physics.x >= rightX else physics.x <= leftX
                 if (reachedOppositeWall) {
@@ -372,18 +375,20 @@ class PetOverlayService : Service() {
                 }
             }
             2 -> {
+                // Descend only as far as the keyboard's upper edge.
                 val onLeft = !keyboardLoopStartsLeft
                 physics.x = if (onLeft) leftX else rightX
                 setKeyboardLoopState(if (onLeft) PetState.ClimbLeft else PetState.ClimbRight)
-                physics.y = (physics.y + verticalSpeed * delta).coerceAtMost(bottomY)
-                if (physics.y >= bottomY - 1f) {
-                    physics.y = bottomY
+                physics.y = (physics.y + verticalSpeed * delta).coerceAtMost(keyboardEdgeY)
+                if (physics.y >= keyboardEdgeY) {
+                    physics.y = keyboardEdgeY
                     keyboardLoopStage = 3
                 }
             }
             else -> {
+                // Return along the safe strip immediately above the keyboard.
                 setKeyboardLoopState(if (keyboardLoopStartsLeft) PetState.WalkLeft else PetState.WalkRight)
-                physics.y = bottomY
+                physics.y = keyboardEdgeY
                 physics.x += (if (keyboardLoopStartsLeft) -1f else 1f) * horizontalSpeed * delta
                 val returnedToStart = if (keyboardLoopStartsLeft) physics.x <= leftX else physics.x >= rightX
                 if (returnedToStart) {
