@@ -232,24 +232,33 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel) {
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 listOf("emi", "kaelani", "mira").forEach { id ->
                     OutlinedButton(onClick = { customBase = id }) {
-                        Text(if (customBase == id) "✓ ${id.replaceFirstChar { it.uppercase() }}" else id.replaceFirstChar { it.uppercase() })
+                        Text(if (customBase == id) "✓ ${id.replaceFirstChar { it.uppercase() }}" else id.replaceFirstChar { it.uppercase() }, maxLines = 1)
                     }
                 }
             }
             Text("Personality", style = MaterialTheme.typography.titleSmall)
             Text("This changes autonomous behavior, not just the label.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
                 listOf("playful", "calm", "social", "balanced").forEach { personality ->
                     OutlinedButton(onClick = { customPersonality = personality }) {
-                        Text(if (customPersonality == personality) "✓ ${personality.replaceFirstChar { it.uppercase() }}" else personality.replaceFirstChar { it.uppercase() })
+                        Text(if (customPersonality == personality) "✓ ${personality.replaceFirstChar { it.uppercase() }}" else personality.replaceFirstChar { it.uppercase() }, maxLines = 1)
                     }
                 }
             }
             Text("Appearance tint", style = MaterialTheme.typography.titleSmall)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
                 listOf(
                     "Violet" to 0xFFB58BFF.toInt(),
                     "Cyan" to 0xFF7FE8FF.toInt(),
@@ -257,7 +266,7 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel) {
                     "Gold" to 0xFFFFD98A.toInt(),
                 ).forEach { (label, tint) ->
                     OutlinedButton(onClick = { customTint = tint }) {
-                        Text(if (customTint == tint) "✓ $label" else label)
+                        Text(if (customTint == tint) "✓ $label" else label, maxLines = 1)
                     }
                 }
             }
