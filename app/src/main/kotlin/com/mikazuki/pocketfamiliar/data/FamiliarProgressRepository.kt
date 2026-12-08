@@ -37,7 +37,7 @@ class FamiliarProgressRepository(context: Context) {
         val current = load(id)
         val next = current.copy(lifetimeSteps = current.lifetimeSteps + amount.coerceAtLeast(0))
         save(next)
-        memories.discoverMilestones(id, next.bondLevel, next.playLevel, 0, next.lifetimeSteps)
+        memories.discoverMilestones(id, next.giftsGiven, next.lifetimeSteps)
         return next
     }
 
