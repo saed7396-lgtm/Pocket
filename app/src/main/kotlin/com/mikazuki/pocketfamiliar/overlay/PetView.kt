@@ -114,6 +114,9 @@ class PetView(context: Context) : View(context) {
 
     /** Plays a manifest category as a one-shot action, then returns to the current state. */
     fun playSpecialAnimation(category: String): Boolean {
+        // Do not restart an action that is already playing. Repeated touch/state
+        // callbacks used to reset the strip to frame zero, making it look spammed.
+        if (specialOverrideAnimation != null) return false
         val controller = specialAnimationController ?: return false
         val animation = controller.animation(category) ?: return false
         specialReturnAnimation = controller.animationForState(currentState)
@@ -124,6 +127,10 @@ class PetView(context: Context) : View(context) {
     }
 
     fun applyState(state: PetState) {
+        // State updates arrive from several service loops. Re-applying an
+        // unchanged state must not select a fresh random idle animation or reset
+        // the current strip on every update.
+        if (state == currentState) return
         val wasSleeping = currentState is PetState.Sleep || currentState is PetState.DeepSleep
         currentState = state
         val wakeAnimation = if (wasSleeping && state !is PetState.Sleep && state !is PetState.DeepSleep) {
@@ -144,7 +151,12 @@ class PetView(context: Context) : View(context) {
         val newAnim = specialOverrideAnimation
             ?: specialAnimationController?.animationForState(currentState)
             ?: profile.animationForState(currentState)
-        val newFlip = profile.isFlippedForState(currentState)
+        // Abby's directional strips face right by default. Mirror them when
+        // travelling left so the feet and body face the direction of movement.
+        val specialDirectionalFlip = specialCharacterProfile?.id?.equals("Abby", ignoreCase = true) == true &&
+            (currentState is PetState.WalkLeft || currentState is PetState.RunLeft ||
+                currentState is PetState.ClimbLeft)
+        val newFlip = if (specialDirectionalFlip) true else profile.isFlippedForState(currentState)
         if (newAnim != currentAnimation || newFlip != flipped) {
             currentAnimation = newAnim
             currentFrameIndex = 0
