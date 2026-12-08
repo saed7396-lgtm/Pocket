@@ -38,6 +38,7 @@ object PetRegistry {
             pimon(),
             hsin(),
             petCompanion(),
+            reincarnatedWolf(),
             shinobuKocho(),
             shinobuOshino(),
         )
@@ -613,6 +614,21 @@ object PetRegistry {
             proceduralMotion = false,
         )
     }
+
+    /** Manifest-driven SpecialCharacter. Its actual animations are loaded independently at runtime. */
+    private fun reincarnatedWolf() = familiar().copy(
+        id = "reincarnated_wolf",
+        displayName = "The Wolf",
+        description = "A noble silver-ash spirit wolf with a crimson scarf and a full special animation set.",
+        previewResId = R.drawable.special_reincarnatedwolf_avatar,
+        physics = FamiliarPhysicsProfile(
+            mass = 0.82f,
+            gravityScale = 0.92f,
+            airDrag = 0.70f,
+            restitution = 0.34f,
+        ),
+        proceduralMotion = false,
+    )
 
     private fun pimon() = sourcePackCharacter(
         id = "pimon",
