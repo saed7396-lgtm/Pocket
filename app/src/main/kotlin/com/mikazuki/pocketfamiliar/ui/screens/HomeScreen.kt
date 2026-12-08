@@ -186,18 +186,14 @@ fun HomeScreen(
                                 Text("YOUR COMPANION", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
                                 Text(profile.displayName, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
                                 Text(if (supportsForms && isNightForm) "Night spirit form" else if (supportsForms) "Day attendant form" else "Spirit form", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    LevelPill("Bond", familiarProgress.bondLevel)
-                                    LevelPill("Play", familiarProgress.playLevel)
-                                }
-                                Text("${familiarProgress.bondXp} Bond XP  ·  ${familiarProgress.playXp} Play XP", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                                Text("${familiarProgress.lifetimeSteps} steps · Best juggle ×${familiarProgress.bestJuggleCombo}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
                             }
                         }
                     }
 
                     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text("Your companions", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                        Text("Every character keeps a separate level.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("Every character keeps a separate discovery history.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         PetRegistry.all.forEach { companion ->
@@ -212,8 +208,8 @@ fun HomeScreen(
                                 Column(modifier = Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                     Image(painter = painterResource(companion.previewResId), contentDescription = companion.displayName, modifier = Modifier.size(66.dp))
                                     Text(companion.displayName, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                                    Text("Bond Lv ${p.bondLevel}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                                    Text("Play Lv ${p.playLevel}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text("${p.lifetimeSteps} steps", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                                    Text("Best juggle ×${p.bestJuggleCombo}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     if (isSelected) Text("SELECTED", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
                                 }
                             }
@@ -264,7 +260,7 @@ fun HomeScreen(
                 }
 
                 PocketTab.PROGRESS -> {
-                    PageHeading("Progress", "Bond, play, rewards and milestones.")
+                    PageHeading("Progress", "Discoveries, interactions and memorable moments.")
                     FamiliarProgressPanel(vm)
                 }
 
@@ -339,13 +335,6 @@ private fun PageHeading(title: String, subtitle: String) {
     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Text(title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
         Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
-
-@Composable
-private fun LevelPill(label: String, level: Int) {
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f)), shape = RoundedCornerShape(50)) {
-        Text("$label Lv $level", modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurface)
     }
 }
 
