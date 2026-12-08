@@ -33,13 +33,13 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch origin pocket-development
-          git rebase origin/pocket-development
           git add app/src/main/assets/special_characters/abby app/src/main/res/drawable-nodpi/special_abby_avatar.png
           if git diff --cached --quiet; then
             echo "No Abby asset changes to commit"
           else
             git commit -m "Add converted Abby special character assets"
+            git fetch origin pocket-development
+            git rebase origin/pocket-development
             git push origin HEAD:pocket-development
           fi
       - name: Set up Java 17
