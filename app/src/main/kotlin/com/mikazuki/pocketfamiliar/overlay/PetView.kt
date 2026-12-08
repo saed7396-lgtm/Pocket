@@ -113,7 +113,6 @@ class PetView(context: Context) : View(context) {
         playingPlaylistCategory = false
         specialOverrideAnimation = null
         specialOverrideCategory = null
-        specialReturnAnimation = null
         assetStripCache.clear()
         currentAnimation = null
         currentFrameIndex = 0
@@ -158,17 +157,14 @@ class PetView(context: Context) : View(context) {
             // remain stuck over sleep, falling, and landing animations.
             specialOverrideAnimation = null
             specialOverrideCategory = null
-            specialReturnAnimation = null
-        } else if (specialOverrideAnimation != null) {
+            } else if (specialOverrideAnimation != null) {
             // Keep the action visible; the current state or playlist is restored
             // automatically when its final frame completes.
         } else if (wakeAnimation != null) {
             specialOverrideAnimation = wakeAnimation.copy(loop = false)
-            specialReturnAnimation = specialAnimationController?.animationForState(state)
         } else {
             specialOverrideAnimation = null
-            specialReturnAnimation = null
-        }
+            }
         loadAnimationForCurrentState()
     }
 
@@ -210,8 +206,7 @@ class PetView(context: Context) : View(context) {
             if (specialOverrideAnimation != null && !anim.loop && currentFrameIndex >= anim.frames.lastIndex) {
                 specialOverrideAnimation = null
                 specialOverrideCategory = null
-                specialReturnAnimation = null
-                currentAnimation = null
+                        currentAnimation = null
                 currentFrameIndex = 0
                 lastFrameTimeMs = now
                 loadAnimationForCurrentState()
