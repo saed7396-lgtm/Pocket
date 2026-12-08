@@ -55,7 +55,8 @@ class PocketBackupRepository(private val context: Context) {
             .put("useFamiliarForm", settings.useFamiliarForm)
             .put("formMode", settings.formMode)
             .put("selectedThemeId", settings.selectedThemeId)
-            .put("debugThemeIds", JSONArray(settings.debugThemeIds)))
+            .put("debugThemeIds", JSONArray(settings.debugThemeIds))
+            .put("keyboardClimbingLoopEnabled", settings.keyboardClimbingLoopEnabled))
 
         val story = runBlocking(Dispatchers.IO) { StoryProgressRepository(context).progressFlow.first() }
         root.put("story", JSONObject()
@@ -101,6 +102,7 @@ class PocketBackupRepository(private val context: Context) {
                 formMode = value.optString("formMode", "auto").takeIf { it in setOf("auto", "day", "night") } ?: "auto",
                 selectedThemeId = value.optString("selectedThemeId", PetSettings().selectedThemeId),
                 debugThemeIds = value.optJSONArray("debugThemeIds")?.toStringSet() ?: emptySet(),
+                keyboardClimbingLoopEnabled = value.optBoolean("keyboardClimbingLoopEnabled", true),
             )
             runBlocking(Dispatchers.IO) { PetSettingsRepository(context).restoreSettings(settings) }
             restored++
