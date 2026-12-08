@@ -88,7 +88,7 @@ class PetView(context: Context) : View(context) {
         profile = newProfile
         specialCharacterProfile = null
         specialAnimationController = null
-        specialPlaybackEngine = null
+        specialPlaybackEngine = SpecialCharacterPlaybackEngine(newProfile)
         playingPlaylistCategory = false
         specialOverrideAnimation = null
         specialOverrideCategory = null
@@ -173,6 +173,7 @@ class PetView(context: Context) : View(context) {
         specialCharacterProfile = newProfile
         specialAnimationController = newProfile?.let(::SpecialCharacterAnimationController)
         specialPlaybackEngine = newProfile?.let(::SpecialCharacterPlaybackEngine)
+            ?: SpecialCharacterPlaybackEngine(profile)
         playingPlaylistCategory = false
         specialOverrideAnimation = null
         specialOverrideCategory = null
@@ -250,6 +251,9 @@ class PetView(context: Context) : View(context) {
             specialPlaybackEngine?.currentAnimation()
         } else null
         playingPlaylistCategory = playlistAnimation != null
+        if (specialOverrideAnimation == null) {
+            specialOverrideCategory = if (playingPlaylistCategory) specialPlaybackEngine?.currentCategory() else null
+        }
         val newAnim = specialOverrideAnimation
             ?: playlistAnimation?.copy(loop = false)
             ?: specialAnimationController?.animationForState(currentState)

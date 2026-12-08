@@ -377,7 +377,6 @@ object PetRegistry {
             holdAnim = fall,
             throwAnim = dash,
             hardLandAnim = hurt,
-            recoverAnim = hurt,
             eatAnim = idle,
             groomAnim = idle,
             happyAnim = special,

@@ -120,16 +120,44 @@ class SpecialCharacterAnimationController(
 
 
 /**
- * Per-character ordered playback cursor. Locomotion clips are deliberately
- * excluded: physics/state transitions own those animations.
+ * Per-character ordered playback cursor shared by manifest-driven and built-in
+ * characters. Only physics-owned locomotion is omitted from the idle showcase.
  */
-class SpecialCharacterPlaybackEngine(profile: SpecialCharacterProfile) {
-    private val playlist = profile.playbackOrder.filterNot { it in MOVEMENT_CATEGORIES }
+class SpecialCharacterPlaybackEngine private constructor(
+    private val playlist: List<Pair<String, PetAnimation>>,
+) {
     private var cursor = 0
 
-    fun currentCategory(): String? = playlist.getOrNull(cursor)
+    constructor(profile: SpecialCharacterProfile) : this(
+        profile.playbackOrder
+            .filterNot { it in MOVEMENT_CATEGORIES }
+            .mapNotNull { category -> profile.animations[category]?.let { category to it } }
+    )
 
-    fun currentAnimation(): PetAnimation? = currentCategory()?.let(profileAnimations::get)
+    constructor(profile: PetProfile) : this(
+        listOf(
+            "idle" to profile.idleAnim,
+            "sleep" to profile.sleepAnim,
+            "eat" to profile.eatAnim,
+            "groom" to profile.groomAnim,
+            "happy" to profile.happyAnim,
+            "music" to profile.musicAnim,
+            "step" to profile.stepAnim,
+            "charging" to profile.chargingAnim,
+            "low_battery" to profile.lowBatteryAnim,
+            "deep_sleep" to profile.deepSleepAnim,
+            "hold" to profile.holdAnim,
+            "throw" to profile.throwAnim,
+            "hard_land" to profile.hardLandAnim,
+            "recover" to profile.recoverAnim,
+        )
+            .filterNot { it.first in MOVEMENT_CATEGORIES }
+            .distinctBy { it.second }
+    )
+
+    fun currentCategory(): String? = playlist.getOrNull(cursor)?.first
+
+    fun currentAnimation(): PetAnimation? = playlist.getOrNull(cursor)?.second
 
     fun advance() {
         if (playlist.isNotEmpty()) cursor = (cursor + 1) % playlist.size
@@ -137,10 +165,8 @@ class SpecialCharacterPlaybackEngine(profile: SpecialCharacterProfile) {
 
     companion object {
         private val MOVEMENT_CATEGORIES = setOf(
-            "walk", "run", "jump", "fall", "land",
+            "walk", "run", "step", "jump", "fall", "land",
             "climb", "climb_idle", "ceiling_crawl",
         )
     }
-
-    private val profileAnimations = profile.animations
 }

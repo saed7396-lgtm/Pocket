@@ -34,6 +34,56 @@ class SpecialCharacterPlaybackEngineTest {
     }
 
     @Test
+    fun builtInCharacterPlaylistIncludesUniqueActionsButLeavesMovementToPhysics() {
+        fun anim(frameId: Int, loop: Boolean = true) =
+            PetAnimation(listOf(PetFrame.Resource(frameId)), loop = loop)
+
+        val idle = anim(1)
+        val walk = anim(2)
+        val run = anim(3)
+        val jump = anim(4, loop = false)
+        val fall = anim(5)
+        val climb = anim(6)
+        val sleep = anim(7)
+        val special = anim(8, loop = false)
+        val dash = anim(9, loop = false)
+        val hurt = anim(10, loop = false)
+        val builtIn = PetProfile(
+            id = "test_built_in",
+            displayName = "Test built-in",
+            description = "test",
+            previewResId = 1,
+            idleAnim = idle,
+            walkAnim = walk,
+            runAnim = run,
+            sleepAnim = sleep,
+            fallAnim = fall,
+            climbAnim = climb,
+            jumpAnim = jump,
+            throwAnim = dash,
+            hardLandAnim = hurt,
+            happyAnim = special,
+            recoverAnim = idle,
+            eatAnim = idle,
+            groomAnim = idle,
+            musicAnim = idle,
+            stepAnim = run,
+            chargingAnim = sleep,
+            lowBatteryAnim = sleep,
+            deepSleepAnim = sleep,
+        )
+
+        val engine = SpecialCharacterPlaybackEngine(builtIn)
+        val categories = mutableListOf<String>()
+        repeat(4) {
+            categories += requireNotNull(engine.currentCategory())
+            engine.advance()
+        }
+
+        assertEquals(listOf("idle", "sleep", "happy", "throw"), categories)
+    }
+
+    @Test
     fun playlistWrapsAndEachCharacterHasAnIndependentCursor() {
         val first = SpecialCharacterPlaybackEngine(profile(listOf("idle", "happy")))
         val second = SpecialCharacterPlaybackEngine(profile(listOf("sit", "dance")))
