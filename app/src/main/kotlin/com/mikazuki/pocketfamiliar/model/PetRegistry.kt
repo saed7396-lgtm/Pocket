@@ -39,6 +39,7 @@ object PetRegistry {
             hsin(),
             petCompanion(),
             reincarnatedWolf(),
+            abby(),
             shinobuKocho(),
             shinobuOshino(),
         )
@@ -626,6 +627,21 @@ object PetRegistry {
             gravityScale = 0.92f,
             airDrag = 0.70f,
             restitution = 0.34f,
+        ),
+        proceduralMotion = false,
+    )
+
+    /** Manifest-driven Abby character with converted 200x200 animation strips. */
+    private fun abby() = familiar().copy(
+        id = "abby",
+        displayName = "Abby",
+        description = "A curious little companion with a complete set of expressive animations.",
+        previewResId = R.drawable.special_abby_avatar,
+        physics = FamiliarPhysicsProfile(
+            mass = 0.78f,
+            gravityScale = 0.94f,
+            airDrag = 0.72f,
+            restitution = 0.32f,
         ),
         proceduralMotion = false,
     )
