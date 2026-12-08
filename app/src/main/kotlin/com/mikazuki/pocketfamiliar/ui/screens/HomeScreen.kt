@@ -296,8 +296,8 @@ fun HomeScreen(
                         SettingSlider(stringResource(R.string.label_movement_speed), settings.movementSpeed, 30f..200f, { "${it.toInt()} px/s" }, vm::setMovementSpeed)
                         Text("Controls walking, running, climbing and top-edge travel.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         HorizontalDivider()
-                        SettingSlider("Animation frame speed", settings.animationSpeed, 0.5f..2.0f, { "${"%.1f".format(it)}×" }, vm::setAnimationSpeed)
-                        Text("0.5× is slower, 1.0× is the original sprite timing, 2.0× is faster. Applies immediately to every character.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        SettingSlider("Animation frame speed", settings.animationSpeed, 0.1f..2.0f, { "${"%.1f".format(it)}×" }, vm::setAnimationSpeed)
+                        Text("0.1× is ten times slower, 1.0× is the original sprite timing, 2.0× is faster. Applies immediately to every character.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         HorizontalDivider()
                         SettingToggle("Gyroscope steering", settings.gyroscopeEnabled, vm::setGyroscopeEnabled)
                         Text(

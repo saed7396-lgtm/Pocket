@@ -45,6 +45,7 @@ class PetView(context: Context) : View(context) {
     private var currentFrameIndex: Int = 0
     private var lastFrameTimeMs: Long = 0L
     private var frameSpeedMultiplier: Float = 1.0f
+    private var playlistPauseUntilMs: Long = 0L
     private var edgeOffsetX: Float = 0f
     private var edgeOffsetY: Float = 0f
     private val visibleBoundsCache = WeakHashMap<Bitmap, MutableMap<Long, Rect>>()
@@ -92,6 +93,7 @@ class PetView(context: Context) : View(context) {
         playingPlaylistCategory = false
         specialOverrideAnimation = null
         specialOverrideCategory = null
+        playlistPauseUntilMs = 0L
         assetStripCache.clear()
         visualColorFilter = newProfile.visualTint?.let { PorterDuffColorFilter(it, PorterDuff.Mode.SRC_ATOP) }
         pixelPaint.colorFilter = visualColorFilter
@@ -112,7 +114,7 @@ class PetView(context: Context) : View(context) {
     }
 
     fun setAnimationSpeed(multiplier: Float) {
-        frameSpeedMultiplier = multiplier.coerceIn(0.5f, 2.0f)
+        frameSpeedMultiplier = multiplier.coerceIn(0.1f, 2.0f)
     }
 
     /** Align visible opaque pixels to an edge, compensating for transparent sprite-sheet padding. */
@@ -175,6 +177,7 @@ class PetView(context: Context) : View(context) {
         specialPlaybackEngine = newProfile?.let(::SpecialCharacterPlaybackEngine)
             ?: SpecialCharacterPlaybackEngine(profile)
         playingPlaylistCategory = false
+        playlistPauseUntilMs = 0L
         specialOverrideAnimation = null
         specialOverrideCategory = null
         assetStripCache.clear()
@@ -195,6 +198,7 @@ class PetView(context: Context) : View(context) {
             ?: legacyAnimationForCategory(category)
             ?: return false
         playingPlaylistCategory = false
+        playlistPauseUntilMs = 0L
         specialOverrideCategory = category
         specialOverrideAnimation = animation.copy(loop = loop)
         currentAnimation = null
@@ -264,8 +268,13 @@ class PetView(context: Context) : View(context) {
             state !is PetState.Falling &&
             state !is PetState.HardLanding
 
+    private fun playlistPauseDurationMs(): Long =
+        if (specialCharacterProfile?.id?.equals("Abby", ignoreCase = true) == true) 3_000L else 2_000L
+
     private fun loadAnimationForCurrentState() {
-        val playlistAnimation = if (specialOverrideAnimation == null && canRunAutoplayPlaylist(currentState)) {
+        val playlistPaused = specialOverrideAnimation == null &&
+            canRunAutoplayPlaylist(currentState) && System.currentTimeMillis() < playlistPauseUntilMs
+        val playlistAnimation = if (!playlistPaused && specialOverrideAnimation == null && canRunAutoplayPlaylist(currentState)) {
             specialPlaybackEngine?.currentAnimation()
         } else null
         playingPlaylistCategory = playlistAnimation != null
@@ -273,9 +282,9 @@ class PetView(context: Context) : View(context) {
             specialOverrideCategory = if (playingPlaylistCategory) specialPlaybackEngine?.currentCategory() else null
         }
         val newAnim = specialOverrideAnimation
-            ?: playlistAnimation?.copy(loop = false)
-            ?: specialAnimationController?.animationForState(currentState)
-            ?: profile.animationForState(currentState)
+            ?: if (playlistPaused) null else playlistAnimation?.copy(loop = false)
+                ?: specialAnimationController?.animationForState(currentState)
+                ?: profile.animationForState(currentState)
         // Abby's directional strips face right by default. Mirror them when
         // travelling left so the feet and body face the direction of movement.
         val specialDirectionalFlip = specialCharacterProfile?.id?.equals("Abby", ignoreCase = true) == true &&
@@ -293,8 +302,16 @@ class PetView(context: Context) : View(context) {
     }
 
     fun tick() {
-        if (currentAnimation == null) return
         val now = System.currentTimeMillis()
+        if (currentAnimation == null) {
+            if (playlistPauseUntilMs > 0L && now >= playlistPauseUntilMs &&
+                specialOverrideAnimation == null && canRunAutoplayPlaylist(currentState)
+            ) {
+                playlistPauseUntilMs = 0L
+                loadAnimationForCurrentState()
+            }
+            return
+        }
         var advanced = false
         // Catch up elapsed frames instead of dropping animation time when the
         // main thread is briefly busy. This keeps imported cycles steady.
@@ -305,8 +322,9 @@ class PetView(context: Context) : View(context) {
             if (specialOverrideAnimation != null && !anim.loop && currentFrameIndex >= anim.frames.lastIndex) {
                 specialOverrideAnimation = null
                 specialOverrideCategory = null
-                        currentAnimation = null
+                currentAnimation = null
                 currentFrameIndex = 0
+                playlistPauseUntilMs = if (canRunAutoplayPlaylist(currentState)) now + playlistPauseDurationMs() else 0L
                 lastFrameTimeMs = now
                 loadAnimationForCurrentState()
                 advanced = true
@@ -316,6 +334,7 @@ class PetView(context: Context) : View(context) {
                 playingPlaylistCategory = false
                 currentAnimation = null
                 currentFrameIndex = 0
+                playlistPauseUntilMs = now + playlistPauseDurationMs()
                 lastFrameTimeMs = now
                 loadAnimationForCurrentState()
                 advanced = true
