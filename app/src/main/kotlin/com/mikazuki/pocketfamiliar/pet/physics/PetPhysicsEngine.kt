@@ -6,7 +6,7 @@ import kotlin.random.Random
 
 private const val BASE_GRAVITY = 1400f
 private const val MAX_FALL_SPEED = 2400f
-private const val CLIMB_SPEED = 120f
+private const val CLIMB_SPEED = 180f
 private const val RUN_MULTIPLIER = 2.2f
 private const val SETTLE_VERTICAL_SPEED = 150f
 
