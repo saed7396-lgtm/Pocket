@@ -1,0 +1,46 @@
+name: Inspect character packs
+
+on:
+  push:
+    branches: [pocket-development]
+    paths:
+      - "docs/art/source-packs/*.zip"
+      - ".github/workflows/inspect-character-packs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --disable-pip-version-check Pillow
+      - name: Inventory archives and inspect images
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          from io import BytesIO
+          from PIL import Image
+
+          root = Path("docs/art/source-packs")
+          for archive in sorted(root.glob("*.zip")):
+              print(f"\n===== {archive.name} =====")
+              with ZipFile(archive) as z:
+                  bad = z.testzip()
+                  if bad:
+                      raise SystemExit(f"CRC failure: {bad}")
+                  entries = [x for x in z.infolist() if not x.is_dir()]
+                  print(f"FILES={len(entries)}")
+                  for entry in entries:
+                      print(f"FILE {entry.filename} bytes={entry.file_size}")
+                      if entry.filename.lower().endswith((".png", ".webp", ".jpg", ".jpeg", ".gif", ".bmp")):
+                          with Image.open(BytesIO(z.read(entry))) as im:
+                              print(f"IMAGE {entry.filename} size={im.size} mode={im.mode} frames={getattr(im, 'n_frames', 1)}")
+                              im.verify()
+          PY
