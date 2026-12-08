@@ -34,6 +34,8 @@ class PetSettingsRepository(private val context: Context) {
         val KEYBOARD_CLIMBING_LOOP_ENABLED = booleanPreferencesKey("keyboard_climbing_loop_enabled")
         val SURPRISE_VISITORS_ENABLED = booleanPreferencesKey("surprise_visitors_enabled")
         val TOP_RESTING_ENABLED = booleanPreferencesKey("top_resting_enabled")
+        val VISITOR_SIZE_MULTIPLIER = floatPreferencesKey("visitor_size_multiplier")
+        val VISITOR_INTERVAL_SECONDS = floatPreferencesKey("visitor_interval_seconds")
     }
 
     val settingsFlow: Flow<PetSettings> = context.dataStore.data.map { prefs ->
@@ -52,6 +54,8 @@ class PetSettingsRepository(private val context: Context) {
             keyboardClimbingLoopEnabled = prefs[Keys.KEYBOARD_CLIMBING_LOOP_ENABLED] ?: true,
             surpriseVisitorsEnabled = prefs[Keys.SURPRISE_VISITORS_ENABLED] ?: true,
             topRestingEnabled = prefs[Keys.TOP_RESTING_ENABLED] ?: true,
+            visitorSizeMultiplier = (prefs[Keys.VISITOR_SIZE_MULTIPLIER] ?: 1.0f).coerceIn(0.5f, 2f),
+            visitorIntervalSeconds = (prefs[Keys.VISITOR_INTERVAL_SECONDS] ?: 60f).coerceIn(15f, 300f),
         )
     }
 
@@ -68,6 +72,8 @@ class PetSettingsRepository(private val context: Context) {
     suspend fun setKeyboardClimbingLoopEnabled(value: Boolean) = context.dataStore.edit { it[Keys.KEYBOARD_CLIMBING_LOOP_ENABLED] = value }
     suspend fun setSurpriseVisitorsEnabled(value: Boolean) = context.dataStore.edit { it[Keys.SURPRISE_VISITORS_ENABLED] = value }
     suspend fun setTopRestingEnabled(value: Boolean) = context.dataStore.edit { it[Keys.TOP_RESTING_ENABLED] = value }
+    suspend fun setVisitorSizeMultiplier(value: Float) = context.dataStore.edit { it[Keys.VISITOR_SIZE_MULTIPLIER] = value.coerceIn(0.5f, 2f) }
+    suspend fun setVisitorIntervalSeconds(value: Float) = context.dataStore.edit { it[Keys.VISITOR_INTERVAL_SECONDS] = value.coerceIn(15f, 300f) }
 
     suspend fun setDebugThemeEnabled(themeId: String, enabled: Boolean) = context.dataStore.edit { prefs ->
         val current = prefs[Keys.DEBUG_THEME_IDS]?.toMutableSet() ?: mutableSetOf()
@@ -94,5 +100,7 @@ class PetSettingsRepository(private val context: Context) {
         prefs[Keys.KEYBOARD_CLIMBING_LOOP_ENABLED] = value.keyboardClimbingLoopEnabled
         prefs[Keys.SURPRISE_VISITORS_ENABLED] = value.surpriseVisitorsEnabled
         prefs[Keys.TOP_RESTING_ENABLED] = value.topRestingEnabled
+        prefs[Keys.VISITOR_SIZE_MULTIPLIER] = value.visitorSizeMultiplier.coerceIn(0.5f, 2f)
+        prefs[Keys.VISITOR_INTERVAL_SECONDS] = value.visitorIntervalSeconds.coerceIn(15f, 300f)
     }
 }
