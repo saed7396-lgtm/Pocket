@@ -25,4 +25,6 @@ data class PetSettings(
     val debugThemeIds: Set<String> = emptySet(),
     /** Hide decorative screen effects while keeping the animated familiar visible. */
     val cleanMode: Boolean = true,
+    /** Enable tilt steering from the device rotation vector sensor. */
+    val gyroscopeEnabled: Boolean = false,
 )
