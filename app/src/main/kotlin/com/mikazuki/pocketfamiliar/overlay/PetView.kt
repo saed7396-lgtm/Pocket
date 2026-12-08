@@ -38,6 +38,7 @@ class PetView(context: Context) : View(context) {
     private var specialOverrideAnimation: PetAnimation? = null
     private var specialReturnAnimation: PetAnimation? = null
     private var nextSpecialIdleActionAtMs: Long = 0L
+    private var lastSpecialIdleActionCategory: String? = null
     private var currentAnimation: PetAnimation? = null
     private var currentState: PetState = PetState.Idle
     private var currentFrameIndex: Int = 0
@@ -122,6 +123,7 @@ class PetView(context: Context) : View(context) {
         if (specialOverrideAnimation != null) return false
         val controller = specialAnimationController ?: return false
         val animation = controller.animation(category) ?: return false
+        lastSpecialIdleActionCategory = category
         specialReturnAnimation = controller.animationForState(currentState)
         specialOverrideAnimation = animation.copy(loop = false)
         if (currentState is PetState.Idle) {
@@ -186,7 +188,7 @@ class PetView(context: Context) : View(context) {
             specialOverrideAnimation == null &&
             now >= nextSpecialIdleActionAtMs
         ) {
-            val category = specialAnimationController?.nextIdleActionCategory()
+            val category = specialAnimationController?.nextIdleActionCategory(lastSpecialIdleActionCategory)
             if (category != null) {
                 playSpecialAnimation(category)
             } else {
