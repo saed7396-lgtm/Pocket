@@ -1,0 +1,74 @@
+name: Sprite pack audit
+
+on:
+  push:
+    branches:
+      - pocket-development
+    paths:
+      - "docs/art/source-packs/*.zip"
+      - ".github/workflows/sprite-pack-audit.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install image inspection library
+        run: python -m pip install --disable-pip-version-check Pillow
+      - name: Inspect source archives and image assets
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          from PIL import Image
+          from io import BytesIO
+
+          root = Path("docs/art/source-packs")
+          packs = sorted(root.glob("*.zip"))
+          if len(packs) != 3:
+              raise SystemExit(f"Expected 3 character packs, found {len(packs)}")
+
+          failed = False
+          for pack in packs:
+              print(f"\\n=== {pack.name} ({pack.stat().st_size:,} bytes) ===")
+              try:
+                  with ZipFile(pack) as z:
+                      bad = z.testzip()
+                      if bad:
+                          print(f"ZIP CRC ERROR: {bad}")
+                          failed = True
+                          continue
+                      files = [i for i in z.infolist() if not i.is_dir()]
+                      print(f"ZIP OK | {len(files)} files")
+                      image_count = 0
+                      for info in files:
+                          name = info.filename
+                          if name.lower().endswith((".png", ".webp", ".jpg", ".jpeg", ".gif", ".bmp")):
+                              image_count += 1
+                              try:
+                                  data = z.read(info)
+                                  with Image.open(BytesIO(data)) as im:
+                                      print(f"IMAGE | {name} | {im.width}x{im.height} | {im.mode} | frames={getattr(im, 'n_frames', 1)} | {info.file_size:,} bytes")
+                                      im.verify()
+                              except Exception as e:
+                                  print(f"IMAGE ERROR | {name} | {type(e).__name__}: {e}")
+                                  failed = True
+                      print(f"Image files: {image_count}")
+                      if image_count == 0:
+                          print("WARNING: no supported image files found")
+                          failed = True
+              except Exception as e:
+                  print(f"ARCHIVE ERROR: {type(e).__name__}: {e}")
+                  failed = True
+
+          if failed:
+              raise SystemExit("One or more character packs failed validation")
+          print("\\nAll three source packs passed ZIP and image-decoding checks.")
+          PY
