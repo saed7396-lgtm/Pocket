@@ -39,7 +39,6 @@ class PetView(context: Context) : View(context) {
     private var playingPlaylistCategory: Boolean = false
     private var specialOverrideAnimation: PetAnimation? = null
     private var specialOverrideCategory: String? = null
-    private var specialReturnAnimation: PetAnimation? = null
     private var currentAnimation: PetAnimation? = null
     private var currentState: PetState = PetState.Idle
     private var currentFrameIndex: Int = 0
@@ -88,7 +87,6 @@ class PetView(context: Context) : View(context) {
         playingPlaylistCategory = false
         specialOverrideAnimation = null
         specialOverrideCategory = null
-        specialReturnAnimation = null
         assetStripCache.clear()
         visualColorFilter = newProfile.visualTint?.let { PorterDuffColorFilter(it, PorterDuff.Mode.SRC_ATOP) }
         pixelPaint.colorFilter = visualColorFilter
@@ -132,12 +130,6 @@ class PetView(context: Context) : View(context) {
         if (specialOverrideAnimation != null && !forceRestart) return false
         val controller = specialAnimationController ?: return false
         val animation = controller.animation(category) ?: return false
-        specialReturnAnimation = if (currentState is PetState.Idle) {
-            specialPlaybackEngine?.currentAnimation()?.copy(loop = false)
-                ?: controller.animationForState(currentState)
-        } else {
-            controller.animationForState(currentState)
-        }
         playingPlaylistCategory = false
         specialOverrideCategory = category
         specialOverrideAnimation = animation.copy(loop = loop)
@@ -168,14 +160,8 @@ class PetView(context: Context) : View(context) {
             specialOverrideCategory = null
             specialReturnAnimation = null
         } else if (specialOverrideAnimation != null) {
-            // One-shot reactions finish, then return to the paused playlist
-            // when the character is idle again.
-            specialReturnAnimation = if (state is PetState.Idle) {
-                specialPlaybackEngine?.currentAnimation()?.copy(loop = false)
-                    ?: specialAnimationController?.animationForState(state)
-            } else {
-                specialAnimationController?.animationForState(state)
-            }
+            // Keep the action visible; the current state or playlist is restored
+            // automatically when its final frame completes.
         } else if (wakeAnimation != null) {
             specialOverrideAnimation = wakeAnimation.copy(loop = false)
             specialReturnAnimation = specialAnimationController?.animationForState(state)
