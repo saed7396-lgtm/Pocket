@@ -28,12 +28,18 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.remember
 import com.mikazuki.pocketfamiliar.data.FamiliarMemoryRepository
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.remember
+import com.mikazuki.pocketfamiliar.data.FamiliarMemoryRepository
 import com.mikazuki.pocketfamiliar.model.FamiliarThemeCatalog
 
 @Composable
 fun FamiliarProgressPanel(vm: HomeViewModel) {
     val context = LocalContext.current
+    val context = LocalContext.current
     val progress by vm.progress.collectAsStateWithLifecycle()
+    val memoryRepository = remember(context) { FamiliarMemoryRepository(context) }
+    val discoveryCount = remember(progress.familiarId) { memoryRepository.memoryCount(progress.familiarId) }
     val memoryRepository = remember(context) { FamiliarMemoryRepository(context) }
     val discoveryCount = remember(progress.familiarId) { memoryRepository.memoryCount(progress.familiarId) }
     val settings by vm.settings.collectAsStateWithLifecycle()
