@@ -117,7 +117,7 @@ class PetView(context: Context) : View(context) {
     }
 
     /** Plays a manifest category as a one-shot action, then returns to the current state. */
-    fun playSpecialAnimation(category: String): Boolean {
+    fun playSpecialAnimation(category: String, loop: Boolean = false): Boolean {
         // Do not restart an action that is already playing. Repeated touch/state
         // callbacks used to reset the strip to frame zero, making it look spammed.
         if (specialOverrideAnimation != null) return false
@@ -125,7 +125,7 @@ class PetView(context: Context) : View(context) {
         val animation = controller.animation(category) ?: return false
         lastSpecialIdleActionCategory = category
         specialReturnAnimation = controller.animationForState(currentState)
-        specialOverrideAnimation = animation.copy(loop = false)
+        specialOverrideAnimation = animation.copy(loop = loop)
         if (currentState is PetState.Idle) {
             val actionDuration = animation.frames.size * animation.frameDurationMs
             nextSpecialIdleActionAtMs = System.currentTimeMillis() + actionDuration +
