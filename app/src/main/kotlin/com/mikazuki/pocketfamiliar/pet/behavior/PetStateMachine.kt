@@ -24,6 +24,9 @@ class PetStateMachine(
     /** Keeps a familiar attached to the wall while the keyboard is open. */
     var holdClimb: Boolean = false
 
+    /** Locks the sleep state while the service is running a deliberate resting sequence. */
+    var holdSleep: Boolean = false
+
     fun start() { transitionTo(PetState.Idle) }
 
     fun stop() {
@@ -45,7 +48,7 @@ class PetStateMachine(
             is PetState.WalkRight -> scheduleFromWalk()
             is PetState.RunLeft,
             is PetState.RunRight -> scheduleFromRun()
-            is PetState.Sleep -> scheduleFromSleep()
+            is PetState.Sleep -> if (holdSleep) null else scheduleFromSleep()
             is PetState.DeepSleep -> scheduleReactionReturn(6_000L..12_000L)
             is PetState.ClimbLeft,
             is PetState.ClimbRight -> null
