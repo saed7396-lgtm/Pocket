@@ -26,6 +26,7 @@ import com.mikazuki.pocketfamiliar.pet.animation.PetFrame
 import com.mikazuki.pocketfamiliar.pet.behavior.PetState
 import kotlin.math.abs
 import kotlin.math.sin
+import java.util.WeakHashMap
 
 private const val TAG = "PetView"
 
@@ -46,10 +47,7 @@ class PetView(context: Context) : View(context) {
     private var frameSpeedMultiplier: Float = 1.0f
     private var edgeOffsetX: Float = 0f
     private var edgeOffsetY: Float = 0f
-    private var cachedBoundsBitmap: Bitmap? = null
-    private var cachedBoundsColumns: Int = 0
-    private var cachedBoundsRows: Int = 0
-    private var cachedVisibleBounds: Rect? = null
+    private val visibleBoundsCache = WeakHashMap<Bitmap, MutableMap<Long, Rect>>()
     private var currentDrawable: Drawable? = null
     private var currentAtlasFrame: PetFrame.Atlas? = null
     private var currentAtlasBitmap: Bitmap? = null
@@ -139,9 +137,8 @@ class PetView(context: Context) : View(context) {
     }
 
     private fun visibleBounds(bitmap: Bitmap, columns: Int, rows: Int): Rect {
-        if (cachedBoundsBitmap === bitmap && cachedBoundsColumns == columns &&
-            cachedBoundsRows == rows && cachedVisibleBounds != null
-        ) return cachedVisibleBounds!!
+        val cacheKey = (columns.toLong() shl 32) or rows.toLong()
+        visibleBoundsCache[bitmap]?.get(cacheKey)?.let { return it }
 
         val cellWidth = (bitmap.width / columns).coerceAtLeast(1)
         val cellHeight = (bitmap.height / rows).coerceAtLeast(1)
@@ -168,10 +165,7 @@ class PetView(context: Context) : View(context) {
         }
         val bounds = if (maxX < minX || maxY < minY) Rect(0, 0, cellWidth, cellHeight)
             else Rect(minX, minY, maxX + 1, maxY + 1)
-        cachedBoundsBitmap = bitmap
-        cachedBoundsColumns = columns
-        cachedBoundsRows = rows
-        cachedVisibleBounds = bounds
+        visibleBoundsCache.getOrPut(bitmap) { mutableMapOf() }[cacheKey] = bounds
         return bounds
     }
 
