@@ -568,7 +568,7 @@ class PetOverlayService : Service() {
         val keyboardEdgeY = keyboardTopY()
         val screenTopY = 0f
         val horizontalSpeed = settings.movementSpeed.coerceAtLeast(45f)
-        val verticalSpeed = (settings.movementSpeed * 1.15f).coerceAtLeast(65f)
+        val verticalSpeed = (settings.movementSpeed * 1.5f).coerceAtLeast(140f)
 
         when (keyboardLoopStage) {
             0 -> {
