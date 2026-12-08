@@ -23,4 +23,6 @@ data class PetSettings(
     val selectedThemeId: String = FamiliarThemeCatalog.DEFAULT_THEME_ID,
     /** Debug-only theme ids that can be stacked regardless of unlock state. */
     val debugThemeIds: Set<String> = emptySet(),
+    /** Hide decorative screen effects while keeping the animated familiar visible. */
+    val cleanMode: Boolean = true,
 )

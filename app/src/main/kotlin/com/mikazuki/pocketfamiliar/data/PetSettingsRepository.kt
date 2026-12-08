@@ -29,6 +29,7 @@ class PetSettingsRepository(private val context: Context) {
         val FORM_MODE = stringPreferencesKey("form_mode")
         val SELECTED_THEME_ID = stringPreferencesKey("selected_theme_id")
         val DEBUG_THEME_IDS = stringSetPreferencesKey("debug_theme_ids")
+        val CLEAN_MODE = booleanPreferencesKey("clean_mode")
     }
 
     val settingsFlow: Flow<PetSettings> = context.dataStore.data.map { prefs ->
@@ -42,6 +43,7 @@ class PetSettingsRepository(private val context: Context) {
             formMode = prefs[Keys.FORM_MODE] ?: "auto",
             selectedThemeId = prefs[Keys.SELECTED_THEME_ID] ?: FamiliarThemeCatalog.DEFAULT_THEME_ID,
             debugThemeIds = prefs[Keys.DEBUG_THEME_IDS]?.toSet() ?: emptySet(),
+            cleanMode = prefs[Keys.CLEAN_MODE] ?: true,
         )
     }
 
@@ -53,6 +55,7 @@ class PetSettingsRepository(private val context: Context) {
     suspend fun setUseFamiliarForm(value: Boolean) = context.dataStore.edit { it[Keys.USE_FAMILIAR_FORM] = value }
     suspend fun setFormMode(value: String) = context.dataStore.edit { it[Keys.FORM_MODE] = value.takeIf { mode -> mode in setOf("auto", "day", "night") } ?: "auto" }
     suspend fun setSelectedThemeId(value: String) = context.dataStore.edit { it[Keys.SELECTED_THEME_ID] = value }
+    suspend fun setCleanMode(value: Boolean) = context.dataStore.edit { it[Keys.CLEAN_MODE] = value }
 
     suspend fun setDebugThemeEnabled(themeId: String, enabled: Boolean) = context.dataStore.edit { prefs ->
         val current = prefs[Keys.DEBUG_THEME_IDS]?.toMutableSet() ?: mutableSetOf()
@@ -74,5 +77,6 @@ class PetSettingsRepository(private val context: Context) {
         prefs[Keys.FORM_MODE] = value.formMode.takeIf { it in setOf("auto", "day", "night") } ?: "auto"
         prefs[Keys.SELECTED_THEME_ID] = value.selectedThemeId
         prefs[Keys.DEBUG_THEME_IDS] = value.debugThemeIds
+        prefs[Keys.CLEAN_MODE] = value.cleanMode
     }
 }

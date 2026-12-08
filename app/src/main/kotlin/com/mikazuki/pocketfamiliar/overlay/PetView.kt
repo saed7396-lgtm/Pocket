@@ -40,6 +40,7 @@ class PetView(context: Context) : View(context) {
     private var flipped: Boolean = false
     private var usingAtlasFallback: Boolean = false
     private var visualColorFilter: ColorFilter? = null
+    private var cleanMode: Boolean = true
 
     private val atlasCache = mutableMapOf<Int, Bitmap>()
     private val failedAtlasResources = mutableSetOf<Int>()
@@ -79,6 +80,12 @@ class PetView(context: Context) : View(context) {
         currentFrameIndex = 0
         usingAtlasFallback = false
         loadAnimationForCurrentState()
+        invalidate()
+    }
+
+    fun setCleanMode(enabled: Boolean) {
+        if (cleanMode == enabled) return
+        cleanMode = enabled
         invalidate()
     }
 
@@ -127,8 +134,10 @@ class PetView(context: Context) : View(context) {
             applyProceduralMotion(canvas, w.toFloat(), h.toFloat())
         }
 
-        drawSeraphiCelestialEffects(canvas, w.toFloat(), h.toFloat())
-        drawNightSpiritEffects(canvas, w.toFloat(), h.toFloat())
+        if (!cleanMode) {
+            drawSeraphiCelestialEffects(canvas, w.toFloat(), h.toFloat())
+            drawNightSpiritEffects(canvas, w.toFloat(), h.toFloat())
+        }
         when (val frame = currentAtlasFrame) {
             null -> currentDrawable?.let { drawable ->
                 drawable.colorFilter = visualColorFilter
