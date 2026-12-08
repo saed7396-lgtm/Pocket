@@ -804,11 +804,14 @@ class PetOverlayService : Service() {
 
     private fun applySettings(newSettings: PetSettings) {
         val sizeChanged = newSettings.petSize != settings.petSize
+        val visitorSizeChanged = newSettings.visitorSizeMultiplier != settings.visitorSizeMultiplier
+        val visitorToggleChanged = newSettings.surpriseVisitorsEnabled != settings.surpriseVisitorsEnabled
         val profileChanged = newSettings.selectedPetId != settings.selectedPetId ||
             newSettings.useFamiliarForm != settings.useFamiliarForm
         val visitorIntervalChanged = newSettings.visitorIntervalSeconds != settings.visitorIntervalSeconds
         settings = newSettings
         if (!newSettings.surpriseVisitorsEnabled && visitorActive) finishVisitor()
+        if (visitorToggleChanged && newSettings.surpriseVisitorsEnabled) visitorTimerMs = nextVisitorDelayMs()
         if (!newSettings.topRestingEnabled) {
             restActive = false
             restStage = 0
@@ -824,6 +827,9 @@ class PetOverlayService : Service() {
             overlayManager.updatePetSize(newSettings.petSize)
             physics.petWidth = overlayManager.petSizePx
             physics.petHeight = overlayManager.petSizePx
+        }
+        if (visitorActive && (sizeChanged || visitorSizeChanged)) {
+            hangoutOverlay.updateVisitorSize((physics.petWidth * newSettings.visitorSizeMultiplier).toInt())
         }
         if (profileChanged) {
             val profile = PetRegistry.getRuntimeProfile(newSettings.selectedPetId, newSettings.useFamiliarForm)
