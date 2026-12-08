@@ -33,6 +33,7 @@ import com.mikazuki.pocketfamiliar.model.FamiliarRewardEngine
 import com.mikazuki.pocketfamiliar.model.FamiliarFormMode
 import com.mikazuki.pocketfamiliar.model.PetRegistry
 import com.mikazuki.pocketfamiliar.model.PetSettings
+import com.mikazuki.pocketfamiliar.model.SpecialCharacterRepository
 import com.mikazuki.pocketfamiliar.model.TouchInteraction
 import com.mikazuki.pocketfamiliar.overlay.PetOverlayManager
 import com.mikazuki.pocketfamiliar.overlay.TopHangoutOverlay
@@ -268,6 +269,7 @@ class PetOverlayService : Service() {
         visitorTimerMs = nextVisitorDelayMs()
         overlayManager.create(settings.petSize, sw / 2, sh / 4)
         overlayManager.setProfile(profile)
+        overlayManager.setSpecialCharacterProfile(loadActiveSpecialCharacter())
         overlayManager.setCleanMode(settings.cleanMode)
 
         physics.apply {
@@ -705,6 +707,7 @@ class PetOverlayService : Service() {
     }
 
     private fun onTouchInteraction(interaction: TouchInteraction) {
+        val wasSleeping = stateMachine.currentState is PetState.Sleep || stateMachine.currentState is PetState.DeepSleep
         stateMachine.holdSleep = false
         restActive = false
         restStage = 0
@@ -718,9 +721,19 @@ class PetOverlayService : Service() {
             if (count >= 25) unlockAchievement(FamiliarAchievements.BOOP_MASTER)
         }
 
-        // The same input now reads differently by personality instead of every pet
-        // snapping to the same generic reaction.
         stateMachine.forceState(reactionForTouch(activeProfile().id, interaction))
+        if (!wasSleeping) {
+            val category = when (interaction) {
+                TouchInteraction.PET -> "happy"
+                TouchInteraction.TAP -> "curious"
+                TouchInteraction.DOUBLE_TAP -> "wave"
+                TouchInteraction.BOOP -> "surprise"
+                TouchInteraction.TICKLE -> "laugh"
+                TouchInteraction.THROW, TouchInteraction.JUGGLE -> "special_ability"
+                else -> "interact"
+            }
+            overlayManager.playSpecialAnimation(category)
+        }
     }
 
     private fun reactionForTouch(id: String, interaction: TouchInteraction): PetState = when (id) {
@@ -795,6 +808,13 @@ class PetOverlayService : Service() {
 
     private fun activeProfile() = PetRegistry.getRuntimeProfile(settings.selectedPetId, settings.useFamiliarForm)
 
+    private fun loadActiveSpecialCharacter() =
+        if (settings.selectedPetId == "reincarnated_wolf") {
+            SpecialCharacterRepository.load(applicationContext, "ReincarnatedWolf")
+        } else {
+            null
+        }
+
     private fun PetSettings.withAutomaticForm(): PetSettings = copy(
         useFamiliarForm = FamiliarFormMode.isNight(formMode, Calendar.getInstance().get(Calendar.HOUR_OF_DAY)),
     )
@@ -858,6 +878,7 @@ class PetOverlayService : Service() {
             hangoutOverlay.hideSwing()
             val profile = PetRegistry.getRuntimeProfile(newSettings.selectedPetId, newSettings.useFamiliarForm)
             overlayManager.setProfile(profile)
+            overlayManager.setSpecialCharacterProfile(loadActiveSpecialCharacter())
             physics.profile = profile.physics
             currentJuggleCombo = 0
             pendingRewardSteps = 0
