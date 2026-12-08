@@ -288,18 +288,32 @@ class PetOverlayService : Service() {
         val keyboardVisible = imeInset > 0
         if (keyboardVisible != keyboardWasVisible) {
             keyboardWasVisible = keyboardVisible
-            physics.keyboardInsetPx = imeInset
             if (keyboardVisible) {
+                // Add a small clearance so the familiar rests above the keyboard,
+                // rather than overlapping the top row or space bar.
+                val clearancePx = (12f * resources.displayMetrics.density).toInt()
+                physics.keyboardInsetPx = imeInset + clearancePx
                 val useLeftWall = physics.x + physics.petWidth / 2f < physics.screenWidth / 2f
+                stateMachine.holdClimb = true
                 stateMachine.forceState(if (useLeftWall) PetState.ClimbLeft else PetState.ClimbRight)
             } else {
                 physics.keyboardInsetPx = 0
+                stateMachine.holdClimb = false
                 if (stateMachine.currentState is PetState.ClimbLeft || stateMachine.currentState is PetState.ClimbRight) {
                     stateMachine.forceState(PetState.Idle)
                 }
             }
         } else if (keyboardVisible) {
-            physics.keyboardInsetPx = imeInset
+            val clearancePx = (12f * resources.displayMetrics.density).toInt()
+            physics.keyboardInsetPx = imeInset + clearancePx
+            // Keyboard mode takes priority over autonomous behavior transitions.
+            if (stateMachine.currentState !is PetState.ClimbLeft &&
+                stateMachine.currentState !is PetState.ClimbRight
+            ) {
+                val useLeftWall = physics.x + physics.petWidth / 2f < physics.screenWidth / 2f
+                stateMachine.holdClimb = true
+                stateMachine.forceState(if (useLeftWall) PetState.ClimbLeft else PetState.ClimbRight)
+            }
         }
         applyGyroscopeSteering()
         val state = stateMachine.currentState
