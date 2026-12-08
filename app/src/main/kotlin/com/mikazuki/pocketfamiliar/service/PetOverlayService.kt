@@ -97,7 +97,9 @@ class PetOverlayService : Service() {
     private var pendingRewardSteps = 0
     private lateinit var sensorManager: SensorManager
     private var rotationSensor: Sensor? = null
+    private var gravitySensor: Sensor? = null
     private var gyroRegistered = false
+    private var gravityRegistered = false
     private var tiltRoll = 0f
     private var gravityInverted = false
     private var keyboardWasVisible = false
@@ -121,7 +123,22 @@ class PetOverlayService : Service() {
             SensorManager.getRotationMatrixFromVector(matrix, event.values)
             SensorManager.getOrientation(matrix, orientation)
             tiltRoll = orientation[2]
-            val invertedNow = kotlin.math.abs(orientation[1]) > 2.15f
+            // Roll remains the steering input. Gravity direction comes from the accelerometer,
+            // whose Y axis changes sign when the handset is turned upside down in portrait.
+
+        }
+        override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
+    }
+
+    private val gravityListener = object : SensorEventListener {
+        override fun onSensorChanged(event: SensorEvent) {
+            if (event.sensor.type != Sensor.TYPE_ACCELEROMETER || event.values.size < 2) return
+            val verticalAcceleration = event.values[1]
+            val invertedNow = when {
+                verticalAcceleration < -5.5f -> true
+                verticalAcceleration > 5.5f -> false
+                else -> gravityInverted
+            }
             physics.gravityDirection = if (invertedNow) -1f else 1f
             if (invertedNow != gravityInverted) {
                 gravityInverted = invertedNow
@@ -156,6 +173,7 @@ class PetOverlayService : Service() {
         displayManager = getSystemService(DisplayManager::class.java)
         sensorManager = getSystemService(SENSOR_SERVICE) as SensorManager
         rotationSensor = sensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
+        gravitySensor = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
         physics = PetPhysicsEngine()
         hangoutOverlay = TopHangoutOverlay(applicationContext)
 
@@ -550,16 +568,23 @@ class PetOverlayService : Service() {
     }
 
     private fun updateGyroscopeRegistration() {
-        if (settings.gyroscopeEnabled && rotationSensor != null && !gyroRegistered) {
-            gyroRegistered = sensorManager.registerListener(rotationListener, rotationSensor, SensorManager.SENSOR_DELAY_GAME)
-        } else if ((!settings.gyroscopeEnabled || rotationSensor == null) && gyroRegistered) {
+        if (settings.gyroscopeEnabled) {
+            if (rotationSensor != null && !gyroRegistered) {
+                gyroRegistered = sensorManager.registerListener(rotationListener, rotationSensor, SensorManager.SENSOR_DELAY_GAME)
+            }
+            if (gravitySensor != null && !gravityRegistered) {
+                gravityRegistered = sensorManager.registerListener(gravityListener, gravitySensor, SensorManager.SENSOR_DELAY_GAME)
+            }
+        } else if (gyroRegistered || gravityRegistered) {
             unregisterGyroscope()
         }
     }
 
     private fun unregisterGyroscope() {
         if (gyroRegistered) sensorManager.unregisterListener(rotationListener)
+        if (gravityRegistered) sensorManager.unregisterListener(gravityListener)
         gyroRegistered = false
+        gravityRegistered = false
         tiltRoll = 0f
         gravityInverted = false
         physics.gravityDirection = 1f
