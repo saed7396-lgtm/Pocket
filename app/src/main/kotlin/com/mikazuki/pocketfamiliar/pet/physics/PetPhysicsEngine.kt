@@ -70,15 +70,21 @@ class PetPhysicsEngine {
 
     private fun updateClimb(onLeftWall: Boolean, delta: Float): ForcedTransition? {
         x = if (onLeftWall) 0f else maxX
-        y -= CLIMB_SPEED * delta
         val targetY = if (keyboardInsetPx > 0) {
             (screenHeight - keyboardInsetPx - petHeight).coerceAtLeast(0).toFloat()
         } else climbCeiling
+
+        if (keyboardInsetPx > 0) {
+            // Climb only until the keyboard's upper edge, then hold position.
+            // If already above that edge, preserve the current height.
+            if (y > targetY) y = (y - CLIMB_SPEED * delta).coerceAtLeast(targetY)
+            return null
+        }
+
+        y -= CLIMB_SPEED * delta
         return if (y <= targetY) {
-            // During keyboard mode, never snap the familiar downward if it is
-            // already above the keyboard edge.
-            y = if (keyboardInsetPx > 0) minOf(y, targetY) else targetY
-            if (keyboardInsetPx > 0) null else ForcedTransition.JumpOff
+            y = targetY
+            ForcedTransition.JumpOff
         } else null
     }
 
