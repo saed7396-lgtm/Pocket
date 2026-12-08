@@ -52,13 +52,13 @@
     "walk": {
       "file": "walk.png",
       "frame_count": 6,
-      "fps": 6,
+      "fps": 10,
       "loop": true
     },
     "run": {
       "file": "run.png",
       "frame_count": 8,
-      "fps": 9.0,
+      "fps": 14.0,
       "loop": true
     },
     "jump": {
@@ -82,7 +82,7 @@
     "climb": {
       "file": "climb.png",
       "frame_count": 6,
-      "fps": 6.0,
+      "fps": 10.0,
       "loop": true
     },
     "climb_idle": {
@@ -220,10 +220,10 @@
   },
   "personality": {
     "idle_behavior_weights": {
-      "idle": 0.80,
-      "idle_variation": 0.10,
-      "curious": 0.05,
-      "sit": 0.05
+      "idle": 0.45,
+      "idle_variation": 0.25,
+      "curious": 0.15,
+      "sit": 0.15
     }
   },
   "avatar_source": {
