@@ -213,4 +213,6 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     fun setCleanMode(value: Boolean) = viewModelScope.launch { repository.setCleanMode(value) }
     fun setGyroscopeEnabled(value: Boolean) = viewModelScope.launch { repository.setGyroscopeEnabled(value) }
     fun setKeyboardClimbingLoopEnabled(value: Boolean) = viewModelScope.launch { repository.setKeyboardClimbingLoopEnabled(value) }
+    fun setSurpriseVisitorsEnabled(value: Boolean) = viewModelScope.launch { repository.setSurpriseVisitorsEnabled(value) }
+    fun setTopRestingEnabled(value: Boolean) = viewModelScope.launch { repository.setTopRestingEnabled(value) }
 }
