@@ -773,6 +773,14 @@ class PetOverlayService : Service() {
         if (releaseSpeed >= THROW_THRESHOLD_PX_S) {
             rewardTouch(TouchInteraction.THROW, currentJuggleCombo.coerceAtLeast(1))
             stateMachine.forceState(PetState.Thrown)
+            // Show the throw/special-ability pose briefly, then hand off to
+            // the looping fall strip while physics continues the flight.
+            serviceScope.launch {
+                delay(260L)
+                if (stateMachine.currentState is PetState.Thrown) {
+                    stateMachine.forceState(PetState.Falling)
+                }
+            }
         } else {
             stateMachine.forceState(PetState.Falling)
         }
@@ -917,11 +925,9 @@ class PetOverlayService : Service() {
             ForcedTransition.JumpOff -> stateMachine.forceState(PetState.Jumping)
             ForcedTransition.Land -> {
                 currentJuggleCombo = 0
-                val landingState = when (physics.lastImpactSeverity) {
-                    ImpactSeverity.HARD, ImpactSeverity.CATASTROPHIC -> PetState.HardLanding
-                    ImpactSeverity.SOFT, ImpactSeverity.NORMAL -> PetState.Idle
-                }
-                stateMachine.forceState(landingState)
+                // Every impact gets Abby's dedicated land strip. The landing
+                // animation then flows through the existing recovery state.
+                stateMachine.forceState(PetState.HardLanding)
             }
         }
     }
