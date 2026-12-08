@@ -277,6 +277,9 @@ fun HomeScreen(
                     PageHeading("Settings", "Controls are grouped by what they change.")
 
                     SettingsGroup("Movement", "Control how your companion explores.") {
+                        SettingToggle("Keyboard climbing loop", settings.keyboardClimbingLoopEnabled, vm::setKeyboardClimbingLoopEnabled)
+                        Text(if (settings.keyboardClimbingLoopEnabled) "ON by default · Your companion loops around the keyboard while it is open, then jumps down when it closes." else "OFF · Uses the original keyboard climbing behavior.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        HorizontalDivider()
                         SettingSlider(stringResource(R.string.label_movement_speed), settings.movementSpeed, 30f..200f, { "${it.toInt()} px/s" }, vm::setMovementSpeed)
                         HorizontalDivider()
                         SettingToggle("Gyroscope steering", settings.gyroscopeEnabled, vm::setGyroscopeEnabled)
