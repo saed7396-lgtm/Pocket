@@ -511,9 +511,9 @@ class PetOverlayService : Service() {
                     physics.x = restTargetX
                     physics.y = topY
                     restStage = 3
-                    overlayManager.playSpecialAnimation(if (restUseSwing) "swing" else "climb_idle")
                     stateMachine.holdSleep = true
                     stateMachine.forceState(PetState.Sleep)
+                    overlayManager.playSpecialAnimation(if (restUseSwing) "swing" else "climb_idle")
                 }
             }
             else -> {
