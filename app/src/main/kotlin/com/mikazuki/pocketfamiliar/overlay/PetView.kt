@@ -168,8 +168,22 @@ class PetView(context: Context) : View(context) {
         loadAnimationForCurrentState()
     }
 
+    /** Physics-owned states always win; stationary and reaction states keep the playlist moving. */
+    private fun canRunAutoplayPlaylist(state: PetState): Boolean =
+        state !is PetState.WalkLeft &&
+            state !is PetState.WalkRight &&
+            state !is PetState.RunLeft &&
+            state !is PetState.RunRight &&
+            state !is PetState.ClimbLeft &&
+            state !is PetState.ClimbRight &&
+            state !is PetState.Jumping &&
+            state !is PetState.Held &&
+            state !is PetState.Thrown &&
+            state !is PetState.Falling &&
+            state !is PetState.HardLanding
+
     private fun loadAnimationForCurrentState() {
-        val playlistAnimation = if (specialOverrideAnimation == null && currentState is PetState.Idle) {
+        val playlistAnimation = if (specialOverrideAnimation == null && canRunAutoplayPlaylist(currentState)) {
             specialPlaybackEngine?.currentAnimation()
         } else null
         playingPlaylistCategory = playlistAnimation != null
