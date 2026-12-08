@@ -477,8 +477,7 @@ class PetOverlayService : Service() {
                 // First walk to the nearest wall without changing vertical position.
                 val dx = wallX - physics.x
                 if (kotlin.math.abs(dx) > 5f) {
-                    val walking = if (dx > 0f) PetState.WalkRight else PetState.WalkLeft
-                    if (stateMachine.currentState != walking) stateMachine.forceState(walking)
+                    // Keep the looping ceiling-crawl strip active while physics moves the familiar.
                     physics.x = (physics.x + dx.coerceIn(-95f * delta, 95f * delta)).coerceIn(leftX, rightX)
                 } else {
                     physics.x = wallX
@@ -495,8 +494,11 @@ class PetOverlayService : Service() {
                 physics.y = (physics.y - 120f * delta).coerceAtLeast(topY)
                 if (physics.y <= topY) {
                     physics.y = topY
+                    // Select horizontal direction first; a later state change would cancel the crawl strip.
+                    val dx = restTargetX - physics.x
+                    stateMachine.forceState(if (dx >= 0f) PetState.WalkRight else PetState.WalkLeft)
+                    overlayManager.playSpecialAnimation("ceiling_crawl", loop = true)
                     restStage = 2
-                    overlayManager.playSpecialAnimation("ceiling_crawl")
                 }
             }
             2 -> {
