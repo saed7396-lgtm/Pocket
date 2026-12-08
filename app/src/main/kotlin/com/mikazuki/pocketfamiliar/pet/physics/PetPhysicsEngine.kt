@@ -75,7 +75,9 @@ class PetPhysicsEngine {
             (screenHeight - keyboardInsetPx - petHeight).coerceAtLeast(0).toFloat()
         } else climbCeiling
         return if (y <= targetY) {
-            y = targetY
+            // During keyboard mode, never snap the familiar downward if it is
+            // already above the keyboard edge.
+            y = if (keyboardInsetPx > 0) minOf(y, targetY) else targetY
             if (keyboardInsetPx > 0) null else ForcedTransition.JumpOff
         } else null
     }
