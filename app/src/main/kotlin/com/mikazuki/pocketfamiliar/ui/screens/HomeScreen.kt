@@ -288,7 +288,7 @@ fun HomeScreen(
                         HorizontalDivider()
                         SettingToggle("Gyroscope steering", settings.gyroscopeEnabled, vm::setGyroscopeEnabled)
                         Text(
-                            if (settings.gyroscopeEnabled) "ON · Start your companion, then tilt the phone left or right to steer it."
+                            if (settings.gyroscopeEnabled) "ON · Tilt left or right to steer. Turn the phone upside down to reverse gravity and make your companion fall toward the top."
                             else "OFF · Enable this to steer your active companion by tilting the phone.",
                             style = MaterialTheme.typography.bodySmall,
                             color = if (settings.gyroscopeEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
