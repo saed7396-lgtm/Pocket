@@ -809,10 +809,10 @@ class PetOverlayService : Service() {
     private fun activeProfile() = PetRegistry.getRuntimeProfile(settings.selectedPetId, settings.useFamiliarForm)
 
     private fun loadActiveSpecialCharacter() =
-        if (settings.selectedPetId == "reincarnated_wolf") {
-            SpecialCharacterRepository.load(applicationContext, "ReincarnatedWolf")
-        } else {
-            null
+        when (settings.selectedPetId) {
+            "reincarnated_wolf" -> SpecialCharacterRepository.load(applicationContext, "ReincarnatedWolf")
+            "abby" -> SpecialCharacterRepository.load(applicationContext, "Abby")
+            else -> null
         }
 
     private fun PetSettings.withAutomaticForm(): PetSettings = copy(
