@@ -127,14 +127,14 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             val firstCompletion = storyRepository.completeEpisode(episode.id, episode.memoryRewardId)
             if (firstCompletion) {
                 val rewardFamiliarId = episode.focusFamiliarId ?: settings.value.selectedPetId
-                val reward = FamiliarReward(bondXp = 25, charms = 10)
+                val reward = FamiliarReward(charms = 10)
                 val updated = progressRepository.addReward(rewardFamiliarId, reward)
                 memoryRepository.discover(rewardFamiliarId, episode.memoryRewardId)
                 if (settings.value.selectedPetId == rewardFamiliarId) {
                     _progress.value = updated
                 }
                 refreshProgress(settings.value.selectedPetId)
-                _storyMessage.value = "${episode.memoryRewardTitle} recovered · +25 Bond XP · +10 Charms for ${PetRegistry.getById(rewardFamiliarId).displayName}"
+                _storyMessage.value = "${episode.memoryRewardTitle} recovered · +10 Charms for ${PetRegistry.getById(rewardFamiliarId).displayName}"
             } else {
                 _storyMessage.value = "${episode.title} replay complete."
             }
@@ -181,30 +181,24 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         val attendants = listOf("emi", "kaelani", "mira").map { familiarId ->
             val progress = progressRepository.load(familiarId)
             AttendantRestorationSnapshot(
-                bondLevel = progress.bondLevel,
-                playLevel = progress.playLevel,
                 achievements = gameplayRepository.achievementIds(familiarId).size,
                 memories = memoryRepository.memoryCount(familiarId),
             )
         }
         PetRegistry.setSeraphiAscendedUnlocked(
             getApplication(),
-            attendants.all { it.bondLevel >= 5 && it.achievements >= 1 },
+            attendants.all { it.achievements >= 1 && it.memories >= 3 },
         )
     }
 
     fun canRestoreSeraphiHumanForm(): Boolean =
         listOf("emi", "kaelani", "mira").all { familiarId ->
             val progress = progressRepository.load(familiarId)
-            progress.bondLevel >= 10 &&
-                progress.playLevel >= 5 &&
-                gameplayRepository.achievementIds(familiarId).size >= 3 &&
-                memoryRepository.memoryCount(familiarId) >= 3
+            gameplayRepository.achievementIds(familiarId).size >= 3 &&
+                memoryRepository.memoryCount(familiarId) >= 5
         }
 
     private data class AttendantRestorationSnapshot(
-        val bondLevel: Int,
-        val playLevel: Int,
         val achievements: Int,
         val memories: Int,
     )
