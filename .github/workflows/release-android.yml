@@ -34,8 +34,14 @@ jobs:
         with:
           ref: ${{ github.event_name == 'workflow_dispatch' && 'pocket-development' || github.ref }}
 
+      - name: Set up Python image validation
+        run: python3 -m pip install --disable-pip-version-check Pillow
+
       - name: Import original character sprite strips
         run: python3 tools/import_character_sprite_packs.py
+
+      - name: Validate and import manifest-driven special character packs
+        run: python3 tools/import_special_character_packs.py
 
       - name: Verify signing secrets are present
         shell: bash
