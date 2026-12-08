@@ -113,7 +113,7 @@ class SpecialCharacterAnimationController(
      * Selects a weighted, non-locomotion personality action for Abby's idle
      * scheduler. Movement and sleep categories are driven by real pet states.
      */
-    fun nextIdleActionCategory(): String? {
+    fun nextIdleActionCategory(previousCategory: String? = null): String? {
         val autonomousCategories = setOf(
             "idle_variation", "happy", "sad", "angry", "surprise", "curious",
             "shy", "wave", "dance", "laugh", "confused", "sit", "swing",
@@ -122,14 +122,17 @@ class SpecialCharacterAnimationController(
         val available = profile.idleBehaviorWeights.entries
             .filter { it.key in autonomousCategories && it.value > 0f && profile.animations.containsKey(it.key) }
         if (available.isEmpty()) return null
-        val total = available.sumOf { it.value.toDouble() }.toFloat()
+        val varied = if (available.size > 1 && previousCategory != null) {
+            available.filter { it.key != previousCategory }.ifEmpty { available }
+        } else available
+        val total = varied.sumOf { it.value.toDouble() }.toFloat()
         if (total <= 0f) return null
 
         var cursor = Random.nextFloat() * total
-        for ((category, weight) in available) {
+        for ((category, weight) in varied) {
             cursor -= weight
             if (cursor <= 0f) return category
         }
-        return available.last().key
+        return varied.last().key
     }
 }
