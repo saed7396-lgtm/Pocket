@@ -40,181 +40,181 @@
     "idle": {
       "file": "idle.png",
       "frame_count": 6,
-      "fps": 8.0,
+      "fps": 8,
       "loop": true
     },
     "idle_variation": {
       "file": "idle_variation.png",
       "frame_count": 8,
-      "fps": 8.0,
+      "fps": 8,
       "loop": true
     },
     "walk": {
       "file": "walk.png",
       "frame_count": 8,
-      "fps": 10.0,
+      "fps": 10,
       "loop": true
     },
     "run": {
       "file": "run.png",
       "frame_count": 8,
-      "fps": 14.0,
+      "fps": 14,
       "loop": true
     },
     "jump": {
       "file": "jump.png",
       "frame_count": 8,
-      "fps": 12.0,
+      "fps": 12,
       "loop": false
     },
     "fall": {
       "file": "fall.png",
       "frame_count": 4,
-      "fps": 10.0,
+      "fps": 10,
       "loop": true
     },
     "land": {
       "file": "land.png",
       "frame_count": 8,
-      "fps": 12.0,
+      "fps": 12,
       "loop": false
     },
     "climb": {
       "file": "climb.png",
       "frame_count": 6,
-      "fps": 10.0,
+      "fps": 12,
       "loop": true
     },
     "climb_idle": {
       "file": "climb_idle.png",
       "frame_count": 4,
-      "fps": 6.0,
+      "fps": 6,
       "loop": true
     },
     "ceiling_crawl": {
       "file": "ceiling_crawl.png",
       "frame_count": 6,
-      "fps": 10.0,
+      "fps": 10,
       "loop": true
     },
     "happy": {
       "file": "happy.png",
       "frame_count": 6,
-      "fps": 10.0,
+      "fps": 10,
       "loop": true
     },
     "sad": {
       "file": "sad.png",
       "frame_count": 6,
-      "fps": 6.0,
+      "fps": 6,
       "loop": true
     },
     "angry": {
       "file": "angry.png",
       "frame_count": 6,
-      "fps": 10.0,
+      "fps": 10,
       "loop": true
     },
     "surprise": {
       "file": "surprise.png",
       "frame_count": 5,
-      "fps": 10.0,
+      "fps": 10,
       "loop": false
     },
     "curious": {
       "file": "curious.png",
       "frame_count": 6,
-      "fps": 8.0,
+      "fps": 8,
       "loop": true
     },
     "shy": {
       "file": "shy.png",
       "frame_count": 6,
-      "fps": 7.0,
+      "fps": 7,
       "loop": true
     },
     "sleep": {
       "file": "sleep.png",
       "frame_count": 6,
-      "fps": 5.0,
+      "fps": 5,
       "loop": true
     },
     "wake_up": {
       "file": "wake_up.png",
       "frame_count": 6,
-      "fps": 8.0,
+      "fps": 8,
       "loop": false
     },
     "wave": {
       "file": "wave.png",
       "frame_count": 6,
-      "fps": 10.0,
+      "fps": 10,
       "loop": true
     },
     "dance": {
       "file": "dance.png",
       "frame_count": 10,
-      "fps": 12.0,
+      "fps": 12,
       "loop": true
     },
     "laugh": {
       "file": "laugh.png",
       "frame_count": 6,
-      "fps": 12.0,
+      "fps": 12,
       "loop": true
     },
     "confused": {
       "file": "confused.png",
       "frame_count": 6,
-      "fps": 7.0,
+      "fps": 7,
       "loop": true
     },
     "sit": {
       "file": "sit.png",
       "frame_count": 6,
-      "fps": 6.0,
+      "fps": 6,
       "loop": true
     },
     "swing": {
       "file": "swing.png",
       "frame_count": 8,
-      "fps": 10.0,
+      "fps": 10,
       "loop": true
     },
     "play": {
       "file": "play.png",
       "frame_count": 8,
-      "fps": 12.0,
+      "fps": 12,
       "loop": true
     },
     "eat": {
       "file": "eat.png",
       "frame_count": 6,
-      "fps": 9.0,
+      "fps": 9,
       "loop": true
     },
     "drink": {
       "file": "drink.png",
       "frame_count": 6,
-      "fps": 8.0,
+      "fps": 8,
       "loop": true
     },
     "push": {
       "file": "push.png",
       "frame_count": 6,
-      "fps": 10.0,
+      "fps": 10,
       "loop": true
     },
     "interact": {
       "file": "interact.png",
       "frame_count": 6,
-      "fps": 9.0,
+      "fps": 9,
       "loop": true
     },
     "special_ability": {
       "file": "special_ability.png",
       "frame_count": 12,
-      "fps": 12.0,
+      "fps": 12,
       "loop": false
     }
   },
