@@ -271,6 +271,7 @@ class PetOverlayService : Service() {
         overlayManager.setProfile(profile)
         overlayManager.setSpecialCharacterProfile(loadActiveSpecialCharacter())
         overlayManager.setCleanMode(settings.cleanMode)
+        overlayManager.setAnimationSpeed(settings.animationSpeed)
 
         physics.apply {
             this.profile = profile.physics
@@ -468,17 +469,20 @@ class PetOverlayService : Service() {
             return false
         }
 
-        val topY = dp(6).toFloat()
+        val topY = 0f
         val leftX = 0f
         val rightX = (physics.screenWidth - physics.petWidth).coerceAtLeast(0).toFloat()
         val wallX = if (restWallLeft) leftX else rightX
+        val movementScale = (settings.movementSpeed / 80f).coerceIn(0.375f, 2.5f)
+        val topWalkSpeed = 95f * movementScale
+        val topClimbSpeed = 120f * movementScale
         when (restStage) {
             0 -> {
                 // First walk to the nearest wall without changing vertical position.
                 val dx = wallX - physics.x
                 if (kotlin.math.abs(dx) > 5f) {
                     // Keep the looping ceiling-crawl strip active while physics moves the familiar.
-                    physics.x = (physics.x + dx.coerceIn(-95f * delta, 95f * delta)).coerceIn(leftX, rightX)
+                    physics.x = (physics.x + dx.coerceIn(-topWalkSpeed * delta, topWalkSpeed * delta)).coerceIn(leftX, rightX)
                 } else {
                     physics.x = wallX
                     restStage = 1
@@ -491,7 +495,7 @@ class PetOverlayService : Service() {
                 if (stateMachine.currentState != (if (restWallLeft) PetState.ClimbLeft else PetState.ClimbRight)) {
                     stateMachine.forceState(if (restWallLeft) PetState.ClimbLeft else PetState.ClimbRight)
                 }
-                physics.y = (physics.y - 120f * delta).coerceAtLeast(topY)
+                physics.y = (physics.y - topClimbSpeed * delta).coerceAtLeast(topY)
                 if (physics.y <= topY) {
                     physics.y = topY
                     // Select horizontal direction first; a later state change would cancel the crawl strip.
@@ -507,7 +511,7 @@ class PetOverlayService : Service() {
                 if (kotlin.math.abs(dx) > 5f) {
                     val walking = if (dx > 0f) PetState.WalkRight else PetState.WalkLeft
                     if (stateMachine.currentState != walking) stateMachine.forceState(walking)
-                    physics.x = (physics.x + dx.coerceIn(-95f * delta, 95f * delta)).coerceIn(leftX, rightX)
+                    physics.x = (physics.x + dx.coerceIn(-topWalkSpeed * delta, topWalkSpeed * delta)).coerceIn(leftX, rightX)
                     physics.y = topY
                 } else {
                     physics.x = restTargetX
@@ -575,8 +579,8 @@ class PetOverlayService : Service() {
         val rightX = (physics.screenWidth - physics.petWidth).toFloat().coerceAtLeast(0f)
         val keyboardEdgeY = keyboardTopY()
         val screenTopY = 0f
-        val horizontalSpeed = settings.movementSpeed.coerceAtLeast(45f)
-        val verticalSpeed = (settings.movementSpeed * 1.5f).coerceAtLeast(140f)
+        val horizontalSpeed = settings.movementSpeed
+        val verticalSpeed = settings.movementSpeed * 1.5f
 
         when (keyboardLoopStage) {
             0 -> {
@@ -855,6 +859,7 @@ class PetOverlayService : Service() {
 
     private fun applySettings(newSettings: PetSettings) {
         val sizeChanged = newSettings.petSize != settings.petSize
+        val animationSpeedChanged = newSettings.animationSpeed != settings.animationSpeed
         val visitorSizeChanged = newSettings.visitorSizeMultiplier != settings.visitorSizeMultiplier
         val visitorToggleChanged = newSettings.surpriseVisitorsEnabled != settings.surpriseVisitorsEnabled
         val profileChanged = newSettings.selectedPetId != settings.selectedPetId ||
@@ -878,6 +883,7 @@ class PetOverlayService : Service() {
         }
         updateGyroscopeRegistration()
         overlayManager.setCleanMode(newSettings.cleanMode)
+        if (animationSpeedChanged) overlayManager.setAnimationSpeed(newSettings.animationSpeed)
 
         if (sizeChanged) {
             overlayManager.updatePetSize(newSettings.petSize)

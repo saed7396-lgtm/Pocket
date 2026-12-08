@@ -93,6 +93,17 @@ class PetOverlayManager(
         params.x = x.roundToInt()
         params.y = y.roundToInt()
         try { windowManager.updateViewLayout(view, params) } catch (e: Exception) { Log.e(TAG, "updatePosition failed", e) }
+        refreshScreenEdgeAlignment()
+    }
+
+    private fun refreshScreenEdgeAlignment() {
+        val params = layoutParams ?: return
+        petView?.setScreenEdgeAlignment(
+            atLeft = params.x <= 0,
+            atRight = params.x >= getScreenWidth() - params.width,
+            atTop = params.y <= 0,
+            atBottom = params.y >= getScreenHeight() - params.height - getNavBarHeightPx(),
+        )
     }
 
     fun applyState(state: PetState) { petView?.applyState(state) }
@@ -108,7 +119,11 @@ class PetOverlayManager(
         themeView?.visibility = if (enabled) View.INVISIBLE else View.VISIBLE
         petView?.setCleanMode(enabled)
     }
-    fun tick() { petView?.tick() }
+    fun setAnimationSpeed(multiplier: Float) { petView?.setAnimationSpeed(multiplier) }
+    fun tick() {
+        petView?.tick()
+        refreshScreenEdgeAlignment()
+    }
 
     fun updatePetSize(petScale: Float) {
         val params = layoutParams ?: return
@@ -117,6 +132,7 @@ class PetOverlayManager(
         params.width = sizePx
         params.height = sizePx
         try { windowManager.updateViewLayout(view, params) } catch (e: Exception) { Log.e(TAG, "updatePetSize failed", e) }
+        refreshScreenEdgeAlignment()
     }
 
     fun currentX(): Int = layoutParams?.x ?: 0
@@ -171,6 +187,7 @@ class PetOverlayManager(
                 params.x = (event.rawX - grabOffsetX).roundToInt()
                 params.y = (event.rawY - grabOffsetY).roundToInt()
                 try { windowManager.updateViewLayout(petView, params) } catch (e: Exception) { Log.e(TAG, "Drag move update failed", e) }
+                refreshScreenEdgeAlignment()
                 onDragMoved(params.x.toFloat(), params.y.toFloat())
                 return true
             }

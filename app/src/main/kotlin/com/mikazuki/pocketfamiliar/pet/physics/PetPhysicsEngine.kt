@@ -46,8 +46,8 @@ class PetPhysicsEngine {
             is PetState.WalkRight -> updateWalk(movementSpeed, deltaSeconds)
             is PetState.RunLeft -> updateWalk(-movementSpeed * RUN_MULTIPLIER, deltaSeconds)
             is PetState.RunRight -> updateWalk(movementSpeed * RUN_MULTIPLIER, deltaSeconds)
-            is PetState.ClimbLeft -> updateClimb(true, deltaSeconds)
-            is PetState.ClimbRight -> updateClimb(false, deltaSeconds)
+            is PetState.ClimbLeft -> updateClimb(true, deltaSeconds, movementSpeed)
+            is PetState.ClimbRight -> updateClimb(false, deltaSeconds, movementSpeed)
             is PetState.Falling,
             is PetState.Thrown,
             is PetState.Jumping -> updateAirborne(deltaSeconds)
@@ -70,8 +70,9 @@ class PetPhysicsEngine {
             if (leftEdge) ForcedTransition.TurnRight else ForcedTransition.TurnLeft
         }
 
-    private fun updateClimb(onLeftWall: Boolean, delta: Float): ForcedTransition? {
+    private fun updateClimb(onLeftWall: Boolean, delta: Float, movementSpeed: Float): ForcedTransition? {
         x = if (onLeftWall) 0f else maxX
+        val climbSpeed = CLIMB_SPEED * (movementSpeed / 80f).coerceIn(0.375f, 2.5f)
         val targetY = if (keyboardInsetPx > 0) {
             (screenHeight - keyboardInsetPx - petHeight).coerceAtLeast(0).toFloat()
         } else climbCeiling
@@ -79,11 +80,11 @@ class PetPhysicsEngine {
         if (keyboardInsetPx > 0) {
             // Climb only until the keyboard's upper edge, then hold position.
             // If already above that edge, preserve the current height.
-            if (y > targetY) y = (y - CLIMB_SPEED * delta).coerceAtLeast(targetY)
+            if (y > targetY) y = (y - climbSpeed * delta).coerceAtLeast(targetY)
             return null
         }
 
-        y -= CLIMB_SPEED * delta
+        y -= climbSpeed * delta
         return if (y <= targetY) {
             y = targetY
             ForcedTransition.JumpOff

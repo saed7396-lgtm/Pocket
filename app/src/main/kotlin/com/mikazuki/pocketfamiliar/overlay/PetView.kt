@@ -43,6 +43,13 @@ class PetView(context: Context) : View(context) {
     private var currentState: PetState = PetState.Idle
     private var currentFrameIndex: Int = 0
     private var lastFrameTimeMs: Long = 0L
+    private var frameSpeedMultiplier: Float = 1.0f
+    private var edgeOffsetX: Float = 0f
+    private var edgeOffsetY: Float = 0f
+    private var cachedBoundsBitmap: Bitmap? = null
+    private var cachedBoundsColumns: Int = 0
+    private var cachedBoundsRows: Int = 0
+    private var cachedVisibleBounds: Rect? = null
     private var currentDrawable: Drawable? = null
     private var currentAtlasFrame: PetFrame.Atlas? = null
     private var currentAtlasBitmap: Bitmap? = null
@@ -104,6 +111,68 @@ class PetView(context: Context) : View(context) {
         if (cleanMode == enabled) return
         cleanMode = enabled
         invalidate()
+    }
+
+    fun setAnimationSpeed(multiplier: Float) {
+        frameSpeedMultiplier = multiplier.coerceIn(0.5f, 2.0f)
+    }
+
+    /** Align visible opaque pixels to an edge, compensating for transparent sprite-sheet padding. */
+    fun setScreenEdgeAlignment(atLeft: Boolean, atRight: Boolean, atTop: Boolean, atBottom: Boolean) {
+        val bitmap = currentAtlasBitmap
+        val frame = currentAtlasFrame
+        if (bitmap == null || frame == null || width <= 0 || height <= 0) {
+            edgeOffsetX = 0f
+            edgeOffsetY = 0f
+            return
+        }
+        val bounds = visibleBounds(bitmap, frame.columns, frame.rows)
+        val cellWidth = (bitmap.width / frame.columns).coerceAtLeast(1)
+        val cellHeight = (bitmap.height / frame.rows).coerceAtLeast(1)
+        val leftInset = bounds.left * width.toFloat() / cellWidth
+        val rightInset = (cellWidth - bounds.right) * width.toFloat() / cellWidth
+        val topInset = bounds.top * height.toFloat() / cellHeight
+        val bottomInset = (cellHeight - bounds.bottom) * height.toFloat() / cellHeight
+        edgeOffsetX = when { atLeft -> -leftInset; atRight -> rightInset; else -> 0f }
+        edgeOffsetY = when { atTop -> -topInset; atBottom -> bottomInset; else -> 0f }
+        invalidate()
+    }
+
+    private fun visibleBounds(bitmap: Bitmap, columns: Int, rows: Int): Rect {
+        if (cachedBoundsBitmap === bitmap && cachedBoundsColumns == columns &&
+            cachedBoundsRows == rows && cachedVisibleBounds != null
+        ) return cachedVisibleBounds!!
+
+        val cellWidth = (bitmap.width / columns).coerceAtLeast(1)
+        val cellHeight = (bitmap.height / rows).coerceAtLeast(1)
+        val pixels = IntArray(bitmap.width * bitmap.height)
+        bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+        var minX = cellWidth
+        var minY = cellHeight
+        var maxX = -1
+        var maxY = -1
+        for (row in 0 until rows) for (column in 0 until columns) {
+            val originX = column * cellWidth
+            val originY = row * cellHeight
+            for (y in 0 until cellHeight) {
+                val offset = (originY + y) * bitmap.width + originX
+                for (x in 0 until cellWidth) {
+                    if ((pixels[offset + x] ushr 24) > 16) {
+                        minX = minOf(minX, x)
+                        minY = minOf(minY, y)
+                        maxX = maxOf(maxX, x)
+                        maxY = maxOf(maxY, y)
+                    }
+                }
+            }
+        }
+        val bounds = if (maxX < minX || maxY < minY) Rect(0, 0, cellWidth, cellHeight)
+            else Rect(minX, minY, maxX + 1, maxY + 1)
+        cachedBoundsBitmap = bitmap
+        cachedBoundsColumns = columns
+        cachedBoundsRows = rows
+        cachedVisibleBounds = bounds
+        return bounds
     }
 
     fun setSpecialCharacterProfile(newProfile: SpecialCharacterProfile?) {
@@ -214,7 +283,7 @@ class PetView(context: Context) : View(context) {
         // Catch up elapsed frames instead of dropping animation time when the
         // main thread is briefly busy. This keeps imported cycles steady.
         while (currentAnimation != null &&
-            now - lastFrameTimeMs >= currentAnimation!!.frameDurationMs
+            now - lastFrameTimeMs >= effectiveFrameDurationMs(currentAnimation!!)
         ) {
             val anim = currentAnimation ?: break
             if (specialOverrideAnimation != null && !anim.loop && currentFrameIndex >= anim.frames.lastIndex) {
@@ -236,7 +305,7 @@ class PetView(context: Context) : View(context) {
                 advanced = true
                 break
             } else {
-                lastFrameTimeMs += anim.frameDurationMs
+                lastFrameTimeMs += effectiveFrameDurationMs(anim)
                 currentFrameIndex = if (anim.loop) {
                     (currentFrameIndex + 1) % anim.frames.size
                 } else {
@@ -250,6 +319,9 @@ class PetView(context: Context) : View(context) {
         if (profile.proceduralMotion || usingAtlasFallback) invalidate()
     }
 
+    private fun effectiveFrameDurationMs(animation: PetAnimation): Long =
+        (animation.frameDurationMs / frameSpeedMultiplier).toLong().coerceAtLeast(16L)
+
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val w = width
@@ -262,6 +334,7 @@ class PetView(context: Context) : View(context) {
             canvas.rotate(swingAngle, w / 2f, h * 0.18f)
         }
         if (flipped) canvas.scale(-1f, 1f, w / 2f, h / 2f)
+        canvas.translate(if (flipped) -edgeOffsetX else edgeOffsetX, edgeOffsetY)
         if (profile.proceduralMotion || usingAtlasFallback) {
             applyProceduralMotion(canvas, w.toFloat(), h.toFloat())
         }
