@@ -26,33 +26,14 @@ jobs:
       - name: Check out development branch
         uses: actions/checkout@v4
 
+      - name: Set up Python image validation
+        run: python3 -m pip install --disable-pip-version-check Pillow
+
       - name: Import original character sprite strips
         run: python3 tools/import_character_sprite_packs.py
 
-      - name: Inspect ReincarnatedWolf special pack manifest and assets
-        run: |
-          python3 - <<'PY'
-          import json
-          from pathlib import Path
-          from zipfile import ZipFile
-          archive = Path("docs/art/source-packs/special/ReincarnatedWolf.zip")
-          with ZipFile(archive) as pack:
-              bad = pack.testzip()
-              if bad:
-                  raise SystemExit(f"ZIP CRC failure: {bad}")
-              names = [name for name in pack.namelist() if not name.endswith("/")]
-              print(f"SPECIAL_PACK_FILES={len(names)}")
-              for name in names:
-                  info = pack.getinfo(name)
-                  print(f"PACK_FILE {name} bytes={info.file_size}")
-              manifest_path = next((name for name in names if name.lower().endswith("manifest.json")), None)
-              if not manifest_path:
-                  raise SystemExit("Special pack has no manifest.json")
-              manifest = json.loads(pack.read(manifest_path))
-              print("SPECIAL_MANIFEST_BEGIN")
-              print(json.dumps(manifest, indent=2))
-              print("SPECIAL_MANIFEST_END")
-          PY
+      - name: Validate and import manifest-driven special character packs
+        run: python3 tools/import_special_character_packs.py
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
