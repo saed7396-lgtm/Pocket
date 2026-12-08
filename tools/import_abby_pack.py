@@ -98,6 +98,22 @@ def main() -> None:
         }
         total += len(frames)
         print(f"CONVERTED {category}: {len(frames)} frames -> {strip.width}x{strip.height}")
+    # Replace the original front-facing walk with the user-supplied side-view cycle.
+    walk_source_path = SOURCE/"abby-walk.png"
+    if not walk_source_path.exists():
+        raise FileNotFoundError("Missing user-supplied Abby side-view walk: abby-walk.png")
+    walk_source = Image.open(walk_source_path).convert("RGBA")
+    walk_boxes = frame_boxes(walk_source)
+    if len(walk_boxes) != 6:
+        raise ValueError(f"Expected 6 frames in the new Abby walk strip, detected {len(walk_boxes)}")
+    walk_frames = [make_frame(walk_source, box) for box in walk_boxes]
+    walk_strip = Image.new("RGBA", (SIZE*len(walk_frames), SIZE), (0,0,0,0))
+    for index, frame in enumerate(walk_frames):
+        walk_strip.alpha_composite(frame, (index*SIZE, 0))
+    walk_strip.save(OUT/"walk.png", format="PNG", optimize=True)
+    animations["walk"] = {"file": "walk.png", "frame_count": len(walk_frames), "fps": 10, "loop": True}
+    print(f"REPLACED WALK: {len(walk_frames)} side-view frames -> {walk_strip.width}x{walk_strip.height}")
+
     card = SOURCE/"AbbyCard2.webp"
     with Image.open(card) as image:
         image.convert("RGBA").save(DRAWABLE/"special_abby_avatar.png", format="PNG", optimize=True)
