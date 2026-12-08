@@ -147,7 +147,12 @@ class PetView(context: Context) : View(context) {
             specialAnimationController?.animation("wake_up")
         } else null
 
-        if (wakeAnimation != null) {
+        // A one-shot touch/action animation must finish even if the behavior
+        // state machine changes (for example Walk -> Held -> Happy -> Idle).
+        // Update its return target instead of cancelling the visible action.
+        if (specialOverrideAnimation != null) {
+            specialReturnAnimation = specialAnimationController?.animationForState(state)
+        } else if (wakeAnimation != null) {
             specialOverrideAnimation = wakeAnimation.copy(loop = false)
             specialReturnAnimation = specialAnimationController?.animationForState(state)
         } else {
