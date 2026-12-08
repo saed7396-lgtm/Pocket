@@ -27,4 +27,6 @@ data class PetSettings(
     val cleanMode: Boolean = true,
     /** Enable tilt steering from the device rotation vector sensor. */
     val gyroscopeEnabled: Boolean = false,
+    /** Loop the companion around the keyboard while it is visible. Enabled by default. */
+    val keyboardClimbingLoopEnabled: Boolean = true,
 )
