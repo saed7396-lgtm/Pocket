@@ -29,4 +29,8 @@ data class PetSettings(
     val gyroscopeEnabled: Boolean = false,
     /** Loop the companion around the keyboard while it is visible. Enabled by default. */
     val keyboardClimbingLoopEnabled: Boolean = true,
+    /** Occasionally bring another unlocked familiar in from a top corner. */
+    val surpriseVisitorsEnabled: Boolean = true,
+    /** Let the active familiar choose top-edge perches and its personal favorite spot. */
+    val topRestingEnabled: Boolean = true,
 )
