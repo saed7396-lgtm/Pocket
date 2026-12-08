@@ -99,15 +99,16 @@ class PetOverlayService : Service() {
     private var rotationSensor: Sensor? = null
     private var gyroRegistered = false
     private var tiltRoll = 0f
+    private var gravityInverted = false
     private var keyboardWasVisible = false
     private var keyboardLoopStage = 0
     private var keyboardLoopStartsLeft = true
     private var restActive = false
     private var restTargetX = 0f
-    private var restTimerMs = Random.nextLong(45_000L, 90_001L).toFloat()
+    private var restTimerMs = Random.nextLong(18_000L, 30_001L).toFloat()
     private var restDurationMs = 0f
     private var restUseSwing = false
-    private var visitorTimerMs = Random.nextLong(120_000L, 240_001L).toFloat()
+    private var visitorTimerMs = Random.nextLong(15_000L, 25_001L).toFloat()
     private var visitorActive = false
     private var visitorX = 0f
     private var visitorDirection = 1f
@@ -120,6 +121,20 @@ class PetOverlayService : Service() {
             SensorManager.getRotationMatrixFromVector(matrix, event.values)
             SensorManager.getOrientation(matrix, orientation)
             tiltRoll = orientation[2]
+            val invertedNow = kotlin.math.abs(orientation[1]) > 2.15f
+            physics.gravityDirection = if (invertedNow) -1f else 1f
+            if (invertedNow != gravityInverted) {
+                gravityInverted = invertedNow
+                val state = stateMachine.currentState
+                if (isOverlayRunning && !keyboardWasVisible &&
+                    state !is PetState.Held && !state.isAirborne &&
+                    state !is PetState.ClimbLeft && state !is PetState.ClimbRight
+                ) {
+                    physics.velocityX = 0f
+                    physics.velocityY = if (invertedNow) -90f else 90f
+                    stateMachine.forceState(PetState.Falling)
+                }
+            }
         }
         override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
     }
@@ -228,6 +243,7 @@ class PetOverlayService : Service() {
         val nb = overlayManager.getNavBarHeightPx()
         val profile = activeProfile()
 
+        hangoutOverlay.prepareSwing()
         overlayManager.create(settings.petSize, sw / 2, sh / 4)
         overlayManager.setProfile(profile)
         overlayManager.setCleanMode(settings.cleanMode)
@@ -373,16 +389,18 @@ class PetOverlayService : Service() {
                 visitorTimerMs -= deltaMs
                 if (visitorTimerMs <= 0f) {
                     val candidates = listOf("pimon", "hsin", "pet").filter { it != settings.selectedPetId }
-                    if (candidates.isNotEmpty() && Random.nextFloat() < 0.72f) {
+                    if (candidates.isNotEmpty() && Random.nextFloat() < 0.90f) {
                         val id = candidates.random()
                         val fromLeft = Random.nextBoolean()
                         val size = dp(64)
-                        hangoutOverlay.showVisitor(PetRegistry.getById(id), fromLeft, size, physics.screenWidth)
-                        visitorDirection = if (fromLeft) 1f else -1f
-                        visitorX = if (fromLeft) -size.toFloat() else physics.screenWidth.toFloat()
-                        visitorActive = true
+                        val shown = hangoutOverlay.showVisitor(PetRegistry.getById(id), fromLeft, size, physics.screenWidth)
+                        if (shown) {
+                            visitorDirection = if (fromLeft) 1f else -1f
+                            visitorX = if (fromLeft) -size.toFloat() else physics.screenWidth.toFloat()
+                            visitorActive = true
+                        }
                     }
-                    visitorTimerMs = Random.nextLong(120_000L, 240_001L).toFloat()
+                    visitorTimerMs = Random.nextLong(45_000L, 75_001L).toFloat()
                 }
             }
         } else if (visitorActive) {
@@ -413,7 +431,7 @@ class PetOverlayService : Service() {
                 restTargetX = (if (Random.nextFloat() < 0.62f) favorite else Random.nextFloat() * maxX).coerceIn(0f, maxX)
                 restActive = true
                 restDurationMs = 0f
-                restUseSwing = settings.selectedPetId == "pimon" || Random.nextFloat() < 0.28f
+                restUseSwing = Random.nextFloat() < 0.78f
                 stateMachine.forceState(if (physics.x < restTargetX) PetState.WalkRight else PetState.WalkLeft)
             }
             return false
@@ -442,7 +460,7 @@ class PetOverlayService : Service() {
                 physics.velocityX = if (physics.x < physics.screenWidth / 2f) 65f else -65f
                 physics.velocityY = 35f
                 stateMachine.forceState(PetState.Falling)
-                restTimerMs = Random.nextLong(55_000L, 105_001L).toFloat()
+                restTimerMs = Random.nextLong(40_000L, 65_001L).toFloat()
             }
         }
         overlayManager.updatePosition(physics.x, physics.y)
@@ -524,9 +542,9 @@ class PetOverlayService : Service() {
         val state = stateMachine.currentState
         if (state is PetState.Held || state.isAirborne || state is PetState.ClimbLeft || state is PetState.ClimbRight) return
         when {
-            tiltRoll > 0.22f && state !is PetState.WalkRight -> stateMachine.forceState(PetState.WalkRight)
-            tiltRoll < -0.22f && state !is PetState.WalkLeft -> stateMachine.forceState(PetState.WalkLeft)
-            kotlin.math.abs(tiltRoll) < 0.10f && (state is PetState.WalkLeft || state is PetState.WalkRight) ->
+            tiltRoll > 0.08f && state !is PetState.WalkRight -> stateMachine.forceState(PetState.WalkRight)
+            tiltRoll < -0.08f && state !is PetState.WalkLeft -> stateMachine.forceState(PetState.WalkLeft)
+            kotlin.math.abs(tiltRoll) < 0.045f && (state is PetState.WalkLeft || state is PetState.WalkRight) ->
                 stateMachine.forceState(PetState.Idle)
         }
     }
@@ -543,6 +561,8 @@ class PetOverlayService : Service() {
         if (gyroRegistered) sensorManager.unregisterListener(rotationListener)
         gyroRegistered = false
         tiltRoll = 0f
+        gravityInverted = false
+        physics.gravityDirection = 1f
     }
 
     private fun onPetStateChanged(state: PetState) {
