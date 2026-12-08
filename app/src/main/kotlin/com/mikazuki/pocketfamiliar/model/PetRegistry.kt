@@ -386,6 +386,18 @@ object PetRegistry {
             chargingAnim = sleep,
             lowBatteryAnim = sleep,
             deepSleepAnim = sleep,
+            // Keep the warrior's sword flourish in the normal autonomous behavior
+            // cycle, but reserve dash and hurt for actual throw/impact events.
+            recoverAnim = idle,
+            behavior = FamiliarBehaviorProfile(
+                sleepWeight = 0.10f,
+                eatWeight = 0.03f,
+                groomWeight = 0.03f,
+                happyWeight = 0.20f,
+                walkWeight = 0.42f,
+                runWeight = 0.22f,
+                idleDelayMs = 2_500L..4_500L,
+            ),
             physics = FamiliarPhysicsProfile(mass = 0.78f, gravityScale = 0.95f, airDrag = 0.70f, restitution = 0.35f),
         )
     }
