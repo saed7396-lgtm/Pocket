@@ -36,6 +36,7 @@ class PetView(context: Context) : View(context) {
     private var specialCharacterProfile: SpecialCharacterProfile? = null
     private var specialAnimationController: SpecialCharacterAnimationController? = null
     private var specialOverrideAnimation: PetAnimation? = null
+    private var specialOverrideCategory: String? = null
     private var specialReturnAnimation: PetAnimation? = null
     private var nextSpecialIdleActionAtMs: Long = 0L
     private var lastSpecialIdleActionCategory: String? = null
@@ -84,6 +85,7 @@ class PetView(context: Context) : View(context) {
         specialCharacterProfile = null
         specialAnimationController = null
         specialOverrideAnimation = null
+        specialOverrideCategory = null
         specialReturnAnimation = null
         assetStripCache.clear()
         visualColorFilter = newProfile.visualTint?.let { PorterDuffColorFilter(it, PorterDuff.Mode.SRC_ATOP) }
@@ -108,6 +110,7 @@ class PetView(context: Context) : View(context) {
         specialCharacterProfile = newProfile
         specialAnimationController = newProfile?.let(::SpecialCharacterAnimationController)
         specialOverrideAnimation = null
+        specialOverrideCategory = null
         specialReturnAnimation = null
         nextSpecialIdleActionAtMs = System.currentTimeMillis() + 5_000L
         assetStripCache.clear()
@@ -125,6 +128,7 @@ class PetView(context: Context) : View(context) {
         val animation = controller.animation(category) ?: return false
         lastSpecialIdleActionCategory = category
         specialReturnAnimation = controller.animationForState(currentState)
+        specialOverrideCategory = category
         specialOverrideAnimation = animation.copy(loop = loop)
         if (currentState is PetState.Idle) {
             val actionDuration = animation.frames.size * animation.frameDurationMs
@@ -150,7 +154,15 @@ class PetView(context: Context) : View(context) {
         // A one-shot touch/action animation must finish even if the behavior
         // state machine changes (for example Walk -> Held -> Happy -> Idle).
         // Update its return target instead of cancelling the visible action.
-        if (specialOverrideAnimation != null) {
+        if (specialOverrideAnimation != null && specialOverrideAnimation?.loop == true) {
+            // Looping locomotion/prop animations belong to their current phase only.
+            // Leaving the state must release them, otherwise ceiling_crawl can
+            // remain stuck over sleep, falling, and landing animations.
+            specialOverrideAnimation = null
+            specialOverrideCategory = null
+            specialReturnAnimation = null
+        } else if (specialOverrideAnimation != null) {
+            // One-shot reactions finish even when the behavior state changes.
             specialReturnAnimation = specialAnimationController?.animationForState(state)
         } else if (wakeAnimation != null) {
             specialOverrideAnimation = wakeAnimation.copy(loop = false)
@@ -209,6 +221,7 @@ class PetView(context: Context) : View(context) {
             val anim = currentAnimation ?: break
             if (specialOverrideAnimation != null && !anim.loop && currentFrameIndex >= anim.frames.lastIndex) {
                 specialOverrideAnimation = null
+                specialOverrideCategory = null
                 currentAnimation = specialReturnAnimation
                     ?: specialAnimationController?.animationForState(currentState)
                     ?: profile.animationForState(currentState)
@@ -240,6 +253,10 @@ class PetView(context: Context) : View(context) {
         if (w <= 0 || h <= 0) return
 
         canvas.save()
+        if (specialOverrideCategory == "swing") {
+            val swingAngle = sin(SystemClock.uptimeMillis() / 1000f * 2.8f) * 9f
+            canvas.rotate(swingAngle, w / 2f, h * 0.18f)
+        }
         if (flipped) canvas.scale(-1f, 1f, w / 2f, h / 2f)
         if (profile.proceduralMotion || usingAtlasFallback) {
             applyProceduralMotion(canvas, w.toFloat(), h.toFloat())
