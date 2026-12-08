@@ -36,7 +36,7 @@ class PetView(context: Context) : View(context) {
     private var profile: PetProfile = PetRegistry.all.first()
     private var specialCharacterProfile: SpecialCharacterProfile? = null
     private var specialAnimationController: SpecialCharacterAnimationController? = null
-    private var specialPlaybackEngine: SpecialCharacterPlaybackEngine? = null
+    private var specialPlaybackEngine: SpecialCharacterPlaybackEngine? = SpecialCharacterPlaybackEngine(profile)
     private var playingPlaylistCategory: Boolean = false
     private var specialOverrideAnimation: PetAnimation? = null
     private var specialOverrideCategory: String? = null
@@ -191,14 +191,32 @@ class PetView(context: Context) : View(context) {
     ): Boolean {
         // Explicit interactions may interrupt and replay the same action.
         if (specialOverrideAnimation != null && !forceRestart) return false
-        val controller = specialAnimationController ?: return false
-        val animation = controller.animation(category) ?: return false
+        val animation = specialAnimationController?.animation(category)
+            ?: legacyAnimationForCategory(category)
+            ?: return false
         playingPlaylistCategory = false
         specialOverrideCategory = category
         specialOverrideAnimation = animation.copy(loop = loop)
         currentAnimation = null
         loadAnimationForCurrentState()
         return true
+    }
+
+    /** Maps interaction categories onto the closest available built-in action strip. */
+    private fun legacyAnimationForCategory(category: String): PetAnimation? = when (category) {
+        "idle", "idle_variation" -> profile.idleAnim
+        "sleep" -> profile.sleepAnim
+        "eat", "drink" -> profile.eatAnim
+        "groom", "curious", "shy" -> profile.groomAnim
+        "happy", "wave", "surprise", "laugh", "angry" -> profile.happyAnim
+        "sad" -> profile.lowBatteryAnim
+        "dance", "play" -> profile.musicAnim
+        "sit" -> profile.chargingAnim
+        "interact", "push" -> profile.holdAnim
+        "special_ability", "dash" -> profile.throwAnim
+        "hurt", "land" -> profile.hardLandAnim
+        "wake_up" -> profile.recoverAnim
+        else -> null
     }
 
     fun applyState(state: PetState) {
