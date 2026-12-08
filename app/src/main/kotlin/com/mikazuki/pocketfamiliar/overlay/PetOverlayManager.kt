@@ -100,7 +100,8 @@ class PetOverlayManager(
     fun setSpecialCharacterProfile(profile: com.mikazuki.pocketfamiliar.model.SpecialCharacterProfile?) {
         petView?.setSpecialCharacterProfile(profile)
     }
-    fun playSpecialAnimation(category: String, loop: Boolean = false): Boolean = petView?.playSpecialAnimation(category, loop) ?: false
+    fun playSpecialAnimation(category: String, loop: Boolean = false, forceRestart: Boolean = false): Boolean =
+        petView?.playSpecialAnimation(category, loop, forceRestart) ?: false
     fun setTheme(theme: FamiliarTheme) { themeView?.setTheme(theme) }
 
     fun setCleanMode(enabled: Boolean) {
