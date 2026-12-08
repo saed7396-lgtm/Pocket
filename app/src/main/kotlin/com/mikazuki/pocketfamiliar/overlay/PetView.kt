@@ -156,30 +156,38 @@ class PetView(context: Context) : View(context) {
     }
 
     fun tick() {
-        val anim = currentAnimation ?: return
+        if (currentAnimation == null) return
         val now = System.currentTimeMillis()
-        if (now - lastFrameTimeMs >= anim.frameDurationMs) {
+        var advanced = false
+        // Catch up elapsed frames instead of dropping animation time when the
+        // main thread is briefly busy. This keeps imported cycles steady.
+        while (currentAnimation != null &&
+            now - lastFrameTimeMs >= currentAnimation!!.frameDurationMs
+        ) {
+            val anim = currentAnimation ?: break
             if (specialOverrideAnimation != null && !anim.loop && currentFrameIndex >= anim.frames.lastIndex) {
                 specialOverrideAnimation = null
-                val returnAnimation = specialReturnAnimation
+                currentAnimation = specialReturnAnimation
                     ?: specialAnimationController?.animationForState(currentState)
                     ?: profile.animationForState(currentState)
                 specialReturnAnimation = null
-                currentAnimation = returnAnimation
                 currentFrameIndex = 0
                 lastFrameTimeMs = now
                 loadCurrentFrame()
+                advanced = true
+                break
             } else {
-                lastFrameTimeMs = now
+                lastFrameTimeMs += anim.frameDurationMs
                 currentFrameIndex = if (anim.loop) {
                     (currentFrameIndex + 1) % anim.frames.size
                 } else {
-                    (currentFrameIndex + 1).coerceAtMost(anim.frames.size - 1)
+                    (currentFrameIndex + 1).coerceAtMost(anim.frames.lastIndex)
                 }
                 loadCurrentFrame()
+                advanced = true
             }
-            invalidate()
         }
+        if (advanced) invalidate()
         if (profile.proceduralMotion || usingAtlasFallback) invalidate()
     }
 
