@@ -19,6 +19,7 @@ data class SpecialCharacterProfile(
     val frameHeight: Int,
     val animations: Map<String, PetAnimation>,
     val idleBehaviorWeights: Map<String, Float>,
+    val playbackOrder: List<String>,
 )
 
 object SpecialCharacterRepository {
@@ -67,13 +68,19 @@ object SpecialCharacterRepository {
         }
 
         require(animations.containsKey("idle")) { "SpecialCharacter requires an idle animation" }
+        val playbackOrder = root.optJSONArray("playback_order")?.let { order ->
+            (0 until order.length()).map { order.getString(it) }
+        } ?: animations.keys.toList()
+        require(playbackOrder.size == playbackOrder.toSet().size && playbackOrder.toSet() == animations.keys) {
+            "playback_order must contain every animation category exactly once"
+        }
         root.optJSONArray("supported_categories")?.let { supported ->
             val declared = (0 until supported.length()).map { supported.getString(it) }.toSet()
             require(declared == animations.keys) {
                 "Supported categories and animation definitions differ: declared=${declared.size}, loaded=${animations.size}"
             }
         }
-        SpecialCharacterProfile(id, displayName, frameWidth, frameHeight, animations, weights)
+        SpecialCharacterProfile(id, displayName, frameWidth, frameHeight, animations, weights, playbackOrder)
     }.getOrNull()
 }
 
@@ -135,4 +142,31 @@ class SpecialCharacterAnimationController(
         }
         return varied.last().key
     }
+}
+
+
+/**
+ * Per-character ordered playback cursor. Locomotion clips are deliberately
+ * excluded: physics/state transitions own those animations.
+ */
+class SpecialCharacterPlaybackEngine(profile: SpecialCharacterProfile) {
+    private val playlist = profile.playbackOrder.filterNot { it in MOVEMENT_CATEGORIES }
+    private var cursor = 0
+
+    fun currentCategory(): String? = playlist.getOrNull(cursor)
+
+    fun currentAnimation(): PetAnimation? = currentCategory()?.let(profileAnimations::get)
+
+    fun advance() {
+        if (playlist.isNotEmpty()) cursor = (cursor + 1) % playlist.size
+    }
+
+    companion object {
+        private val MOVEMENT_CATEGORIES = setOf(
+            "walk", "run", "jump", "fall", "land",
+            "climb", "climb_idle", "ceiling_crawl",
+        )
+    }
+
+    private val profileAnimations = profile.animations
 }
