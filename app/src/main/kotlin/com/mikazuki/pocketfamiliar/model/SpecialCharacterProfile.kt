@@ -79,7 +79,7 @@ class SpecialCharacterAnimationController(
 
     fun animationForState(state: PetState): PetAnimation {
         val category = when (state) {
-            is PetState.Idle -> chooseIdleCategory()
+            is PetState.Idle -> "idle"
             is PetState.WalkLeft, is PetState.WalkRight -> "walk"
             is PetState.RunLeft, is PetState.RunRight -> "run"
             is PetState.Sleep, is PetState.DeepSleep -> "sleep"
@@ -103,12 +103,21 @@ class SpecialCharacterAnimationController(
             ?: profile.animations.values.first()
     }
 
-    private fun chooseIdleCategory(): String {
+    /**
+     * Selects a weighted, non-locomotion personality action for Abby's idle
+     * scheduler. Movement and sleep categories are driven by real pet states.
+     */
+    fun nextIdleActionCategory(): String? {
+        val autonomousCategories = setOf(
+            "idle_variation", "happy", "sad", "angry", "surprise", "curious",
+            "shy", "wave", "dance", "laugh", "confused", "sit", "swing",
+            "play", "eat", "drink", "push", "interact", "special_ability",
+        )
         val available = profile.idleBehaviorWeights.entries
-            .filter { it.value > 0f && profile.animations.containsKey(it.key) }
-        if (available.isEmpty()) return "idle"
+            .filter { it.key in autonomousCategories && it.value > 0f && profile.animations.containsKey(it.key) }
+        if (available.isEmpty()) return null
         val total = available.sumOf { it.value.toDouble() }.toFloat()
-        if (total <= 0f) return "idle"
+        if (total <= 0f) return null
 
         var cursor = Random.nextFloat() * total
         for ((category, weight) in available) {
@@ -116,5 +125,4 @@ class SpecialCharacterAnimationController(
             if (cursor <= 0f) return category
         }
         return available.last().key
-    }
-}
+    }}
