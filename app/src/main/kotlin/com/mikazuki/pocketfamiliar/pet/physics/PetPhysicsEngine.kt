@@ -32,8 +32,10 @@ class PetPhysicsEngine {
     var petHeight: Int = 128
     var bottomInsetPx: Int = 0
     var keyboardInsetPx: Int = 0
+    /** Gravity points toward the screen bottom normally and toward the top when inverted. */
+    var gravityDirection: Float = 1f
 
-    private val climbCeilingFraction = 0.15f
+    private val climbCeilingFraction = 0f
     private val maxX get() = (screenWidth - petWidth).toFloat().coerceAtLeast(0f)
     private val maxY get() = (screenHeight - petHeight - bottomInsetPx).toFloat().coerceAtLeast(0f)
     private val climbCeiling get() = screenHeight * climbCeilingFraction
@@ -90,8 +92,8 @@ class PetPhysicsEngine {
 
     private fun updateAirborne(delta: Float): ForcedTransition? {
         currentAirTimeSeconds += delta
-        val gravity = BASE_GRAVITY * profile.gravityScale
-        velocityY = (velocityY + gravity * delta).coerceAtMost(MAX_FALL_SPEED)
+        val gravity = BASE_GRAVITY * profile.gravityScale * gravityDirection
+        velocityY = (velocityY + gravity * delta).coerceIn(-MAX_FALL_SPEED, MAX_FALL_SPEED)
 
         val dragFactor = (1f - profile.airDrag * delta).coerceIn(0f, 1f)
         velocityX *= dragFactor
@@ -110,13 +112,14 @@ class PetPhysicsEngine {
             wallBouncesThisFlight += 1
         }
 
-        if (y >= maxY) {
-            y = maxY
+        val hitGravitySurface = if (gravityDirection >= 0f) y >= maxY else y <= 0f
+        if (hitGravitySurface) {
+            y = if (gravityDirection >= 0f) maxY else 0f
             val impactSpeed = kotlin.math.abs(velocityY)
             lastImpactSeverity = severityForImpact(impactSpeed)
 
             if (impactSpeed > SETTLE_VERTICAL_SPEED) {
-                velocityY = -impactSpeed * profile.restitution
+                velocityY = -gravityDirection * impactSpeed * profile.restitution
                 velocityX *= profile.floorFriction
                 if (kotlin.math.abs(velocityY) > SETTLE_VERTICAL_SPEED) return null
             }
