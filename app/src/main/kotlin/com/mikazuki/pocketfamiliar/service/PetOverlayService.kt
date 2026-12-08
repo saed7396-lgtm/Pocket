@@ -7,6 +7,10 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
 import android.hardware.display.DisplayManager
 import android.media.AudioManager
 import android.os.Build
@@ -88,6 +92,23 @@ class PetOverlayService : Service() {
     private var currentJuggleCombo = 0
     private var touchGestureConsumed = false
     private var pendingRewardSteps = 0
+    private lateinit var sensorManager: SensorManager
+    private var rotationSensor: Sensor? = null
+    private var gyroRegistered = false
+    private var tiltRoll = 0f
+    private var keyboardWasVisible = false
+
+    private val rotationListener = object : SensorEventListener {
+        override fun onSensorChanged(event: SensorEvent) {
+            if (event.sensor.type != Sensor.TYPE_ROTATION_VECTOR) return
+            val matrix = FloatArray(9)
+            val orientation = FloatArray(3)
+            SensorManager.getRotationMatrixFromVector(matrix, event.values)
+            SensorManager.getOrientation(matrix, orientation)
+            tiltRoll = orientation[2]
+        }
+        override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
+    }
 
     private val displayListener = object : DisplayManager.DisplayListener {
         override fun onDisplayChanged(displayId: Int) { if (isOverlayRunning) updateScreenDimensions() }
@@ -104,6 +125,8 @@ class PetOverlayService : Service() {
         batteryMonitor = BatteryMonitor(applicationContext)
         stepTracker = StepTracker(applicationContext, ::onSteps)
         displayManager = getSystemService(DisplayManager::class.java)
+        sensorManager = getSystemService(SENSOR_SERVICE) as SensorManager
+        rotationSensor = sensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
         physics = PetPhysicsEngine()
 
         stateMachine = PetStateMachine(
@@ -175,6 +198,7 @@ class PetOverlayService : Service() {
         batteryMonitor.unregister()
         stepTracker.unregister()
         displayManager.unregisterDisplayListener(displayListener)
+        unregisterGyroscope()
         overlayManager.remove()
         serviceScope.cancel()
         isOverlayRunning = false
@@ -206,6 +230,7 @@ class PetOverlayService : Service() {
         isOverlayRunning = true
         stateMachine.start()
         startTickLoop()
+        updateGyroscopeRegistration()
         startMusicPlaybackWatcher()
     }
 
@@ -259,6 +284,24 @@ class PetOverlayService : Service() {
     }
 
     private fun tick(delta: Float) {
+        val imeInset = overlayManager.getImeInsetPx()
+        val keyboardVisible = imeInset > 0
+        if (keyboardVisible != keyboardWasVisible) {
+            keyboardWasVisible = keyboardVisible
+            physics.keyboardInsetPx = imeInset
+            if (keyboardVisible) {
+                val useLeftWall = physics.x + physics.petWidth / 2f < physics.screenWidth / 2f
+                stateMachine.forceState(if (useLeftWall) PetState.ClimbLeft else PetState.ClimbRight)
+            } else {
+                physics.keyboardInsetPx = 0
+                if (stateMachine.currentState is PetState.ClimbLeft || stateMachine.currentState is PetState.ClimbRight) {
+                    stateMachine.forceState(PetState.Idle)
+                }
+            }
+        } else if (keyboardVisible) {
+            physics.keyboardInsetPx = imeInset
+        }
+        applyGyroscopeSteering()
         val state = stateMachine.currentState
         if (state !is PetState.Held) {
             val transition = physics.update(state, delta, settings.movementSpeed)
@@ -266,6 +309,32 @@ class PetOverlayService : Service() {
             overlayManager.updatePosition(physics.x, physics.y)
         }
         overlayManager.tick(delta)
+    }
+
+    private fun applyGyroscopeSteering() {
+        if (!settings.gyroscopeEnabled || !gyroRegistered || keyboardWasVisible) return
+        val state = stateMachine.currentState
+        if (state is PetState.Held || state.isAirborne || state is PetState.ClimbLeft || state is PetState.ClimbRight) return
+        when {
+            tiltRoll > 0.22f && state !is PetState.WalkRight -> stateMachine.forceState(PetState.WalkRight)
+            tiltRoll < -0.22f && state !is PetState.WalkLeft -> stateMachine.forceState(PetState.WalkLeft)
+            kotlin.math.abs(tiltRoll) < 0.10f && (state is PetState.WalkLeft || state is PetState.WalkRight) ->
+                stateMachine.forceState(PetState.Idle)
+        }
+    }
+
+    private fun updateGyroscopeRegistration() {
+        if (settings.gyroscopeEnabled && rotationSensor != null && !gyroRegistered) {
+            gyroRegistered = sensorManager.registerListener(rotationListener, rotationSensor, SensorManager.SENSOR_DELAY_GAME)
+        } else if ((!settings.gyroscopeEnabled || rotationSensor == null) && gyroRegistered) {
+            unregisterGyroscope()
+        }
+    }
+
+    private fun unregisterGyroscope() {
+        if (gyroRegistered) sensorManager.unregisterListener(rotationListener)
+        gyroRegistered = false
+        tiltRoll = 0f
     }
 
     private fun onPetStateChanged(state: PetState) {
@@ -432,6 +501,7 @@ class PetOverlayService : Service() {
         val profileChanged = newSettings.selectedPetId != settings.selectedPetId ||
             newSettings.useFamiliarForm != settings.useFamiliarForm
         settings = newSettings
+        updateGyroscopeRegistration()
         overlayManager.setCleanMode(newSettings.cleanMode)
 
         if (sizeChanged) {
