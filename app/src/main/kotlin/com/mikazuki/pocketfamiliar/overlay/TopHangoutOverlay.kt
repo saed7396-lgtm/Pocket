@@ -23,26 +23,34 @@ class TopHangoutOverlay(private val context: Context) {
     private var visitorView: PetView? = null
     private var visitorParams: WindowManager.LayoutParams? = null
 
-    fun showSwing(centerX: Int, screenWidth: Int) {
-        val view = swingView ?: SwingView(context).also { created ->
-            val params = overlayParams(dp(104), dp(76), centerX - dp(52), 0, touchable = false)
-            if (runCatching { windows.addView(created, params) }.isSuccess) {
-                swingView = created
-                swingParams = params
-            }
+    /** Add the swing before the familiar window so it stays visually behind the character. */
+    fun prepareSwing() {
+        if (swingView != null) return
+        val view = SwingView(context).apply { visibility = View.INVISIBLE }
+        val params = overlayParams(dp(104), dp(76), 0, 0, touchable = false)
+        if (runCatching { windows.addView(view, params) }.isSuccess) {
+            swingView = view
+            swingParams = params
         }
+    }
+
+    fun showSwing(centerX: Int, screenWidth: Int) {
+        if (swingView == null) prepareSwing()
+        val view = swingView ?: return
         val params = swingParams ?: return
         params.x = (centerX - dp(52)).coerceIn(0, (screenWidth - dp(104)).coerceAtLeast(0))
-        runCatching { windows.updateViewLayout(view, params) }
+        runCatching {
+            windows.updateViewLayout(view, params)
+            view.visibility = View.VISIBLE
+            view.invalidate()
+        }
     }
 
     fun hideSwing() {
-        swingView?.let { runCatching { windows.removeView(it) } }
-        swingView = null
-        swingParams = null
+        swingView?.visibility = View.INVISIBLE
     }
 
-    fun showVisitor(profile: PetProfile, fromLeft: Boolean, sizePx: Int, screenWidth: Int) {
+    fun showVisitor(profile: PetProfile, fromLeft: Boolean, sizePx: Int, screenWidth: Int): Boolean {
         hideVisitor()
         val view = PetView(context).apply {
             setProfile(profile)
@@ -50,10 +58,10 @@ class TopHangoutOverlay(private val context: Context) {
         }
         val x = if (fromLeft) -sizePx else screenWidth
         val params = overlayParams(sizePx, sizePx, x, dp(8), touchable = false)
-        runCatching { windows.addView(view, params) }.onSuccess {
+        return runCatching { windows.addView(view, params) }.onSuccess {
             visitorView = view
             visitorParams = params
-        }
+        }.isSuccess
     }
 
     fun moveVisitor(x: Int, screenWidth: Int) {
@@ -72,7 +80,9 @@ class TopHangoutOverlay(private val context: Context) {
 
     fun remove() {
         hideVisitor()
-        hideSwing()
+        swingView?.let { runCatching { windows.removeView(it) } }
+        swingView = null
+        swingParams = null
     }
 
     private fun overlayParams(width: Int, height: Int, x: Int, y: Int, touchable: Boolean) =
