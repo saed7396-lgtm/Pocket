@@ -40,13 +40,13 @@
     "idle": {
       "file": "idle.png",
       "frame_count": 6,
-      "fps": 8,
+      "fps": 8.0,
       "loop": true
     },
     "idle_variation": {
       "file": "idle_variation.png",
       "frame_count": 8,
-      "fps": 8,
+      "fps": 8.0,
       "loop": true
     },
     "walk": {
@@ -58,188 +58,172 @@
     "run": {
       "file": "run.png",
       "frame_count": 8,
-      "fps": 14,
+      "fps": 14.0,
       "loop": true
     },
     "jump": {
       "file": "jump.png",
       "frame_count": 8,
-      "fps": 12,
+      "fps": 12.0,
       "loop": false
     },
     "fall": {
       "file": "fall.png",
       "frame_count": 4,
-      "fps": 10,
+      "fps": 10.0,
       "loop": true
     },
     "land": {
       "file": "land.png",
       "frame_count": 8,
-      "fps": 12,
+      "fps": 12.0,
       "loop": false
     },
     "climb": {
       "file": "climb.png",
       "frame_count": 6,
-      "fps": 10,
+      "fps": 10.0,
       "loop": true
     },
     "climb_idle": {
       "file": "climb_idle.png",
       "frame_count": 4,
-      "fps": 6,
+      "fps": 6.0,
       "loop": true
     },
     "ceiling_crawl": {
       "file": "ceiling_crawl.png",
       "frame_count": 6,
-      "fps": 10,
+      "fps": 10.0,
       "loop": true
     },
     "happy": {
       "file": "happy.png",
       "frame_count": 6,
-      "fps": 10,
+      "fps": 10.0,
       "loop": true
     },
     "sad": {
       "file": "sad.png",
       "frame_count": 6,
-      "fps": 6,
+      "fps": 6.0,
       "loop": true
     },
     "angry": {
       "file": "angry.png",
       "frame_count": 6,
-      "fps": 10,
+      "fps": 10.0,
       "loop": true
     },
     "surprise": {
       "file": "surprise.png",
       "frame_count": 5,
-      "fps": 10,
+      "fps": 10.0,
       "loop": false
     },
     "curious": {
       "file": "curious.png",
       "frame_count": 6,
-      "fps": 8,
+      "fps": 8.0,
       "loop": true
     },
     "shy": {
       "file": "shy.png",
       "frame_count": 6,
-      "fps": 7,
+      "fps": 7.0,
       "loop": true
     },
     "sleep": {
       "file": "sleep.png",
       "frame_count": 6,
-      "fps": 5,
+      "fps": 5.0,
       "loop": true
     },
     "wake_up": {
       "file": "wake_up.png",
       "frame_count": 6,
-      "fps": 8,
+      "fps": 8.0,
       "loop": false
     },
     "wave": {
       "file": "wave.png",
       "frame_count": 6,
-      "fps": 10,
+      "fps": 10.0,
       "loop": true
     },
     "dance": {
       "file": "dance.png",
       "frame_count": 10,
-      "fps": 12,
+      "fps": 12.0,
       "loop": true
     },
     "laugh": {
       "file": "laugh.png",
       "frame_count": 6,
-      "fps": 12,
+      "fps": 12.0,
       "loop": true
     },
     "confused": {
       "file": "confused.png",
       "frame_count": 6,
-      "fps": 7,
+      "fps": 7.0,
       "loop": true
     },
     "sit": {
       "file": "sit.png",
       "frame_count": 6,
-      "fps": 6,
+      "fps": 6.0,
       "loop": true
     },
     "swing": {
       "file": "swing.png",
       "frame_count": 8,
-      "fps": 10,
+      "fps": 10.0,
       "loop": true
     },
     "play": {
       "file": "play.png",
       "frame_count": 8,
-      "fps": 12,
+      "fps": 12.0,
       "loop": true
     },
     "eat": {
       "file": "eat.png",
       "frame_count": 6,
-      "fps": 9,
+      "fps": 9.0,
       "loop": true
     },
     "drink": {
       "file": "drink.png",
       "frame_count": 6,
-      "fps": 8,
+      "fps": 8.0,
       "loop": true
     },
     "push": {
       "file": "push.png",
       "frame_count": 6,
-      "fps": 10,
+      "fps": 10.0,
       "loop": true
     },
     "interact": {
       "file": "interact.png",
       "frame_count": 6,
-      "fps": 9,
+      "fps": 9.0,
       "loop": true
     },
     "special_ability": {
       "file": "special_ability.png",
       "frame_count": 12,
-      "fps": 12,
+      "fps": 12.0,
       "loop": false
     }
   },
   "personality": {
     "idle_behavior_weights": {
-      "idle": 0.2,
-      "idle_variation": 0.12,
-      "curious": 0.1,
-      "sit": 0.07,
-      "shy": 0.07,
-      "confused": 0.06,
-      "wave": 0.06,
-      "happy": 0.05,
-      "dance": 0.04,
-      "laugh": 0.04,
-      "play": 0.04,
-      "eat": 0.03,
-      "drink": 0.03,
-      "push": 0.03,
-      "angry": 0.025,
-      "sad": 0.025,
-      "surprise": 0.025,
-      "swing": 0.025,
-      "interact": 0.025,
-      "special_ability": 0.005
+      "idle": 0.45,
+      "idle_variation": 0.25,
+      "curious": 0.15,
+      "sit": 0.15
     }
   },
   "avatar_source": {
