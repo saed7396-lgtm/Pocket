@@ -740,7 +740,7 @@ class PetOverlayService : Service() {
                 TouchInteraction.THROW, TouchInteraction.JUGGLE -> "special_ability"
                 else -> "interact"
             }
-            overlayManager.playSpecialAnimation(category)
+            overlayManager.playSpecialAnimation(category, forceRestart = true)
         }
     }
 
