@@ -156,7 +156,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         gameplayRepository.addGift(id)
         refreshProgress(id)
         _giftMessage.value = if (reward.preferenceBonusApplied) {
-            "${profile.displayName} loves ${gift.displayName}! Bonus Bond XP."
+            "${profile.displayName} loves ${gift.displayName}! a favorite gift."
         } else {
             "${profile.displayName} enjoyed ${gift.displayName}."
         }
