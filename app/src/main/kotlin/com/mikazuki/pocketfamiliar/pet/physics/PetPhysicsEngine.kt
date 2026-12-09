@@ -155,7 +155,8 @@ class PetPhysicsEngine {
     fun launchFromEdge(fromLeftWall: Boolean) {
         beginFlight()
         velocityX = if (fromLeftWall) 400f else -400f
-        velocityY = -600f
+        // Jump back into the visible screen instead of launching above the top edge.
+        velocityY = 600f
     }
 
     fun onThrown(releaseVelocityX: Float, releaseVelocityY: Float) {
