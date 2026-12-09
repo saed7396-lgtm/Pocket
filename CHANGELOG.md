@@ -2,7 +2,16 @@
 
 All notable Pocket Familiar changes are recorded here. The Unreleased section tracks development-branch changes not yet included in a release. Roadmap status and known gaps remain in `docs/ROADMAP_IMPLEMENTATION_STATUS.md`.
 
-## [0.4.1] - In development
+## [0.4.2] - In development
+
+### Changed
+- Reorganized Settings into five swipeable categories: Access, Movement, Display, Behavior, and Visitors.
+- Added a scrollable category tab strip. Tapping a tab jumps to its page; swiping left or right updates the selected tab.
+
+### Verification
+- CI validates compilation and tests. Verify tab selection, horizontal swipes, vertical scrolling within each category, and Android permission return flows on-device.
+
+## [0.4.1] - Development history
 
 ### Fixed
 - Removed the opaque root Material surface and safe-content background that were covering the wallpaper behind most of the activity. The Compose content now leaves the full activity window transparent so Android's wallpaper blur can extend below the status bar.
