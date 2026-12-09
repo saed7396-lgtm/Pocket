@@ -4,15 +4,10 @@ on:
   workflow_dispatch:
     inputs:
       tag_name:
-        description: "Release tag to create, for example v0.1.0"
+        description: "New release tag to create, for example v0.3.3"
         required: true
         type: string
   push:
-    branches:
-      - pocket-development
-    paths:
-      - "app/build.gradle.kts"
-      - ".github/workflows/release-android.yml"
     tags:
       - "v*"
 
@@ -32,10 +27,45 @@ jobs:
       POCKET_RELEASE_KEY_ALIAS: ${{ secrets.POCKET_RELEASE_KEY_ALIAS }}
       POCKET_RELEASE_KEY_PASSWORD: ${{ secrets.POCKET_RELEASE_KEY_PASSWORD }}
     steps:
-      - name: Check out source
+      - name: Select and validate release tag
+        id: release
+        shell: bash
+        env:
+          INPUT_TAG: ${{ github.event.inputs.tag_name }}
+          REF_NAME: ${{ github.ref_name }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            TAG="$INPUT_TAG"
+          elif [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            TAG="$REF_NAME"
+          else
+            echo "::error::Releases must be started from a version tag or workflow dispatch."
+            exit 1
+          fi
+          if [[ ! "$TAG" =~ ^v[0-9]+\\.[0-9]+\\.[0-9]+$ ]]; then
+            echo "::error::Use a version tag such as v0.3.3"
+            exit 1
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Reject reused manual release tags
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        env:
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git ls-remote --exit-code --tags origin "refs/tags/$RELEASE_TAG" >/dev/null 2>&1; then
+            echo "::error::Release tag $RELEASE_TAG already exists. Choose a new version."
+            exit 1
+          fi
+
+      - name: Check out release source
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.sha || github.ref }}
 
       - name: Set up Python image validation
         run: python3 -m pip install --disable-pip-version-check Pillow
@@ -79,7 +109,7 @@ jobs:
 
       - name: Run tests and build signed release APK
         env:
-          POCKET_RELEASE_TAG: ${{ github.event.inputs.tag_name || (github.ref_type == 'tag' && github.ref_name) || 'v0.3.2' }}
+          POCKET_RELEASE_TAG: ${{ steps.release.outputs.tag }}
         run: ./gradlew testDebugUnitTest assembleRelease --stacktrace
 
       - name: Verify APK signature
@@ -92,40 +122,6 @@ jobs:
           test -n "$APKSIGNER"
           "$APKSIGNER" verify --verbose "$APK"
           echo "APK signature verified."
-
-      - name: Select release tag
-        id: release
-        shell: bash
-        env:
-          INPUT_TAG: ${{ github.event.inputs.tag_name }}
-          REF_NAME: ${{ github.ref_name }}
-          EVENT_NAME: ${{ github.event_name }}
-        run: |
-          set -euo pipefail
-          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
-            TAG="$INPUT_TAG"
-          elif [[ "$GITHUB_REF" == refs/tags/* ]]; then
-            TAG="$REF_NAME"
-          else
-            TAG="v0.3.2"
-          fi
-          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error::Use a version tag such as v0.1.0"
-            exit 1
-          fi
-          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-
-      - name: Reject reused manual release tags
-        if: ${{ github.event_name == 'workflow_dispatch' }}
-        env:
-          RELEASE_TAG: ${{ steps.release.outputs.tag }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          if git ls-remote --exit-code --tags origin "refs/tags/$RELEASE_TAG" >/dev/null 2>&1; then
-            echo "::error::Release tag $RELEASE_TAG already exists. Choose a new version."
-            exit 1
-          fi
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
