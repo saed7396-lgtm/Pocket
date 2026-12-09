@@ -17,7 +17,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
+import com.mikazuki.pocketfamiliar.ui.components.GlassCard
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -96,7 +96,7 @@ fun CharacterGalleryScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         category.profiles.forEach { profile ->
-                            GalleryCharacterCard(
+                            GalleryCharacterGlassCard(
                                 profile = profile,
                                 selected = settings.selectedPetId == profile.id,
                                 onClick = { openedCharacterId = profile.id },
@@ -120,7 +120,7 @@ private fun GalleryCharacterCard(profile: PetProfile, selected: Boolean, onClick
             if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
         ),
         colors = CardDefaults.cardColors(
-            containerColor = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface,
+            containerColor = if (selected) MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.58f) else MaterialTheme.colorScheme.surface.copy(alpha = 0.38f),
         ),
     ) {
         Column(
@@ -211,7 +211,7 @@ private fun CharacterProfilePage(
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(26.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.62f)),
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth().padding(18.dp),
