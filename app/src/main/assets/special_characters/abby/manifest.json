@@ -2,6 +2,23 @@
   "character_name": "Abby",
   "display_name": "Abby",
   "category": "SpecialCharacter",
+  "music_performance_style": "playful",
+  "music_animation_order": [
+    "dance", "swing", "play", "wave", "laugh", "happy", "curious", "shy",
+    "interact", "special_ability"
+  ],
+  "music_animation_roles": {
+    "dance": "groove",
+    "swing": "groove",
+    "play": "groove",
+    "wave": "accent",
+    "laugh": "accent",
+    "happy": "accent",
+    "curious": "accent",
+    "shy": "accent",
+    "interact": "playful",
+    "special_ability": "playful"
+  },
   "frame_width": 200,
   "frame_height": 200,
   "supported_categories": [

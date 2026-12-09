@@ -83,4 +83,4 @@ Music detection prefers Android active media sessions when the user enables Noti
 
 ### Music animation behavior
 
-While media is playing, each familiar cycles through its own ordered set of available dance, expressive, play, and interaction animations. Playlist progress is independent per character and resumes after temporary interruptions. Touch, dragging, and physics-driven movement take priority over music actions. Device-level playback detection still requires physical testing.
+While media is playing, each familiar cycles through its own ordered set of available dance, expressive, play, and interaction animations. Playlist progress is independent per character and resumes after temporary interruptions. Touch, dragging, and physics-driven movement take priority over music actions. Device-level playback detection still requires physical testing. The performance director uses animation timing and character-authored style only; it does not request microphone access or record audio, and it does not claim beat/BPM synchronization.
