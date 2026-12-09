@@ -120,6 +120,7 @@ def import_archive(archive_path: Path, seen_ids: set[str]) -> int:
             raise ValueError(f"{character_id}: could not derive portrait from {avatar_category}[{avatar_frame}]")
         manifest["avatar_source"] = {"animation": avatar_category, "frame": avatar_frame}
         manifest["animations_count"] = len(animations)
+        manifest["total_frames"] = sum(int(spec["frame_count"]) for spec in animations.values())
         (output_dir / "manifest.json").write_text(
             json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
             encoding="utf-8",
