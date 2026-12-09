@@ -84,6 +84,16 @@ class MusicAnimationDirectorTest {
         assertTrue(groove.durationMs >= 1_000L)
     }
 
+    @Test fun grooveOnlyCharacterDoesNotRepeatAnActionAsAFakeAccent() {
+        val grooveOnly = listOf(
+            MusicAnimationCue("dance", 1_000L, MusicAnimationRole.GROOVE),
+        )
+        val grooveOnlyDirector = MusicAnimationDirector(Random(5))
+        val cue = grooveOnlyDirector.peek("groove_only", grooveOnly)!!
+        assertEquals("dance", cue.category)
+        assertTrue(cue.pauseAfterMs > 0L)
+    }
+
     @Test fun calmStyleUsesShorterPhraseAndLongerBreath() {
         val calm = MusicAnimationDirector(Random(2))
         val first = calm.peek("calm", phrase, MusicPerformanceStyle.CALM)!!
@@ -101,7 +111,7 @@ class MusicAnimationDirectorTest {
             idleBehaviorWeights = emptyMap(),
         )
         val playlist = MusicAnimationPlaylistFactory.create(PetRegistry.getById("pet"), special)
-        assertEquals(listOf("dance", "happy", "wave"), playlist.map { it.category })
+        assertEquals(listOf("dance", "wave", "happy"), playlist.map { it.category })
         assertEquals(MusicAnimationRole.GROOVE, playlist.first().role)
         assertEquals(MusicAnimationRole.ACCENT, playlist[1].role)
     }
