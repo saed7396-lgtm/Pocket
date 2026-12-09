@@ -62,12 +62,15 @@ Run the following Gradle tasks:
 - ./gradlew assembleDebug
 - ./gradlew assembleRelease
 
-GitHub Actions runs Android validation on changes to pocket-development. CI success verifies the configured tests and APK assembly; it does not replace physical-device visual and interaction checks. In particular, the redesigned gallery previews, profile navigation, achievement filtering, and Android permission shortcuts still require hands-on device verification.
+GitHub Actions runs Android validation on changes to pocket-development. CI success verifies the configured tests and APK assembly; it does not replace physical-device visual and interaction checks.
+
+**Device smoke test:** v0.3.3 was installed and launched successfully on a Xiaomi 13T Pro running Android 16. The Red Bouncer floating companion was confirmed visible and animating on-screen. This verifies basic installation, launch, and overlay rendering only. The broader checks in `docs/FINAL_DEVICE_TEST_CHECKLIST.md`, including touch interactions, permissions, gallery/profile behavior, persistence, and backup/restore, remain open.
 
 ## Development policy
 
 - Active development: pocket-development
 - Stable release: https://github.com/saed7396-lgtm/Pocket/releases/tag/v0.3.2
+- Development release: https://github.com/saed7396-lgtm/Pocket/releases/tag/v0.3.3
 - main and the published stable release remain untouched by development-branch work.
 
 See the implementation roadmap, device checklist, and changelog in this repository.
