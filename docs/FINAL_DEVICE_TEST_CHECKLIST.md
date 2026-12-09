@@ -14,6 +14,8 @@ Use the debug APK from the latest successful Android validation run. Test on a p
 - [ ] Confirm movement, reactions, and recovery remain responsive.
 - [ ] Switch between Emi, Kaelani, and Mira.
 - [ ] Test Red Bouncer, The Wolf, and Abby: selector portraits, idle, walk/run, jump/fall, climb/ceiling crawl, reactions, sleep, and directional flipping where applicable.
+- [ ] Observe each special character for at least two minutes; confirm idle actions do not switch too frequently and one-shot actions finish before returning to normal behavior.
+- [ ] Check The Wolf's climb/ceiling-crawl wall/platform artwork and Red Bouncer's repeated hold frames for visual glitches or awkward pacing.
 - [ ] Test MonoPixelArt Test Warrior: idle, walk/run, jump/fall, climb, sleep, special, dash, and hurt.
 
 ## Progress and persistence
