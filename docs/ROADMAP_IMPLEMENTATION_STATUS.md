@@ -94,3 +94,10 @@ Their character artwork, story content, unlock logic, and day/night switching we
 - [x] Built-in profiles use the same profile-driven settings. No music-specific character-ID registration or service edits are needed; a new character still needs normal roster/gallery onboarding.
 - [x] Phrase choreography adds anti-repeat selection, varied animation timing, and an idle-pose rest between phrases.
 - [x] No microphone permission, audio capture, or recording is used. Beat/BPM synchronization remains future work.
+
+## Incoming character requests
+
+- [ ] **Sonic** — planned incoming character.
+- [ ] **Horror-themed character** — planned incoming character; specific character/design to be decided.
+
+Both additions must receive the full character integration: in-app animation assets, a usable UI portrait/avatar, gallery category placement, profile page support, and appropriate animation/runtime configuration.
