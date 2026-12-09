@@ -7,7 +7,7 @@ This document records the current implementation on `pocket-development`. Curren
 | Area | Current implementation | Remaining gap |
 |---|---|---|
 | Shared play engine | One behavior state machine drives idle, walking, running, climbing, ceiling crawling, jumping, falling, held, thrown, landing, recovery, sleeping, music, charging, and low-battery states. | Continue regression testing as the roster and UI evolve. |
-| Physics and touch play | Shared physics engine supports gravity, wall/floor collision, bouncing, dragging, throwing, catches, juggling, keyboard-aware movement, and optional gyroscope steering. | Physical-device tuning across screen sizes, keyboards, and sensor behavior. |
+| Physics and touch play | Shared physics engine supports gravity, wall/floor collision, bouncing, dragging, throwing, catches, juggling, keyboard-aware movement, optional gyroscope steering, and occasional autonomous high jumps from grounded locomotion states. High jumps reuse existing jump/fall/land animations. | Physical-device tuning of jump height/frequency across screen sizes and character profiles, plus keyboard and sensor behavior. |
 | Character profiles | Six built-in profiles: Pet, Pimon, Hsin, MonoPixelArt Test Warrior, Abby, and Red Bouncer. Each retains its own artwork, animation mapping, behavior preferences, and physical profile. | Validate every retained profile and profile-page data on-device. |
 | Animation runtime | Strip/atlas frame primitives are shared. Abby and Red Bouncer use the manifest-driven SpecialCharacter controller with state/action category routing and safe fallbacks. | Check pacing, directional flips, one-shot completion, and fallback appearance on-device. |
 | Character gallery | Dedicated Characters tab groups companions into **Companions**, **Special Companions**, **Experimental**, and **My Creation**. Gallery cards use the real PetView renderer and cycle through idle, walking, happy, jumping, and sleeping previews. | Verify preview smoothness, lifecycle cleanup, category membership, and scrolling performance on-device. |
@@ -64,6 +64,14 @@ Their character artwork, story content, unlock logic, and day/night switching we
 - [x] Keep music animation from taking over walking, climbing, direct interactions, or physics states.
 - [ ] Verify playback detection on-device across multiple music apps and screen-off/background playback. This remains unverified; playlist implementation proceeded without that device test.
 - [x] Implement per-character phrase-based music choreography with independent performance state, animation-derived timing, expressive accents, anti-repeat selection, and idle-pose rests.
+
+
+## Autonomous high jumps
+
+- [x] Add occasional automatic high jumps from grounded idle, walking, and running states.
+- [x] Reuse the existing jump animation and shared physics; normal airborne movement then uses each character's fall animation and existing landing sequence.
+- [x] Keep the behavior out of sleep, music, climbing, keyboard, rest, visitor, and inverted-gravity situations.
+- [ ] Tune high-jump frequency, height, and visual transitions on a physical device for each character.
 
 
 ## Future character music integration
