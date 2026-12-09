@@ -10,11 +10,11 @@ This document records the current implementation on `pocket-development`. The ac
 | Physics and touch play | Shared physics engine supports gravity, wall/floor collision, bouncing, dragging, throwing, catches, juggling, keyboard-aware movement, and optional gyroscope steering. | Physical-device tuning across screen sizes, keyboards, and sensor behavior. |
 | Character profiles | Six built-in profiles: Pet, Pimon, Hsin, MonoPixelArt Test Warrior, Abby, and Red Bouncer. Each retains its own artwork, animation mapping, behavior preferences, and physical profile. | Validate every retained profile and profile-page data on-device. |
 | Animation runtime | Strip/atlas frame primitives are shared. Abby and Red Bouncer use the manifest-driven SpecialCharacter controller with state/action category routing and safe fallbacks. | Check pacing, directional flips, one-shot completion, and fallback appearance on-device. |
-| Character gallery | Dedicated Characters tab groups companions into Core Companions, Special Companions, Experimental, and My Creations. Gallery cards use the real PetView renderer and cycle through idle, walking, happy, jumping, and sleeping previews. | Verify preview smoothness, lifecycle cleanup, category membership, and scrolling performance on-device. |
-| Character profile pages | Selecting a character opens a profile with a live preview, progress summary, achievements, and memory/discovery history. | Confirm values update after gameplay and remain correct after app restart and backup restore. |
+| Character gallery | Dedicated Characters tab groups companions into **Companions**, **Special Companions**, **Experimental**, and **My Creation**. Gallery cards use the real PetView renderer and cycle through idle, walking, happy, jumping, and sleeping previews. | Verify preview smoothness, lifecycle cleanup, category membership, and scrolling performance on-device. |
+| Character profile pages | Selecting a character opens a profile with a live preview, progress summary, achievements, and memory/discovery history. | Progress, memories, and achievement counts are currently loaded as a profile-entry snapshot. Refresh behavior after gameplay while the page remains open should be improved and verified. Also confirm persistence after restart and backup restore. |
 | Collection and achievements | Dedicated Collection tab presents icon-led achievement cards, descriptions, locked/completed states, overall progress, and per-character filtering. Custom familiar creation and backup/restore controls remain accessible in this area. | Verify achievement unlock state, filtering, accessibility/readability, and custom familiar refresh on-device. |
 | Progression and rewards | Per-character Bond/Play progression, steps, Charms, achievements, and reward calculations remain in the data/model layer. | The old Gifts and Theme Rewards UI is removed. Review any remaining legacy reward data/API only if it becomes unused or causes confusion; do not delete persistence blindly. |
-| Memories and discoveries | Local per-character discovery journal with timestamps, categories, descriptions, newest-first ordering, filtering, and text search. Profile pages expose the character's memory/discovery history. | Confirm search/filter usability and profile history on a small screen. |
+| Memories and discoveries | Local per-character discovery journal with timestamps, categories, descriptions, newest-first ordering, filtering, and text search. Profile pages expose the character's memory/discovery history. | Profile page data is a snapshot on entry; confirm refresh expectations and small-screen usability. |
 | Settings and permissions | Settings tab includes direct Android shortcuts for overlay permission, activity-recognition permission on supported Android versions, and the app's system permission page. | Verify Android-version behavior, denied/revoked permissions, and return-to-app refresh on-device. |
 | Custom familiar creator | Name, Pet/Pimon/Hsin foundation, Playful/Calm/Social/Balanced behavior, tint, and procedural accessory choices persist and apply to the live overlay. | Original sprite authoring and custom animation authoring are not implemented. |
 | Music reactions | Uses Android's public music-active signal. Music state restores the interrupted state when playback ends, unless the user has interacted in the meantime. | Track metadata and beat/BPM analysis are not implemented. |
@@ -40,9 +40,10 @@ Their character artwork, story content, unlock logic, and day/night switching we
 
 ## Latest UI validation
 
-- Commit: `597f37813cdd7acb853ac70394927b3cdab25e60`.
-- Android validation run #405 completed successfully, including configured unit tests and debug/release APK assembly.
-- The CI artifact contains debug and release APK outputs.
+- UI implementation commit: `597f37813cdd7acb853ac70394927b3cdab25e60`.
+- Android validation run #405 passed on that commit, including configured unit tests and debug/release APK assembly.
+- The workflow uploaded debug and release APKs as an Actions artifact.
+- Documentation follow-up commits update the README, changelog, roadmap, and device checklist on the same development branch.
 - CI does not validate actual device rendering, frame pacing, navigation ergonomics, Android permission screens, overlay behavior, or migration against a real existing installation. Those remain open device-test items; see `docs/FINAL_DEVICE_TEST_CHECKLIST.md`.
 
 ## Branch and verification policy
