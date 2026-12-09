@@ -159,6 +159,13 @@ class PetPhysicsEngine {
         velocityY = 600f
     }
 
+    /** Strong upward impulse for an autonomous ground jump. */
+    fun launchHighJump(horizontalVelocity: Float = 0f) {
+        beginFlight()
+        velocityX = horizontalVelocity.coerceIn(-220f, 220f)
+        velocityY = -1_450f
+    }
+
     fun onThrown(releaseVelocityX: Float, releaseVelocityY: Float) {
         beginFlight()
         val massScale = 1f / profile.mass.coerceAtLeast(0.25f)
