@@ -1,6 +1,6 @@
 # Changelog
 
-All notable Pocket Familiar changes are recorded here. Entries under release headings describe changes present in the corresponding tagged release; the Unreleased section tracks documentation and development-branch changes not yet included in a release. Roadmap status and known gaps remain in `docs/ROADMAP_IMPLEMENTATION_STATUS.md`.
+All notable Pocket Familiar changes are recorded here. Entries under release headings describe changes present in the corresponding tagged release; the Unreleased section tracks development-branch changes not yet included in a release. Roadmap status and known gaps remain in `docs/ROADMAP_IMPLEMENTATION_STATUS.md`.
 
 ## [Unreleased]
 
@@ -11,30 +11,33 @@ All notable Pocket Familiar changes are recorded here. Entries under release hea
 - Added live gallery previews using the same PetView renderer as the companion runtime, cycling through idle, walking, happy, jumping, and sleeping states.
 - Added individual character profile pages with live previews, progress summaries, achievements, and memory/discovery history.
 - Added an achievement-focused collection screen with icons, descriptions, locked/completed states, overall progress, and per-character filtering.
-- Added Settings shortcuts to Android overlay permission, activity-recognition permission on supported versions, and the app's system permission settings.
+- Added Settings shortcuts to Android overlay permission, activity-recognition permission on supported versions, app system permissions, and optional Notification Access for media-session detection.
+- Added optional active-media-session playback detection with AudioManager fallback and stable start/stop debounce.
+- Added ordered per-character music animation playlists with independent performance state. Music-owned animations yield to touch, drag, and physics-driven movement.
 
 ### Changed
 - Bumped the development app version to 0.3.3 (versionCode 3003).
 - Removed the visible Developer Tools, Gifts, and Theme Rewards sections from the redesigned UI.
 - Kept the custom familiar creator and backup/restore controls available from the Collection/workshop area.
 - Kept shared progression, reward calculations, and persistence separate from the removed reward UI; this interface cleanup does not intentionally erase legacy stored reward data.
-- Updated README, implementation roadmap, and device checklist to describe the new navigation and device-validation status.
+- Updated README, implementation roadmap, device checklist, and changelog to describe the new navigation, music behavior, and device-validation status.
+- No microphone permission, audio capture, or recording is used. Beat/BPM synchronization remains future work.
 
 ### Fixed
 - Character profile progress, achievement counts, and memories now refresh every 1.5 seconds while the profile page remains open, instead of remaining stale after gameplay updates.
 - Corrected first-time gallery preview initialization so a PetView using the default profile still loads its first animation.
 - Corrected character profile padding/navigation and refreshed the collection's character registry when a custom familiar is created.
 - Added the missing Compose `remember` import required by the Collection screen.
+- Corrected the future-character music playlist test to match the documented default category order.
+- Prevented a character with groove-only music animations from replaying the same action as a fake accent before its rest.
 
 ### Verification
 - Android validation run #421 passed after the release-workflow safeguards were updated.
 - Signed v0.3.3 release workflow run #199 completed successfully and published the v0.3.3 APK.
 - Physical-device smoke test completed on Xiaomi 13T Pro (Android 16): v0.3.3 downloaded, installed after a fresh redownload, launched, and displayed the animated Red Bouncer floating overlay.
-- The device test confirms basic installation, app launch, and visible overlay animation. It does **not** yet confirm all touch actions, character gallery/profile screens, achievements, permission shortcuts, migration, persistence, or backup/restore. See `docs/FINAL_DEVICE_TEST_CHECKLIST.md` for remaining checks.
+- The device test confirms basic installation, app launch, and visible overlay animation. It does **not** yet confirm all touch actions, character gallery/profile screens, achievements, permission shortcuts, music detection, music choreography, migration, persistence, or backup/restore. See `docs/FINAL_DEVICE_TEST_CHECKLIST.md` for remaining checks.
 - The first APK download was rejected by Android; downloading the release APK again allowed installation. The successful second installation is the tested result.
 - Development work remains on `pocket-development`; `main` was not changed.
-
-- Kept music reactions permission-free: no microphone capture or recording. Beat/BPM synchronization remains a separate future enhancement and is not claimed by the current animation-timing choreography.
 
 ## [0.3.2] - 2026-12-09
 
@@ -63,17 +66,3 @@ All notable Pocket Familiar changes are recorded here. Entries under release hea
 ## Earlier releases
 
 For earlier tagged releases and their original release notes, see the [GitHub Releases page](https://github.com/saed7396-lgtm/Pocket/releases).
-
-
-## Unreleased
-
-- Improved music playback detection with optional Android media-session access and AudioManager fallback.
-- Added stable start/stop debounce and kept music animation from overriding movement or physics states.
-- Added a Settings shortcut for optional Notification Access.
-
-
-## Unreleased
-
-- Added ordered music animation playlists for each familiar, built from that character's available animation categories.
-- Each character retains an independent playlist cursor; animation timing follows authored frame durations.
-- Music-owned animations yield immediately to touch, drag, and physics state changes.
