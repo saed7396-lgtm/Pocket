@@ -31,6 +31,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.net.HttpURLConnection
+import java.net.URL
+import org.json.JSONObject
 
 class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -59,6 +64,10 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     val achievementCount: StateFlow<Int> = _achievementCount.asStateFlow()
 
     private val _giftMessage = MutableStateFlow<String?>(null)
+    private val _updateCheckMessage = MutableStateFlow<String?>(null)
+    val updateCheckMessage: StateFlow<String?> = _updateCheckMessage.asStateFlow()
+    private val _latestReleaseUrl = MutableStateFlow<String?>(null)
+    val latestReleaseUrl: StateFlow<String?> = _latestReleaseUrl.asStateFlow()
     val giftMessage: StateFlow<String?> = _giftMessage.asStateFlow()
 
     init {
@@ -139,6 +148,60 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
     fun clearDebugThemes() = viewModelScope.launch { repository.clearDebugThemes() }
     fun clearGiftMessage() { _giftMessage.value = null }
+
+    fun resetSettings() = viewModelScope.launch {
+        repository.resetSettings()
+        refreshPermissionsAndProgress()
+    }
+
+    fun checkForUpdates() = viewModelScope.launch {
+        _updateCheckMessage.value = "Checking GitHub for updates…"
+        _latestReleaseUrl.value = null
+        val result = runCatching {
+            withContext(Dispatchers.IO) {
+                val connection = (URL("https://api.github.com/repos/saed7396-lgtm/Pocket/releases/latest").openConnection() as HttpURLConnection).apply {
+                    requestMethod = "GET"
+                    connectTimeout = 8_000
+                    readTimeout = 8_000
+                    setRequestProperty("Accept", "application/vnd.github+json")
+                    setRequestProperty("X-GitHub-Api-Version", "2022-11-28")
+                }
+                try {
+                    if (connection.responseCode !in 200..299) error("GitHub returned HTTP ${connection.responseCode}")
+                    val payload = connection.inputStream.bufferedReader().use { it.readText() }
+                    val release = JSONObject(payload)
+                    val tag = release.optString("tag_name").removePrefix("v")
+                    val url = release.optString("html_url")
+                    require(tag.isNotBlank() && url.startsWith("https://github.com/")) { "Invalid release response" }
+                    tag to url
+                } finally {
+                    connection.disconnect()
+                }
+            }
+        }
+        result.onSuccess { (latest, url) ->
+            val current = getApplication<Application>().packageManager
+                .getPackageInfo(getApplication<Application>().packageName, 0).versionName.orEmpty()
+            _latestReleaseUrl.value = url
+            _updateCheckMessage.value = if (compareVersions(latest, current) > 0) {
+                "Update available: v$latest (installed: v$current)."
+            } else {
+                "You're up to date · v$current."
+            }
+        }.onFailure {
+            _updateCheckMessage.value = "Couldn't check for updates. Check your connection and try again."
+        }
+    }
+
+    private fun compareVersions(left: String, right: String): Int {
+        val a = Regex("\\d+").findAll(left).mapNotNull { it.value.toIntOrNull() }.toList()
+        val b = Regex("\\d+").findAll(right).mapNotNull { it.value.toIntOrNull() }.toList()
+        for (index in 0 until maxOf(a.size, b.size)) {
+            val comparison = (a.getOrElse(index) { 0 }).compareTo(b.getOrElse(index) { 0 })
+            if (comparison != 0) return comparison
+        }
+        return 0
+    }
 
     private fun refreshProgress(id: String) {
         _progress.value = progressRepository.load(id)
