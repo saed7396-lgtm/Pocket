@@ -40,6 +40,7 @@ object PetRegistry {
             petCompanion(),
             reincarnatedWolf(),
             abby(),
+            redBouncer(),
             shinobuKocho(),
             shinobuOshino(),
         )
@@ -653,6 +654,21 @@ object PetRegistry {
             gravityScale = 0.94f,
             airDrag = 0.72f,
             restitution = 0.32f,
+        ),
+        proceduralMotion = false,
+    )
+
+    /** Manifest-driven Red Bouncer. Portrait is generated from its idle sprite by the import workflow. */
+    private fun redBouncer() = familiar().copy(
+        id = "red_bouncer",
+        displayName = "Red Bouncer",
+        description = "A vivid red, expressive companion with a complete set of animated actions.",
+        previewResId = R.drawable.special_red_bouncer_avatar,
+        physics = FamiliarPhysicsProfile(
+            mass = 0.62f,
+            gravityScale = 0.86f,
+            airDrag = 0.76f,
+            restitution = 0.58f,
         ),
         proceduralMotion = false,
     )
