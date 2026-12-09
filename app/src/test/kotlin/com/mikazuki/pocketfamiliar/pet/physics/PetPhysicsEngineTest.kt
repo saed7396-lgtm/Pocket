@@ -103,4 +103,27 @@ class PetPhysicsEngineTest {
         assertTrue(engine.velocityY > 0f)
     }
 
+    @Test
+    fun autonomousHighJumpLaunchesUpwardAndStartsFreshFlight() {
+        val engine = PetPhysicsEngine().apply {
+            screenHeight = 2_000
+            petHeight = 128
+            y = 1_872f
+            velocityX = 300f
+            velocityY = 0f
+        }
+
+        engine.launchHighJump(horizontalVelocity = -150f)
+
+        assertEquals(-150f, engine.velocityX, 0.001f)
+        assertEquals(-1_450f, engine.velocityY, 0.001f)
+        assertEquals(0f, engine.currentAirTimeSeconds, 0.001f)
+        assertEquals(0, engine.wallBouncesThisFlight)
+
+        engine.update(PetState.Jumping, 0.1f, 80f)
+
+        assertTrue("High jump should move upward", engine.y < 1_872f)
+        assertTrue("High jump should still be ascending", engine.velocityY < 0f)
+    }
+
 }
