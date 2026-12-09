@@ -5,6 +5,7 @@ All notable Pocket Familiar changes are recorded here. Entries under release hea
 ## [Unreleased]
 
 ### Added
+- Added phrase-based music performances with groove/accent roles, per-character styles, anti-repeat selection, varied timing, and idle-pose rests. Future character packs can configure the system in their manifests without Kotlin registration.
 - Reworked the main Compose navigation into four destinations: Home, Characters, Collection, and Settings.
 - Added a categorized character gallery: Core Companions, Special Companions, Experimental, and My Creations.
 - Added live gallery previews using the same PetView renderer as the companion runtime, cycling through idle, walking, happy, jumping, and sleeping states.
