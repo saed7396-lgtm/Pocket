@@ -51,7 +51,6 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -282,10 +281,6 @@ private fun SettingsScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
     val categories = listOf("Access", "Movement", "Display", "Behavior", "Visitors")
     val pagerState = rememberPagerState(pageCount = { categories.size })
     val scope = rememberCoroutineScope()
-
-    LaunchedEffect(pagerState.currentPage) {
-        // Keep the selected category visible when the user swipes between pages.
-    }
 
     Column(modifier = modifier.padding(top = 18.dp, bottom = 8.dp)) {
         Column(modifier = Modifier.padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
