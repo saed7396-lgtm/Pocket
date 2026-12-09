@@ -1,6 +1,13 @@
 # Changelog
 
-All notable Pocket Familiar changes are recorded here. Entries describe changes present in the corresponding tagged release; roadmap status and known gaps remain in `docs/ROADMAP_IMPLEMENTATION_STATUS.md`.
+All notable Pocket Familiar changes are recorded here. Entries under release headings describe changes present in the corresponding tagged release; the Unreleased section tracks documentation and development-branch changes not yet included in a release. Roadmap status and known gaps remain in `docs/ROADMAP_IMPLEMENTATION_STATUS.md`.
+
+## [Unreleased]
+
+### Documentation
+- Removed the duplicate MonoPixelArt roadmap entry so each tracked feature appears once.
+- Aligned the README and implementation roadmap to list both Red Bouncer and The Wolf under the manifest-driven SpecialCharacter runtime.
+- Expanded the special-character device-verification gap to cover Red Bouncer, The Wolf, and Abby.
 
 ## [0.3.2] - 2026-12-09
 
