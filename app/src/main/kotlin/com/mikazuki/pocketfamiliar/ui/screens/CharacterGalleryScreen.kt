@@ -96,7 +96,7 @@ fun CharacterGalleryScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         category.profiles.forEach { profile ->
-                            GalleryCharacterGlassCard(
+                            GalleryCharacterCard(
                                 profile = profile,
                                 selected = settings.selectedPetId == profile.id,
                                 onClick = { openedCharacterId = profile.id },
