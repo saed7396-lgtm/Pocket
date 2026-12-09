@@ -801,6 +801,10 @@ class PetOverlayService : Service() {
     }
 
     private fun onPetStateChanged(state: PetState) {
+        // If touch or physics interrupts music, discard the old pre-music state.
+        // Otherwise a pet woken from sleep could incorrectly return to sleep
+        // when playback later stops.
+        if (state !is PetState.Music && musicPlaybackActive) stateBeforeMusic = null
         overlayManager.applyState(state)
         if (state is PetState.Music) {
             startMusicAnimationPlaylist()
