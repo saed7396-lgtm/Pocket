@@ -9,9 +9,11 @@ All notable Pocket Familiar changes are recorded here. The Unreleased section tr
 - Added ordered per-character music animation playlists with independent performance state. Manifest-driven special characters load their music data generically from the selected character ID, without music-specific ID registration. Music-owned animations yield to touch, drag, and physics-driven movement.
 - Added phrase-based music performances with groove/accent roles, per-character styles, anti-repeat selection, varied timing, and idle-pose rests. Future character packs can configure the system in their manifests without Kotlin registration.
 - Added occasional autonomous high jumps from grounded idle/walking/running states. High jumps reuse each character's existing jump, fall, and landing animations and shared physics.
+- Added a shared glass UI material across Home, Characters, Collection, workshop, Settings, and bottom navigation, combining backdrop blur, translucent tint layers, subtle noise, ambient colour fields, soft elevation, and fine edge highlights.
 
 ### Changed
 - No microphone permission, audio capture, or recording is used. Beat/BPM synchronization remains future work.
+- Added Haze 1.6.10 with Kotlin 2.1.0 and Compose BOM 2025.05.00 to provide real backdrop blur without migrating the project to the newer Android 17/Compose 1.12 toolchain.
 
 ### Fixed
 - Corrected the future-character music playlist test to match the documented default category order.
@@ -19,7 +21,7 @@ All notable Pocket Familiar changes are recorded here. The Unreleased section tr
 - Cleared stale pre-music state when touch or physics interrupts a music performance, preventing a previously sleeping character from unexpectedly returning to sleep later.
 
 ### Verification
-- Automated CI validation for the current music and high-jump changes is tracked by the development workflow. Physical-device detection, choreography, and autonomous jump pacing checks remain open; see `docs/FINAL_DEVICE_TEST_CHECKLIST.md`.
+- Automated CI validation for the current music, high-jump, and glass UI changes is tracked by the development workflow. Physical-device detection, choreography, autonomous jump pacing, glass rendering quality, scrolling smoothness, and battery impact checks remain open; see `docs/FINAL_DEVICE_TEST_CHECKLIST.md`.
 
 ## [0.3.3] - 2026-12-09
 
