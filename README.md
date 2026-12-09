@@ -67,7 +67,7 @@ Run the following Gradle tasks:
 
 GitHub Actions runs Android validation on changes to pocket-development. CI success verifies the configured tests and APK assembly; it does not replace physical-device visual and interaction checks.
 
-**Current development version:** 0.3.5 (versionCode 3005). This is a development-branch build, not a published release.
+**Current development version:** 0.4.0 (versionCode 4000). This is a development-branch build, not a published release.
 
 **Device smoke test:** v0.3.3 was installed and launched successfully on a Xiaomi 13T Pro running Android 16. The Red Bouncer floating companion was confirmed visible and animating on-screen. This verifies basic installation, launch, and overlay rendering only. The broader checks in `docs/FINAL_DEVICE_TEST_CHECKLIST.md`, including touch interactions, permissions, gallery/profile behavior, persistence, and backup/restore, remain open.
 
