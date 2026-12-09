@@ -52,6 +52,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.util.Calendar
@@ -91,6 +92,7 @@ class PetOverlayService : Service() {
     private var tickJob: Job? = null
     private var formSwitchJob: Job? = null
     private var musicWatchJob: Job? = null
+    private var batteryWatchJob: Job? = null
     private var musicPlaybackActive = false
     private var stateBeforeMusic: PetState? = null
     private var isOverlayRunning = false
@@ -238,6 +240,7 @@ class PetOverlayService : Service() {
                 startOverlay()
                 startupInProgress = false
                 startFormSwitchWatcher()
+                startBatteryReactionWatcher()
                 requestedDebugState?.let(::forceDebugState)
 
                 settingsRepository.settingsFlow.collect { newSettings ->
@@ -261,6 +264,7 @@ class PetOverlayService : Service() {
         tickJob?.cancel()
         formSwitchJob?.cancel()
         musicWatchJob?.cancel()
+        batteryWatchJob?.cancel()
         stateBeforeMusic = null
         stateMachine.stop()
         batteryMonitor.unregister()
@@ -305,6 +309,39 @@ class PetOverlayService : Service() {
         startTickLoop()
         updateGyroscopeRegistration()
         startMusicPlaybackWatcher()
+    }
+
+    /**
+     * Battery reactions are short ambient responses, never movement overrides.
+     * They only interrupt ordinary idle/walking states and return through the
+     * state machine's normal reaction timer.
+     */
+    private fun startBatteryReactionWatcher() {
+        batteryWatchJob?.cancel()
+        batteryWatchJob = serviceScope.launch {
+            var previousReaction: PetState? = null
+            batteryMonitor.batteryState.collect { battery ->
+                val reaction = when {
+                    battery.isCharging -> PetState.Charging
+                    battery.isLow -> PetState.LowBattery
+                    else -> null
+                }
+                if (reaction == previousReaction) return@collect
+                previousReaction = reaction
+
+                val state = stateMachine.currentState
+                val canReact = !stateMachine.holdSleep && !keyboardWasVisible && !restActive &&
+                    !visitorActive && (state is PetState.Idle ||
+                    state is PetState.WalkLeft || state is PetState.WalkRight)
+                if (canReact && reaction != null) {
+                    stateMachine.forceState(reaction)
+                } else if (reaction == null &&
+                    (state is PetState.Charging || state is PetState.LowBattery)
+                ) {
+                    stateMachine.forceState(PetState.Idle)
+                }
+            }
+        }
     }
 
     /**
