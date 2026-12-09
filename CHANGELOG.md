@@ -33,6 +33,8 @@ All notable Pocket Familiar changes are recorded here. Entries under release hea
 - The first APK download was rejected by Android; downloading the release APK again allowed installation. The successful second installation is the tested result.
 - Development work remains on `pocket-development`; `main` was not changed.
 
+- Kept music reactions permission-free: no microphone capture or recording. Beat/BPM synchronization remains a separate future enhancement and is not claimed by the current animation-timing choreography.
+
 ## [0.3.2] - 2026-12-09
 
 ### Added

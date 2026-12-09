@@ -63,4 +63,4 @@ Their character artwork, story content, unlock logic, and day/night switching we
 - [x] Debounce playback start/stop signals to filter transient audio-focus gaps.
 - [x] Keep music animation from taking over walking, climbing, direct interactions, or physics states.
 - [ ] Verify playback detection on-device across multiple music apps and screen-off/background playback. This remains unverified; playlist implementation proceeded without that device test.
-- [x] Implement per-character ordered music animation playlists with independent cursors and animation-derived timing.
+- [x] Implement per-character phrase-based music choreography with independent performance state, animation-derived timing, expressive accents, anti-repeat selection, and idle-pose rests.
