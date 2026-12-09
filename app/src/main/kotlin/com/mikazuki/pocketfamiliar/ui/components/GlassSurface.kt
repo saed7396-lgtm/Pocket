@@ -45,7 +45,7 @@ fun rememberPocketGlassStyle(): HazeStyle {
                 if (dark) Color(0xFFCAD5FF).copy(alpha = 0.11f)
                 else Color.White.copy(alpha = 0.20f),
             ),
-            blurRadius = 34.dp,
+            blurRadius = 42.dp,
             noiseFactor = 0.10f,
             fallbackTint = HazeTint(
                 if (dark) Color(0xFF171724).copy(alpha = 0.90f)
@@ -66,29 +66,22 @@ fun ProvidePocketGlass(
 @Composable
 fun Modifier.pocketGlassBackdrop(state: HazeState): Modifier {
     val dark = isSystemInDarkTheme()
-    val background = if (dark) Color(0xFF10111B) else Color(0xFFF5F4FC)
+    val veil = if (dark) Color(0xFF11121B).copy(alpha = 0.12f) else Color(0xFFF8F8FF).copy(alpha = 0.10f)
     val primary = MaterialTheme.colorScheme.primary
     val secondary = MaterialTheme.colorScheme.secondary
     return this
         .drawBehind {
-            drawRect(
-                Brush.linearGradient(
-                    listOf(
-                        background,
-                        if (dark) Color(0xFF211B32) else Color(0xFFECEBFA),
-                        if (dark) Color(0xFF111D2A) else Color(0xFFE7F4F1),
-                    ),
-                ),
-            )
+            // Keep this layer genuinely transparent: the wallpaper is supplied by Android's window compositor.
+            drawRect(veil)
             drawAmbientGlow(
                 center = Offset(size.width * 0.88f, size.height * 0.10f),
                 radius = size.maxDimension * 0.78f,
-                color = primary.copy(alpha = if (dark) 0.20f else 0.15f),
+                color = primary.copy(alpha = if (dark) 0.08f else 0.06f),
             )
             drawAmbientGlow(
                 center = Offset(size.width * 0.04f, size.height * 0.66f),
                 radius = size.maxDimension * 0.62f,
-                color = secondary.copy(alpha = if (dark) 0.13f else 0.11f),
+                color = secondary.copy(alpha = if (dark) 0.06f else 0.05f),
             )
         }
         .hazeSource(state = state)
@@ -138,15 +131,15 @@ fun GlassCard(
         Brush.linearGradient(
             if (dark) {
                 listOf(
-                    Color(0xFF343247).copy(alpha = 0.52f),
-                    Color(0xFF202333).copy(alpha = 0.34f),
-                    Color(0xFF25243A).copy(alpha = 0.44f),
+                    Color(0xFF343247).copy(alpha = 0.26f),
+                    Color(0xFF202333).copy(alpha = 0.18f),
+                    Color(0xFF25243A).copy(alpha = 0.23f),
                 )
             } else {
                 listOf(
-                    Color.White.copy(alpha = 0.70f),
-                    Color(0xFFF9F8FF).copy(alpha = 0.43f),
-                    Color(0xFFE9F0FF).copy(alpha = 0.48f),
+                    Color.White.copy(alpha = 0.34f),
+                    Color(0xFFF9F8FF).copy(alpha = 0.22f),
+                    Color(0xFFE9F0FF).copy(alpha = 0.25f),
                 )
             },
         )

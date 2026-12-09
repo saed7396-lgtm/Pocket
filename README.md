@@ -29,10 +29,9 @@ The redesigned interface has four main destinations:
 
 The old visible Developer Tools, Gifts, and Theme Rewards sections are no longer part of the main UI. This is a UI cleanup, not a deletion of unrelated shared gameplay or persistence code. The custom familiar creator and backup/restore controls remain available in the Collection/workshop area.
 
-### Glass interface
+### Wallpaper glass interface
 
-The Home, Characters, Collection, workshop, Settings, and bottom navigation surfaces use a shared glass treatment: live backdrop blur, translucent multi-tone fills, subtle material noise, soft elevation, rounded clipping, and fine edge highlights. Ambient colour fields sit behind the content so the glass has something to refract visually rather than floating over a flat sheet. The implementation uses Haze 1.6.10, chosen to fit the app's current Android/Compose toolchain without a major platform migration. Overlay rendering now adapts its update cadence to the current activity, slows ambient updates further in Android Battery Saver, and pauses animation/physics work while the display is off. Gyroscope sensors are unregistered while the display is non-interactive. Visual quality, scrolling smoothness, and real-world battery impact still require physical-device validation.
-
+The app window is translucent and asks Android to show the device's current system wallpaper behind it. On Android 12 and newer, Pocket Familiar applies the platform's background-blur effect to that wallpaper; translucent Compose surfaces then add layered tint, fine edge highlights, and local backdrop treatment. This is the wallpaper-through-glass effect, not a generated gradient pretending to be wallpaper. If Android or the device disables cross-window blur, the wallpaper remains visible with translucent surfaces but the system blur may be unavailable. No wallpaper file is copied and no storage permission is requested.
 ## Gameplay
 
 - Persistent overlay with walking, running, climbing, ceiling crawling, sleeping, falling, jumping, grabbing, throwing, bouncing, landing, and recovery.

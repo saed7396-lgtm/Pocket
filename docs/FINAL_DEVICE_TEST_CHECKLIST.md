@@ -20,7 +20,9 @@ This confirms basic package installation, app launch, and visible overlay animat
 - [ ] Confirm retained character progress and saved custom familiars remain available.
 - [ ] Confirm retired-character entries no longer appear in the selector or gallery.
 - [ ] Confirm the four bottom destinations appear: Home, Characters, Collection, and Settings.
-- [ ] Check the glass surfaces on Home, Characters, Collection, Settings, and the bottom navigation: background blur should be visible without making text or icons hard to read.
+- [ ] Confirm the device's actual home-screen wallpaper is visible behind the app on Home, Characters, Collection, and Settings, rather than a generated gradient.
+- [ ] On Android 12+, confirm the wallpaper is blurred behind the translucent app window. If system cross-window blur is disabled, confirm the wallpaper remains visible and the app stays readable.
+- [ ] Confirm glass cards and bottom navigation remain translucent over the wallpaper, with readable text and icons.
 - [ ] Test both system light and dark themes. Confirm headings, body text, labels, buttons, selected states, and text on tinted glass cards switch to readable matching colours without white-on-light or dark-on-dark text.
 - [ ] Scroll each screen and watch for blur flicker, clipped rounded corners, blank regions, frame drops, or excessive battery/heat. Repeat with character previews animating.
 

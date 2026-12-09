@@ -3,6 +3,10 @@ package com.mikazuki.pocketfamiliar
 import android.app.AlertDialog
 import android.content.Context
 import android.os.Bundle
+import android.graphics.Color as AndroidColor
+import android.graphics.drawable.ColorDrawable
+import android.os.Build
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -22,6 +26,16 @@ class MainActivity : ComponentActivity() {
         // This lets the user report the exact error without needing Logcat.
         showSavedCrashIfAny()
 
+        // Let Android render the current system wallpaper behind this translucent activity.
+        window.setBackgroundDrawable(ColorDrawable(AndroidColor.TRANSPARENT))
+        window.decorView.setBackgroundColor(AndroidColor.TRANSPARENT)
+        window.addFlags(
+            WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER or
+                WindowManager.LayoutParams.FLAG_DIM_BEHIND,
+        )
+        window.setDimAmount(0.08f)
+        applyWallpaperBlur()
+
         enableEdgeToEdge()
 
         setContent {
@@ -34,6 +48,19 @@ class MainActivity : ComponentActivity() {
                     HomeScreen()
                 }
             }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        applyWallpaperBlur()
+    }
+
+    private fun applyWallpaperBlur() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            // Android applies this blur to the wallpaper/window content behind this activity.
+            // If cross-window blur is disabled by the system, the translucent wallpaper still shows.
+            window.setBackgroundBlurRadius((68f * resources.displayMetrics.density).toInt())
         }
     }
 

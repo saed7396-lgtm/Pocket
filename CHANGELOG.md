@@ -9,7 +9,7 @@ All notable Pocket Familiar changes are recorded here. The Unreleased section tr
 - Added ordered per-character music animation playlists with independent performance state. Manifest-driven special characters load their music data generically from the selected character ID, without music-specific ID registration. Music-owned animations yield to touch, drag, and physics-driven movement.
 - Added phrase-based music performances with groove/accent roles, per-character styles, anti-repeat selection, varied timing, and idle-pose rests. Future character packs can configure the system in their manifests without Kotlin registration.
 - Added occasional autonomous high jumps from grounded idle/walking/running states. High jumps reuse each character's existing jump, fall, and landing animations and shared physics.
-- Added a shared glass UI material across Home, Characters, Collection, workshop, Settings, and bottom navigation, combining backdrop blur, translucent tint layers, subtle noise, ambient colour fields, soft elevation, and fine edge highlights.
+- Added the first shared glass UI styling across Home, Characters, Collection, workshop, Settings, and bottom navigation. The initial implementation did not expose the actual system wallpaper behind the app; this is corrected in the follow-up wallpaper-glass work below.
 - Added explicit theme-aware glass-card text colours: primary/secondary glass surfaces use their matching on-container colours, while neutral glass uses on-surface colours. Text automatically switches between light and dark palettes with the system theme.
 
 ### Changed
@@ -22,6 +22,12 @@ All notable Pocket Familiar changes are recorded here. The Unreleased section tr
 - Corrected the future-character music playlist test to match the documented default category order.
 - Prevented a character with groove-only music animations from replaying the same action as a fake accent before its rest.
 - Cleared stale pre-music state when touch or physics interrupts a music performance, preventing a previously sleeping character from unexpectedly returning to sleep later.
+
+### Wallpaper glass correction
+- Changed the activity window to translucent and enabled Android's wallpaper-behind-window rendering.
+- Added Android 12+ system background blur, with a translucent wallpaper fallback when cross-window blur is unavailable.
+- Removed the opaque generated gradient as the primary app backdrop and reduced glass-card fill opacity so the real wallpaper can show through.
+- No wallpaper image access or storage permission is required by this approach.
 
 ### Verification
 - Automated CI validation for the current music, high-jump, and glass UI changes is tracked by the development workflow. Light/dark text contrast and all glass surfaces still require physical-device validation. Physical-device detection, choreography, autonomous jump pacing, glass rendering quality, scrolling smoothness, and battery/thermal impact checks remain open; see `docs/FINAL_DEVICE_TEST_CHECKLIST.md`.
