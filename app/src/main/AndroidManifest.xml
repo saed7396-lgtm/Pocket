@@ -29,9 +29,6 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.PocketFamiliar">
 
-        <property
-            android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-            android:value="Animated pet overlay that draws above other apps." />
 
         <activity
             android:name=".MainActivity"
@@ -47,7 +44,11 @@
         <service
             android:name=".service.PetOverlayService"
             android:exported="false"
-            android:foregroundServiceType="specialUse" />
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Animated pet overlay that draws above other apps." />
+        </service>
 
         <receiver
             android:name=".service.BootReceiver"
