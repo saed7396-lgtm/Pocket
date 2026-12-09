@@ -191,6 +191,7 @@ class PetPhysicsEngine {
     private fun beginFlight() {
         currentAirTimeSeconds = 0f
         wallBouncesThisFlight = 0
+        autonomousHighJumpInProgress = false
     }
 
     private fun severityForImpact(speed: Float): ImpactSeverity = when {
