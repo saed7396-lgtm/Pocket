@@ -21,6 +21,7 @@ This confirms basic package installation, app launch, and visible overlay animat
 - [ ] Confirm retired-character entries no longer appear in the selector or gallery.
 - [ ] Confirm the four bottom destinations appear: Home, Characters, Collection, and Settings.
 - [ ] Check the glass surfaces on Home, Characters, Collection, Settings, and the bottom navigation: background blur should be visible without making text or icons hard to read.
+- [ ] Test both system light and dark themes. Confirm headings, body text, labels, buttons, selected states, and text on tinted glass cards switch to readable matching colours without white-on-light or dark-on-dark text.
 - [ ] Scroll each screen and watch for blur flicker, clipped rounded corners, blank regions, frame drops, or excessive battery/heat. Repeat with character previews animating.
 
 ## Home and navigation
