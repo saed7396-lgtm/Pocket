@@ -13,10 +13,10 @@ The original character-specific horizontal action strips from `docs/art/characte
 | Character | Packaged action strips | idle-strip fallback |
 |---|---|---|
 | Emi | idle, walk, run, jump/land, special, recover, sleep | All actions |
-| Kaelani | idle, walk, run, special, happy, sleep | jump/land and any missing strip |
-| Mira | idle, walk, run, special, happy, sleep | jump/land and any missing strip |
+| Kaelani | idle, walk, run, jump/land, special, happy, sleep | Any missing strip |
+| Mira | idle, walk, run, jump/land, special, happy, sleep | Any missing strip |
 
-The strips retain transparent backgrounds and use horizontal equal-width frames. Runtime slices each strip into the known frame count and uses nearest-neighbor drawing. If an action strip is unavailable, the character's idle strip is used as a safe fallback. Kaelani's and Mira's clean jump/land strips are not yet packaged, so those actions currently reuse idle frames.
+The strips retain transparent backgrounds and use horizontal equal-width frames. Runtime slices each strip into the known frame count and uses nearest-neighbor drawing. If an action strip is unavailable, the character's idle strip is used as a safe fallback. Kaelani's and Mira's dedicated four-frame jump/land strips are packaged and referenced by their manifests.
 
 The JSON manifests under `app/src/main/assets/characters/` document the strip resource names, frame counts, timing and idle-strip fallback indices.
 

@@ -114,7 +114,7 @@ Pocket Familiar should reward normal life rather than dictate it.
 - [x] Locked EMK + Seraphi Astrea canon/story foundation
 - [x] Day/night form switching
 - [x] EMK day-form action-strip runtime with idle-strip fallback (production frame verification remains)
-- [x] EMK character-specific day-form action strips packaged (Kaelani/Mira jump-land retain idle-strip fallback)
+- [x] EMK character-specific day-form action strips packaged, including dedicated jump/land strips for all three attendants
 - [ ] EMK production night spirit-animal sprite packs
 - [x] Seraphi Base Spirit runtime character (production character art remains)
 - [x] Seraphi Ascended Spirit progression unlock (production character art remains)

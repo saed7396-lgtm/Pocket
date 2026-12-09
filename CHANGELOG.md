@@ -5,6 +5,7 @@ All notable Pocket Familiar changes are recorded here. Entries under release hea
 ## [Unreleased]
 
 ### Fixed
+- Packaged Kaelani's and Mira's existing four-frame jump/land strips and connected them to their animation manifests, removing the idle-frame fallback for those actions.
 - Reduced Abby's autonomous idle rotation to seven calmer loopable actions while keeping all 30 animation categories available for gameplay states and explicit actions.
 - Corrected Abby's declared frame total to 197 and updated the special-pack importer to calculate frame totals from validated animation strips.
 - Added controller tests covering every gameplay-state-to-animation mapping.

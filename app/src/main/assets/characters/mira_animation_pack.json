@@ -51,7 +51,8 @@
       ],
       "frameMs": 138,
       "loop": false,
-      "fallbackReason": "No clean action strip is packaged yet; runtime uses the character idle strip."
+      "stripResource": "mira_anim_jump_land",
+      "frameCount": 4
     },
     "special": {
       "frames": [
