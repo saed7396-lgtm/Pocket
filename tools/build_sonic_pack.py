@@ -52,7 +52,7 @@ def read_sources() -> dict[str, Image.Image]:
                 base = Path(member).stem.lower()
                 if base == "portrait":
                     continue
-                category = base[3:] if base[:3].isdigit() and base[3:] in CATEGORIES else base
+                category = base[4:] if len(base) > 4 and base[:2].isdigit() and base[2] == "_" else base
                 if category not in CATEGORIES:
                     raise ValueError(f"Unexpected animation image: {member}")
                 if category in found:
