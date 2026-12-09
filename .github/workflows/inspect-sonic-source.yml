@@ -52,6 +52,17 @@ jobs:
                   report.append(f"- File entries: {len(names)}")
                   manifests = [n for n in names if n.rsplit("/", 1)[-1].lower() == "manifest.json"]
                   report.append(f"- manifest.json files: {len(manifests)}")
+                  pngs = [n for n in names if n.lower().endswith(".png")]
+                  report += ["", "### PNG sprite dimensions", "", "| File | Dimensions | Mode | Alpha | 200x200 strip candidate |", "|---|---:|---|---|---:|"]
+                  for n in pngs:
+                      try:
+                          with Image.open(BytesIO(z.read(n))) as im:
+                              alpha = "yes" if "A" in im.getbands() else "no"
+                              candidate = (im.width // 200) if im.height == 200 and im.width % 200 == 0 else "no"
+                              report.append(f"| `{n}` | {im.width}x{im.height} | {im.mode} | {alpha} | {candidate} |")
+                      except Exception as e:
+                          report.append(f"| `{n}` | IMAGE ERROR | - | - | {e} |")
+                  report.append("")
                   if len(manifests) == 1:
                       manifest_path = manifests[0]
                       prefix = manifest_path.rsplit("/", 1)[0] if "/" in manifest_path else ""
