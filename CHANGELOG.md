@@ -30,6 +30,7 @@ All notable Pocket Familiar changes are recorded here. Entries under release hea
 - Added the missing Compose `remember` import required by the Collection screen.
 - Corrected the future-character music playlist test to match the documented default category order.
 - Prevented a character with groove-only music animations from replaying the same action as a fake accent before its rest.
+- Cleared stale pre-music state when touch or physics interrupts a music performance, preventing a previously sleeping character from unexpectedly returning to sleep later.
 
 ### Verification
 - Android validation run #421 passed after the release-workflow safeguards were updated.
