@@ -5,8 +5,8 @@ All notable Pocket Familiar changes are recorded here. Entries describe changes 
 ## [0.3.2] - 2026-12-09
 
 ### Added
-- Registered Red Bouncer as a selectable familiar using the manifest-driven SpecialCharacter animation runtime.
-- Added/retained the Red Bouncer source pack at `docs/art/source-packs/special/RedBouncer.zip`.
+- Registered Red Bouncer and The Wolf as selectable familiars using the manifest-driven SpecialCharacter animation runtime.
+- Retained the Red Bouncer and Reincarnated Wolf source packs under `docs/art/source-packs/special/`.
 - Added the manifest-driven SpecialCharacter loader and state-to-animation category routing, including safe idle and movement fallbacks.
 - Included the latest movement and animation overhaul for ceiling crawling, stable frame pacing, crawl transitions, and boundary handling.
 - Added/retained the separate MonoPixelArt test warrior profile and Abby character pack integration in the development branch.
