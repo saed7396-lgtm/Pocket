@@ -93,4 +93,14 @@ class PetPhysicsEngineTest {
         assertEquals(0f, engine.y, 0.001f)
     }
 
+    @Test
+    fun ceilingJumpOffMovesBackIntoVisibleScreen() {
+        val engine = PetPhysicsEngine()
+
+        engine.launchFromEdge(fromLeftWall = true)
+
+        assertTrue(engine.velocityX > 0f)
+        assertTrue(engine.velocityY > 0f)
+    }
+
 }
