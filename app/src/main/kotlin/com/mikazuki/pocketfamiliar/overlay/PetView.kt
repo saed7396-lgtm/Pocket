@@ -181,6 +181,8 @@ class PetView(context: Context) : View(context) {
      * Other authored one-shots, such as landing and throwing, retain their behavior.
      */
     fun playMusicAnimation(category: String): Boolean {
+        // Never replace a higher-priority non-music one-shot (landing, throw, etc.).
+        if (specialOverrideAnimation != null && !musicOverrideActive) return false
         val animation = specialAnimationController?.animation(category)
             ?: legacyAnimationForCategory(category)
             ?: return false
