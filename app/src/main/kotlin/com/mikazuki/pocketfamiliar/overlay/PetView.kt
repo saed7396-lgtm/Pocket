@@ -150,6 +150,7 @@ class PetView(context: Context) : View(context) {
         specialAnimationController = newProfile?.let(::SpecialCharacterAnimationController)
         specialOverrideAnimation = null
         specialOverrideCategory = null
+        musicOverrideActive = false
         assetStripCache.clear()
         currentAnimation = null
         currentFrameIndex = 0
@@ -169,6 +170,7 @@ class PetView(context: Context) : View(context) {
             ?: return false
         specialOverrideCategory = category
         specialOverrideAnimation = animation.copy(loop = loop)
+        musicOverrideActive = false
         currentAnimation = null
         loadAnimationForCurrentState()
         return true
