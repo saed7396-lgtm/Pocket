@@ -13,6 +13,8 @@ Use the debug APK from the latest successful Android validation run. Test on a p
 - [ ] Drag, release, flick, tap, and pet the familiar.
 - [ ] Confirm movement, reactions, and recovery remain responsive.
 - [ ] Switch between Emi, Kaelani, and Mira.
+- [ ] Test Red Bouncer, The Wolf, and Abby: selector portraits, idle, walk/run, jump/fall, climb/ceiling crawl, reactions, sleep, and directional flipping where applicable.
+- [ ] Test MonoPixelArt Test Warrior: idle, walk/run, jump/fall, climb, sleep, special, dash, and hurt.
 
 ## Progress and persistence
 - [ ] Earn Bond/Play progress and a reward.
