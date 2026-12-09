@@ -40,6 +40,7 @@ import com.mikazuki.pocketfamiliar.overlay.TopHangoutOverlay
 import com.mikazuki.pocketfamiliar.pet.behavior.PetState
 import com.mikazuki.pocketfamiliar.pet.behavior.PetStateMachine
 import com.mikazuki.pocketfamiliar.pet.behavior.isAirborne
+import com.mikazuki.pocketfamiliar.pet.behavior.isClimbing
 import com.mikazuki.pocketfamiliar.pet.physics.ForcedTransition
 import com.mikazuki.pocketfamiliar.pet.physics.ImpactSeverity
 import com.mikazuki.pocketfamiliar.pet.physics.PetPhysicsEngine
@@ -153,7 +154,7 @@ class PetOverlayService : Service() {
                 if (isOverlayRunning && !keyboardWasVisible &&
                     !stateMachine.holdSleep &&
                     state !is PetState.Held && !state.isAirborne &&
-                    state !is PetState.ClimbLeft && state !is PetState.ClimbRight
+                    !state.isClimbing
                 ) {
                     physics.velocityX = 0f
                     physics.velocityY = if (invertedNow) -90f else 90f
@@ -422,7 +423,7 @@ class PetOverlayService : Service() {
                     physics.velocityX = if (physics.x < physics.screenWidth / 2f) 170f else -170f
                     physics.velocityY = -260f
                     stateMachine.forceState(PetState.Falling)
-                } else if (stateMachine.currentState is PetState.ClimbLeft || stateMachine.currentState is PetState.ClimbRight) {
+                } else if (stateMachine.currentState.isClimbing) {
                     stateMachine.forceState(PetState.Idle)
                 }
                 keyboardLoopStage = 0
@@ -508,7 +509,7 @@ class PetOverlayService : Service() {
         if (!restActive) {
             restTimerMs -= deltaMs
             if (restTimerMs <= 0f && state !is PetState.Held && !state.isAirborne &&
-                state !is PetState.ClimbLeft && state !is PetState.ClimbRight
+                !state.isClimbing
             ) {
                 val maxX = (physics.screenWidth - physics.petWidth).coerceAtLeast(0).toFloat()
                 val favorite = when (settings.selectedPetId) {
@@ -696,7 +697,7 @@ class PetOverlayService : Service() {
     private fun applyGyroscopeSteering() {
         if (!settings.gyroscopeEnabled || !gyroRegistered || keyboardWasVisible) return
         val state = stateMachine.currentState
-        if (state is PetState.Held || state.isAirborne || state is PetState.ClimbLeft || state is PetState.ClimbRight) return
+        if (state is PetState.Held || state.isAirborne || state.isClimbing) return
         when {
             tiltRoll > 0.08f && state !is PetState.WalkRight -> stateMachine.forceState(PetState.WalkRight)
             tiltRoll < -0.08f && state !is PetState.WalkLeft -> stateMachine.forceState(PetState.WalkLeft)
@@ -1002,6 +1003,8 @@ class PetOverlayService : Service() {
             ForcedTransition.TurnRight -> stateMachine.forceState(PetState.WalkRight)
             ForcedTransition.ClimbLeft -> stateMachine.forceState(PetState.ClimbLeft)
             ForcedTransition.ClimbRight -> stateMachine.forceState(PetState.ClimbRight)
+            ForcedTransition.CeilingCrawlLeft -> stateMachine.forceState(PetState.CeilingCrawlLeft)
+            ForcedTransition.CeilingCrawlRight -> stateMachine.forceState(PetState.CeilingCrawlRight)
             ForcedTransition.JumpOff -> stateMachine.forceState(PetState.Jumping)
             ForcedTransition.Land -> {
                 currentJuggleCombo = 0

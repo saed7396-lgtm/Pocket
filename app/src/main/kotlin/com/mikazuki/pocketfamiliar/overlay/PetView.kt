@@ -222,8 +222,7 @@ class PetView(context: Context) : View(context) {
         } else null
 
         // A one-shot touch/action animation must finish even if the behavior
-        // state machine changes (for example Walk -> Held -> Happy -> Idle).
-        // Update its return target instead of cancelling the visible action.
+        // state machine changes. The current state becomes its return target.
         if (specialOverrideAnimation != null && specialOverrideAnimation?.loop == true) {
             // Looping locomotion/prop animations belong to their current phase only.
             // Leaving the state must release them, otherwise ceiling_crawl can
@@ -231,8 +230,8 @@ class PetView(context: Context) : View(context) {
             specialOverrideAnimation = null
             specialOverrideCategory = null
             } else if (specialOverrideAnimation != null) {
-            // Keep the action visible; the current state or playlist is restored
-            // automatically when its final frame completes.
+            // Keep the action visible; the current state is restored automatically
+            // when its final frame completes.
         } else if (wakeAnimation != null) {
             specialOverrideAnimation = wakeAnimation.copy(loop = false)
         } else {
@@ -241,7 +240,7 @@ class PetView(context: Context) : View(context) {
         loadAnimationForCurrentState()
     }
 
-    /** Physics-owned states always win; stationary and reaction states keep the playlist moving. */
+    /** Physics-owned states drive locomotion; idle reactions remain character-profile controlled. */
     private fun loadAnimationForCurrentState() {
         val newAnim = specialOverrideAnimation
             ?: specialAnimationController?.animationForState(currentState)
@@ -249,12 +248,12 @@ class PetView(context: Context) : View(context) {
         // Direction remains state-driven for Abby's imported directional strips.
         val specialDirectionalFlip = specialCharacterProfile?.id?.equals("Abby", ignoreCase = true) == true &&
             (currentState is PetState.WalkLeft || currentState is PetState.RunLeft ||
-                currentState is PetState.ClimbLeft)
+                currentState is PetState.ClimbLeft || currentState is PetState.CeilingCrawlLeft)
         val newFlip = if (specialDirectionalFlip) true else profile.isFlippedForState(currentState)
         if (newAnim != currentAnimation || newFlip != flipped) {
             currentAnimation = newAnim
             currentFrameIndex = 0
-            lastFrameTimeMs = System.currentTimeMillis()
+            lastFrameTimeMs = SystemClock.uptimeMillis()
             flipped = newFlip
             loadCurrentFrame()
         }
@@ -262,13 +261,13 @@ class PetView(context: Context) : View(context) {
     }
 
     fun tick() {
-        if (currentAnimation == null) return
-        val now = System.currentTimeMillis()
-        var advanced = false
-        while (currentAnimation != null &&
-            now - lastFrameTimeMs >= effectiveFrameDurationMs(currentAnimation!!)
-        ) {
-            val anim = currentAnimation ?: break
+        val anim = currentAnimation
+        if (anim == null) return
+        val now = SystemClock.uptimeMillis()
+        if (now - lastFrameTimeMs >= effectiveFrameDurationMs(anim)) {
+            // Advance at most one frame per render tick. Catch-up loops made
+            // animations skip through several frames after a delayed UI frame,
+            // which looked like random bursts of playback speed.
             if (specialOverrideAnimation != null && !anim.loop && currentFrameIndex >= anim.frames.lastIndex) {
                 specialOverrideAnimation = null
                 specialOverrideCategory = null
@@ -276,20 +275,17 @@ class PetView(context: Context) : View(context) {
                 currentFrameIndex = 0
                 lastFrameTimeMs = now
                 loadAnimationForCurrentState()
-                advanced = true
-                break
             } else {
-                lastFrameTimeMs += effectiveFrameDurationMs(anim)
                 currentFrameIndex = if (anim.loop) {
                     (currentFrameIndex + 1) % anim.frames.size
                 } else {
                     (currentFrameIndex + 1).coerceAtMost(anim.frames.lastIndex)
                 }
+                lastFrameTimeMs = now
                 loadCurrentFrame()
-                advanced = true
             }
+            invalidate()
         }
-        if (advanced) invalidate()
         if (profile.proceduralMotion || usingAtlasFallback) invalidate()
     }
 
@@ -445,7 +441,8 @@ class PetView(context: Context) : View(context) {
                 bob = sin(t * 3.2f) * h * 0.018f
                 scaleY = 1f + sin(t * 3.2f) * 0.018f
             }
-            is PetState.WalkLeft, is PetState.WalkRight, is PetState.ClimbLeft, is PetState.ClimbRight -> {
+            is PetState.WalkLeft, is PetState.WalkRight, is PetState.ClimbLeft, is PetState.ClimbRight,
+            is PetState.CeilingCrawlLeft, is PetState.CeilingCrawlRight -> {
                 bob = -abs(sin(t * 8f)) * h * 0.045f
                 rotation = sin(t * 8f) * 3.5f
             }

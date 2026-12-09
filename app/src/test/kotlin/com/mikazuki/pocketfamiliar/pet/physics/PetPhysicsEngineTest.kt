@@ -55,4 +55,52 @@ class PetPhysicsEngineTest {
         assertEquals(592f, engine.x, 0.001f)
         assertEquals(1_104f, engine.y, 0.001f)
     }
+    @Test
+    fun reachingCeilingTransitionsIntoCrossScreenCrawl() {
+        val engine = PetPhysicsEngine().apply {
+            screenWidth = 500
+            screenHeight = 500
+            petWidth = 100
+            petHeight = 100
+            x = 0f
+            y = 10f
+        }
+
+        val climbTransition = engine.update(PetState.ClimbLeft, 0.1f, 80f)
+        assertEquals(ForcedTransition.CeilingCrawlRight, climbTransition)
+        assertEquals(0f, engine.y, 0.001f)
+
+        val crawlTransition = engine.update(PetState.CeilingCrawlRight, 4f, 100f)
+        assertEquals(ForcedTransition.JumpOff, crawlTransition)
+        assertEquals(400f, engine.x, 0.001f)
+    }
+
+    @Test
+    fun ceilingCrawlFromRightWallTravelsLeftWithoutOvershooting() {
+        val engine = PetPhysicsEngine().apply {
+            screenWidth = 500
+            screenHeight = 500
+            petWidth = 100
+            petHeight = 100
+            x = 400f
+            y = 0f
+        }
+
+        val transition = engine.update(PetState.CeilingCrawlLeft, 8f, 100f)
+
+        assertEquals(ForcedTransition.JumpOff, transition)
+        assertEquals(0f, engine.x, 0.001f)
+        assertEquals(0f, engine.y, 0.001f)
+    }
+
+    @Test
+    fun ceilingJumpOffMovesBackIntoVisibleScreen() {
+        val engine = PetPhysicsEngine()
+
+        engine.launchFromEdge(fromLeftWall = true)
+
+        assertTrue(engine.velocityX > 0f)
+        assertTrue(engine.velocityY > 0f)
+    }
+
 }

@@ -48,6 +48,8 @@ class PetPhysicsEngine {
             is PetState.RunRight -> updateWalk(movementSpeed * RUN_MULTIPLIER, deltaSeconds)
             is PetState.ClimbLeft -> updateClimb(true, deltaSeconds, movementSpeed)
             is PetState.ClimbRight -> updateClimb(false, deltaSeconds, movementSpeed)
+            is PetState.CeilingCrawlLeft -> updateCeilingCrawl(true, deltaSeconds, movementSpeed)
+            is PetState.CeilingCrawlRight -> updateCeilingCrawl(false, deltaSeconds, movementSpeed)
             is PetState.Falling,
             is PetState.Thrown,
             is PetState.Jumping -> updateAirborne(deltaSeconds)
@@ -78,17 +80,35 @@ class PetPhysicsEngine {
         } else climbCeiling
 
         if (keyboardInsetPx > 0) {
-            // Climb only until the keyboard's upper edge, then hold position.
-            // If already above that edge, preserve the current height.
+            // Keyboard climbing is owned by the service's four-stage loop.
             if (y > targetY) y = (y - climbSpeed * delta).coerceAtLeast(targetY)
             return null
         }
 
-        y -= climbSpeed * delta
+        y = (y - climbSpeed * delta).coerceAtLeast(targetY)
         return if (y <= targetY) {
-            y = targetY
-            ForcedTransition.JumpOff
+            // Keep the familiar attached to the ceiling and crawl across it
+            // before launching off the opposite wall.
+            if (onLeftWall) ForcedTransition.CeilingCrawlRight
+            else ForcedTransition.CeilingCrawlLeft
         } else null
+    }
+
+    private fun updateCeilingCrawl(movingLeft: Boolean, delta: Float, movementSpeed: Float): ForcedTransition? {
+        y = climbCeiling
+        val speed = movementSpeed.coerceIn(30f, 200f)
+        x += (if (movingLeft) -speed else speed) * delta
+        return when {
+            movingLeft && x <= 0f -> {
+                x = 0f
+                ForcedTransition.JumpOff
+            }
+            !movingLeft && x >= maxX -> {
+                x = maxX
+                ForcedTransition.JumpOff
+            }
+            else -> null
+        }
     }
 
     private fun updateAirborne(delta: Float): ForcedTransition? {
@@ -135,7 +155,8 @@ class PetPhysicsEngine {
     fun launchFromEdge(fromLeftWall: Boolean) {
         beginFlight()
         velocityX = if (fromLeftWall) 400f else -400f
-        velocityY = -600f
+        // Jump back into the visible screen instead of launching above the top edge.
+        velocityY = 600f
     }
 
     fun onThrown(releaseVelocityX: Float, releaseVelocityY: Float) {
@@ -166,9 +187,9 @@ class PetPhysicsEngine {
     }
 
     fun onScreenSizeChanged(newWidth: Int, newHeight: Int, newBottomInset: Int = bottomInsetPx) {
-        screenWidth = newWidth
-        screenHeight = newHeight
-        bottomInsetPx = newBottomInset
+        screenWidth = newWidth.coerceAtLeast(0)
+        screenHeight = newHeight.coerceAtLeast(0)
+        bottomInsetPx = newBottomInset.coerceAtLeast(0)
         x = x.coerceIn(0f, maxX)
         y = y.coerceIn(0f, maxY)
     }
@@ -179,6 +200,8 @@ enum class ForcedTransition {
     TurnRight,
     ClimbLeft,
     ClimbRight,
+    CeilingCrawlLeft,
+    CeilingCrawlRight,
     JumpOff,
     Land,
 }

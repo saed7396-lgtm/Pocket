@@ -51,7 +51,9 @@ class PetStateMachine(
             is PetState.Sleep -> if (holdSleep) null else scheduleFromSleep()
             is PetState.DeepSleep -> scheduleReactionReturn(6_000L..12_000L)
             is PetState.ClimbLeft,
-            is PetState.ClimbRight -> null
+            is PetState.ClimbRight,
+            is PetState.CeilingCrawlLeft,
+            is PetState.CeilingCrawlRight -> null
             is PetState.Eating -> scheduleReactionReturn(1_800L..3_200L)
             is PetState.Grooming -> scheduleReactionReturn(1_800L..3_000L)
             is PetState.Happy -> scheduleReactionReturn(1_200L..2_400L)

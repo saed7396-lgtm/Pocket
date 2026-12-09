@@ -96,9 +96,14 @@ class SpecialCharacterAnimationController(
             is PetState.Charging -> "sit"
             is PetState.LowBattery -> "sad"
             is PetState.ClimbLeft, is PetState.ClimbRight -> "climb"
+            is PetState.CeilingCrawlLeft, is PetState.CeilingCrawlRight -> "ceiling_crawl"
             is PetState.Jumping -> "jump"
         }
+        val movementFallback = if (state is PetState.CeilingCrawlLeft || state is PetState.CeilingCrawlRight) {
+            profile.animations["climb"] ?: profile.animations["walk"]
+        } else null
         return profile.animations[category]
+            ?: movementFallback
             ?: profile.animations["idle"]
             ?: profile.animations.values.first()
     }
