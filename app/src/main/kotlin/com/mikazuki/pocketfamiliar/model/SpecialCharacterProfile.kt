@@ -96,9 +96,13 @@ class SpecialCharacterAnimationController(
             is PetState.Charging -> "sit"
             is PetState.LowBattery -> "sad"
             is PetState.ClimbLeft, is PetState.ClimbRight -> "climb"
+            is PetState.CeilingCrawlLeft, is PetState.CeilingCrawlRight -> "ceiling_crawl"
             is PetState.Jumping -> "jump"
         }
         return profile.animations[category]
+            ?: if (state is PetState.CeilingCrawlLeft || state is PetState.CeilingCrawlRight) {
+                profile.animations["climb"] ?: profile.animations["walk"]
+            } else null
             ?: profile.animations["idle"]
             ?: profile.animations.values.first()
     }
