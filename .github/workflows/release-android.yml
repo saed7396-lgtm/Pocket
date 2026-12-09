@@ -50,6 +50,11 @@ jobs:
           fi
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
+      - name: Check out release source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.sha || github.ref }}
+
       - name: Reject reused manual release tags
         if: ${{ github.event_name == 'workflow_dispatch' }}
         env:
@@ -61,11 +66,6 @@ jobs:
             echo "::error::Release tag $RELEASE_TAG already exists. Choose a new version."
             exit 1
           fi
-
-      - name: Check out release source
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event_name == 'workflow_dispatch' && github.sha || github.ref }}
 
       - name: Set up Python image validation
         run: python3 -m pip install --disable-pip-version-check Pillow
