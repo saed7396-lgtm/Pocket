@@ -12,6 +12,8 @@ sealed class PetState {
     data object RunRight : PetState()
     data object ClimbLeft : PetState()
     data object ClimbRight : PetState()
+    data object CeilingCrawlLeft : PetState()
+    data object CeilingCrawlRight : PetState()
     data object Jumping : PetState()
     data object Sleep : PetState()
     data object DeepSleep : PetState()
@@ -38,6 +40,8 @@ sealed class PetState {
 
 val PetState.isWalking get() = this is PetState.WalkLeft || this is PetState.WalkRight
 val PetState.isRunning get() = this is PetState.RunLeft || this is PetState.RunRight
-val PetState.isClimbing get() = this is PetState.ClimbLeft || this is PetState.ClimbRight
-val PetState.movesLeft get() = this is PetState.WalkLeft || this is PetState.RunLeft || this is PetState.ClimbLeft
+val PetState.isClimbing get() = this is PetState.ClimbLeft || this is PetState.ClimbRight ||
+    this is PetState.CeilingCrawlLeft || this is PetState.CeilingCrawlRight
+val PetState.movesLeft get() = this is PetState.WalkLeft || this is PetState.RunLeft ||
+    this is PetState.ClimbLeft || this is PetState.CeilingCrawlLeft
 val PetState.isAirborne get() = this is PetState.Jumping || this is PetState.Thrown || this is PetState.Falling
