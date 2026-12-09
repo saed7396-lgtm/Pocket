@@ -418,7 +418,7 @@ private fun SettingsScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
                                 if (it < 60f) "${it.toInt()} sec" else "${(it / 60f).toInt()} min"
                             }, vm::setVisitorIntervalSeconds)
                         }
-
+                    }
                     5 -> {
                         SettingsGroup("About Pocket Familiar", "A small companion that lives on your screen.") {
                             Text("Pocket Familiar brings animated companions, personal routines, discoveries, and playful interactions to Android. The project is built to stay lightweight and let each familiar feel a little different.", style = MaterialTheme.typography.bodyMedium)
@@ -448,7 +448,6 @@ private fun SettingsScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
                                 modifier = Modifier.fillMaxWidth(),
                             ) { Text("Reset settings") }
                         }
-                    }
                     }
                 }
                 Spacer(Modifier.height(8.dp))
