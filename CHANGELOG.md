@@ -13,6 +13,7 @@ All notable Pocket Familiar changes are recorded here. Entries under release hea
 - Added Settings shortcuts to Android overlay permission, activity-recognition permission on supported versions, and the app's system permission settings.
 
 ### Changed
+- Bumped the development app version to 0.3.3 (versionCode 3003). This is a development-branch build number, not a public release.
 - Removed the visible Developer Tools, Gifts, and Theme Rewards sections from the redesigned UI.
 - Kept the custom familiar creator and backup/restore controls available from the Collection/workshop area.
 - Kept shared progression, reward calculations, and persistence separate from the removed reward UI; this interface cleanup does not intentionally erase legacy stored reward data.
@@ -25,7 +26,8 @@ All notable Pocket Familiar changes are recorded here. Entries under release hea
 - Added the missing Compose `remember` import required by the Collection screen.
 
 ### Verification
-- Android validation run #405 passed on commit `597f37813cdd7acb853ac70394927b3cdab25e60`.
+- Android validation run #417 passed on commit `6fc2c259e6068c2a460439f3659ebe0eda1a90c4` after a retry of a transient Maven Central HTTP 429 dependency-download failure.
+- Run #417 validated the pre-bump source state. The 0.3.3 version bump itself will be validated by the next CI run.
 - Configured unit tests and debug/release APK assembly completed successfully; the workflow uploaded both APKs as an Actions artifact. The workflow log explicitly reports the release APK is unsigned because the release-signing secrets are not configured. Use the debug APK for device testing; do not treat the unsigned release APK as an installable public release.
 - CI success confirms the configured automated checks and APK assembly. It does not confirm physical-device preview smoothness, profile data accuracy, permission shortcut behavior, or navigation usability. Complete `docs/FINAL_DEVICE_TEST_CHECKLIST.md` before treating the redesign as device-verified.
 - No public release was created. The development changes remain on `pocket-development`; `main` and the published v0.3.2 release remain untouched.
