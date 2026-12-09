@@ -70,7 +70,6 @@ fun CharacterGalleryScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
     val opened = profiles.firstOrNull { it.id == openedCharacterId }
     if (opened != null) {
         CharacterProfilePage(
-            modifier = modifier,
             profile = opened,
             isSelected = settings.selectedPetId == opened.id,
             onBack = { openedCharacterId = null },
@@ -178,7 +177,6 @@ fun AnimatedFamiliarPreview(profile: PetProfile, modifier: Modifier = Modifier) 
 
 @Composable
 private fun CharacterProfilePage(
-    modifier: Modifier,
     profile: PetProfile,
     isSelected: Boolean,
     onBack: () -> Unit,
@@ -193,7 +191,7 @@ private fun CharacterProfilePage(
     val achievements = remember(profile.id) { gameplayRepository.achievementIds(profile.id) }
 
     Column(
-        modifier = modifier.verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 16.dp),
+        modifier = Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         OutlinedButton(onClick = onBack) { Text("← Gallery") }

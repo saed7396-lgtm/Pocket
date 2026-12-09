@@ -66,7 +66,7 @@ class PetView(context: Context) : View(context) {
     }
 
     fun setProfile(newProfile: PetProfile) {
-        if (newProfile == profile && specialCharacterProfile == null) return
+        if (newProfile == profile && specialCharacterProfile == null && currentAnimation != null) return
         profile = newProfile
         specialCharacterProfile = null
         specialAnimationController = null
