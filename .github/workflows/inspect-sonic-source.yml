@@ -1,0 +1,104 @@
+name: Inspect Sonic Source Packs
+
+on:
+  push:
+    branches:
+      - pocket-development
+    paths:
+      - .github/workflows/inspect-sonic-source.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout development branch
+        uses: actions/checkout@v4
+        with:
+          ref: pocket-development
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install image inspection dependency
+        run: python -m pip install --disable-pip-version-check Pillow
+
+      - name: Inspect both source archives
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          from PIL import Image
+          from io import BytesIO
+          import json
+
+          root = Path("docs/art/source-packs/special")
+          archives = [root / "red_hedgehog.zip", root / "red_hedgehog2.zip"]
+          report = [
+              "# Sonic source archive inspection",
+              "",
+              "Automated inspection of the two transferred source archives. This report does not modify or import the original art.",
+              ""
+          ]
+          for path in archives:
+              if not path.is_file():
+                  raise FileNotFoundError(path)
+              report += [f"## {path.name}", "", f"- Archive size: {path.stat().st_size:,} bytes"]
+              with ZipFile(path) as z:
+                  bad = z.testzip()
+                  report.append(f"- ZIP CRC: {'PASS' if bad is None else 'FAIL: ' + bad}")
+                  names = [n for n in z.namelist() if not n.endswith("/")]
+                  report.append(f"- File entries: {len(names)}")
+                  manifests = [n for n in names if n.rsplit("/", 1)[-1].lower() == "manifest.json"]
+                  report.append(f"- manifest.json files: {len(manifests)}")
+                  if len(manifests) == 1:
+                      manifest_path = manifests[0]
+                      prefix = manifest_path.rsplit("/", 1)[0] if "/" in manifest_path else ""
+                      manifest = json.loads(z.read(manifest_path).decode("utf-8"))
+                      report += [
+                          f"- Manifest path: `{manifest_path}`",
+                          f"- Character ID: `{manifest.get('character_name', '(missing)')}`",
+                          f"- Display name: `{manifest.get('display_name', '(missing)')}`",
+                          f"- Category: `{manifest.get('category', '(missing)')}`",
+                          f"- Frame size: `{manifest.get('frame_width')} x {manifest.get('frame_height')}`",
+                      ]
+                      animations = manifest.get("animations", {})
+                      report.append(f"- Animation entries: {len(animations) if isinstance(animations, dict) else 'INVALID'}")
+                      if isinstance(animations, dict):
+                          report += ["", "| Animation | File | Declared frames | FPS | Loop | Actual image |", "|---|---|---:|---:|---|---|"]
+                          for category, spec in animations.items():
+                              spec = spec if isinstance(spec, dict) else {}
+                              filename = spec.get("file", "")
+                              member = f"{prefix}/{filename}" if prefix else filename
+                              if member in names:
+                                  try:
+                                      im = Image.open(BytesIO(z.read(member)))
+                                      actual = f"{im.format} {im.mode} {im.width}x{im.height}"
+                                  except Exception as e:
+                                      actual = f"IMAGE ERROR: {e}"
+                              else:
+                                  actual = "MISSING"
+                              report.append(f"| {category} | `{filename}` | {spec.get('frame_count', '')} | {spec.get('fps', '')} | {spec.get('loop', '')} | {actual} |")
+                      report.append("")
+                  else:
+                      report.append("")
+                  report += ["### Archive file listing", ""]
+                  report += [f"- `{n}` ({z.getinfo(n).file_size:,} bytes)" for n in names]
+                  report.append("")
+          out = Path("docs/art/source-packs/special/SONIC_INSPECTION.md")
+          out.write_text("\n".join(report) + "\n", encoding="utf-8")
+          print(out.read_text(encoding="utf-8"))
+          PY
+
+      - name: Commit inspection report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/art/source-packs/special/SONIC_INSPECTION.md
+          if git diff --cached --quiet; then
+            echo "Inspection report is unchanged."
+            exit 0
+          fi
+          git commit -m "Inspect transferred Sonic source packs"
+          git push origin HEAD:pocket-development
