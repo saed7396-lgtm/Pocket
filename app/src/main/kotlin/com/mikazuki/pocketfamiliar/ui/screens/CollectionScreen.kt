@@ -1,0 +1,144 @@
+package com.mikazuki.pocketfamiliar.ui.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Flight
+import androidx.compose.material.icons.filled.SportsEsports
+import androidx.compose.material.icons.filled.TouchApp
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.mikazuki.pocketfamiliar.data.FamiliarGameplayRepository
+import com.mikazuki.pocketfamiliar.model.FamiliarAchievement
+import com.mikazuki.pocketfamiliar.model.FamiliarAchievements
+import com.mikazuki.pocketfamiliar.model.PetRegistry
+
+@Composable
+fun CollectionScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val gameplay = FamiliarGameplayRepository(context)
+    val characters = PetRegistry.all
+    var selectedCharacter by rememberSaveable { mutableStateOf("all") }
+    if (selectedCharacter != "all" && characters.none { it.id == selectedCharacter }) selectedCharacter = "all"
+    val selectedProfiles = if (selectedCharacter == "all") characters else characters.filter { it.id == selectedCharacter }
+    val totalEarned = selectedProfiles.sumOf { gameplay.achievementIds(it.id).size }
+    val totalPossible = selectedProfiles.size * FamiliarAchievements.all.size
+
+    Column(
+        modifier = modifier.verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text("Collection", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            Text("Achievements earned through play, movement and interaction.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(22.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+        ) {
+            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("ACHIEVEMENTS", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                Text("$totalEarned / $totalPossible", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                Text("Collected across ${selectedProfiles.size} companion${if (selectedProfiles.size == 1) "" else "s"}.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
+            }
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(7.dp),
+        ) {
+            OutlinedButton(onClick = { selectedCharacter = "all" }) { Text(if (selectedCharacter == "all") "✓ All" else "All") }
+            characters.forEach { profile ->
+                OutlinedButton(onClick = { selectedCharacter = profile.id }) {
+                    Text(if (selectedCharacter == profile.id) "✓ ${profile.displayName}" else profile.displayName, maxLines = 1)
+                }
+            }
+        }
+        selectedProfiles.forEach { profile ->
+            val earned = gameplay.achievementIds(profile.id)
+            if (selectedCharacter == "all") {
+                Text(profile.displayName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            }
+            FamiliarAchievements.all.forEach { achievement ->
+                AchievementCard(achievement, achievement.id in earned)
+            }
+        }
+        Text("Achievements are tracked separately for every character. Locked entries remain visible so their requirements are easy to understand.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp)) {
+            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("Workshop & Backup", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Text("Create a custom companion or protect your local collection.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        RoadmapFeaturesPanel(vm)
+    }
+}
+
+@Composable
+private fun AchievementCard(achievement: FamiliarAchievement, unlocked: Boolean) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = if (unlocked) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.62f),
+        ),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(13.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Box(
+                modifier = Modifier.size(54.dp).clip(CircleShape)
+                    .background(if (unlocked) MaterialTheme.colorScheme.primary.copy(alpha = 0.16f) else MaterialTheme.colorScheme.surface),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(achievementIcon(achievement.id), contentDescription = null, modifier = Modifier.size(28.dp), tint = if (unlocked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(achievement.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                Text(achievement.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(if (unlocked) "COMPLETED" else "NOT YET EARNED", style = MaterialTheme.typography.labelSmall, color = if (unlocked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline)
+            }
+        }
+    }
+}
+
+private fun achievementIcon(id: String): ImageVector = when (id) {
+    "nice_catch" -> Icons.Default.Favorite
+    "orbit_achieved" -> Icons.Default.Flight
+    "double_bounce" -> Icons.Default.Bolt
+    "combo_five", "combo_ten" -> Icons.Default.SportsEsports
+    "boop_master" -> Icons.Default.TouchApp
+    else -> Icons.Default.EmojiEvents
+}

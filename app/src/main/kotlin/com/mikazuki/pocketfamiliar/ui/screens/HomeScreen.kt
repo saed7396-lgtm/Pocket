@@ -2,35 +2,33 @@ package com.mikazuki.pocketfamiliar.ui.screens
 
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.provider.Settings
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BatteryChargingFull
 import androidx.compose.material.icons.filled.BatteryFull
-import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.CollectionsBookmark
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -42,7 +40,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
@@ -59,7 +56,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -69,27 +65,21 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mikazuki.pocketfamiliar.R
-import com.mikazuki.pocketfamiliar.data.FamiliarProgressRepository
 import com.mikazuki.pocketfamiliar.model.BatteryMood
-import com.mikazuki.pocketfamiliar.model.FamiliarProgress
 import com.mikazuki.pocketfamiliar.model.PetRegistry
 
 private enum class PocketTab(val label: String) {
-    HOME("Home"), PROGRESS("Progress"), COLLECTION("Collection"), SETTINGS("Settings")
+    HOME("Home"), CHARACTERS("Characters"), COLLECTION("Collection"), SETTINGS("Settings")
 }
 
 @Composable
 fun HomeScreen(vm: HomeViewModel = viewModel()) {
-    val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val settings by vm.settings.collectAsStateWithLifecycle()
-    val familiarProgress by vm.progress.collectAsStateWithLifecycle()
+    val progress by vm.progress.collectAsStateWithLifecycle()
     val battery by vm.batteryState.collectAsStateWithLifecycle()
-    val hasPermission by vm.hasOverlayPermission.collectAsStateWithLifecycle()
-    var selectedTab by rememberSaveable { mutableStateOf(PocketTab.HOME.name) }
-    var showDeveloperTools by rememberSaveable { mutableStateOf(false) }
-
-
+    val hasOverlayPermission by vm.hasOverlayPermission.collectAsStateWithLifecycle()
+    var selectedTabName by rememberSaveable { mutableStateOf(PocketTab.HOME.name) }
 
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
@@ -99,13 +89,9 @@ fun HomeScreen(vm: HomeViewModel = viewModel()) {
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    val tab = runCatching { PocketTab.valueOf(selectedTab) }.getOrDefault(PocketTab.HOME)
-    val runtimeProfile = PetRegistry.getRuntimeProfile(settings.selectedPetId)
+    val selectedTab = runCatching { PocketTab.valueOf(selectedTabName) }.getOrDefault(PocketTab.HOME)
     val profile = PetRegistry.getById(settings.selectedPetId)
-    val progressRepository = remember(context) { FamiliarProgressRepository(context) }
-    val rosterProgress = remember(familiarProgress) {
-        PetRegistry.all.associate { it.id to progressRepository.load(it.id) }
-    }
+    val runtimeProfile = PetRegistry.getRuntimeProfile(settings.selectedPetId)
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -113,13 +99,13 @@ fun HomeScreen(vm: HomeViewModel = viewModel()) {
             NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
                 PocketTab.values().forEach { item ->
                     NavigationBarItem(
-                        selected = tab == item,
-                        onClick = { selectedTab = item.name },
+                        selected = selectedTab == item,
+                        onClick = { selectedTabName = item.name },
                         icon = {
                             Icon(
                                 imageVector = when (item) {
                                     PocketTab.HOME -> Icons.Default.Home
-                                    PocketTab.PROGRESS -> Icons.Default.BarChart
+                                    PocketTab.CHARACTERS -> Icons.Default.People
                                     PocketTab.COLLECTION -> Icons.Default.CollectionsBookmark
                                     PocketTab.SETTINGS -> Icons.Default.Settings
                                 },
@@ -132,180 +118,236 @@ fun HomeScreen(vm: HomeViewModel = viewModel()) {
             }
         },
     ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 18.dp, vertical = 18.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+        when (selectedTab) {
+            PocketTab.HOME -> HomeDashboard(
+                modifier = Modifier.fillMaxSize().padding(innerPadding),
+                profileName = profile.displayName,
+                previewProfile = runtimeProfile,
+                lifetimeSteps = progress.lifetimeSteps,
+                bestJuggle = progress.bestJuggleCombo,
+                batteryPercent = battery.levelPercent,
+                batteryMood = battery.mood,
+                charging = battery.isCharging,
+                hasOverlayPermission = hasOverlayPermission,
+                onOpenCharacters = { selectedTabName = PocketTab.CHARACTERS.name },
+                onStart = vm::startPet,
+                onStop = vm::stopPet,
+            )
+            PocketTab.CHARACTERS -> CharacterGalleryScreen(vm, Modifier.fillMaxSize().padding(innerPadding))
+            PocketTab.COLLECTION -> CollectionScreen(vm, Modifier.fillMaxSize().padding(innerPadding))
+            PocketTab.SETTINGS -> SettingsScreen(vm, Modifier.fillMaxSize().padding(innerPadding))
+        }
+    }
+}
+
+@Composable
+private fun HomeDashboard(
+    modifier: Modifier,
+    profileName: String,
+    previewProfile: com.mikazuki.pocketfamiliar.model.PetProfile,
+    lifetimeSteps: Int,
+    bestJuggle: Int,
+    batteryPercent: Int,
+    batteryMood: BatteryMood,
+    charging: Boolean,
+    hasOverlayPermission: Boolean,
+    onOpenCharacters: () -> Unit,
+    onStart: () -> Unit,
+    onStop: () -> Unit,
+) {
+    val context = LocalContext.current
+    Column(
+        modifier = modifier.verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text("Pocket Familiar", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            Text("Your little companion, wherever you go.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(28.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
         ) {
-            when (tab) {
-                PocketTab.HOME -> {
-                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("Pocket Familiar", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                        Text("A little world for your companions.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(28.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(18.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        ) {
-                            Box(
-                                modifier = Modifier.size(112.dp).clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surface.copy(alpha = 0.72f)),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Image(painter = painterResource(runtimeProfile.previewResId), contentDescription = runtimeProfile.displayName, modifier = Modifier.size(96.dp))
-                            }
-                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                Text("YOUR COMPANION", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                                Text(profile.displayName, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                                Text("Companion", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                                Text("${familiarProgress.lifetimeSteps} steps · Best juggle ×${familiarProgress.bestJuggleCombo}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                            }
-                        }
-                    }
-
-                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("Your companions", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                        Text("Every character keeps a separate discovery history.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        PetRegistry.all.forEach { companion ->
-                            val isSelected = settings.selectedPetId == companion.id
-                            val p = if (isSelected) familiarProgress else rosterProgress[companion.id] ?: FamiliarProgress(companion.id)
-                            OutlinedCard(
-                                modifier = Modifier.width(148.dp).clickable { vm.setSelectedPetId(companion.id) },
-                                border = BorderStroke(if (isSelected) 2.dp else 1.dp, if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
-                                colors = CardDefaults.outlinedCardColors(containerColor = if (isSelected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface),
-                                shape = RoundedCornerShape(20.dp),
-                            ) {
-                                Column(modifier = Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                    Image(painter = painterResource(companion.previewResId), contentDescription = companion.displayName, modifier = Modifier.size(66.dp))
-                                    Text(companion.displayName, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                                    Text("${p.lifetimeSteps} steps", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                                    Text("Best juggle ×${p.bestJuggleCombo}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    if (isSelected) Text("SELECTED", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
-                                }
-                            }
-                        }
-                    }
-
-                    Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp)) {
-                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                Icon(if (hasPermission) Icons.Default.Home else Icons.Default.Error, contentDescription = null, tint = if (hasPermission) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(if (hasPermission) "Overlay permission ready" else "One permission needed", fontWeight = FontWeight.SemiBold)
-                                    Text(if (hasPermission) "Your companion can appear over other apps." else "Allow display over other apps to start your companion.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                }
-                                if (!hasPermission) FilledTonalButton(onClick = { context.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}"))) }) { Text("Allow") }
-                            }
-                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                                Button(onClick = vm::startPet, enabled = hasPermission, modifier = Modifier.weight(1f)) { Text("Start companion") }
-                                OutlinedButton(onClick = vm::stopPet, modifier = Modifier.weight(1f)) { Text("Stop") }
-                            }
-                        }
-                    }
-
-                    Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp)) {
-                        Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Icon(if (battery.isCharging) Icons.Default.BatteryChargingFull else Icons.Default.BatteryFull, contentDescription = null, tint = batteryIconTint(battery.mood))
-                            Column {
-                                Text("Phone status", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                                val charging = if (battery.isCharging) " · Charging" else ""
-                                Text("${battery.levelPercent}% battery · ${batteryMoodLabel(battery.mood)}$charging", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                        }
-                    }
-
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                Box(
+                    modifier = Modifier.size(124.dp).clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surface.copy(alpha = 0.72f)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    AnimatedFamiliarPreview(previewProfile, Modifier.size(112.dp))
                 }
-
-                PocketTab.PROGRESS -> {
-                    PageHeading("Progress", "Discoveries, interactions and memorable moments.")
-                    FamiliarProgressPanel(vm)
-                }
-
-                PocketTab.COLLECTION -> {
-                    PageHeading("Collection", "Memories, character creation and backup.")
-                    RoadmapFeaturesPanel(vm)
-                }
-
-                PocketTab.SETTINGS -> {
-                    PageHeading("Settings", "Controls are grouped by what they change.")
-
-                    SettingsGroup("Top hangouts", "Let your familiars find favorite perches and occasionally visit one another.") {
-                        SettingToggle("Favorite resting places", settings.topRestingEnabled, vm::setTopRestingEnabled)
-                        Text(if (settings.topRestingEnabled) "ON by default · Your active familiar chooses a personal favorite spot and sometimes rests elsewhere along the top edge." else "OFF · Familiar stays with its normal movement routine.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        HorizontalDivider()
-                        SettingToggle("Surprise visitors", settings.surpriseVisitorsEnabled, vm::setSurpriseVisitorsEnabled)
-                        Text(if (settings.surpriseVisitorsEnabled) "ON by default · Other familiars may peek in from the top corners now and then." else "OFF · No extra visitors appear.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        if (settings.surpriseVisitorsEnabled) {
-                            HorizontalDivider()
-                            SettingSlider("Visitor size · relative to main", settings.visitorSizeMultiplier, 0.5f..2f, { "${"%.1f".format(it)}× main" }, vm::setVisitorSizeMultiplier)
-                            Text("1.0× matches your active character exactly. Changing the main character's size also changes the default visitor size.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            HorizontalDivider()
-                            SettingSlider("Visitor frequency", settings.visitorIntervalSeconds, 15f..300f, {
-                                if (it < 60f) "${it.toInt()} sec" else "${(it / 60f).toInt()} min"
-                            }, vm::setVisitorIntervalSeconds)
-                        }
-                    }
-
-                    SettingsGroup("Movement", "Control how your companion explores.") {
-                        SettingToggle("Keyboard climbing loop", settings.keyboardClimbingLoopEnabled, vm::setKeyboardClimbingLoopEnabled)
-                        Text(if (settings.keyboardClimbingLoopEnabled) "ON by default · Your companion loops around the keyboard while it is open, then jumps down when it closes." else "OFF · Uses the original keyboard climbing behavior.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        HorizontalDivider()
-                        SettingSlider(stringResource(R.string.label_movement_speed), settings.movementSpeed, 30f..200f, { "${it.toInt()} px/s" }, vm::setMovementSpeed)
-                        Text("Controls walking, running, climbing and top-edge travel.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        HorizontalDivider()
-                        SettingSlider("Animation frame speed", settings.animationSpeed, 0.1f..2.0f, { "${"%.1f".format(it)}×" }, vm::setAnimationSpeed)
-                        Text("0.1× is ten times slower, 1.0× is the original sprite timing, 2.0× is faster. Applies immediately to every character.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        HorizontalDivider()
-                        SettingToggle("Gyroscope steering", settings.gyroscopeEnabled, vm::setGyroscopeEnabled)
-                        Text(
-                            if (settings.gyroscopeEnabled) "ON · Tilt left or right to steer. Turn the phone upside down to reverse gravity and make your companion fall toward the top."
-                            else "OFF · Enable this to steer your active companion by tilting the phone.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = if (settings.gyroscopeEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-
-
-
-                    SettingsGroup("Display", "Adjust the floating character and keep the screen uncluttered.") {
-                        SettingSlider(stringResource(R.string.label_pet_size), settings.petSize, 0.35f..3f, { "${"%.1f".format(it)}×" }, vm::setPetSize)
-                         HorizontalDivider()
-                         SettingToggle("Clean mode · character only", settings.cleanMode, vm::setCleanMode)
-                        HorizontalDivider()
-                    }
-
-                    SettingsGroup("Behavior", "Small preferences for your companion's daily routine.") {
-                        SettingToggle(stringResource(R.string.label_sleep_behavior), settings.sleepEnabled, vm::setSleepEnabled)
-                        HorizontalDivider()
-                        SettingToggle(stringResource(R.string.label_auto_start), settings.autoStartOnBoot, vm::setAutoStartOnBoot)
-                    }
-
-                    SettingsGroup("Developer tools", "Testing controls. Safe to ignore during normal use.") {
-                        SettingToggle("Show developer tools", showDeveloperTools, { showDeveloperTools = it })
-                        if (showDeveloperTools) {
-                            Text("Force an animation state to check the selected character.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                listOf("IDLE", "WALK", "RUN", "JUMP", "FALL", "HELD", "SLEEP", "HAPPY", "SPECIAL", "GROOM", "EAT").forEach { state ->
-                                    OutlinedButton(onClick = { vm.debugState(state) }, enabled = hasPermission) { Text(state.lowercase().replaceFirstChar { it.uppercase() }) }
-                                }
-                            }
-                        }
-                    }
-                    Spacer(Modifier.height(8.dp))
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("ACTIVE COMPANION", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    Text(profileName, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    Text("$lifetimeSteps steps together", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    Text("Best juggle ×$bestJuggle", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    OutlinedButton(onClick = onOpenCharacters) { Text("Open gallery") }
                 }
             }
         }
+        Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp)) {
+            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Icon(
+                        if (hasOverlayPermission) Icons.Default.Home else Icons.Default.Error,
+                        contentDescription = null,
+                        tint = if (hasOverlayPermission) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(if (hasOverlayPermission) "Overlay permission ready" else "Permission required", fontWeight = FontWeight.SemiBold)
+                        Text(
+                            if (hasOverlayPermission) "Your companion can appear over other apps."
+                            else "Allow display over other apps before starting your companion.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    if (!hasOverlayPermission) {
+                        FilledTonalButton(onClick = {
+                            context.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}")))
+                        }) { Text("Allow") }
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                    Button(onClick = onStart, enabled = hasOverlayPermission, modifier = Modifier.weight(1f)) { Text("Start") }
+                    OutlinedButton(onClick = onStop, modifier = Modifier.weight(1f)) { Text("Stop") }
+                }
+            }
+        }
+        Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp)) {
+            Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Icon(if (charging) Icons.Default.BatteryChargingFull else Icons.Default.BatteryFull, contentDescription = null, tint = batteryIconTint(batteryMood))
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("Phone status", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    val chargingLabel = if (charging) " · Charging" else ""
+                    Text("$batteryPercent% battery · ${batteryMoodLabel(batteryMood)}$chargingLabel", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SettingsScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val settings by vm.settings.collectAsStateWithLifecycle()
+    val hasOverlayPermission by vm.hasOverlayPermission.collectAsStateWithLifecycle()
+    val hasActivityPermission by vm.hasActivityPermission.collectAsStateWithLifecycle()
+    val activityPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        vm.refreshPermissionsAndProgress()
+    }
+
+    Column(
+        modifier = modifier.verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        PageHeading("Settings", "Everything that controls your companion, in one place.")
+
+        SettingsGroup("Permissions & access", "Android controls required by Pocket Familiar.") {
+            PermissionRow(
+                title = "Display over other apps",
+                description = if (hasOverlayPermission) "Allowed · the floating companion can appear above other apps."
+                else "Required to show the floating companion.",
+                allowed = hasOverlayPermission,
+                actionLabel = if (hasOverlayPermission) "Manage" else "Allow",
+                onClick = {
+                    context.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}")))
+                },
+            )
+            HorizontalDivider()
+            PermissionRow(
+                title = "Physical activity",
+                description = if (hasActivityPermission) "Allowed · walking activity can be recorded."
+                else "Optional · enables step tracking and walking discoveries.",
+                allowed = hasActivityPermission,
+                actionLabel = if (hasActivityPermission) "Manage" else "Allow",
+                onClick = {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && !hasActivityPermission) {
+                        activityPermissionLauncher.launch(android.Manifest.permission.ACTIVITY_RECOGNITION)
+                    } else {
+                        context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}")))
+                    }
+                },
+            )
+            HorizontalDivider()
+            OutlinedButton(
+                onClick = {
+                    context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}")))
+                },
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text("Open Android app permissions") }
+        }
+
+        SettingsGroup("Movement", "Control how your companion explores.") {
+            SettingToggle("Keyboard climbing loop", settings.keyboardClimbingLoopEnabled, vm::setKeyboardClimbingLoopEnabled)
+            Text(if (settings.keyboardClimbingLoopEnabled) "The companion loops around the keyboard while it is open." else "Uses the original keyboard climbing behavior.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            HorizontalDivider()
+            SettingSlider(stringResource(R.string.label_movement_speed), settings.movementSpeed, 30f..200f, { "${it.toInt()} px/s" }, vm::setMovementSpeed)
+            Text("Controls walking, running, climbing and top-edge travel.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            HorizontalDivider()
+            SettingSlider("Animation speed", settings.animationSpeed, 0.1f..2.0f, { "${"%.1f".format(it)}×" }, vm::setAnimationSpeed)
+            HorizontalDivider()
+            SettingToggle("Gyroscope steering", settings.gyroscopeEnabled, vm::setGyroscopeEnabled)
+            Text(
+                if (settings.gyroscopeEnabled) "Tilt to steer. Turn the phone upside down to reverse gravity."
+                else "Enable to steer the active companion by tilting the phone.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        SettingsGroup("Display", "Adjust the floating character.") {
+            SettingSlider(stringResource(R.string.label_pet_size), settings.petSize, 0.35f..3f, { "${"%.1f".format(it)}×" }, vm::setPetSize)
+            HorizontalDivider()
+            SettingToggle("Clean mode · character only", settings.cleanMode, vm::setCleanMode)
+        }
+
+        SettingsGroup("Behavior", "Small preferences for your companion's routine.") {
+            SettingToggle(stringResource(R.string.label_sleep_behavior), settings.sleepEnabled, vm::setSleepEnabled)
+            HorizontalDivider()
+            SettingToggle(stringResource(R.string.label_auto_start), settings.autoStartOnBoot, vm::setAutoStartOnBoot)
+        }
+
+        SettingsGroup("Visitors & hangouts", "Choose whether other companions appear and where yours rests.") {
+            SettingToggle("Favorite resting places", settings.topRestingEnabled, vm::setTopRestingEnabled)
+            HorizontalDivider()
+            SettingToggle("Surprise visitors", settings.surpriseVisitorsEnabled, vm::setSurpriseVisitorsEnabled)
+            if (settings.surpriseVisitorsEnabled) {
+                HorizontalDivider()
+                SettingSlider("Visitor size", settings.visitorSizeMultiplier, 0.5f..2f, { "${"%.1f".format(it)}× main" }, vm::setVisitorSizeMultiplier)
+                HorizontalDivider()
+                SettingSlider("Visitor frequency", settings.visitorIntervalSeconds, 15f..300f, {
+                    if (it < 60f) "${it.toInt()} sec" else "${(it / 60f).toInt()} min"
+                }, vm::setVisitorIntervalSeconds)
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+    }
+}
+
+@Composable
+private fun PermissionRow(
+    title: String,
+    description: String,
+    allowed: Boolean,
+    actionLabel: String,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Icon(if (allowed) Icons.Default.Home else Icons.Default.Error, contentDescription = null, tint = if (allowed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+            Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        OutlinedButton(onClick = onClick) { Text(actionLabel) }
     }
 }
 

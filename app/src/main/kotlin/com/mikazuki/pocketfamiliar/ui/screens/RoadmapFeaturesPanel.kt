@@ -1,18 +1,16 @@
 package com.mikazuki.pocketfamiliar.ui.screens
 
+import android.content.Context
+import android.content.Intent
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -30,320 +28,140 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.mikazuki.pocketfamiliar.data.FamiliarMemoryRepository
 import com.mikazuki.pocketfamiliar.data.PocketBackupRepository
 import com.mikazuki.pocketfamiliar.data.PocketBackupSyncWorker
 import com.mikazuki.pocketfamiliar.model.PetRegistry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.text.DateFormat
-import java.util.Date
 
 @Composable
 fun RoadmapFeaturesPanel(vm: HomeViewModel) {
     val context = LocalContext.current
-    val settings by vm.settings.collectAsStateWithLifecycle()
     val scope = androidx.compose.runtime.rememberCoroutineScope()
-    val memoryRepository = remember(context) { FamiliarMemoryRepository(context) }
     val backupRepository = remember(context) { PocketBackupRepository(context) }
-    var autoSyncEnabled by rememberSaveable { mutableStateOf(context.getSharedPreferences(PocketBackupSyncWorker.PREFS, android.content.Context.MODE_PRIVATE).getBoolean(PocketBackupSyncWorker.KEY_ENABLED, false)) }
-
-    var showFullJournal by rememberSaveable { mutableStateOf(false) }
-    var journalCategory by rememberSaveable { mutableStateOf("All") }
-    var journalSearch by rememberSaveable { mutableStateOf("") }
-    val customPrefs = remember(context) { context.getSharedPreferences("custom_familiar", android.content.Context.MODE_PRIVATE) }
+    val customPrefs = remember(context) { context.getSharedPreferences("custom_familiar", Context.MODE_PRIVATE) }
     var customName by rememberSaveable { mutableStateOf(customPrefs.getString("display_name", "My Familiar") ?: "My Familiar") }
     var customBase by rememberSaveable { mutableStateOf(customPrefs.getString("base_id", "pet")?.takeIf { it in setOf("pet", "pimon", "hsin") } ?: "pet") }
-    var customPersonality by rememberSaveable { mutableStateOf(context.getSharedPreferences("custom_familiar", android.content.Context.MODE_PRIVATE).getString("personality", "balanced") ?: "balanced") }
-    var customTint by rememberSaveable { mutableIntStateOf(context.getSharedPreferences("custom_familiar", android.content.Context.MODE_PRIVATE).getInt("visual_tint", 0xFFB58BFF.toInt())) }
-    var customAccessory by rememberSaveable { mutableStateOf(context.getSharedPreferences("custom_familiar", android.content.Context.MODE_PRIVATE).getString("visual_accessory", "none") ?: "none") }
-    val selectedMemories = memoryRepository.memoryIds(settings.selectedPetId)
-    val allMemoryEntries = memoryRepository.memoryEntries(settings.selectedPetId)
-    val journalCategories = listOf("All") + allMemoryEntries.map { it.category }.distinct().sorted()
-    val selectedMemoryEntries = allMemoryEntries.filter { entry ->
-        (journalCategory == "All" || entry.category == journalCategory) &&
-            (journalSearch.isBlank() ||
-                entry.title.contains(journalSearch, ignoreCase = true) ||
-                entry.category.contains(journalSearch, ignoreCase = true) ||
-                entry.description.contains(journalSearch, ignoreCase = true))
+    var customPersonality by rememberSaveable { mutableStateOf(customPrefs.getString("personality", "balanced") ?: "balanced") }
+    var customTint by rememberSaveable { mutableIntStateOf(customPrefs.getInt("visual_tint", 0xFFB58BFF.toInt())) }
+    var customAccessory by rememberSaveable { mutableStateOf(customPrefs.getString("visual_accessory", "none") ?: "none") }
+    var autoSyncEnabled by rememberSaveable {
+        mutableStateOf(context.getSharedPreferences(PocketBackupSyncWorker.PREFS, Context.MODE_PRIVATE).getBoolean(PocketBackupSyncWorker.KEY_ENABLED, false))
     }
 
-    val createBackup = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.CreateDocument("application/json"),
-    ) { uri ->
-        if (uri != null) {
-            scope.launch {
-                val result = withContext(Dispatchers.IO) {
-                    runCatching {
-                        context.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use {
-                            it.write(backupRepository.createBackup())
-                        } ?: error("Could not open the selected backup location.")
-                    }
+    val createBackup = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) scope.launch {
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    context.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use { it.write(backupRepository.createBackup()) }
+                        ?: error("Could not open the selected backup location.")
                 }
-                Toast.makeText(
-                    context,
-                    if (result.isSuccess) "Pocket Familiar backup saved." else "Backup failed: ${result.exceptionOrNull()?.message}",
-                    Toast.LENGTH_LONG,
-                ).show()
             }
+            Toast.makeText(context, if (result.isSuccess) "Pocket Familiar backup saved." else "Backup failed: ${result.exceptionOrNull()?.message}", Toast.LENGTH_LONG).show()
         }
     }
 
-    val chooseSyncDestination = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.OpenDocumentTree(),
-    ) { uri ->
+    val chooseSyncDestination = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) {
-            val permission = android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-            val persisted = runCatching { context.contentResolver.takePersistableUriPermission(uri, permission) }.isSuccess
+            val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+            val persisted = runCatching { context.contentResolver.takePersistableUriPermission(uri, flags) }.isSuccess
             if (persisted) {
                 PocketBackupSyncWorker.enable(context, uri)
                 autoSyncEnabled = true
-                Toast.makeText(context, "Automatic backup enabled. The app writes a JSON backup into the selected folder when online.", Toast.LENGTH_LONG).show()
+                Toast.makeText(context, "Automatic backup enabled.", Toast.LENGTH_LONG).show()
             } else {
-                Toast.makeText(context, "This folder provider did not grant persistent access. Automatic sync was not enabled.", Toast.LENGTH_LONG).show()
+                Toast.makeText(context, "This folder provider did not grant persistent access.", Toast.LENGTH_LONG).show()
             }
         }
     }
 
-    val importBackup = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.OpenDocument(),
-    ) { uri ->
-        if (uri != null) {
-            scope.launch {
-                val result = withContext(Dispatchers.IO) {
-                    runCatching {
-                        val json = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
-                            ?: error("Could not read the selected backup.")
-                        backupRepository.restoreBackup(json)
-                    }
+    val importBackup = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) scope.launch {
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    val json = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+                        ?: error("Could not read the selected backup.")
+                    backupRepository.restoreBackup(json)
                 }
-                Toast.makeText(
-                    context,
-                    result.fold({ "Restored ${it} data groups. Restart Pocket Familiar to refresh all screens." }, { "Restore failed: ${it.message}" }),
-                    Toast.LENGTH_LONG,
-                ).show()
             }
+            Toast.makeText(context, result.fold({ "Restored ${it} data groups. Restart the app to refresh all screens." }, { "Restore failed: ${it.message}" }), Toast.LENGTH_LONG).show()
         }
     }
 
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Text("Memory & Discoveries", style = MaterialTheme.typography.titleMedium)
-            Text(
-                if (selectedMemories.isEmpty()) "Your familiar's journal is waiting for its first discovery."
-                else "${selectedMemories.size} memories recovered: ${selectedMemories.sorted().joinToString(" · ") { it.replace('_', ' ') }}",
-                style = MaterialTheme.typography.bodySmall,
-            )
-            OutlinedButton(
-                onClick = {
-                    showFullJournal = true
-                    journalCategory = "All"
-                    journalSearch = ""
-                },
-                modifier = Modifier.fillMaxWidth(),
-            ) { Text("Open full journal (" + allMemoryEntries.size + ")") }
-            allMemoryEntries.take(4).forEach { entry ->
-                Column(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
-                    Text(
-                        "${entry.category} · ${entry.title}",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    Text(
-                        entry.description,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Text(
-                        if (entry.discoveredAt > 0L) DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(entry.discoveredAt)) else "Date unavailable",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.outline,
-                    )
-                }
-            }
-            Text(
-                "Memories are discovered through bonding, play, gifts, achievements, walking and music. Each discovery is saved locally.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-
-            Text("Create Your Familiar", style = MaterialTheme.typography.titleMedium)
-            Text(
-                "Choose an existing animated companion as a foundation, then give your familiar its own name and personality.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            OutlinedTextField(
-                value = customName,
-                onValueChange = { customName = it.take(24) },
-                label = { Text("Familiar name") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Row(
-                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                listOf("pet", "pimon", "hsin").forEach { id ->
-                    OutlinedButton(onClick = { customBase = id }) {
-                        Text(if (customBase == id) "✓ ${id.replaceFirstChar { it.uppercase() }}" else id.replaceFirstChar { it.uppercase() }, maxLines = 1)
+    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("Create your familiar", style = MaterialTheme.typography.titleMedium)
+                Text("Choose an animated companion as a foundation, then give your familiar its own name and personality.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                OutlinedTextField(
+                    value = customName,
+                    onValueChange = { customName = it.take(24) },
+                    label = { Text("Familiar name") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Text("Base character", style = MaterialTheme.typography.titleSmall)
+                ChoiceRow(listOf("pet", "pimon", "hsin"), customBase) { customBase = it }
+                Text("Personality", style = MaterialTheme.typography.titleSmall)
+                ChoiceRow(listOf("playful", "calm", "social", "balanced"), customPersonality) { customPersonality = it }
+                Text("Appearance tint", style = MaterialTheme.typography.titleSmall)
+                Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf("Violet" to 0xFFB58BFF.toInt(), "Cyan" to 0xFF7FE8FF.toInt(), "Rose" to 0xFFFF9FCB.toInt(), "Gold" to 0xFFFFD98A.toInt()).forEach { (label, tint) ->
+                        OutlinedButton(onClick = { customTint = tint }) { Text(if (customTint == tint) "✓ $label" else label) }
                     }
                 }
-            }
-            Text("Personality", style = MaterialTheme.typography.titleSmall)
-            Text("This changes autonomous behavior, not just the label.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Row(
-                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                listOf("playful", "calm", "social", "balanced").forEach { personality ->
-                    OutlinedButton(onClick = { customPersonality = personality }) {
-                        Text(if (customPersonality == personality) "✓ ${personality.replaceFirstChar { it.uppercase() }}" else personality.replaceFirstChar { it.uppercase() }, maxLines = 1)
+                Text("Accessory", style = MaterialTheme.typography.titleSmall)
+                Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf("none" to "None", "halo" to "Halo", "crown" to "Crown", "star" to "Star", "bow" to "Bow").forEach { (id, label) ->
+                        OutlinedButton(onClick = { customAccessory = id }) { Text(if (customAccessory == id) "✓ $label" else label) }
                     }
                 }
-            }
-            Text("Appearance tint", style = MaterialTheme.typography.titleSmall)
-            Row(
-                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                listOf(
-                    "Violet" to 0xFFB58BFF.toInt(),
-                    "Cyan" to 0xFF7FE8FF.toInt(),
-                    "Rose" to 0xFFFF9FCB.toInt(),
-                    "Gold" to 0xFFFFD98A.toInt(),
-                ).forEach { (label, tint) ->
-                    OutlinedButton(onClick = { customTint = tint }) {
-                        Text(if (customTint == tint) "✓ $label" else label, maxLines = 1)
-                    }
-                }
-            }
-            Text("Accessory", style = MaterialTheme.typography.titleSmall)
-            Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf("none" to "None", "halo" to "Halo", "crown" to "Crown", "star" to "Star", "bow" to "Bow").forEach { (id, label) ->
-                    OutlinedButton(onClick = { customAccessory = id }) {
-                        Text(if (customAccessory == id) "✓ $label" else label)
-                    }
-                }
-            }
-            Button(
-                onClick = {
-                    PetRegistry.saveCustomProfile(context, customName, customBase, customPersonality, customTint, customAccessory)
-                    vm.setSelectedPetId("custom_familiar")
-                    Toast.makeText(context, "Custom familiar saved and selected.", Toast.LENGTH_SHORT).show()
-                },
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text("Create and use familiar")
-            }
-
-            Text("Backup & Cloud Storage", style = MaterialTheme.typography.titleMedium)
-            Text(
-                "Manual export/import is available below. Optional automatic scheduled backups can write to a cloud-provider folder you choose; Android runs these periodically while connected.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { createBackup.launch("pocket-familiar-backup.json") }, modifier = Modifier.weight(1f)) {
-                    Text("Save backup")
-                }
-                OutlinedButton(onClick = { importBackup.launch(arrayOf("application/json", "text/json")) }, modifier = Modifier.weight(1f)) {
-                    Text("Restore backup")
-                }
-            }
-            Text(
-                if (autoSyncEnabled) "Automatic cloud backup is enabled. Android schedules folder sync while connected."
-                else "Automatic sync is off. Choose a cloud-provider folder to enable scheduled backups.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(
-                    onClick = { chooseSyncDestination.launch(null) },
-                    modifier = Modifier.weight(1f),
-                ) { Text(if (autoSyncEnabled) "Change sync file" else "Enable auto sync") }
-                OutlinedButton(
+                Button(
                     onClick = {
-                        PocketBackupSyncWorker.disable(context)
-                        autoSyncEnabled = false
-                        Toast.makeText(context, "Automatic backup disabled.", Toast.LENGTH_SHORT).show()
+                        PetRegistry.saveCustomProfile(context, customName, customBase, customPersonality, customTint, customAccessory)
+                        vm.setSelectedPetId("custom_familiar")
+                        Toast.makeText(context, "Custom familiar saved and selected.", Toast.LENGTH_SHORT).show()
                     },
-                    enabled = autoSyncEnabled,
-                    modifier = Modifier.weight(1f),
-                ) { Text("Disable sync") }
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text("Create and use familiar") }
+            }
+        }
+
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("Backup & sync", style = MaterialTheme.typography.titleMedium)
+                Text("Your collection is stored locally. Export a backup or choose a folder for optional scheduled sync.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = { createBackup.launch("pocket-familiar-backup.json") }, modifier = Modifier.weight(1f)) { Text("Save backup") }
+                    OutlinedButton(onClick = { importBackup.launch(arrayOf("application/json", "text/json")) }, modifier = Modifier.weight(1f)) { Text("Restore backup") }
+                }
+                Text(if (autoSyncEnabled) "Automatic backup is enabled." else "Automatic backup is off.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = { chooseSyncDestination.launch(null) }, modifier = Modifier.weight(1f)) {
+                        Text(if (autoSyncEnabled) "Change folder" else "Enable auto sync")
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            PocketBackupSyncWorker.disable(context)
+                            autoSyncEnabled = false
+                            Toast.makeText(context, "Automatic backup disabled.", Toast.LENGTH_SHORT).show()
+                        },
+                        enabled = autoSyncEnabled,
+                        modifier = Modifier.weight(1f),
+                    ) { Text("Disable sync") }
+                }
             }
         }
     }
+}
 
-    if (showFullJournal) {
-        Dialog(
-            onDismissRequest = { showFullJournal = false },
-            properties = DialogProperties(
-                usePlatformDefaultWidth = false,
-                decorFitsSystemWindows = false,
-            ),
-        ) {
-            Card(modifier = Modifier.fillMaxSize().padding(12.dp)) {
-                Column(
-                    modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Text("Memory journal", style = MaterialTheme.typography.titleLarge)
-                        OutlinedButton(onClick = { showFullJournal = false }) { Text("Close") }
-                    }
-                    Text(
-                        "${allMemoryEntries.size} discoveries for ${settings.selectedPetId.replace('_', ' ')}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    OutlinedTextField(
-                        value = journalSearch,
-                        onValueChange = { journalSearch = it.take(60) },
-                        label = { Text("Search title, category or description") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    Row(
-                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        journalCategories.forEach { category ->
-                            OutlinedButton(onClick = { journalCategory = category }) {
-                                Text(if (journalCategory == category) "✓ $category" else category)
-                            }
-                        }
-                    }
-                    if (selectedMemoryEntries.isEmpty()) {
-                        Text("No memories match this search.", style = MaterialTheme.typography.bodyMedium)
-                    } else {
-                        selectedMemoryEntries.forEach { entry ->
-                            Column(
-                                modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
-                                verticalArrangement = Arrangement.spacedBy(3.dp),
-                            ) {
-                                Text("${entry.category} · ${entry.title}", style = MaterialTheme.typography.titleSmall)
-                                Text(entry.description, style = MaterialTheme.typography.bodyMedium)
-                                Text(
-                                    if (entry.discoveredAt > 0L) DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(entry.discoveredAt)) else "Date unavailable",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.outline,
-                                )
-                            }
-                        }
-                    }
-                }
+@Composable
+private fun ChoiceRow(options: List<String>, selected: String, onSelect: (String) -> Unit) {
+    Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        options.forEach { option ->
+            OutlinedButton(onClick = { onSelect(option) }) {
+                Text(if (selected == option) "✓ ${option.replaceFirstChar { it.uppercase() }}" else option.replaceFirstChar { it.uppercase() })
             }
         }
     }
