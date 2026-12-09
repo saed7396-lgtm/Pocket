@@ -126,7 +126,7 @@ Pocket Familiar should reward normal life rather than dictate it.
 - [x] Clean character-only overlay mode (default on; hides theme overlays and decorative character effects while preserving character animation and touch interaction)
 - [x] Four-section app navigation (Home, Progress, Collection, Settings), per-character Bond/Play levels on the roster, grouped settings, and refreshed visual theme
 - [x] Pimon, Hsin, and Pet original character packs imported as seven-action animated companions
-- [x] Manifest-driven SpecialCharacter runtime and Red Bouncer source pack registered as a selectable companion; see the implementation-status document for remaining verification
+- [x] Manifest-driven SpecialCharacter runtime with Red Bouncer and The Wolf registered as selectable companions; see the implementation-status document for remaining verification
 - [x] Abby manifest-driven animation pack bundled with its own UI portrait
 - [x] MonoPixelArt test warrior integrated as a separate selectable test character; additional pack actions remain unmapped
 
