@@ -38,14 +38,14 @@ Their character artwork, story content, unlock logic, and day/night switching we
 - Backup restore also normalizes retired character IDs.
 - Removing visible Gifts/Theme Rewards UI does not by itself delete legacy reward persistence or shared progression calculations.
 
-## Latest UI validation
+## Latest UI and device validation
 
 - UI implementation commit: `597f37813cdd7acb853ac70394927b3cdab25e60`.
 - Android validation run #405 passed on that commit, including configured unit tests and debug/release APK assembly.
-- Android validation run #417 passed on the latest profile-refresh implementation after a retry of a transient Maven Central HTTP 429 dependency-download failure.
-- Run #417 validated the pre-bump source state; version 0.3.3 is awaiting its own CI run.
-- The workflow uploaded debug and release APKs as an Actions artifact. Its log reports the release APK is unsigned because release-signing secrets are not configured; use the debug APK for device testing.
-- CI does not validate actual device rendering, frame pacing, navigation ergonomics, Android permission screens, overlay behavior, or migration against a real existing installation. Those remain open device-test items; see `docs/FINAL_DEVICE_TEST_CHECKLIST.md`.
+- Android validation run #421 passed after the release-workflow safeguards were updated.
+- Signed v0.3.3 release workflow completed successfully and published the v0.3.3 APK.
+- **Physical-device smoke test completed:** Xiaomi 13T Pro running Android 16 successfully installed and launched v0.3.3 after a fresh redownload. The Red Bouncer floating companion was visible and animating on-screen.
+- This is a limited smoke test, not full device validation. Touch/gesture behavior, start-stop lifecycle, gallery previews, character profiles, collection, permission shortcuts, persistence, migration, and backup/restore remain unverified on-device. Track them in `docs/FINAL_DEVICE_TEST_CHECKLIST.md`.
 
 ## Branch and verification policy
 
