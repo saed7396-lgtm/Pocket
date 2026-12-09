@@ -730,6 +730,10 @@ class PetOverlayService : Service() {
 
     private fun onPetStateChanged(state: PetState) {
         overlayManager.applyState(state)
+        if (state is PetState.HardLanding) {
+            // Preserve the authored landing strip across the short Recovering state.
+            overlayManager.playSpecialAnimation("land", loop = false, forceRestart = true)
+        }
         if (state is PetState.Jumping) physics.launchFromEdge(fromLeftWall = physics.x <= 1f)
     }
 
