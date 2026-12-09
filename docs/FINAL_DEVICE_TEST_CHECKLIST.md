@@ -62,6 +62,18 @@ This confirms basic package installation, app launch, and visible overlay animat
 - [ ] Test surprise visitors and top-edge resting places.
 - [ ] Confirm gallery previews do not start or stop the actual floating overlay service.
 
+## Music playback and character reactions
+- [ ] With Notification Access disabled, play music in a supported app and confirm AudioManager fallback behavior.
+- [ ] Enable this app's Notification Access shortcut, then confirm active media-session detection starts music reactions.
+- [ ] Test at least two different music apps, including one that continues playback in the background.
+- [ ] Turn the screen off and back on during playback; confirm detection remains stable.
+- [ ] Pause, resume, switch tracks, and stop playback. Confirm start/stop debounce avoids flicker and reactions stop after playback ends.
+- [ ] Revoke Notification Access during or between playback sessions. Confirm the app falls back safely without crashing.
+- [ ] Confirm music reactions wait for a calm state and never take over walking, climbing, falling, jumping, touch, dragging, throwing, or other physics-driven actions.
+- [ ] Confirm each character uses only its available music animation categories and returns to an idle pose between phrases.
+- [ ] Compare at least one calm, playful, and energetic profile if available. Check that phrase length and rest timing differ.
+- [ ] Confirm music reactions do not request microphone permission, record audio, or claim beat/BPM synchronization.
+
 ## Retained character roster
 - [ ] Test Pet, Pimon, Hsin, and MonoPixelArt Test Warrior.
 - [ ] Test Abby and Red Bouncer: portrait, idle, walk/run, jump/fall, climb/ceiling crawl, reactions, sleep, and directional flipping.
