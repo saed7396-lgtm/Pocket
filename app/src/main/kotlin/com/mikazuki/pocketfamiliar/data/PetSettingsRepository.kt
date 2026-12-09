@@ -41,8 +41,8 @@ class PetSettingsRepository(private val context: Context) {
 
     val settingsFlow: Flow<PetSettings> = context.dataStore.data.map { prefs ->
         PetSettings(
-            petSize = prefs[Keys.PET_SIZE] ?: 1.0f,
-            movementSpeed = prefs[Keys.MOVEMENT_SPEED] ?: 80f,
+            petSize = (prefs[Keys.PET_SIZE] ?: 1.0f).coerceIn(0.5f, 2.0f),
+            movementSpeed = (prefs[Keys.MOVEMENT_SPEED] ?: 80f).coerceIn(30f, 200f),
             animationSpeed = (prefs[Keys.ANIMATION_SPEED] ?: 1.0f).coerceIn(0.1f, 2.0f),
             sleepEnabled = prefs[Keys.SLEEP_ENABLED] ?: true,
             autoStartOnBoot = prefs[Keys.AUTO_START] ?: false,
@@ -61,7 +61,7 @@ class PetSettingsRepository(private val context: Context) {
         )
     }
 
-    suspend fun setPetSize(value: Float) = context.dataStore.edit { it[Keys.PET_SIZE] = value }
+    suspend fun setPetSize(value: Float) = context.dataStore.edit { it[Keys.PET_SIZE] = value.coerceIn(0.5f, 2.0f) }
     suspend fun setMovementSpeed(value: Float) = context.dataStore.edit { it[Keys.MOVEMENT_SPEED] = value.coerceIn(30f, 200f) }
     suspend fun setAnimationSpeed(value: Float) = context.dataStore.edit { it[Keys.ANIMATION_SPEED] = value.coerceIn(0.1f, 2.0f) }
     suspend fun setSleepEnabled(value: Boolean) = context.dataStore.edit { it[Keys.SLEEP_ENABLED] = value }
