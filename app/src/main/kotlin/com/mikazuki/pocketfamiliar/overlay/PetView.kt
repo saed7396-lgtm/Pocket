@@ -37,6 +37,7 @@ class PetView(context: Context) : View(context) {
     private var specialAnimationController: SpecialCharacterAnimationController? = null
     private var specialOverrideAnimation: PetAnimation? = null
     private var specialOverrideCategory: String? = null
+    private var musicOverrideActive: Boolean = false
     private var currentAnimation: PetAnimation? = null
     private var currentState: PetState = PetState.Idle
     private var currentFrameIndex: Int = 0
@@ -72,6 +73,7 @@ class PetView(context: Context) : View(context) {
         specialAnimationController = null
         specialOverrideAnimation = null
         specialOverrideCategory = null
+        musicOverrideActive = false
         assetStripCache.clear()
         visualColorFilter = newProfile.visualTint?.let { PorterDuffColorFilter(it, PorterDuff.Mode.SRC_ATOP) }
         pixelPaint.colorFilter = visualColorFilter
@@ -172,6 +174,31 @@ class PetView(context: Context) : View(context) {
         return true
     }
 
+    /**
+     * Music-owned one-shots can be interrupted immediately by touch and physics.
+     * Other authored one-shots, such as landing and throwing, retain their behavior.
+     */
+    fun playMusicAnimation(category: String): Boolean {
+        val animation = specialAnimationController?.animation(category)
+            ?: legacyAnimationForCategory(category)
+            ?: return false
+        specialOverrideCategory = category
+        specialOverrideAnimation = animation.copy(loop = false)
+        musicOverrideActive = true
+        currentAnimation = null
+        loadAnimationForCurrentState()
+        return true
+    }
+
+    fun cancelMusicAnimation() {
+        if (!musicOverrideActive) return
+        musicOverrideActive = false
+        specialOverrideAnimation = null
+        specialOverrideCategory = null
+        currentAnimation = null
+        loadAnimationForCurrentState()
+    }
+
     /** Maps interaction categories onto the closest available built-in action strip. */
     private fun legacyAnimationForCategory(category: String): PetAnimation? = when (category) {
         "idle", "idle_variation" -> profile.idleAnim
@@ -195,7 +222,13 @@ class PetView(context: Context) : View(context) {
         // the current strip on every update.
         if (state == currentState) return
         val wasSleeping = currentState is PetState.Sleep || currentState is PetState.DeepSleep
+        val wasMusic = currentState is PetState.Music
         currentState = state
+        if (wasMusic && state !is PetState.Music && musicOverrideActive) {
+            musicOverrideActive = false
+            specialOverrideAnimation = null
+            specialOverrideCategory = null
+        }
         val wakeAnimation = if (wasSleeping && state !is PetState.Sleep && state !is PetState.DeepSleep) {
             specialAnimationController?.animation("wake_up")
         } else null
@@ -251,6 +284,7 @@ class PetView(context: Context) : View(context) {
             if (specialOverrideAnimation != null && !anim.loop && currentFrameIndex >= anim.frames.lastIndex) {
                 specialOverrideAnimation = null
                 specialOverrideCategory = null
+                musicOverrideActive = false
                 currentAnimation = null
                 currentFrameIndex = 0
                 lastFrameTimeMs = now
