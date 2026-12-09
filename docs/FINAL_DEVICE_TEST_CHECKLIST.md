@@ -1,12 +1,44 @@
 # Pocket Familiar: Device Test Checklist
 
-Use the debug APK from the latest successful Android validation run. Test on a physical Android 8+ device.
+Use the debug APK from the latest successful Android validation run. Test on a physical Android 8+ device. CI run #405 built the redesigned UI on commit `597f37813cdd7acb853ac70394927b3cdab25e60`.
 
 ## Install, upgrade, and migration
 - [ ] Install the debug APK and confirm first launch does not crash.
 - [ ] Upgrade over an older installation with a retired character selected. Confirm it falls back to Pet.
 - [ ] Confirm retained character progress and saved custom familiars remain available.
-- [ ] Confirm retired-character entries no longer appear in the selector.
+- [ ] Confirm retired-character entries no longer appear in the selector or gallery.
+- [ ] Confirm the four bottom destinations appear: Home, Characters, Collection, and Settings.
+
+## Home and navigation
+- [ ] Confirm Home shows the active companion preview, companion name, steps, best juggle, battery state, and overlay controls.
+- [ ] Move between all four tabs and confirm content is not clipped or hidden behind the navigation bar.
+- [ ] Use Android Back from a character profile and confirm it returns to the gallery rather than unexpectedly exiting.
+- [ ] Rotate/recreate the activity if supported by the device setup and confirm the selected tab/profile behaves sensibly.
+
+## Character gallery and profiles
+- [ ] Confirm categories appear: Core Companions, Special Companions, Experimental, and My Creations (when a custom familiar exists).
+- [ ] Confirm each gallery card displays the correct character and a live animation preview, not a static image.
+- [ ] Observe idle, walking, happy, jumping, and sleeping preview states. Check for blank frames, incorrect character art, flicker, or stuck states.
+- [ ] Scroll through the full gallery and check animation smoothness, touch response, and memory/battery impact.
+- [ ] Open every character profile and confirm the correct name, live preview, progress values, achievements, and memory/discovery history.
+- [ ] Earn progress or a discovery, return to the profile, and confirm the displayed information refreshes.
+- [ ] Check custom familiar profiles after creation and confirm they appear under My Creations.
+
+## Collection and achievements
+- [ ] Confirm achievement cards show an icon, title, description, and locked/completed state.
+- [ ] Confirm overall collection progress is plausible and updates after earning an achievement.
+- [ ] Filter by character and confirm the correct achievements appear for each selection.
+- [ ] Confirm locked achievements do not appear completed and completed achievements remain completed after app restart.
+- [ ] Confirm the custom familiar creator and backup/restore controls remain accessible.
+- [ ] Confirm the removed Developer Tools, Gifts, and Theme Rewards sections are no longer exposed in the UI.
+
+## Settings and Android permissions
+- [ ] Open the overlay-permission shortcut and confirm it opens this app's Android overlay settings.
+- [ ] Return to Pocket Familiar and confirm permission status refreshes correctly.
+- [ ] On Android Q or later, open the activity-recognition permission shortcut and confirm it opens the relevant app permission page.
+- [ ] Open the general app-permissions shortcut and confirm Android displays this app's system settings.
+- [ ] Deny or revoke permissions and confirm the app explains/handles the missing permission without crashing.
+- [ ] Confirm shortcuts do not claim permission is granted when Android reports it is denied.
 
 ## Overlay and shared play engine
 - [ ] Grant overlay permission, start the companion, stop it, and start it again.
@@ -16,6 +48,7 @@ Use the debug APK from the latest successful Android validation run. Test on a p
 - [ ] Open and close the keyboard. Confirm keyboard-aware climbing stays above the IME.
 - [ ] Test gyroscope steering if the device has the required sensor.
 - [ ] Test surprise visitors and top-edge resting places.
+- [ ] Confirm gallery previews do not start or stop the actual floating overlay service.
 
 ## Retained character roster
 - [ ] Test Pet, Pimon, Hsin, and MonoPixelArt Test Warrior.
@@ -27,11 +60,11 @@ Use the debug APK from the latest successful Android validation run. Test on a p
 ## Progress and persistence
 - [ ] Earn Bond/Play progress, steps, a reward, and an achievement.
 - [ ] Open the discovery journal, search, and change category filters.
-- [ ] Close and reopen the app. Confirm retained progress and settings remain.
+- [ ] Close and reopen the app. Confirm retained progress, memories, and settings remain.
 
 ## Backup and restore
 - [ ] Export a JSON backup to a user-selected folder.
-- [ ] Restore the backup and confirm retained progress, settings, and custom familiar data remain intact.
+- [ ] Restore the backup and confirm retained progress, settings, memories, and custom familiar data remain intact.
 - [ ] If scheduled backup is enabled, confirm its status and error messages are understandable.
 
 ## Final checks
