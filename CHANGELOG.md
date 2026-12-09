@@ -4,6 +4,15 @@ All notable Pocket Familiar changes are recorded here. Entries under release hea
 
 ## [Unreleased]
 
+### Fixed
+- Reduced Abby's autonomous idle rotation to seven calmer loopable actions while keeping all 30 animation categories available for gameplay states and explicit actions.
+- Corrected Abby's declared frame total to 197 and updated the special-pack importer to calculate frame totals from validated animation strips.
+- Added controller tests covering every gameplay-state-to-animation mapping.
+
+### Verification
+- Static inspection of the v0.3.2 APK confirmed all three special-character packs contain 30 categories: Red Bouncer (197 frames), The Wolf (194), and Abby (197). All referenced strips passed frame-dimension and RGBA checks.
+- Static visual review found repeated hold frames in several Red Bouncer loops and wall/platform scenery in The Wolf's climb strips. Physical-device pacing and appearance checks remain required.
+
 ### Documentation
 - Removed the duplicate MonoPixelArt roadmap entry so each tracked feature appears once.
 - Aligned the README and implementation roadmap to list both Red Bouncer and The Wolf under the manifest-driven SpecialCharacter runtime.
