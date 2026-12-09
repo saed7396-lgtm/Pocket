@@ -845,9 +845,10 @@ class PetOverlayService : Service() {
         val releaseSpeed = hypot(releaseVelocityX, releaseVelocityY)
         if (releaseSpeed >= THROW_THRESHOLD_PX_S) {
             rewardTouch(TouchInteraction.THROW, currentJuggleCombo.coerceAtLeast(1))
+            // The one-shot owns its full authored duration while physics moves through Thrown -> Falling.
+            // The renderer restores the fall strip automatically when the action finishes.
+            overlayManager.playSpecialAnimation("special_ability", loop = false, forceRestart = true)
             stateMachine.forceState(PetState.Thrown)
-            // Show the throw/special-ability pose briefly, then hand off to
-            // the looping fall strip while physics continues the flight.
             serviceScope.launch {
                 delay(260L)
                 if (stateMachine.currentState is PetState.Thrown) {
