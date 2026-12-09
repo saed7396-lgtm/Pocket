@@ -64,3 +64,12 @@ Their character artwork, story content, unlock logic, and day/night switching we
 - [x] Keep music animation from taking over walking, climbing, direct interactions, or physics states.
 - [ ] Verify playback detection on-device across multiple music apps and screen-off/background playback. This remains unverified; playlist implementation proceeded without that device test.
 - [x] Implement per-character phrase-based music choreography with independent performance state, animation-derived timing, expressive accents, anti-repeat selection, and idle-pose rests.
+
+
+## Future character music integration
+
+- [x] New manifest-driven characters inherit a shared music performance system automatically; unavailable animation categories are skipped.
+- [x] Packs can customize `music_animation_order`, `music_performance_style` (`calm`, `playful`, or `energetic`), and optional `music_animation_roles` (`groove`, `accent`, or `playful`).
+- [x] Built-in profiles use the same profile-driven settings; no character-ID registration or music-service changes are needed for a new pack.
+- [x] Phrase choreography adds anti-repeat selection, varied animation timing, and an idle-pose rest between phrases.
+- [x] No microphone permission, audio capture, or recording is used. Beat/BPM synchronization remains future work.
