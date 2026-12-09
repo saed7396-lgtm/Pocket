@@ -51,7 +51,9 @@ class MusicAnimationDirector(private val random: Random = Random.Default) {
         val accents = playlist.filter { it.role != MusicAnimationRole.GROOVE }
         val grooveSteps = state.phraseGrooveSteps ?: (if (groove.isEmpty()) 0 else minOf(style.grooveSteps, groove.size))
             .also { state.phraseGrooveSteps = it }
-        val phraseLength = grooveSteps + 1
+        // If a pack has no accent actions, finish after its groove actions rather
+        // than replaying a groove animation as a fake accent.
+        val phraseLength = grooveSteps + if (accents.isNotEmpty()) 1 else 0
         val targetPool = if (state.phraseStep < grooveSteps) groove else accents.ifEmpty { groove }
         val freshPool = targetPool.filterNot { it.category in state.recentCategories }
         val candidates = freshPool.ifEmpty { targetPool }
