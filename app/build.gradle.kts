@@ -39,8 +39,8 @@ android {
         applicationId = "com.mikazuki.pocketfamiliar"
         minSdk = 26
         targetSdk = 35
-        versionCode = releaseVersionCode ?: 3004
-        versionName = releaseVersionName ?: "0.3.4"
+        versionCode = releaseVersionCode ?: 3005
+        versionName = releaseVersionName ?: "0.3.5"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
