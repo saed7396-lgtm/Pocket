@@ -68,8 +68,8 @@ Their character artwork, story content, unlock logic, and day/night switching we
 
 ## Future character music integration
 
-- [x] New manifest-driven characters inherit a shared music performance system automatically; unavailable animation categories are skipped.
+- [x] Manifest-driven special characters load their music profile from the selected character ID; unavailable animation categories are skipped.
 - [x] Packs can customize `music_animation_order`, `music_performance_style` (`calm`, `playful`, or `energetic`), and optional `music_animation_roles` (`groove`, `accent`, or `playful`).
-- [x] Built-in profiles use the same profile-driven settings; no character-ID registration or music-service changes are needed for a new pack.
+- [x] Built-in profiles use the same profile-driven settings. No music-specific character-ID registration or service edits are needed; a new character still needs normal roster/gallery onboarding.
 - [x] Phrase choreography adds anti-repeat selection, varied animation timing, and an idle-pose rest between phrases.
 - [x] No microphone permission, audio capture, or recording is used. Beat/BPM synchronization remains future work.
