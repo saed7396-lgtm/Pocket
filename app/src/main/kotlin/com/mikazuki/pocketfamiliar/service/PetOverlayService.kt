@@ -405,16 +405,18 @@ class PetOverlayService : Service() {
         val playlist = MusicAnimationPlaylistFactory.create(profile, loadActiveSpecialCharacter())
         musicAnimationJob = serviceScope.launch {
             while (musicPlaybackActive && stateMachine.currentState is PetState.Music) {
-                val cue = musicAnimationDirector.next(profile.id, playlist)
+                val cue = musicAnimationDirector.peek(profile.id, playlist)
                 if (cue == null) {
                     delay(1_000L)
                     continue
                 }
                 if (overlayManager.playMusicAnimation(cue.category)) {
+                    musicAnimationDirector.advance(profile.id, playlist)
                     delay(cue.durationMs)
                 } else {
-                    Log.w(TAG, "Music animation unavailable: ${profile.id}/${cue.category}")
-                    delay(500L)
+                    // A higher-priority one-shot is still finishing. Retry this
+                    // same cue instead of skipping it or cutting that animation short.
+                    delay(250L)
                 }
             }
         }
