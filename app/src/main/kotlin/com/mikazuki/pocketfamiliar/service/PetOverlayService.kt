@@ -818,7 +818,7 @@ class PetOverlayService : Service() {
     }
 
     private fun updateGyroscopeRegistration() {
-        if (settings.gyroscopeEnabled) {
+        if (settings.gyroscopeEnabled && powerManager.isInteractive) {
             if (rotationSensor != null && !gyroRegistered) {
                 gyroRegistered = sensorManager.registerListener(rotationListener, rotationSensor, SensorManager.SENSOR_DELAY_GAME)
             }

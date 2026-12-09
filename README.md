@@ -31,7 +31,7 @@ The old visible Developer Tools, Gifts, and Theme Rewards sections are no longer
 
 ### Glass interface
 
-The Home, Characters, Collection, workshop, Settings, and bottom navigation surfaces use a shared glass treatment: live backdrop blur, translucent multi-tone fills, subtle material noise, soft elevation, rounded clipping, and fine edge highlights. Ambient colour fields sit behind the content so the glass has something to refract visually rather than floating over a flat sheet. The implementation uses Haze 1.6.10, chosen to fit the app's current Android/Compose toolchain without a major platform migration. Visual quality, scrolling smoothness, and battery impact still require physical-device validation.
+The Home, Characters, Collection, workshop, Settings, and bottom navigation surfaces use a shared glass treatment: live backdrop blur, translucent multi-tone fills, subtle material noise, soft elevation, rounded clipping, and fine edge highlights. Ambient colour fields sit behind the content so the glass has something to refract visually rather than floating over a flat sheet. The implementation uses Haze 1.6.10, chosen to fit the app's current Android/Compose toolchain without a major platform migration. Overlay rendering now adapts its update cadence to the current activity, slows ambient updates further in Android Battery Saver, and pauses animation/physics work while the display is off. Gyroscope sensors are unregistered while the display is non-interactive. Visual quality, scrolling smoothness, and real-world battery impact still require physical-device validation.
 
 ## Gameplay
 

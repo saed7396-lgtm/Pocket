@@ -19,7 +19,7 @@ This document records the current implementation on `pocket-development`. Curren
 | Glass interface | Shared Haze-backed glass material across Home, Characters, Collection, workshop, Settings, and bottom navigation: live backdrop blur, translucent tint, subtle noise, ambient colour fields, soft elevation, and edge highlights. Card content colours explicitly follow the light/dark Material theme, including matching on-container colours for tinted cards. | Validate blur appearance, text contrast in both system themes, scrolling frame pacing, and battery impact on the Xiaomi 13T Pro and a lower-tier Android device. |
 | Custom familiar creator | Name, Pet/Pimon/Hsin foundation, Playful/Calm/Social/Balanced behavior, tint, and procedural accessory choices persist and apply to the live overlay. | Original sprite authoring and custom animation authoring are not implemented. |
 | Music reactions | Optional active media-session detection with AudioManager fallback and debounced transitions. Each familiar has an ordered music animation playlist with an independent cursor; available dance, expressive, play, and interaction animations are sequenced. Music-owned actions yield immediately to touch and physics. | Physical-device detection/pacing verification remains open. Track metadata and beat/BPM analysis are not implemented. |
-| Battery reactions | Battery monitor drives charging and low-battery behavior. | Verify thresholds and visual transitions on-device. |
+| Battery reactions | Battery monitor drives charging and low-battery behavior. Overlay frame pacing adapts to movement/state and Android Battery Saver; the animation/physics loop sleeps with the display off, and gyroscope listeners are disabled while the display is non-interactive. | Verify thresholds, visual transitions, screen-off/resume behavior, Battery Saver pacing, and actual battery/thermal impact on-device. |
 | Backup and restore | Manual JSON export/import plus optional scheduled backup to a user-selected Storage Access Framework folder. | Provider reliability and Android background scheduling vary by device and cloud provider. |
 | Surprise visitors and resting | Optional companion visitors, top-edge resting places, size multiplier, and frequency controls. | Verify multi-overlay stability and battery impact. |
 | Main navigation | Four destinations: Home, Characters, Collection, and Settings. Visible Developer Tools, Gifts, and Theme Rewards sections were removed from the UI. | Confirm navigation/back behavior and ensure no orphaned visible entry points remain. |
@@ -73,7 +73,8 @@ Their character artwork, story content, unlock logic, and day/night switching we
 - [x] Apply real backdrop blur and layered translucent materials to cards and bottom navigation.
 - [x] Add ambient background gradients, soft shadows, noise, and thin edge highlights.
 - [x] Keep the effect on the existing Android/Compose toolchain rather than requiring a major platform migration.
-- [ ] Check contrast, clipping, animation-preview readability, scroll smoothness, and battery impact on physical devices.
+- [x] Add adaptive overlay frame pacing, reduced ambient update frequency in Android Battery Saver, screen-off simulation pause, and screen-off gyroscope unregistration.
+- [ ] Check contrast, clipping, animation-preview readability, scroll smoothness, and battery/thermal impact on physical devices.
 
 
 ## Autonomous high jumps

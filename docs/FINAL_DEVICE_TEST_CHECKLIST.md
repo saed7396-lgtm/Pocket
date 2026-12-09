@@ -24,6 +24,15 @@ This confirms basic package installation, app launch, and visible overlay animat
 - [ ] Test both system light and dark themes. Confirm headings, body text, labels, buttons, selected states, and text on tinted glass cards switch to readable matching colours without white-on-light or dark-on-dark text.
 - [ ] Scroll each screen and watch for blur flicker, clipped rounded corners, blank regions, frame drops, or excessive battery/heat. Repeat with character previews animating.
 
+## Battery and thermal behavior
+- [ ] Leave the overlay idle for 10 minutes with the screen on. Confirm it remains animated without unnecessary rapid movement or visible stutter.
+- [ ] Test active walking, running, dragging, and throwing. Confirm movement remains responsive at the faster update cadence.
+- [ ] Enable Android Battery Saver. Confirm idle animation work is reduced while touch and movement remain usable.
+- [ ] Turn the display off for several minutes, then wake it. Confirm animation/physics work resumes promptly without a large jump or position glitch.
+- [ ] If gyroscope steering is enabled, confirm sensor-driven movement stops while the display is off and resumes when the display is interactive.
+- [ ] Compare battery drain and device temperature during idle overlay, active play, and overlay stopped. Record the test duration and battery percentage.
+- [ ] Scroll the glass UI with Battery Saver on and off. Check blur smoothness, frame drops, and heat.
+
 ## Home and navigation
 - [ ] Confirm Home shows the active companion preview, companion name, steps, best juggle, battery state, and overlay controls.
 - [ ] Move between all four tabs and confirm content is not clipped or hidden behind the navigation bar.

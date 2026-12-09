@@ -13,6 +13,7 @@ All notable Pocket Familiar changes are recorded here. The Unreleased section tr
 - Added explicit theme-aware glass-card text colours: primary/secondary glass surfaces use their matching on-container colours, while neutral glass uses on-surface colours. Text automatically switches between light and dark palettes with the system theme.
 
 ### Changed
+- Added adaptive overlay update pacing: active movement retains a fast cadence, ambient states use fewer updates, Android Battery Saver reduces the cadence further, and the animation/physics loop sleeps while the display is off. Gyroscope listeners are disabled while the display is non-interactive.
 - No microphone permission, audio capture, or recording is used. Beat/BPM synchronization remains future work.
 - Added Haze 1.6.10 with Kotlin 2.1.0 and Compose BOM 2025.05.00 to provide real backdrop blur without migrating the project to the newer Android 17/Compose 1.12 toolchain.
 
@@ -22,7 +23,7 @@ All notable Pocket Familiar changes are recorded here. The Unreleased section tr
 - Cleared stale pre-music state when touch or physics interrupts a music performance, preventing a previously sleeping character from unexpectedly returning to sleep later.
 
 ### Verification
-- Automated CI validation for the current music, high-jump, and glass UI changes is tracked by the development workflow. Light/dark text contrast and all glass surfaces still require physical-device validation. Physical-device detection, choreography, autonomous jump pacing, glass rendering quality, scrolling smoothness, and battery impact checks remain open; see `docs/FINAL_DEVICE_TEST_CHECKLIST.md`.
+- Automated CI validation for the current music, high-jump, and glass UI changes is tracked by the development workflow. Light/dark text contrast and all glass surfaces still require physical-device validation. Physical-device detection, choreography, autonomous jump pacing, glass rendering quality, scrolling smoothness, and battery/thermal impact checks remain open; see `docs/FINAL_DEVICE_TEST_CHECKLIST.md`.
 
 ## [0.3.3] - 2026-12-09
 
