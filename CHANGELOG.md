@@ -8,6 +8,7 @@ All notable Pocket Familiar changes are recorded here. The Unreleased section tr
 - Added optional active-media-session playback detection with AudioManager fallback and stable start/stop debounce.
 - Added ordered per-character music animation playlists with independent performance state. Manifest-driven special characters load their music data generically from the selected character ID, without music-specific ID registration. Music-owned animations yield to touch, drag, and physics-driven movement.
 - Added phrase-based music performances with groove/accent roles, per-character styles, anti-repeat selection, varied timing, and idle-pose rests. Future character packs can configure the system in their manifests without Kotlin registration.
+- Added occasional autonomous high jumps from grounded idle/walking/running states. High jumps reuse each character's existing jump, fall, and landing animations and shared physics.
 
 ### Changed
 - No microphone permission, audio capture, or recording is used. Beat/BPM synchronization remains future work.
@@ -18,7 +19,7 @@ All notable Pocket Familiar changes are recorded here. The Unreleased section tr
 - Cleared stale pre-music state when touch or physics interrupts a music performance, preventing a previously sleeping character from unexpectedly returning to sleep later.
 
 ### Verification
-- Automated CI validation for the current music changes is tracked by the development workflow. Physical-device detection and choreography checks remain open; see `docs/FINAL_DEVICE_TEST_CHECKLIST.md`.
+- Automated CI validation for the current music and high-jump changes is tracked by the development workflow. Physical-device detection, choreography, and autonomous jump pacing checks remain open; see `docs/FINAL_DEVICE_TEST_CHECKLIST.md`.
 
 ## [0.3.3] - 2026-12-09
 
