@@ -247,37 +247,5 @@
     "file": "special_abby_avatar.png"
   },
   "animations_count": 30,
-  "total_frames": 199,
-  "playback_order": [
-    "idle",
-    "idle_variation",
-    "happy",
-    "sad",
-    "angry",
-    "surprise",
-    "curious",
-    "shy",
-    "sleep",
-    "wake_up",
-    "wave",
-    "dance",
-    "laugh",
-    "confused",
-    "sit",
-    "swing",
-    "play",
-    "eat",
-    "drink",
-    "push",
-    "interact",
-    "special_ability",
-    "walk",
-    "run",
-    "jump",
-    "fall",
-    "land",
-    "climb",
-    "climb_idle",
-    "ceiling_crawl"
-  ]
+  "total_frames": 199
 }
