@@ -1,42 +1,53 @@
 # Changelog
 
-All notable Pocket Familiar changes are recorded here. Entries under release headings describe changes present in the corresponding tagged release; the Unreleased section tracks development-branch changes not yet included in a release. Roadmap status and known gaps remain in `docs/ROADMAP_IMPLEMENTATION_STATUS.md`.
+All notable Pocket Familiar changes are recorded here. The Unreleased section tracks development-branch changes not yet included in a release. Roadmap status and known gaps remain in `docs/ROADMAP_IMPLEMENTATION_STATUS.md`.
 
 ## [Unreleased]
 
 ### Added
+- Added optional active-media-session playback detection with AudioManager fallback and stable start/stop debounce.
+- Added ordered per-character music animation playlists with independent performance state. Manifest-driven special characters load their music data generically from the selected character ID, without music-specific ID registration. Music-owned animations yield to touch, drag, and physics-driven movement.
 - Added phrase-based music performances with groove/accent roles, per-character styles, anti-repeat selection, varied timing, and idle-pose rests. Future character packs can configure the system in their manifests without Kotlin registration.
+
+### Changed
+- No microphone permission, audio capture, or recording is used. Beat/BPM synchronization remains future work.
+
+### Fixed
+- Corrected the future-character music playlist test to match the documented default category order.
+- Prevented a character with groove-only music animations from replaying the same action as a fake accent before its rest.
+- Cleared stale pre-music state when touch or physics interrupts a music performance, preventing a previously sleeping character from unexpectedly returning to sleep later.
+
+### Verification
+- CI validation for the current music changes is in progress. Physical-device detection and choreography checks remain open; see `docs/FINAL_DEVICE_TEST_CHECKLIST.md`.
+
+## [0.3.3] - 2026-12-09
+
+### Added
 - Reworked the main Compose navigation into four destinations: Home, Characters, Collection, and Settings.
 - Added a categorized character gallery: Core Companions, Special Companions, Experimental, and My Creations.
 - Added live gallery previews using the same PetView renderer as the companion runtime, cycling through idle, walking, happy, jumping, and sleeping states.
 - Added individual character profile pages with live previews, progress summaries, achievements, and memory/discovery history.
 - Added an achievement-focused collection screen with icons, descriptions, locked/completed states, overall progress, and per-character filtering.
-- Added Settings shortcuts to Android overlay permission, activity-recognition permission on supported versions, app system permissions, and optional Notification Access for media-session detection.
-- Added optional active-media-session playback detection with AudioManager fallback and stable start/stop debounce.
-- Added ordered per-character music animation playlists with independent performance state. Manifest-driven special characters load their music data generically from the selected character ID, without music-specific ID registration. Music-owned animations yield to touch, drag, and physics-driven movement.
+- Added Settings shortcuts to Android overlay permission, activity-recognition permission on supported versions, and app system permissions.
 
 ### Changed
-- Bumped the development app version to 0.3.3 (versionCode 3003).
+- Bumped the app version to 0.3.3 (versionCode 3003).
 - Removed the visible Developer Tools, Gifts, and Theme Rewards sections from the redesigned UI.
 - Kept the custom familiar creator and backup/restore controls available from the Collection/workshop area.
 - Kept shared progression, reward calculations, and persistence separate from the removed reward UI; this interface cleanup does not intentionally erase legacy stored reward data.
-- Updated README, implementation roadmap, device checklist, and changelog to describe the new navigation, music behavior, and device-validation status.
-- No microphone permission, audio capture, or recording is used. Beat/BPM synchronization remains future work.
+- Updated README, implementation roadmap, and device checklist to describe the new navigation and device-validation status.
 
 ### Fixed
 - Character profile progress, achievement counts, and memories now refresh every 1.5 seconds while the profile page remains open, instead of remaining stale after gameplay updates.
 - Corrected first-time gallery preview initialization so a PetView using the default profile still loads its first animation.
 - Corrected character profile padding/navigation and refreshed the collection's character registry when a custom familiar is created.
 - Added the missing Compose `remember` import required by the Collection screen.
-- Corrected the future-character music playlist test to match the documented default category order.
-- Prevented a character with groove-only music animations from replaying the same action as a fake accent before its rest.
-- Cleared stale pre-music state when touch or physics interrupts a music performance, preventing a previously sleeping character from unexpectedly returning to sleep later.
 
 ### Verification
 - Android validation run #421 passed after the release-workflow safeguards were updated.
 - Signed v0.3.3 release workflow run #199 completed successfully and published the v0.3.3 APK.
 - Physical-device smoke test completed on Xiaomi 13T Pro (Android 16): v0.3.3 downloaded, installed after a fresh redownload, launched, and displayed the animated Red Bouncer floating overlay.
-- The device test confirms basic installation, app launch, and visible overlay animation. It does **not** yet confirm all touch actions, character gallery/profile screens, achievements, permission shortcuts, music detection, music choreography, migration, persistence, or backup/restore. See `docs/FINAL_DEVICE_TEST_CHECKLIST.md` for remaining checks.
+- The device test confirms basic installation, app launch, and visible overlay animation. It does **not** yet confirm all touch actions, character gallery/profile screens, achievements, permission shortcuts, migration, persistence, or backup/restore. See `docs/FINAL_DEVICE_TEST_CHECKLIST.md` for remaining checks.
 - The first APK download was rejected by Android; downloading the release APK again allowed installation. The successful second installation is the tested result.
 - Development work remains on `pocket-development`; `main` was not changed.
 
