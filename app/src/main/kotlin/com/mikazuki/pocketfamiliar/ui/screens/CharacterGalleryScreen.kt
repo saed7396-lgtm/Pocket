@@ -188,9 +188,20 @@ private fun CharacterProfilePage(
     val progressRepository = remember(context) { FamiliarProgressRepository(context) }
     val memoryRepository = remember(context) { FamiliarMemoryRepository(context) }
     val gameplayRepository = remember(context) { FamiliarGameplayRepository(context) }
-    val progress = remember(profile.id) { progressRepository.load(profile.id) }
-    val memories = remember(profile.id) { memoryRepository.memoryEntries(profile.id) }
-    val achievements = remember(profile.id) { gameplayRepository.achievementIds(profile.id) }
+    var progress by remember(profile.id) { mutableStateOf(progressRepository.load(profile.id)) }
+    var memories by remember(profile.id) { mutableStateOf(memoryRepository.memoryEntries(profile.id)) }
+    var achievements by remember(profile.id) { mutableStateOf(gameplayRepository.achievementIds(profile.id)) }
+
+    // The overlay/gameplay service can update SharedPreferences while this page
+    // remains visible. Refresh these snapshots periodically so the profile is live.
+    LaunchedEffect(profile.id) {
+        while (isActive) {
+            progress = progressRepository.load(profile.id)
+            memories = memoryRepository.memoryEntries(profile.id)
+            achievements = gameplayRepository.achievementIds(profile.id)
+            delay(1_500)
+        }
+    }
 
     Column(
         modifier = modifier.verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 16.dp),
