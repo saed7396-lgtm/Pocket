@@ -19,6 +19,7 @@ All notable Pocket Familiar changes are recorded here. Entries under release hea
 - Updated README, implementation roadmap, and device checklist to describe the new navigation and remaining device-validation work.
 
 ### Fixed
+- Character profile progress, achievement counts, and memories now refresh every 1.5 seconds while the profile page remains open, instead of remaining stale after gameplay updates.
 - Corrected first-time gallery preview initialization so a PetView using the default profile still loads its first animation.
 - Corrected character profile padding/navigation and refreshed the collection's character registry when a custom familiar is created.
 - Added the missing Compose `remember` import required by the Collection screen.
