@@ -1002,6 +1002,8 @@ class PetOverlayService : Service() {
             ForcedTransition.TurnRight -> stateMachine.forceState(PetState.WalkRight)
             ForcedTransition.ClimbLeft -> stateMachine.forceState(PetState.ClimbLeft)
             ForcedTransition.ClimbRight -> stateMachine.forceState(PetState.ClimbRight)
+            ForcedTransition.CeilingCrawlLeft -> stateMachine.forceState(PetState.CeilingCrawlLeft)
+            ForcedTransition.CeilingCrawlRight -> stateMachine.forceState(PetState.CeilingCrawlRight)
             ForcedTransition.JumpOff -> stateMachine.forceState(PetState.Jumping)
             ForcedTransition.Land -> {
                 currentJuggleCombo = 0
