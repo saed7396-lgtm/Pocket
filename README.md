@@ -79,3 +79,8 @@ See the implementation roadmap, device checklist, and changelog in this reposito
 ### Music playback detection
 
 Music detection prefers Android active media sessions when the user enables Notification Access in Settings. The permission is optional; AudioManager activity detection remains as a fallback. Playback transitions are debounced (shorter confirmation for start, longer for stop), and music animation only takes over calm states so movement, physics, and direct interactions remain in control. Pocket Familiar does not read or store notification text.
+
+
+### Music animation behavior
+
+While media is playing, each familiar cycles through its own ordered set of available dance, expressive, play, and interaction animations. Playlist progress is independent per character and resumes after temporary interruptions. Touch, dragging, and physics-driven movement take priority over music actions. Device-level playback detection still requires physical testing.
