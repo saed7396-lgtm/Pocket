@@ -39,8 +39,11 @@ def import_archive(archive_path: Path, seen_ids: set[str]) -> int:
             name for name in archive.namelist()
             if name.rstrip("/").endswith("/manifest.json") or name == "manifest.json"
         ]
+        if not manifests:
+            print(f"SKIPPED source-only archive (no manifest): {archive_path.name}")
+            return 0
         if len(manifests) != 1:
-            raise ValueError(f"{archive_path.name}: expected exactly one manifest.json, found {len(manifests)}")
+            raise ValueError(f"{archive_path.name}: expected at most one manifest.json, found {len(manifests)}")
 
         manifest_path = manifests[0]
         prefix = manifest_path.rsplit("/", 1)[0] if "/" in manifest_path else ""
