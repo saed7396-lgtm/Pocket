@@ -23,15 +23,17 @@ class MusicPlaybackDebouncerTest {
 
     @Test fun stopRequiresLongerStableSignalThanStart() {
         val detector = MusicPlaybackDebouncer(startConfirmMs = 0L, stopConfirmMs = 1_500L)
-        assertEquals(true, detector.update(true, 100L))
+        assertNull(detector.update(true, 100L))
+        assertEquals(true, detector.update(true, 101L))
         assertNull(detector.update(false, 200L))
-        assertNull(detector.update(false, 1_600L))
+        assertNull(detector.update(false, 1_699L))
         assertEquals(false, detector.update(false, 1_700L))
     }
 
     @Test fun signalReturningBeforeStopWindowCancelsStop() {
         val detector = MusicPlaybackDebouncer(startConfirmMs = 0L, stopConfirmMs = 1_500L)
-        assertEquals(true, detector.update(true, 0L))
+        assertNull(detector.update(true, 0L))
+        assertEquals(true, detector.update(true, 1L))
         assertNull(detector.update(false, 100L))
         assertNull(detector.update(true, 800L))
         assertEquals(true, detector.isPlaying)
