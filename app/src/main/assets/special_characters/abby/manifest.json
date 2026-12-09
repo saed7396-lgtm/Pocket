@@ -220,26 +220,13 @@
   },
   "personality": {
     "idle_behavior_weights": {
-      "idle": 0.28,
-      "idle_variation": 0.14,
+      "idle": 0.56,
+      "idle_variation": 0.18,
       "curious": 0.08,
-      "sit": 0.07,
-      "shy": 0.07,
-      "confused": 0.06,
-      "wave": 0.06,
-      "happy": 0.05,
-      "dance": 0.04,
-      "laugh": 0.04,
-      "play": 0.04,
-      "eat": 0.03,
-      "drink": 0.03,
-      "push": 0.03,
-      "angry": 0.025,
-      "sad": 0.025,
-      "surprise": 0.025,
-      "swing": 0.025,
-      "interact": 0.025,
-      "special_ability": 0.002
+      "sit": 0.06,
+      "shy": 0.04,
+      "happy": 0.04,
+      "wave": 0.04
     }
   },
   "avatar_source": {
@@ -247,5 +234,5 @@
     "file": "special_abby_avatar.png"
   },
   "animations_count": 30,
-  "total_frames": 199
+  "total_frames": 197
 }
