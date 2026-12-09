@@ -245,8 +245,9 @@ class PetView(context: Context) : View(context) {
         val newAnim = specialOverrideAnimation
             ?: specialAnimationController?.animationForState(currentState)
             ?: profile.animationForState(currentState)
-        // Direction remains state-driven for Abby's imported directional strips.
-        val specialDirectionalFlip = specialCharacterProfile?.id?.equals("Abby", ignoreCase = true) == true &&
+        // Manifest-driven special characters use the same directional convention.
+        // Flip leftward locomotion consistently instead of hard-coding individual IDs.
+        val specialDirectionalFlip = specialCharacterProfile != null &&
             (currentState is PetState.WalkLeft || currentState is PetState.RunLeft ||
                 currentState is PetState.ClimbLeft || currentState is PetState.CeilingCrawlLeft)
         val newFlip = if (specialDirectionalFlip) true else profile.isFlippedForState(currentState)
