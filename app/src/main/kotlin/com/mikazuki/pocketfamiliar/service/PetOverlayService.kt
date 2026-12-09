@@ -129,6 +129,8 @@ class PetOverlayService : Service() {
     private var visitorActive = false
     private var visitorX = 0f
     private var visitorDirection = 1f
+    private var autoHighJumpCooldownMs = Random.nextLong(18_000L, 32_001L).toFloat()
+    private var pendingAutomaticHighJump = false
 
     private val rotationListener = object : SensorEventListener {
         override fun onSensorChanged(event: SensorEvent) {
@@ -522,13 +524,15 @@ class PetOverlayService : Service() {
             if (!hangoutOwnsMovement) {
                 applyGyroscopeSteering()
                 val state = stateMachine.currentState
-                if (state is PetState.Sleep || state is PetState.DeepSleep) {
+                updateAutomaticHighJump(state, delta)
+                val activeState = stateMachine.currentState
+                if (activeState is PetState.Sleep || activeState is PetState.DeepSleep) {
                     // Sleep is a hard stationary state. Clear stale momentum so
                     // a previous walk/throw cannot drift the familiar while asleep.
                     physics.velocityX = 0f
                     physics.velocityY = 0f
-                } else if (state !is PetState.Held) {
-                    val transition = physics.update(state, delta, settings.movementSpeed)
+                } else if (activeState !is PetState.Held) {
+                    val transition = physics.update(activeState, delta, settings.movementSpeed)
                     transition?.let(::handleForcedTransition)
                 }
                 overlayManager.updatePosition(physics.x, physics.y)
@@ -817,7 +821,37 @@ class PetOverlayService : Service() {
             // Preserve the authored landing strip across the short Recovering state.
             overlayManager.playSpecialAnimation("land", loop = false, forceRestart = true)
         }
-        if (state is PetState.Jumping) physics.launchFromEdge(fromLeftWall = physics.x <= 1f)
+        if (state is PetState.Jumping) {
+            if (pendingAutomaticHighJump) {
+                pendingAutomaticHighJump = false
+                val direction = if (Random.nextBoolean()) 150f else -150f
+                physics.launchHighJump(horizontalVelocity = direction)
+            } else {
+                physics.launchFromEdge(fromLeftWall = physics.x <= 1f)
+            }
+        }
+    }
+
+    /** Starts occasional high jumps only from safe, grounded locomotion states. */
+    private fun updateAutomaticHighJump(state: PetState, delta: Float) {
+        val canJump = state is PetState.Idle || state.isWalking || state.isRunning
+        if (!canJump || stateMachine.holdSleep || musicPlaybackActive ||
+            keyboardWasVisible || restActive || visitorActive ||
+            physics.gravityDirection < 0f
+        ) return
+
+        val groundY = (physics.screenHeight - physics.petHeight - physics.bottomInsetPx)
+            .coerceAtLeast(0).toFloat()
+        val grounded = physics.y >= groundY - 3f && kotlin.math.abs(physics.velocityY) < 80f
+        if (!grounded) return
+
+        autoHighJumpCooldownMs -= delta * 1_000f
+        if (autoHighJumpCooldownMs > 0f) return
+
+        autoHighJumpCooldownMs = Random.nextLong(22_000L, 40_001L).toFloat()
+        pendingAutomaticHighJump = true
+        physics.velocityX = 0f
+        stateMachine.forceState(PetState.Jumping)
     }
 
     private fun onDragStarted(startX: Float, startY: Float) {
