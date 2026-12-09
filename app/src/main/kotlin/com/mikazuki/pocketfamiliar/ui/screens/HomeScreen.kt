@@ -32,7 +32,6 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
@@ -56,6 +55,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -68,6 +68,12 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mikazuki.pocketfamiliar.R
 import com.mikazuki.pocketfamiliar.model.BatteryMood
 import com.mikazuki.pocketfamiliar.model.PetRegistry
+import com.mikazuki.pocketfamiliar.ui.components.GlassCard
+import com.mikazuki.pocketfamiliar.ui.components.ProvidePocketGlass
+import com.mikazuki.pocketfamiliar.ui.components.pocketGlassBackdrop
+import com.mikazuki.pocketfamiliar.ui.components.rememberPocketGlassStyle
+import dev.chrisbanes.haze.hazeEffect
+import dev.chrisbanes.haze.rememberHazeState
 
 private enum class PocketTab(val label: String) {
     HOME("Home"), CHARACTERS("Characters"), COLLECTION("Collection"), SETTINGS("Settings")
@@ -90,14 +96,20 @@ fun HomeScreen(vm: HomeViewModel = viewModel()) {
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
+    val hazeState = rememberHazeState()
+    val glassStyle = rememberPocketGlassStyle()
     val selectedTab = runCatching { PocketTab.valueOf(selectedTabName) }.getOrDefault(PocketTab.HOME)
     val profile = PetRegistry.getById(settings.selectedPetId)
     val runtimeProfile = PetRegistry.getRuntimeProfile(settings.selectedPetId)
 
+    ProvidePocketGlass(state = hazeState) {
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = Color.Transparent,
         bottomBar = {
-            NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+            NavigationBar(
+                modifier = Modifier.hazeEffect(state = hazeState, style = glassStyle),
+                containerColor = Color.Transparent,
+            ) {
                 PocketTab.values().forEach { item ->
                     NavigationBarItem(
                         selected = selectedTab == item,
@@ -121,7 +133,7 @@ fun HomeScreen(vm: HomeViewModel = viewModel()) {
     ) { innerPadding ->
         when (selectedTab) {
             PocketTab.HOME -> HomeDashboard(
-                modifier = Modifier.fillMaxSize().padding(innerPadding),
+                modifier = Modifier.fillMaxSize().padding(innerPadding).pocketGlassBackdrop(hazeState),
                 profileName = profile.displayName,
                 previewProfile = runtimeProfile,
                 lifetimeSteps = progress.lifetimeSteps,
@@ -134,10 +146,11 @@ fun HomeScreen(vm: HomeViewModel = viewModel()) {
                 onStart = vm::startPet,
                 onStop = vm::stopPet,
             )
-            PocketTab.CHARACTERS -> CharacterGalleryScreen(vm, Modifier.fillMaxSize().padding(innerPadding))
-            PocketTab.COLLECTION -> CollectionScreen(vm, Modifier.fillMaxSize().padding(innerPadding))
-            PocketTab.SETTINGS -> SettingsScreen(vm, Modifier.fillMaxSize().padding(innerPadding))
+            PocketTab.CHARACTERS -> CharacterGalleryScreen(vm, Modifier.fillMaxSize().padding(innerPadding).pocketGlassBackdrop(hazeState))
+            PocketTab.COLLECTION -> CollectionScreen(vm, Modifier.fillMaxSize().padding(innerPadding).pocketGlassBackdrop(hazeState))
+            PocketTab.SETTINGS -> SettingsScreen(vm, Modifier.fillMaxSize().padding(innerPadding).pocketGlassBackdrop(hazeState))
         }
+    }
     }
 }
 
@@ -165,10 +178,10 @@ private fun HomeDashboard(
             Text("Pocket Familiar", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
             Text("Your little companion, wherever you go.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Card(
+        GlassCard(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(28.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.62f)),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(16.dp),
