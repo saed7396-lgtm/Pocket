@@ -222,8 +222,7 @@ class PetView(context: Context) : View(context) {
         } else null
 
         // A one-shot touch/action animation must finish even if the behavior
-        // state machine changes (for example Walk -> Held -> Happy -> Idle).
-        // Update its return target instead of cancelling the visible action.
+        // state machine changes. The current state becomes its return target.
         if (specialOverrideAnimation != null && specialOverrideAnimation?.loop == true) {
             // Looping locomotion/prop animations belong to their current phase only.
             // Leaving the state must release them, otherwise ceiling_crawl can
@@ -231,8 +230,8 @@ class PetView(context: Context) : View(context) {
             specialOverrideAnimation = null
             specialOverrideCategory = null
             } else if (specialOverrideAnimation != null) {
-            // Keep the action visible; the current state or playlist is restored
-            // automatically when its final frame completes.
+            // Keep the action visible; the current state is restored automatically
+            // when its final frame completes.
         } else if (wakeAnimation != null) {
             specialOverrideAnimation = wakeAnimation.copy(loop = false)
         } else {
@@ -241,7 +240,7 @@ class PetView(context: Context) : View(context) {
         loadAnimationForCurrentState()
     }
 
-    /** Physics-owned states always win; stationary and reaction states keep the playlist moving. */
+    /** Physics-owned states drive locomotion; idle reactions remain character-profile controlled. */
     private fun loadAnimationForCurrentState() {
         val newAnim = specialOverrideAnimation
             ?: specialAnimationController?.animationForState(currentState)
