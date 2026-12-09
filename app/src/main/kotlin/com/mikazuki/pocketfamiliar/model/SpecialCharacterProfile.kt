@@ -21,6 +21,8 @@ data class SpecialCharacterProfile(
     val idleBehaviorWeights: Map<String, Float>,
     /** Optional manifest-authored music sequence. Empty uses the shared default order. */
     val musicAnimationOrder: List<String> = emptyList(),
+    val musicPerformanceStyle: MusicPerformanceStyle = MusicPerformanceStyle.PLAYFUL,
+    val musicAnimationRoles: Map<String, MusicAnimationRole> = emptyMap(),
 )
 
 object SpecialCharacterRepository {
@@ -75,7 +77,17 @@ object SpecialCharacterRepository {
                 musicOrderJson.optString(index).takeIf { it.isNotBlank() && animations.containsKey(it) }
             }.distinct()
 
-        SpecialCharacterProfile(id, displayName, frameWidth, frameHeight, animations, weights, musicOrder)
+        val musicStyle = MusicPerformanceStyle.fromManifest(root.optString("music_performance_style", "playful"))
+        val rolesJson = root.optJSONObject("music_animation_roles") ?: JSONObject()
+        val roles = linkedMapOf<String, MusicAnimationRole>()
+        val roleKeys = rolesJson.keys()
+        while (roleKeys.hasNext()) {
+            val key = roleKeys.next()
+            val role = runCatching { MusicAnimationRole.valueOf(rolesJson.optString(key).uppercase()) }.getOrNull()
+            if (role != null && animations.containsKey(key)) roles[key] = role
+        }
+
+        SpecialCharacterProfile(id, displayName, frameWidth, frameHeight, animations, weights, musicOrder, musicStyle, roles)
     }.getOrNull()
 }
 

@@ -1,56 +1,113 @@
 package com.mikazuki.pocketfamiliar.model
 
 import com.mikazuki.pocketfamiliar.pet.animation.PetAnimation
+import kotlin.random.Random
 
-data class MusicAnimationCue(val category: String, val durationMs: Long)
+enum class MusicAnimationRole { GROOVE, ACCENT, PLAYFUL }
 
-/** Keeps a separate ordered-playlist cursor for every familiar ID. */
-class MusicAnimationDirector {
-    private val cursors = mutableMapOf<String, Int>()
+enum class MusicPerformanceStyle(
+    val grooveSteps: Int,
+    val pauseMs: LongRange,
+    val durationScale: ClosedFloatingPointRange<Float>,
+) {
+    CALM(1, 900L..1_500L, 1.00f..1.06f),
+    PLAYFUL(2, 550L..1_000L, 1.00f..1.10f),
+    ENERGETIC(3, 250L..600L, 1.00f..1.08f);
 
-    fun peek(characterId: String, playlist: List<MusicAnimationCue>): MusicAnimationCue? {
-        if (playlist.isEmpty()) return null
-        val cursor = cursors[characterId] ?: 0
-        return playlist[cursor % playlist.size]
+    companion object {
+        fun fromManifest(value: String?): MusicPerformanceStyle =
+            values().firstOrNull { it.name.equals(value?.trim(), ignoreCase = true) } ?: PLAYFUL
     }
-
-    fun advance(characterId: String, playlist: List<MusicAnimationCue>) {
-        if (playlist.isEmpty()) return
-        val cursor = cursors[characterId] ?: 0
-        cursors[characterId] = (cursor + 1) % playlist.size
-    }
-
-    fun next(characterId: String, playlist: List<MusicAnimationCue>): MusicAnimationCue? =
-        peek(characterId, playlist)?.also { advance(characterId, playlist) }
-
-    fun currentIndex(characterId: String): Int = cursors[characterId] ?: 0
 }
 
-/**
- * Builds playlists from character profile data. New manifest-based characters
- * need no Kotlin registration: they inherit the shared default order or declare
- * "music_animation_order" in their manifest.
- */
+data class MusicAnimationCue(
+    val category: String,
+    val durationMs: Long,
+    val role: MusicAnimationRole = MusicAnimationRole.ACCENT,
+    val pauseAfterMs: Long = 0L,
+)
+
+/** Builds short performance phrases rather than replaying a fixed queue. */
+class MusicAnimationDirector(private val random: Random = Random.Default) {
+    private data class PerformanceState(
+        var phraseStep: Int = 0,
+        var phraseGrooveSteps: Int? = null,
+        var completedCues: Int = 0,
+        val recentCategories: MutableList<String> = mutableListOf(),
+        var pendingCue: MusicAnimationCue? = null,
+    )
+
+    private val performances = mutableMapOf<String, PerformanceState>()
+
+    fun peek(
+        characterId: String,
+        playlist: List<MusicAnimationCue>,
+        style: MusicPerformanceStyle = MusicPerformanceStyle.PLAYFUL,
+    ): MusicAnimationCue? {
+        if (playlist.isEmpty()) return null
+        val state = performances.getOrPut(characterId) { PerformanceState() }
+        state.pendingCue?.let { return it }
+        val groove = playlist.filter { it.role == MusicAnimationRole.GROOVE }
+        val accents = playlist.filter { it.role != MusicAnimationRole.GROOVE }
+        val grooveSteps = state.phraseGrooveSteps ?: (if (groove.isEmpty()) 0 else style.grooveSteps)
+            .also { state.phraseGrooveSteps = it }
+        val phraseLength = grooveSteps + 1
+        val targetPool = if (state.phraseStep < grooveSteps) groove else accents.ifEmpty { groove }
+        val freshPool = targetPool.filterNot { it.category in state.recentCategories }
+        val candidates = freshPool.ifEmpty { targetPool }
+        val selected = candidates[random.nextInt(candidates.size)]
+        val scale = style.durationScale.start +
+            random.nextFloat() * (style.durationScale.endInclusive - style.durationScale.start)
+        val duration = (selected.durationMs * scale).toLong().coerceIn(700L, 5_000L)
+        val endsPhrase = state.phraseStep == phraseLength - 1
+        val pause = if (endsPhrase) random.nextLong(style.pauseMs.first, style.pauseMs.last + 1L) else 0L
+        return selected.copy(durationMs = duration, pauseAfterMs = pause).also { state.pendingCue = it }
+    }
+
+    /** Advance only after the overlay accepted the cue, so interruptions never skip actions. */
+    fun advance(characterId: String, playlist: List<MusicAnimationCue>) {
+        if (playlist.isEmpty()) return
+        val state = performances[characterId] ?: return
+        val played = state.pendingCue ?: return
+        state.recentCategories += played.category
+        while (state.recentCategories.size > 2) state.recentCategories.removeAt(0)
+        state.completedCues += 1
+        if (played.pauseAfterMs > 0L) {
+            state.phraseStep = 0
+            state.phraseGrooveSteps = null
+        } else {
+            state.phraseStep += 1
+        }
+        state.pendingCue = null
+    }
+
+    fun next(
+        characterId: String,
+        playlist: List<MusicAnimationCue>,
+        style: MusicPerformanceStyle = MusicPerformanceStyle.PLAYFUL,
+    ): MusicAnimationCue? = peek(characterId, playlist, style)?.also { advance(characterId, playlist) }
+
+    fun currentIndex(characterId: String): Int = performances[characterId]?.completedCues ?: 0
+}
+
+/** Builds available cues from character data; future packs need no Kotlin registration. */
 object MusicAnimationPlaylistFactory {
     private val defaultSpecialOrder = listOf(
-        "dance", "happy", "play", "wave", "laugh", "swing", "curious", "shy",
-        "sit", "eat", "drink", "interact", "push", "special_ability",
-        "surprise", "confused", "angry", "sad", "idle_variation",
+        "dance", "play", "swing", "wave", "laugh", "happy", "curious", "shy",
+        "surprise", "confused", "interact", "special_ability",
     )
 
     fun create(profile: PetProfile, special: SpecialCharacterProfile?): List<MusicAnimationCue> {
         if (special != null) {
             val order = special.musicAnimationOrder.ifEmpty { defaultSpecialOrder }
             return order.distinct().mapNotNull { category ->
-                special.animations[category]?.let { cue(category, it) }
+                special.animations[category]?.let { cue(category, it, special.musicAnimationRoles[category]) }
             }
         }
-
         val animations = mapOf(
             "dance" to profile.musicAnim,
             "happy" to profile.happyAnim,
             "curious" to profile.groomAnim,
-            "eat" to profile.eatAnim,
             "interact" to profile.holdAnim,
             "special_ability" to profile.throwAnim,
         )
@@ -58,12 +115,20 @@ object MusicAnimationPlaylistFactory {
         return profile.musicAnimationOrder.distinct().mapNotNull { category ->
             val animation = animations[category] ?: return@mapNotNull null
             if (!seen.add(animation)) return@mapNotNull null
-            cue(category, animation)
+            cue(category, animation, profile.musicAnimationRoles[category])
         }
     }
 
-    private fun cue(category: String, animation: PetAnimation) = MusicAnimationCue(
-        category,
-        animation.cycleDurationMs.coerceIn(900L, 4_500L),
-    )
+    private fun cue(category: String, animation: PetAnimation, overrideRole: MusicAnimationRole? = null) =
+        MusicAnimationCue(
+            category = category,
+            durationMs = animation.cycleDurationMs.coerceIn(900L, 4_500L),
+            role = overrideRole ?: defaultRole(category),
+        )
+
+    private fun defaultRole(category: String): MusicAnimationRole = when (category.lowercase()) {
+        "dance", "swing", "play", "groove", "bounce", "sway" -> MusicAnimationRole.GROOVE
+        "interact", "push", "special_ability" -> MusicAnimationRole.PLAYFUL
+        else -> MusicAnimationRole.ACCENT
+    }
 }

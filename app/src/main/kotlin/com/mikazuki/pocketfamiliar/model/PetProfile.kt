@@ -37,7 +37,9 @@ data class PetProfile(
     val happyAnim: PetAnimation = idleAnim,
     val musicAnim: PetAnimation = idleAnim,
     /** Ordered music-reaction categories; unavailable categories are skipped. */
-    val musicAnimationOrder: List<String> = listOf("dance", "happy", "curious", "eat", "interact", "special_ability"),
+    val musicAnimationOrder: List<String> = listOf("dance", "happy", "curious", "interact", "special_ability"),
+    val musicPerformanceStyle: MusicPerformanceStyle = MusicPerformanceStyle.PLAYFUL,
+    val musicAnimationRoles: Map<String, MusicAnimationRole> = emptyMap(),
     val stepAnim: PetAnimation = runAnim,
     val chargingAnim: PetAnimation = sleepAnim,
     val lowBatteryAnim: PetAnimation = sleepAnim,
