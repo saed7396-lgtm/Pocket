@@ -20,6 +20,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.weight
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -43,14 +46,18 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
+import androidx.compose.material3.ScrollableTabRow
+import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -74,6 +81,7 @@ import com.mikazuki.pocketfamiliar.ui.components.pocketGlassBackdrop
 import com.mikazuki.pocketfamiliar.ui.components.rememberPocketGlassStyle
 import dev.chrisbanes.haze.hazeEffect
 import dev.chrisbanes.haze.rememberHazeState
+import kotlinx.coroutines.launch
 
 private enum class PocketTab(val label: String) {
     HOME("Home"), CHARACTERS("Characters"), COLLECTION("Collection"), SETTINGS("Settings")
@@ -271,104 +279,134 @@ private fun SettingsScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
         vm.refreshPermissionsAndProgress()
     }
 
-    Column(
-        modifier = modifier.verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 18.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        PageHeading("Settings", "Everything that controls your companion, in one place.")
+    val categories = listOf("Access", "Movement", "Display", "Behavior", "Visitors")
+    val pagerState = rememberPagerState(pageCount = { categories.size })
+    val scope = rememberCoroutineScope()
 
-        SettingsGroup("Permissions & access", "Android controls required by Pocket Familiar.") {
-            PermissionRow(
-                title = "Display over other apps",
-                description = if (hasOverlayPermission) "Allowed · the floating companion can appear above other apps."
-                else "Required to show the floating companion.",
-                allowed = hasOverlayPermission,
-                actionLabel = if (hasOverlayPermission) "Manage" else "Allow",
-                onClick = {
-                    context.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}")))
-                },
-            )
-            HorizontalDivider()
-            PermissionRow(
-                title = "Music playback detection",
-                description = if (hasMusicSessionAccess)
-                    "Enabled · reads active media-session playback states. Audio fallback remains available."
-                else
-                    "Optional · improves detection for music apps. Audio fallback works without it.",
-                allowed = hasMusicSessionAccess,
-                actionLabel = if (hasMusicSessionAccess) "Manage" else "Enable",
-                onClick = {
-                    context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-                },
-            )
-            HorizontalDivider()
-            PermissionRow(
-                title = "Physical activity",
-                description = if (hasActivityPermission) "Allowed · walking activity can be recorded."
-                else "Optional · enables step tracking and walking discoveries.",
-                allowed = hasActivityPermission,
-                actionLabel = if (hasActivityPermission) "Manage" else "Allow",
-                onClick = {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && !hasActivityPermission) {
-                        activityPermissionLauncher.launch(android.Manifest.permission.ACTIVITY_RECOGNITION)
-                    } else {
-                        context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}")))
-                    }
-                },
-            )
-            HorizontalDivider()
-            OutlinedButton(
-                onClick = {
-                    context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}")))
-                },
-                modifier = Modifier.fillMaxWidth(),
-            ) { Text("Open Android app permissions") }
+    LaunchedEffect(pagerState.currentPage) {
+        // Keep the selected category visible when the user swipes between pages.
+    }
+
+    Column(modifier = modifier.padding(top = 18.dp, bottom = 8.dp)) {
+        Column(modifier = Modifier.padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text("Settings", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            Text("Swipe between categories or tap a tab to jump directly.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-
-        SettingsGroup("Movement", "Control how your companion explores.") {
-            SettingToggle("Keyboard climbing loop", settings.keyboardClimbingLoopEnabled, vm::setKeyboardClimbingLoopEnabled)
-            Text(if (settings.keyboardClimbingLoopEnabled) "The companion loops around the keyboard while it is open." else "Uses the original keyboard climbing behavior.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            HorizontalDivider()
-            SettingSlider(stringResource(R.string.label_movement_speed), settings.movementSpeed, 30f..200f, { "${it.toInt()} px/s" }, vm::setMovementSpeed)
-            Text("Controls walking, running, climbing and top-edge travel.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            HorizontalDivider()
-            SettingSlider("Animation speed", settings.animationSpeed, 0.1f..2.0f, { "${"%.1f".format(it)}×" }, vm::setAnimationSpeed)
-            HorizontalDivider()
-            SettingToggle("Gyroscope steering", settings.gyroscopeEnabled, vm::setGyroscopeEnabled)
-            Text(
-                if (settings.gyroscopeEnabled) "Tilt to steer. Turn the phone upside down to reverse gravity."
-                else "Enable to steer the active companion by tilting the phone.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-
-        SettingsGroup("Display", "Adjust the floating character.") {
-            SettingSlider(stringResource(R.string.label_pet_size), settings.petSize, 0.35f..3f, { "${"%.1f".format(it)}×" }, vm::setPetSize)
-            HorizontalDivider()
-            SettingToggle("Clean mode · character only", settings.cleanMode, vm::setCleanMode)
-        }
-
-        SettingsGroup("Behavior", "Small preferences for your companion's routine.") {
-            SettingToggle(stringResource(R.string.label_sleep_behavior), settings.sleepEnabled, vm::setSleepEnabled)
-            HorizontalDivider()
-            SettingToggle(stringResource(R.string.label_auto_start), settings.autoStartOnBoot, vm::setAutoStartOnBoot)
-        }
-
-        SettingsGroup("Visitors & hangouts", "Choose whether other companions appear and where yours rests.") {
-            SettingToggle("Favorite resting places", settings.topRestingEnabled, vm::setTopRestingEnabled)
-            HorizontalDivider()
-            SettingToggle("Surprise visitors", settings.surpriseVisitorsEnabled, vm::setSurpriseVisitorsEnabled)
-            if (settings.surpriseVisitorsEnabled) {
-                HorizontalDivider()
-                SettingSlider("Visitor size", settings.visitorSizeMultiplier, 0.5f..2f, { "${"%.1f".format(it)}× main" }, vm::setVisitorSizeMultiplier)
-                HorizontalDivider()
-                SettingSlider("Visitor frequency", settings.visitorIntervalSeconds, 15f..300f, {
-                    if (it < 60f) "${it.toInt()} sec" else "${(it / 60f).toInt()} min"
-                }, vm::setVisitorIntervalSeconds)
+        ScrollableTabRow(
+            selectedTabIndex = pagerState.currentPage,
+            modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+            edgePadding = 18.dp,
+            containerColor = Color.Transparent,
+            contentColor = MaterialTheme.colorScheme.primary,
+        ) {
+            categories.forEachIndexed { index, label ->
+                Tab(
+                    selected = pagerState.currentPage == index,
+                    onClick = { scope.launch { pagerState.animateScrollToPage(index) } },
+                    text = { Text(label, maxLines = 1) },
+                )
             }
         }
-        Spacer(Modifier.height(8.dp))
+        HorizontalPager(
+            state = pagerState,
+            modifier = Modifier.fillMaxWidth().weight(1f),
+            beyondViewportPageCount = 1,
+        ) { page ->
+            Column(
+                modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+                    .padding(horizontal = 18.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                when (page) {
+                    0 -> SettingsGroup("Permissions & access", "Android controls required by Pocket Familiar.") {
+                        PermissionRow(
+                            title = "Display over other apps",
+                            description = if (hasOverlayPermission) "Allowed · the floating companion can appear above other apps."
+                            else "Required to show the floating companion.",
+                            allowed = hasOverlayPermission,
+                            actionLabel = if (hasOverlayPermission) "Manage" else "Allow",
+                            onClick = {
+                                context.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}")))
+                            },
+                        )
+                        HorizontalDivider()
+                        PermissionRow(
+                            title = "Music playback detection",
+                            description = if (hasMusicSessionAccess)
+                                "Enabled · reads active media-session playback states. Audio fallback remains available."
+                            else
+                                "Optional · improves detection for music apps. Audio fallback works without it.",
+                            allowed = hasMusicSessionAccess,
+                            actionLabel = if (hasMusicSessionAccess) "Manage" else "Enable",
+                            onClick = { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) },
+                        )
+                        HorizontalDivider()
+                        PermissionRow(
+                            title = "Physical activity",
+                            description = if (hasActivityPermission) "Allowed · walking activity can be recorded."
+                            else "Optional · enables step tracking and walking discoveries.",
+                            allowed = hasActivityPermission,
+                            actionLabel = if (hasActivityPermission) "Manage" else "Allow",
+                            onClick = {
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && !hasActivityPermission) {
+                                    activityPermissionLauncher.launch(android.Manifest.permission.ACTIVITY_RECOGNITION)
+                                } else {
+                                    context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}")))
+                                }
+                            },
+                        )
+                        HorizontalDivider()
+                        OutlinedButton(
+                            onClick = {
+                                context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}")))
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text("Open Android app permissions") }
+                    }
+                    1 -> SettingsGroup("Movement", "Control how your companion explores.") {
+                        SettingToggle("Keyboard climbing loop", settings.keyboardClimbingLoopEnabled, vm::setKeyboardClimbingLoopEnabled)
+                        Text(if (settings.keyboardClimbingLoopEnabled) "The companion loops around the keyboard while it is open." else "Uses the original keyboard climbing behavior.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        HorizontalDivider()
+                        SettingSlider(stringResource(R.string.label_movement_speed), settings.movementSpeed, 30f..200f, { "${it.toInt()} px/s" }, vm::setMovementSpeed)
+                        Text("Controls walking, running, climbing and top-edge travel.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        HorizontalDivider()
+                        SettingSlider("Animation speed", settings.animationSpeed, 0.1f..2.0f, { "${"%.1f".format(it)}×" }, vm::setAnimationSpeed)
+                        HorizontalDivider()
+                        SettingToggle("Gyroscope steering", settings.gyroscopeEnabled, vm::setGyroscopeEnabled)
+                        Text(
+                            if (settings.gyroscopeEnabled) "Tilt to steer. Turn the phone upside down to reverse gravity."
+                            else "Enable to steer the active companion by tilting the phone.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    2 -> SettingsGroup("Display", "Adjust the floating character.") {
+                        SettingSlider(stringResource(R.string.label_pet_size), settings.petSize, 0.35f..3f, { "${"%.1f".format(it)}×" }, vm::setPetSize)
+                        HorizontalDivider()
+                        SettingToggle("Clean mode · character only", settings.cleanMode, vm::setCleanMode)
+                    }
+                    3 -> SettingsGroup("Behavior", "Small preferences for your companion's routine.") {
+                        SettingToggle(stringResource(R.string.label_sleep_behavior), settings.sleepEnabled, vm::setSleepEnabled)
+                        HorizontalDivider()
+                        SettingToggle(stringResource(R.string.label_auto_start), settings.autoStartOnBoot, vm::setAutoStartOnBoot)
+                    }
+                    4 -> SettingsGroup("Visitors & hangouts", "Choose whether other companions appear and where yours rests.") {
+                        SettingToggle("Favorite resting places", settings.topRestingEnabled, vm::setTopRestingEnabled)
+                        HorizontalDivider()
+                        SettingToggle("Surprise visitors", settings.surpriseVisitorsEnabled, vm::setSurpriseVisitorsEnabled)
+                        if (settings.surpriseVisitorsEnabled) {
+                            HorizontalDivider()
+                            SettingSlider("Visitor size", settings.visitorSizeMultiplier, 0.5f..2f, { "${"%.1f".format(it)}× main" }, vm::setVisitorSizeMultiplier)
+                            HorizontalDivider()
+                            SettingSlider("Visitor frequency", settings.visitorIntervalSeconds, 15f..300f, {
+                                if (it < 60f) "${it.toInt()} sec" else "${(it / 60f).toInt()} min"
+                            }, vm::setVisitorIntervalSeconds)
+                        }
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+            }
+        }
     }
 }
 
