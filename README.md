@@ -29,6 +29,10 @@ The redesigned interface has four main destinations:
 
 The old visible Developer Tools, Gifts, and Theme Rewards sections are no longer part of the main UI. This is a UI cleanup, not a deletion of unrelated shared gameplay or persistence code. The custom familiar creator and backup/restore controls remain available in the Collection/workshop area.
 
+### Glass interface
+
+The Home, Characters, Collection, workshop, Settings, and bottom navigation surfaces use a shared glass treatment: live backdrop blur, translucent multi-tone fills, subtle material noise, soft elevation, rounded clipping, and fine edge highlights. Ambient colour fields sit behind the content so the glass has something to refract visually rather than floating over a flat sheet. The implementation uses Haze 1.6.10, chosen to fit the app's current Android/Compose toolchain without a major platform migration. Visual quality, scrolling smoothness, and battery impact still require physical-device validation.
+
 ## Gameplay
 
 - Persistent overlay with walking, running, climbing, ceiling crawling, sleeping, falling, jumping, grabbing, throwing, bouncing, landing, and recovery.
