@@ -2,7 +2,7 @@
 
 All notable Pocket Familiar changes are recorded here. The Unreleased section tracks development-branch changes not yet included in a release. Roadmap status and known gaps remain in `docs/ROADMAP_IMPLEMENTATION_STATUS.md`.
 
-## [Unreleased]
+## [0.3.4] - In development
 
 ### Added
 - Added optional active-media-session playback detection with AudioManager fallback and stable start/stop debounce.
