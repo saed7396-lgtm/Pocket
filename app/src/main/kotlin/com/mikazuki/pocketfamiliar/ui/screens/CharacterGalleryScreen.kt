@@ -121,6 +121,7 @@ private fun GalleryCharacterCard(profile: PetProfile, selected: Boolean, onClick
         ),
         colors = CardDefaults.cardColors(
             containerColor = if (selected) MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.58f) else MaterialTheme.colorScheme.surface.copy(alpha = 0.38f),
+            contentColor = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
         ),
     ) {
         Column(
@@ -211,7 +212,10 @@ private fun CharacterProfilePage(
         GlassCard(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(26.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.62f)),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.62f),
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            ),
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth().padding(18.dp),
