@@ -1,6 +1,6 @@
 # Roadmap implementation status
 
-This document records the current implementation on `pocket-development`. Current development version: **0.3.4** (versionCode 3004; not yet published as a release). The active roster is Pet, Pimon, Hsin, MonoPixelArt Test Warrior, Abby, Red Bouncer, and user-created custom familiars.
+This document records the current implementation on `pocket-development`. Current development version: **0.3.5** (versionCode 3005; not yet published as a release). The active roster is Pet, Pimon, Hsin, MonoPixelArt Test Warrior, Abby, Red Bouncer, and user-created custom familiars.
 
 ## Current implementation
 
