@@ -67,3 +67,10 @@ For earlier tagged releases and their original release notes, see the [GitHub Re
 - Improved music playback detection with optional Android media-session access and AudioManager fallback.
 - Added stable start/stop debounce and kept music animation from overriding movement or physics states.
 - Added a Settings shortcut for optional Notification Access.
+
+
+## Unreleased
+
+- Added ordered music animation playlists for each familiar, built from that character's available animation categories.
+- Each character retains an independent playlist cursor; animation timing follows authored frame durations.
+- Music-owned animations yield immediately to touch, drag, and physics state changes.
