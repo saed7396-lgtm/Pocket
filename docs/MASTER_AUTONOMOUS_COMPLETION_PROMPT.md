@@ -1,6 +1,6 @@
 # Pocket Familiar: Master Autonomous Completion Prompt
 
-This document is the consolidated execution specification for completing the existing Pocket Familiar Android project. It is both the roadmap and the operating contract for future development work.
+This document is the consolidated execution specification for completing the existing Pocket Familiar Android project. It is an engineering contract, while `docs/ROADMAP_IMPLEMENTATION_STATUS.md` is the authoritative live status tracker. Keep both synchronized with source.
 
 ## Mission
 
@@ -62,8 +62,8 @@ Seraphi is the Seraphim and Celestial Keeper, boss of Emi, Kaelani, and Mira. He
 
 Implement and preserve three distinct progression states:
 1. **Base Spirit Form**: available as the initial Seraphi state.
-2. **Ascended Seraphim Spirit**: unlock after all three attendants reach Bond level 5 and each has at least one achievement.
-3. **Restored Human Form**: unlock the final story chapter after each attendant reaches Bond level 10, Play level 5, at least three achievements, and at least three memories; completing the chapter grants a permanent story/memory reward and unlocks the selectable restored form.
+2. **Ascended Seraphim Spirit**: unlock after each attendant has at least one achievement and at least three recorded memories/discoveries.
+3. **Restored Human Form**: unlock the final story chapter after each attendant has at least three achievements and at least five recorded memories/discoveries; completing the chapter grants a permanent story/memory reward and unlocks the selectable restored form.
 
 Each form must have its own correct character identity, visual treatment, profile, state behavior, and unlock persistence. Production-quality dedicated artwork and animation are required; reusing the launcher icon/foreground as a character animation is only a temporary placeholder and must remain labelled as such until replaced. Preserve story prerequisites, unlock integrity, and progress through backup/restore.
 
@@ -119,7 +119,7 @@ Each form must have its own correct character identity, visual treatment, profil
 - Keep dynamic resource references protected from resource shrinking.
 - Provide meaningful empty, loading, success, and error states.
 - Ensure all interactive controls are reachable and understandable.
-- Update README, roadmap status, asset documentation, and character documentation whenever implementation changes.
+- Update README, `CHANGELOG.md`, roadmap status, asset documentation, and character documentation whenever implementation changes. Keep the release notes factual and list only changes included in the tagged commit.
 - Remove stale comments and descriptions that contradict actual runtime behavior.
 - Add unit tests for business rules, progression gates, persistence serialization, animation slicing/state routing, and edge cases.
 - Add UI/instrumentation tests where the current project setup supports them.
