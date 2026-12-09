@@ -302,4 +302,4 @@ object PetRegistry {
         happyResId = R.drawable.pet_anim_happy,
         sleepResId = R.drawable.pet_anim_sleep,
     )
-
+}
