@@ -381,7 +381,11 @@ class PetOverlayService : Service() {
                 musicPlaybackDebouncer.update(rawPlaying, SystemClock.elapsedRealtime())?.let { playing ->
                     musicPlaybackActive = playing
                     Log.d(TAG, "music playback " + (if (playing) "started" else "stopped") + " (session=" + sessionPlaying + ", audio=" + audioActive + ")")
-                    if (playing) memoryRepository.discover(activeProfile().id, "music_first")
+                    if (playing) {
+                        val special = loadActiveSpecialCharacter()
+                        val discoveryId = if (special != null) settings.selectedPetId else activeProfile().id
+                        memoryRepository.discover(discoveryId, "music_first")
+                    }
                 }
 
                 reconcileMusicAnimationState()
@@ -407,7 +411,7 @@ class PetOverlayService : Service() {
         val style = special?.musicPerformanceStyle ?: profile.musicPerformanceStyle
         // Manifest characters use their own manifest ID even when their shared
         // fallback physics profile is the base Pet profile.
-        val characterId = special?.id?.lowercase() ?: profile.id
+        val characterId = if (special != null) settings.selectedPetId.lowercase() else profile.id
         musicAnimationJob = serviceScope.launch {
             while (musicPlaybackActive && stateMachine.currentState is PetState.Music) {
                 val cue = musicAnimationDirector.peek(characterId, playlist, style)
