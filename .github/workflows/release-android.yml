@@ -73,6 +73,8 @@ jobs:
           echo "Keystore and store password validated."
 
       - name: Run tests and build signed release APK
+        env:
+          POCKET_RELEASE_TAG: ${{ inputs.tag_name || github.ref_name }}
         run: ./gradlew testDebugUnitTest assembleRelease --stacktrace
 
       - name: Verify APK signature
