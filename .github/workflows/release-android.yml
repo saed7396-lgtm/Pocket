@@ -74,7 +74,7 @@ jobs:
 
       - name: Run tests and build signed release APK
         env:
-          POCKET_RELEASE_TAG: ${{ inputs.tag_name || github.ref_name }}
+          POCKET_RELEASE_TAG: ${{ github.event.inputs.tag_name || github.ref_name }}
         run: ./gradlew testDebugUnitTest assembleRelease --stacktrace
 
       - name: Verify APK signature
@@ -92,7 +92,7 @@ jobs:
         id: release
         shell: bash
         env:
-          INPUT_TAG: ${{ inputs.tag_name }}
+          INPUT_TAG: ${{ github.event.inputs.tag_name }}
           REF_NAME: ${{ github.ref_name }}
           EVENT_NAME: ${{ github.event_name }}
         run: |
