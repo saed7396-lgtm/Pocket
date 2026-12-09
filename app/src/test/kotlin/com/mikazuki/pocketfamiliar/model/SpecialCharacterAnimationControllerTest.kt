@@ -29,7 +29,7 @@ class SpecialCharacterAnimationControllerTest {
             "land", "eat", "curious", "happy", "dance", "play", "sit", "sad",
             "climb", "ceiling_crawl", "jump",
         )
-        val animations = categories.associateWith(::animation)
+        val animations = categories.associateWith { category -> animation(category) }
         val controller = SpecialCharacterAnimationController(profile(animations))
 
         val expected = listOf(
