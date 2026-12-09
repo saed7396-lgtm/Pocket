@@ -25,6 +25,7 @@ class PetPhysicsEngine {
         private set
     var wallBouncesThisFlight: Int = 0
         private set
+    private var autonomousHighJumpInProgress = false
 
     var screenWidth: Int = 1080
     var screenHeight: Int = 1920
@@ -52,7 +53,7 @@ class PetPhysicsEngine {
             is PetState.CeilingCrawlRight -> updateCeilingCrawl(false, deltaSeconds, movementSpeed)
             is PetState.Falling,
             is PetState.Thrown,
-            is PetState.Jumping -> updateAirborne(deltaSeconds)
+            is PetState.Jumping -> updateAirborne(deltaSeconds, isHighJump = autonomousHighJumpInProgress)
             else -> null
         }
 
@@ -111,7 +112,7 @@ class PetPhysicsEngine {
         }
     }
 
-    private fun updateAirborne(delta: Float): ForcedTransition? {
+    private fun updateAirborne(delta: Float, isHighJump: Boolean = false): ForcedTransition? {
         currentAirTimeSeconds += delta
         val gravity = BASE_GRAVITY * profile.gravityScale * gravityDirection
         velocityY = (velocityY + gravity * delta).coerceIn(-MAX_FALL_SPEED, MAX_FALL_SPEED)
@@ -122,6 +123,11 @@ class PetPhysicsEngine {
 
         x += velocityX * delta
         y += velocityY * delta
+
+        if (isHighJump && velocityY >= 0f) {
+            autonomousHighJumpInProgress = false
+            return ForcedTransition.BeginFalling
+        }
 
         if (x < 0f) {
             x = 0f
@@ -162,6 +168,7 @@ class PetPhysicsEngine {
     /** Strong upward impulse for an autonomous ground jump. */
     fun launchHighJump(horizontalVelocity: Float = 0f) {
         beginFlight()
+        autonomousHighJumpInProgress = true
         velocityX = horizontalVelocity.coerceIn(-220f, 220f)
         velocityY = -1_450f
     }
@@ -210,5 +217,6 @@ enum class ForcedTransition {
     CeilingCrawlLeft,
     CeilingCrawlRight,
     JumpOff,
+    BeginFalling,
     Land,
 }
