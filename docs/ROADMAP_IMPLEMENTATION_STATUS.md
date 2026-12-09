@@ -42,7 +42,7 @@ Their character artwork, story content, unlock logic, and day/night switching we
 
 - UI implementation commit: `597f37813cdd7acb853ac70394927b3cdab25e60`.
 - Android validation run #405 passed on that commit, including configured unit tests and debug/release APK assembly.
-- The workflow uploaded debug and release APKs as an Actions artifact.
+- The workflow uploaded debug and release APKs as an Actions artifact. Its log reports the release APK is unsigned because release-signing secrets are not configured; use the debug APK for device testing.
 - Documentation follow-up commits update the README, changelog, roadmap, and device checklist on the same development branch.
 - CI does not validate actual device rendering, frame pacing, navigation ergonomics, Android permission screens, overlay behavior, or migration against a real existing installation. Those remain open device-test items; see `docs/FINAL_DEVICE_TEST_CHECKLIST.md`.
 
