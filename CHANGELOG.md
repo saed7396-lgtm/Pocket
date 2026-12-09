@@ -13,7 +13,7 @@ All notable Pocket Familiar changes are recorded here. Entries under release hea
 - Added an achievement-focused collection screen with icons, descriptions, locked/completed states, overall progress, and per-character filtering.
 - Added Settings shortcuts to Android overlay permission, activity-recognition permission on supported versions, app system permissions, and optional Notification Access for media-session detection.
 - Added optional active-media-session playback detection with AudioManager fallback and stable start/stop debounce.
-- Added ordered per-character music animation playlists with independent performance state. Music-owned animations yield to touch, drag, and physics-driven movement.
+- Added ordered per-character music animation playlists with independent performance state. Manifest-driven special characters load their music data generically from the selected character ID, without music-specific ID registration. Music-owned animations yield to touch, drag, and physics-driven movement.
 
 ### Changed
 - Bumped the development app version to 0.3.3 (versionCode 3003).
