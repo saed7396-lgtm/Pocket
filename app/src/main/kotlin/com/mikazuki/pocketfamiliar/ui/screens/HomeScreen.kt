@@ -441,7 +441,7 @@ private fun batteryIconTint(mood: BatteryMood) = when (mood) {
 private fun isMusicSessionAccessEnabled(context: android.content.Context): Boolean {
     val enabledListeners = Settings.Secure.getString(
         context.contentResolver,
-        Settings.Secure.ENABLED_NOTIFICATION_LISTENERS,
+        "enabled_notification_listeners",
     ).orEmpty()
     return enabledListeners.split(':').any { flattened ->
         ComponentName.unflattenFromString(flattened)?.packageName == context.packageName
