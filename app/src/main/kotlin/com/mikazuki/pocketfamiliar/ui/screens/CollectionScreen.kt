@@ -97,7 +97,7 @@ fun CollectionScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
             }
         }
         Text("Achievements are tracked separately for every character. Locked entries remain visible so their requirements are easy to understand.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp)) {
+        GlassCard(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp)) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text("Workshop & Backup", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 Text("Create a custom companion or protect your local collection.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -109,7 +109,7 @@ fun CollectionScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
 
 @Composable
 private fun AchievementCard(achievement: FamiliarAchievement, unlocked: Boolean) {
-    Card(
+    GlassCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(
