@@ -441,7 +441,8 @@ class PetView(context: Context) : View(context) {
                 bob = sin(t * 3.2f) * h * 0.018f
                 scaleY = 1f + sin(t * 3.2f) * 0.018f
             }
-            is PetState.WalkLeft, is PetState.WalkRight, is PetState.ClimbLeft, is PetState.ClimbRight -> {
+            is PetState.WalkLeft, is PetState.WalkRight, is PetState.ClimbLeft, is PetState.ClimbRight,
+            is PetState.CeilingCrawlLeft, is PetState.CeilingCrawlRight -> {
                 bob = -abs(sin(t * 8f)) * h * 0.045f
                 rotation = sin(t * 8f) * 3.5f
             }
