@@ -5,6 +5,7 @@ All notable Pocket Familiar changes are recorded here. Entries under release hea
 ## [Unreleased]
 
 ### Added
+- Made music animation playlists profile-driven: future manifest-based characters inherit a default sequence or declare `music_animation_order` in their manifest, with no character-ID registration or director changes. Built-in profiles expose the same order through profile data.
 - Reworked the main Compose navigation into four destinations: Home, Characters, Collection, and Settings.
 - Added a categorized character gallery: Core Companions, Special Companions, Experimental, and My Creations.
 - Added live gallery previews using the same PetView renderer as the companion runtime, cycling through idle, walking, happy, jumping, and sleeping states.

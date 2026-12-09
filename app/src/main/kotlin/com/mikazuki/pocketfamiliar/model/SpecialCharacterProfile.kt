@@ -19,6 +19,8 @@ data class SpecialCharacterProfile(
     val frameHeight: Int,
     val animations: Map<String, PetAnimation>,
     val idleBehaviorWeights: Map<String, Float>,
+    /** Optional manifest-authored music sequence. Empty uses the shared default order. */
+    val musicAnimationOrder: List<String> = emptyList(),
 )
 
 object SpecialCharacterRepository {
@@ -67,7 +69,13 @@ object SpecialCharacterRepository {
         }
 
         require(animations.containsKey("idle")) { "SpecialCharacter requires an idle animation" }
-        SpecialCharacterProfile(id, displayName, frameWidth, frameHeight, animations, weights)
+        val musicOrderJson = root.optJSONArray("music_animation_order")
+        val musicOrder = if (musicOrderJson == null) emptyList() else
+            (0 until musicOrderJson.length()).mapNotNull { index ->
+                musicOrderJson.optString(index).takeIf { it.isNotBlank() && animations.containsKey(it) }
+            }.distinct()
+
+        SpecialCharacterProfile(id, displayName, frameWidth, frameHeight, animations, weights, musicOrder)
     }.getOrNull()
 }
 
