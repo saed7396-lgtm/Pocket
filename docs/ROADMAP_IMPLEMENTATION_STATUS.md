@@ -97,7 +97,8 @@ Their character artwork, story content, unlock logic, and day/night switching we
 
 ## Incoming character requests
 
-- [ ] **Sonic** — planned incoming character.
+- [x] **Sonic source pack** — 30 animation categories / 240 normalized frames, manifest and UI avatar generated; importer validation passed.
+- [ ] **Sonic runtime verification** — confirm roster, gallery category, profile page and on-screen animation behavior in the Android build.
 - [ ] **Horror-themed character** — planned incoming character; specific character/design to be decided.
 
 Both additions must receive the full character integration: in-app animation assets, a usable UI portrait/avatar, gallery category placement, profile page support, and appropriate animation/runtime configuration.
