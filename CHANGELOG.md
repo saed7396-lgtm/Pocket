@@ -2,10 +2,18 @@
 
 All notable Pocket Familiar changes are recorded here. The Unreleased section tracks development-branch changes not yet included in a release. Roadmap status and known gaps remain in `docs/ROADMAP_IMPLEMENTATION_STATUS.md`.
 
-## [0.4.0] - In development
+## [0.4.1] - In development
+
+### Fixed
+- Removed the opaque root Material surface and safe-content background that were covering the wallpaper behind most of the activity. The Compose content now leaves the full activity window transparent so Android's wallpaper blur can extend below the status bar.
+
+### Verification
+- Full-screen wallpaper visibility and blur still require physical-device confirmation after installing the next build.
+
+## [0.4.0] - Published
 
 ### Changed
-- Bumped the development app version to 0.4.0 (versionCode 4000). This is a development build, not a published release.
+- Bumped the development app version to 0.4.1 (versionCode 4001). This is a development build, not a published release.
 
 ### Wallpaper glass correction
 - Added a translucent Android activity window that displays the actual system wallpaper behind Pocket Familiar.
