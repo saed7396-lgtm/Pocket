@@ -71,14 +71,17 @@ data class PetProfile(
         is PetState.Charging -> chargingAnim
         is PetState.LowBattery -> lowBatteryAnim
         is PetState.ClimbLeft,
-        is PetState.ClimbRight -> climbAnim
+        is PetState.ClimbRight,
+        is PetState.CeilingCrawlLeft,
+        is PetState.CeilingCrawlRight -> climbAnim
         is PetState.Jumping -> jumpAnim
     }
 
     fun isFlippedForState(state: PetState): Boolean = when (state) {
         is PetState.WalkLeft,
         is PetState.RunLeft,
-        is PetState.ClimbLeft -> true
+        is PetState.ClimbLeft,
+        is PetState.CeilingCrawlLeft -> true
         else -> false
     }
 }
