@@ -45,12 +45,14 @@ import com.mikazuki.pocketfamiliar.pet.physics.ImpactSeverity
 import com.mikazuki.pocketfamiliar.pet.physics.PetPhysicsEngine
 import com.mikazuki.pocketfamiliar.util.BatteryMonitor
 import com.mikazuki.pocketfamiliar.util.StepTracker
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.util.Calendar
@@ -90,9 +92,11 @@ class PetOverlayService : Service() {
     private var tickJob: Job? = null
     private var formSwitchJob: Job? = null
     private var musicWatchJob: Job? = null
+    private var batteryWatchJob: Job? = null
     private var musicPlaybackActive = false
     private var stateBeforeMusic: PetState? = null
     private var isOverlayRunning = false
+    private var startupInProgress = false
     private var currentJuggleCombo = 0
     private var touchGestureConsumed = false
     private var pendingRewardSteps = 0
@@ -222,19 +226,33 @@ class PetOverlayService : Service() {
             requestedDebugState?.let(::forceDebugState)
             return START_STICKY
         }
+        // Guard startup itself: repeated start commands may arrive while the first settings read is suspended.
+        if (startupInProgress) return START_STICKY
+        startupInProgress = true
 
         batteryMonitor.register()
         stepTracker.register()
         displayManager.registerDisplayListener(displayListener, Handler(Looper.getMainLooper()))
 
         serviceScope.launch {
-            settings = settingsRepository.settingsFlow.first().withAutomaticForm()
-            startOverlay()
-            startFormSwitchWatcher()
-            requestedDebugState?.let(::forceDebugState)
+            try {
+                settings = settingsRepository.settingsFlow.first().withAutomaticForm()
+                startOverlay()
+                startupInProgress = false
+                startFormSwitchWatcher()
+                startBatteryReactionWatcher()
+                requestedDebugState?.let(::forceDebugState)
 
-            settingsRepository.settingsFlow.collect { newSettings ->
-                applySettings(newSettings.withAutomaticForm())
+                settingsRepository.settingsFlow.collect { newSettings ->
+                    applySettings(newSettings.withAutomaticForm())
+                }
+            } catch (cancelled: CancellationException) {
+                startupInProgress = false
+                throw cancelled
+            } catch (error: Throwable) {
+                startupInProgress = false
+                Log.e(TAG, "Overlay startup or settings collection failed", error)
+                stopSelf()
             }
         }
         return START_STICKY
@@ -242,9 +260,11 @@ class PetOverlayService : Service() {
 
     override fun onDestroy() {
         super.onDestroy()
+        startupInProgress = false
         tickJob?.cancel()
         formSwitchJob?.cancel()
         musicWatchJob?.cancel()
+        batteryWatchJob?.cancel()
         stateBeforeMusic = null
         stateMachine.stop()
         batteryMonitor.unregister()
@@ -289,6 +309,39 @@ class PetOverlayService : Service() {
         startTickLoop()
         updateGyroscopeRegistration()
         startMusicPlaybackWatcher()
+    }
+
+    /**
+     * Battery reactions are short ambient responses, never movement overrides.
+     * They only interrupt ordinary idle/walking states and return through the
+     * state machine's normal reaction timer.
+     */
+    private fun startBatteryReactionWatcher() {
+        batteryWatchJob?.cancel()
+        batteryWatchJob = serviceScope.launch {
+            var previousReaction: PetState? = null
+            batteryMonitor.batteryState.collect { battery ->
+                val reaction = when {
+                    battery.isCharging -> PetState.Charging
+                    battery.isLow -> PetState.LowBattery
+                    else -> null
+                }
+                if (reaction == previousReaction) return@collect
+                previousReaction = reaction
+
+                val state = stateMachine.currentState
+                val canReact = !stateMachine.holdSleep && !keyboardWasVisible && !restActive &&
+                    !visitorActive && (state is PetState.Idle ||
+                    state is PetState.WalkLeft || state is PetState.WalkRight)
+                if (canReact && reaction != null) {
+                    stateMachine.forceState(reaction)
+                } else if (reaction == null &&
+                    (state is PetState.Charging || state is PetState.LowBattery)
+                ) {
+                    stateMachine.forceState(PetState.Idle)
+                }
+            }
+        }
     }
 
     /**
@@ -677,6 +730,10 @@ class PetOverlayService : Service() {
 
     private fun onPetStateChanged(state: PetState) {
         overlayManager.applyState(state)
+        if (state is PetState.HardLanding) {
+            // Preserve the authored landing strip across the short Recovering state.
+            overlayManager.playSpecialAnimation("land", loop = false, forceRestart = true)
+        }
         if (state is PetState.Jumping) physics.launchFromEdge(fromLeftWall = physics.x <= 1f)
     }
 
@@ -792,9 +849,10 @@ class PetOverlayService : Service() {
         val releaseSpeed = hypot(releaseVelocityX, releaseVelocityY)
         if (releaseSpeed >= THROW_THRESHOLD_PX_S) {
             rewardTouch(TouchInteraction.THROW, currentJuggleCombo.coerceAtLeast(1))
+            // The one-shot owns its full authored duration while physics moves through Thrown -> Falling.
+            // The renderer restores the fall strip automatically when the action finishes.
+            overlayManager.playSpecialAnimation("special_ability", loop = false, forceRestart = true)
             stateMachine.forceState(PetState.Thrown)
-            // Show the throw/special-ability pose briefly, then hand off to
-            // the looping fall strip while physics continues the flight.
             serviceScope.launch {
                 delay(260L)
                 if (stateMachine.currentState is PetState.Thrown) {

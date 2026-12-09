@@ -8,6 +8,25 @@ val releaseStoreFile = System.getenv("POCKET_RELEASE_STORE_FILE")
 val releaseStorePassword = System.getenv("POCKET_RELEASE_STORE_PASSWORD")
 val releaseKeyAlias = System.getenv("POCKET_RELEASE_KEY_ALIAS")
 val releaseKeyPassword = System.getenv("POCKET_RELEASE_KEY_PASSWORD")
+val releaseTag = System.getenv("POCKET_RELEASE_TAG")?.trim()?.removePrefix("v")
+val releaseVersionName = releaseTag?.also {
+    require(Regex("""\d+\.\d+\.\d+""").matches(it)) {
+        "POCKET_RELEASE_TAG must use stable semantic versioning: vMAJOR.MINOR.PATCH"
+    }
+}
+val releaseVersionParts = releaseVersionName?.split('.')?.map {
+    it.toLongOrNull() ?: error("Release version components must be valid integers.")
+}
+val releaseVersionCode = releaseVersionParts?.let { parts ->
+    require(parts.size == 3 && parts.all { it in 0L..999L }) {
+        "Release version components must each be between 0 and 999."
+    }
+    val code = parts[0] * 1_000_000L + parts[1] * 1_000L + parts[2]
+    require(code in 22L..2_100_000_000L) {
+        "Release version maps outside Android's supported versionCode range or is not newer than the existing app."
+    }
+    code.toInt()
+}
 val hasReleaseSigning = listOf(
     releaseStoreFile, releaseStorePassword, releaseKeyAlias, releaseKeyPassword
 ).all { !it.isNullOrBlank() }
@@ -20,8 +39,8 @@ android {
         applicationId = "com.mikazuki.pocketfamiliar"
         minSdk = 26
         targetSdk = 35
-        versionCode = 21
-        versionName = "0.3.0"
+        versionCode = releaseVersionCode ?: 21
+        versionName = releaseVersionName ?: "0.3.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

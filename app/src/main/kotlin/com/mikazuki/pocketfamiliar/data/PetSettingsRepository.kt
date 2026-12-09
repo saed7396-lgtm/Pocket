@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.mikazuki.pocketfamiliar.model.FamiliarThemeCatalog
+import com.mikazuki.pocketfamiliar.model.PetRegistry
 import com.mikazuki.pocketfamiliar.model.PetSettings
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -41,12 +42,12 @@ class PetSettingsRepository(private val context: Context) {
 
     val settingsFlow: Flow<PetSettings> = context.dataStore.data.map { prefs ->
         PetSettings(
-            petSize = prefs[Keys.PET_SIZE] ?: 1.0f,
-            movementSpeed = prefs[Keys.MOVEMENT_SPEED] ?: 80f,
+            petSize = (prefs[Keys.PET_SIZE] ?: 1.0f).coerceIn(0.5f, 2.0f),
+            movementSpeed = (prefs[Keys.MOVEMENT_SPEED] ?: 80f).coerceIn(30f, 200f),
             animationSpeed = (prefs[Keys.ANIMATION_SPEED] ?: 1.0f).coerceIn(0.1f, 2.0f),
             sleepEnabled = prefs[Keys.SLEEP_ENABLED] ?: true,
             autoStartOnBoot = prefs[Keys.AUTO_START] ?: false,
-            selectedPetId = prefs[Keys.SELECTED_PET_ID] ?: "default",
+            selectedPetId = normalizePetId(prefs[Keys.SELECTED_PET_ID] ?: "familiar"),
             useFamiliarForm = prefs[Keys.USE_FAMILIAR_FORM] ?: false,
             formMode = prefs[Keys.FORM_MODE] ?: "auto",
             selectedThemeId = prefs[Keys.SELECTED_THEME_ID] ?: FamiliarThemeCatalog.DEFAULT_THEME_ID,
@@ -61,12 +62,17 @@ class PetSettingsRepository(private val context: Context) {
         )
     }
 
-    suspend fun setPetSize(value: Float) = context.dataStore.edit { it[Keys.PET_SIZE] = value }
+    private fun normalizePetId(value: String): String {
+        val candidate = if (value == "default") "familiar" else value
+        return candidate.takeIf { id -> PetRegistry.all.any { it.id == id } } ?: "familiar"
+    }
+
+    suspend fun setPetSize(value: Float) = context.dataStore.edit { it[Keys.PET_SIZE] = value.coerceIn(0.5f, 2.0f) }
     suspend fun setMovementSpeed(value: Float) = context.dataStore.edit { it[Keys.MOVEMENT_SPEED] = value.coerceIn(30f, 200f) }
     suspend fun setAnimationSpeed(value: Float) = context.dataStore.edit { it[Keys.ANIMATION_SPEED] = value.coerceIn(0.1f, 2.0f) }
     suspend fun setSleepEnabled(value: Boolean) = context.dataStore.edit { it[Keys.SLEEP_ENABLED] = value }
     suspend fun setAutoStartOnBoot(value: Boolean) = context.dataStore.edit { it[Keys.AUTO_START] = value }
-    suspend fun setSelectedPetId(value: String) = context.dataStore.edit { it[Keys.SELECTED_PET_ID] = value }
+    suspend fun setSelectedPetId(value: String) = context.dataStore.edit { it[Keys.SELECTED_PET_ID] = normalizePetId(value) }
     suspend fun setUseFamiliarForm(value: Boolean) = context.dataStore.edit { it[Keys.USE_FAMILIAR_FORM] = value }
     suspend fun setFormMode(value: String) = context.dataStore.edit { it[Keys.FORM_MODE] = value.takeIf { mode -> mode in setOf("auto", "day", "night") } ?: "auto" }
     suspend fun setSelectedThemeId(value: String) = context.dataStore.edit { it[Keys.SELECTED_THEME_ID] = value }
@@ -89,12 +95,12 @@ class PetSettingsRepository(private val context: Context) {
     }
 
     suspend fun restoreSettings(value: PetSettings) = context.dataStore.edit { prefs ->
-        prefs[Keys.PET_SIZE] = value.petSize
+        prefs[Keys.PET_SIZE] = value.petSize.coerceIn(0.5f, 2.0f)
         prefs[Keys.MOVEMENT_SPEED] = value.movementSpeed.coerceIn(30f, 200f)
         prefs[Keys.ANIMATION_SPEED] = value.animationSpeed.coerceIn(0.1f, 2.0f)
         prefs[Keys.SLEEP_ENABLED] = value.sleepEnabled
         prefs[Keys.AUTO_START] = value.autoStartOnBoot
-        prefs[Keys.SELECTED_PET_ID] = value.selectedPetId
+        prefs[Keys.SELECTED_PET_ID] = normalizePetId(value.selectedPetId)
         prefs[Keys.USE_FAMILIAR_FORM] = value.useFamiliarForm
         prefs[Keys.FORM_MODE] = value.formMode.takeIf { it in setOf("auto", "day", "night") } ?: "auto"
         prefs[Keys.SELECTED_THEME_ID] = value.selectedThemeId

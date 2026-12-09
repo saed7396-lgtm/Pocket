@@ -35,7 +35,7 @@ fun FamiliarProgressPanel(vm: HomeViewModel) {
     val context = LocalContext.current
     val progress by vm.progress.collectAsStateWithLifecycle()
     val memoryRepository = remember(context) { FamiliarMemoryRepository(context) }
-    val discoveryCount = remember(progress.familiarId) { memoryRepository.memoryCount(progress.familiarId) }
+    val discoveryCount = remember(progress) { memoryRepository.memoryCount(progress.familiarId) }
     val settings by vm.settings.collectAsStateWithLifecycle()
     val hasActivityPermission by vm.hasActivityPermission.collectAsStateWithLifecycle()
     val achievementCount by vm.achievementCount.collectAsStateWithLifecycle()

@@ -105,7 +105,7 @@ class SpecialCharacterAnimationController(
 
     private fun chooseIdleCategory(): String {
         val available = profile.idleBehaviorWeights.entries
-            .filter { it.value > 0f && profile.animations.containsKey(it.key) }
+            .filter { entry -> entry.value > 0f && profile.animations[entry.key]?.loop == true }
         if (available.isEmpty()) return "idle"
         val total = available.sumOf { it.value.toDouble() }.toFloat()
         if (total <= 0f) return "idle"

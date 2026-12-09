@@ -16,7 +16,7 @@ data class PetSettings(
     /** Whether the service should restart automatically after device boot. */
     val autoStartOnBoot: Boolean = false,
     /** Identifier for the selected pet sprite pack. */
-    val selectedPetId: String = "default",
+    val selectedPetId: String = "familiar",
     /** Runtime form state. EMK forms are selected automatically from local time. */
     val useFamiliarForm: Boolean = false,
     /** Form selection: auto, day, or night. */

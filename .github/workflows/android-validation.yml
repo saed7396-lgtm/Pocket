@@ -26,6 +26,9 @@ jobs:
       - name: Check out development branch
         uses: actions/checkout@v4
 
+      - name: Validate GitHub Actions workflow syntax
+        run: go run github.com/rhysd/actionlint/cmd/actionlint@latest
+
       - name: Set up Python image validation
         run: python3 -m pip install --disable-pip-version-check Pillow
 

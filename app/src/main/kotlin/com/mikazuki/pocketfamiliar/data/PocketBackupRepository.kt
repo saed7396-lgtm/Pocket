@@ -1,6 +1,7 @@
 package com.mikazuki.pocketfamiliar.data
 
 import android.content.Context
+import com.mikazuki.pocketfamiliar.model.PetRegistry
 import com.mikazuki.pocketfamiliar.model.PetSettings
 import com.mikazuki.pocketfamiliar.story.data.StoryProgressRepository
 import kotlinx.coroutines.Dispatchers
@@ -26,7 +27,7 @@ class PocketBackupRepository(private val context: Context) {
     fun createBackup(): String {
         val root = JSONObject()
             .put("format", "pocket-familiar-backup")
-            .put("version", 1)
+            .put("version", 2)
             .put("createdAt", System.currentTimeMillis())
         val stores = JSONObject()
         preferenceFiles.forEach { name ->
@@ -49,6 +50,7 @@ class PocketBackupRepository(private val context: Context) {
         root.put("settings", JSONObject()
             .put("petSize", settings.petSize.toDouble())
             .put("movementSpeed", settings.movementSpeed.toDouble())
+            .put("animationSpeed", settings.animationSpeed.toDouble())
             .put("sleepEnabled", settings.sleepEnabled)
             .put("autoStartOnBoot", settings.autoStartOnBoot)
             .put("selectedPetId", settings.selectedPetId)
@@ -56,7 +58,13 @@ class PocketBackupRepository(private val context: Context) {
             .put("formMode", settings.formMode)
             .put("selectedThemeId", settings.selectedThemeId)
             .put("debugThemeIds", JSONArray(settings.debugThemeIds))
-            .put("keyboardClimbingLoopEnabled", settings.keyboardClimbingLoopEnabled))
+            .put("cleanMode", settings.cleanMode)
+            .put("gyroscopeEnabled", settings.gyroscopeEnabled)
+            .put("keyboardClimbingLoopEnabled", settings.keyboardClimbingLoopEnabled)
+            .put("surpriseVisitorsEnabled", settings.surpriseVisitorsEnabled)
+            .put("topRestingEnabled", settings.topRestingEnabled)
+            .put("visitorSizeMultiplier", settings.visitorSizeMultiplier.toDouble())
+            .put("visitorIntervalSeconds", settings.visitorIntervalSeconds.toDouble()))
 
         val story = runBlocking(Dispatchers.IO) { StoryProgressRepository(context).progressFlow.first() }
         root.put("story", JSONObject()
@@ -69,7 +77,7 @@ class PocketBackupRepository(private val context: Context) {
     fun restoreBackup(json: String): Int {
         val root = JSONObject(json)
         require(root.optString("format") == "pocket-familiar-backup") { "This is not a Pocket Familiar backup." }
-        require(root.optInt("version") == 1) { "This backup version is not supported." }
+        require(root.optInt("version") in 1..2) { "This backup version is not supported." }
         val stores = root.getJSONObject("stores")
         var restored = 0
         preferenceFiles.forEach { name ->
@@ -94,15 +102,22 @@ class PocketBackupRepository(private val context: Context) {
         root.optJSONObject("settings")?.let { value ->
             val settings = PetSettings(
                 petSize = value.optDouble("petSize", 1.0).toFloat(),
-                movementSpeed = value.optDouble("movementSpeed", 80.0).toFloat(),
+                movementSpeed = value.optDouble("movementSpeed", 80.0).toFloat().coerceIn(30f, 200f),
+                animationSpeed = value.optDouble("animationSpeed", 1.0).toFloat().coerceIn(0.1f, 2.0f),
                 sleepEnabled = value.optBoolean("sleepEnabled", true),
                 autoStartOnBoot = value.optBoolean("autoStartOnBoot", false),
-                selectedPetId = value.optString("selectedPetId", "default"),
+                selectedPetId = value.optString("selectedPetId", "familiar").let { if (it == "default") "familiar" else it },
                 useFamiliarForm = value.optBoolean("useFamiliarForm", false),
                 formMode = value.optString("formMode", "auto").takeIf { it in setOf("auto", "day", "night") } ?: "auto",
                 selectedThemeId = value.optString("selectedThemeId", PetSettings().selectedThemeId),
                 debugThemeIds = value.optJSONArray("debugThemeIds")?.toStringSet() ?: emptySet(),
+                cleanMode = value.optBoolean("cleanMode", true),
+                gyroscopeEnabled = value.optBoolean("gyroscopeEnabled", false),
                 keyboardClimbingLoopEnabled = value.optBoolean("keyboardClimbingLoopEnabled", true),
+                surpriseVisitorsEnabled = value.optBoolean("surpriseVisitorsEnabled", true),
+                topRestingEnabled = value.optBoolean("topRestingEnabled", true),
+                visitorSizeMultiplier = value.optDouble("visitorSizeMultiplier", 1.0).toFloat().coerceIn(0.5f, 2f),
+                visitorIntervalSeconds = value.optDouble("visitorIntervalSeconds", 60.0).toFloat().coerceIn(15f, 300f),
             )
             runBlocking(Dispatchers.IO) { PetSettingsRepository(context).restoreSettings(settings) }
             restored++
@@ -114,6 +129,8 @@ class PocketBackupRepository(private val context: Context) {
             runBlocking(Dispatchers.IO) { StoryProgressRepository(context).restoreProgress(episodes, memories) }
             restored++
         }
+        // Rebuild runtime-only profile and unlock caches from the restored preferences.
+        PetRegistry.initializeCustomProfile(context)
         return restored
     }
 
