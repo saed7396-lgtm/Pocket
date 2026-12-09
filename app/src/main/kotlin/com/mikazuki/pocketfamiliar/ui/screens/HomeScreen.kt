@@ -35,6 +35,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
@@ -266,6 +267,9 @@ private fun SettingsScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
     val hasOverlayPermission by vm.hasOverlayPermission.collectAsStateWithLifecycle()
     val hasActivityPermission by vm.hasActivityPermission.collectAsStateWithLifecycle()
     var hasMusicSessionAccess by remember { mutableStateOf(isMusicSessionAccessEnabled(context)) }
+    val updateMessage by vm.updateCheckMessage.collectAsStateWithLifecycle()
+    val latestReleaseUrl by vm.latestReleaseUrl.collectAsStateWithLifecycle()
+    var showResetDialog by remember { mutableStateOf(false) }
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
@@ -278,9 +282,26 @@ private fun SettingsScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
         vm.refreshPermissionsAndProgress()
     }
 
-    val categories = listOf("Access", "Movement", "Display", "Behavior", "Visitors")
+    val categories = listOf("Access", "Movement", "Display", "Behavior", "Visitors", "About")
     val pagerState = rememberPagerState(pageCount = { categories.size })
     val scope = rememberCoroutineScope()
+
+    if (showResetDialog) {
+        AlertDialog(
+            onDismissRequest = { showResetDialog = false },
+            title = { Text("Reset settings?") },
+            text = { Text("All app preferences will return to their defaults. Character progress, memories, achievements, and custom characters will not be deleted.") },
+            confirmButton = {
+                Button(onClick = {
+                    vm.resetSettings()
+                    showResetDialog = false
+                }) { Text("Reset settings") }
+            },
+            dismissButton = {
+                OutlinedButton(onClick = { showResetDialog = false }) { Text("Cancel") }
+            },
+        )
+    }
 
     Column(modifier = modifier.padding(top = 18.dp, bottom = 8.dp)) {
         Column(modifier = Modifier.padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -397,6 +418,37 @@ private fun SettingsScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
                                 if (it < 60f) "${it.toInt()} sec" else "${(it / 60f).toInt()} min"
                             }, vm::setVisitorIntervalSeconds)
                         }
+
+                    5 -> {
+                        SettingsGroup("About Pocket Familiar", "A small companion that lives on your screen.") {
+                            Text("Pocket Familiar brings animated companions, personal routines, discoveries, and playful interactions to Android. The project is built to stay lightweight and let each familiar feel a little different.", style = MaterialTheme.typography.bodyMedium)
+                            Text("Version ${com.mikazuki.pocketfamiliar.BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                            OutlinedButton(
+                                onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/saed7396-lgtm/Pocket"))) },
+                                modifier = Modifier.fillMaxWidth(),
+                            ) { Text("Project website · GitHub") }
+                        }
+                        SettingsGroup("Updates", "Check the latest stable version published on GitHub.") {
+                            OutlinedButton(onClick = vm::checkForUpdates, modifier = Modifier.fillMaxWidth()) {
+                                Text("Check for updates")
+                            }
+                            if (updateMessage != null) {
+                                Text(updateMessage.orEmpty(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            if (latestReleaseUrl != null && updateMessage?.startsWith("Update available") == true) {
+                                Button(
+                                    onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(latestReleaseUrl))) },
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) { Text("Open latest release") }
+                            }
+                        }
+                        SettingsGroup("Preferences", "Restore app settings without touching your familiar collection or progress.") {
+                            OutlinedButton(
+                                onClick = { showResetDialog = true },
+                                modifier = Modifier.fillMaxWidth(),
+                            ) { Text("Reset settings") }
+                        }
+                    }
                     }
                 }
                 Spacer(Modifier.height(8.dp))
