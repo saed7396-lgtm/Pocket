@@ -1,6 +1,6 @@
 # Roadmap implementation status
 
-This document records what is actually implemented on `pocket-development`. It intentionally distinguishes runtime behavior from artwork and services that are not yet packaged. Last reconciled against commit `2334b535` (v0.3.2 release) on 2026-12-09.
+This document records what is actually implemented on `pocket-development`. It intentionally distinguishes runtime behavior from artwork and services that are not yet packaged. Last reconciled with the runtime roster and documentation on 2026-12-09.
 
 | # | Feature | Current implementation | Remaining gap |
 |---|---|---|---|
@@ -20,9 +20,8 @@ This document records what is actually implemented on `pocket-development`. It i
 | 14 | Gyroscope steering | Optional persisted rotation-vector steering moves the familiar left/right when the phone is tilted; sensor registration is disabled when the setting is off. | Confirm sensor availability and tune tilt thresholds on-device. |
 | 15 | Keyboard-aware wall climbing | Overlay reads visible IME insets; when the keyboard opens, the familiar climbs the nearest screen edge to the keyboard top and holds there, then resumes normal movement when it closes. | Android overlay IME inset reporting varies by device and keyboard; verify on-device, especially MIUI/HyperOS. |
 | 16 | Character size range | Display slider expanded from 0.5–2.0× to 0.35–3.0×, with overlay dimensions clamped to a safe 24–192 dp range. | Verify extreme sizes on-device. |
-| 17 | MonoPixelArt test character | Separate selectable test warrior uses the pack's no-weapon idle, walk, run, jump, fall, climb, sleep, special, dash, and hurt sprite strips. Existing characters are unchanged; source and license are documented in `docs/ASSET_CREDITS.md`. | Additional pack actions and weapon variants are not yet mapped; visual quality and frame timing need on-device review. |
-| 18 | Manifest-driven SpecialCharacter runtime | `SpecialCharacterRepository` loads per-character manifests and animation strips from app assets; `SpecialCharacterAnimationController` maps gameplay states to named animation categories with idle and movement fallbacks. Red Bouncer and The Wolf are registered as selectable profiles with source archives retained under `docs/art/source-packs/special/`. Abby has a bundled manifest, animation frames, and UI portrait. | Verify every Red Bouncer/Abby animation category and timing on-device; source-pack availability and successful build import do not prove every state looks correct. |
-| 19 | MonoPixelArt test warrior | Separate selectable `mono_pixel_test` profile uses authored no-weapon strips for idle, walk, run, jump, fall, climb, sleep, special, dash, and hurt. Source/license terms are documented in `docs/ASSET_CREDITS.md`. | Additional source-pack actions and weapon variants are not mapped; frame timing and visual quality still need device review. |
+| 17 | MonoPixelArt test warrior | Separate selectable test warrior uses the pack's no-weapon idle, walk, run, jump, fall, climb, sleep, special, dash, and hurt sprite strips. Existing characters are unchanged; source and license are documented in `docs/ASSET_CREDITS.md`. | Additional pack actions and weapon variants are not yet mapped; visual quality and frame timing need on-device review. |
+| 18 | Manifest-driven SpecialCharacter runtime | `SpecialCharacterRepository` loads per-character manifests and animation strips from app assets; `SpecialCharacterAnimationController` maps gameplay states to named animation categories with idle and movement fallbacks. Red Bouncer and The Wolf are registered as selectable profiles with source archives retained under `docs/art/source-packs/special/`. Abby has a bundled manifest, animation frames, and UI portrait. | Verify every Red Bouncer, The Wolf, and Abby animation category and timing on-device; source-pack availability and successful build import do not prove every state looks correct. |
 
 ## Safety and branch policy
 
