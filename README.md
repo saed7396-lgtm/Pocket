@@ -86,3 +86,8 @@ Music detection prefers Android active media sessions when the user enables Noti
 ### Music animation behavior
 
 While media is playing, each familiar performs short phrases instead of cycling a fixed queue: groove actions lead, expressive or playful actions add accents, recent actions are avoided, and a brief idle pose creates a natural breath between phrases. Each character keeps its own performance state. New manifest-based characters inherit sensible defaults or can define `music_animation_order`, `music_performance_style` (`calm`, `playful`, or `energetic`), and optional `music_animation_roles`. Touch, dragging, and physics-driven movement take priority. This is animation choreography, not beat/BPM synchronization; no microphone permission, audio capture, or recording is used. Device-level playback detection still needs physical testing.
+
+
+### Autonomous high-jump behavior
+
+Grounded companions can occasionally perform an automatic high jump while idle, walking, or running. The behavior uses the existing per-character jump animation and shared upward physics, then hands off to the existing falling and landing animations. It does not require new sprite assets and yields to touch, dragging, climbing, sleep, music, and other active interactions. Jump frequency and visual pacing still need physical-device validation.
