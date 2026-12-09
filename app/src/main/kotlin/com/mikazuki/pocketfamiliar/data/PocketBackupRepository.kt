@@ -1,6 +1,7 @@
 package com.mikazuki.pocketfamiliar.data
 
 import android.content.Context
+import com.mikazuki.pocketfamiliar.model.PetRegistry
 import com.mikazuki.pocketfamiliar.model.PetSettings
 import com.mikazuki.pocketfamiliar.story.data.StoryProgressRepository
 import kotlinx.coroutines.Dispatchers
@@ -128,6 +129,8 @@ class PocketBackupRepository(private val context: Context) {
             runBlocking(Dispatchers.IO) { StoryProgressRepository(context).restoreProgress(episodes, memories) }
             restored++
         }
+        // Rebuild runtime-only profile and unlock caches from the restored preferences.
+        PetRegistry.initializeCustomProfile(context)
         return restored
     }
 
