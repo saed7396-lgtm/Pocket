@@ -37,7 +37,10 @@ This confirms basic package installation, app launch, and visible overlay animat
 
 ## Home and navigation
 - [ ] Confirm Home shows the active companion preview, companion name, steps, best juggle, battery state, and overlay controls.
-- [ ] Move between all four tabs and confirm content is not clipped or hidden behind the navigation bar.
+- [ ] Move between all four main tabs and confirm content is not clipped or hidden behind the navigation bar.
+- [ ] In Settings, tap each category tab (Access, Movement, Display, Behavior, Visitors) and confirm the matching options appear.
+- [ ] Swipe left and right between Settings categories. Confirm the selected tab indicator follows the page and the correct options remain visible.
+- [ ] Vertically scroll long Settings categories, then swipe horizontally. Confirm vertical scrolling does not block horizontal category navigation.
 - [ ] Use Android Back from a character profile and confirm it returns to the gallery rather than unexpectedly exiting.
 - [ ] Rotate/recreate the activity if supported by the device setup and confirm the selected tab/profile behaves sensibly.
 
