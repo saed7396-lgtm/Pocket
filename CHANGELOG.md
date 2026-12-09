@@ -25,7 +25,7 @@ All notable Pocket Familiar changes are recorded here. Entries under release hea
 
 ### Verification
 - Android validation run #405 passed on commit `597f37813cdd7acb853ac70394927b3cdab25e60`.
-- Configured unit tests and debug/release APK assembly completed successfully; the workflow uploaded the debug and release APKs as an Actions artifact.
+- Configured unit tests and debug/release APK assembly completed successfully; the workflow uploaded both APKs as an Actions artifact. The workflow log explicitly reports the release APK is unsigned because the release-signing secrets are not configured. Use the debug APK for device testing; do not treat the unsigned release APK as an installable public release.
 - CI success confirms the configured automated checks and APK assembly. It does not confirm physical-device preview smoothness, profile data accuracy, permission shortcut behavior, or navigation usability. Complete `docs/FINAL_DEVICE_TEST_CHECKLIST.md` before treating the redesign as device-verified.
 - No public release was created. The development changes remain on `pocket-development`; `main` and the published v0.3.2 release remain untouched.
 
