@@ -70,6 +70,20 @@ class MusicAnimationDirectorTest {
         }
     }
 
+    @Test fun singleGrooveAnimationDoesNotRepeatBeforeAccent() {
+        val singleGroove = listOf(
+            MusicAnimationCue("dance", 1_000L, MusicAnimationRole.GROOVE),
+            MusicAnimationCue("wave", 800L, MusicAnimationRole.ACCENT),
+        )
+        val oneGrooveDirector = MusicAnimationDirector(Random(4))
+        val groove = oneGrooveDirector.peek("single", singleGroove)!!
+        oneGrooveDirector.advance("single", singleGroove)
+        val accent = oneGrooveDirector.peek("single", singleGroove)!!
+        assertEquals(MusicAnimationRole.ACCENT, accent.role)
+        assertTrue(accent.pauseAfterMs > 0L)
+        assertTrue(groove.durationMs >= 1_000L)
+    }
+
     @Test fun calmStyleUsesShorterPhraseAndLongerBreath() {
         val calm = MusicAnimationDirector(Random(2))
         val first = calm.peek("calm", phrase, MusicPerformanceStyle.CALM)!!

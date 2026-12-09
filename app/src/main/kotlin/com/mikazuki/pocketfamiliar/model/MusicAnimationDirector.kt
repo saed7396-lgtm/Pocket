@@ -49,7 +49,7 @@ class MusicAnimationDirector(private val random: Random = Random.Default) {
         state.pendingCue?.let { return it }
         val groove = playlist.filter { it.role == MusicAnimationRole.GROOVE }
         val accents = playlist.filter { it.role != MusicAnimationRole.GROOVE }
-        val grooveSteps = state.phraseGrooveSteps ?: (if (groove.isEmpty()) 0 else style.grooveSteps)
+        val grooveSteps = state.phraseGrooveSteps ?: (if (groove.isEmpty()) 0 else minOf(style.grooveSteps, groove.size))
             .also { state.phraseGrooveSteps = it }
         val phraseLength = grooveSteps + 1
         val targetPool = if (state.phraseStep < grooveSteps) groove else accents.ifEmpty { groove }
