@@ -16,6 +16,7 @@ This document records the current implementation on `pocket-development`. Curren
 | Progression and rewards | Per-character Bond/Play progression, steps, Charms, achievements, and reward calculations remain in the data/model layer. | The old Gifts and Theme Rewards UI is removed. Review any remaining legacy reward data/API only if it becomes unused or causes confusion; do not delete persistence blindly. |
 | Memories and discoveries | Local per-character discovery journal with timestamps, categories, descriptions, newest-first ordering, filtering, and text search. Profile pages expose the character's memory/discovery history. | Profile pages refresh repository-backed memories while active; verify that new entries appear promptly and remain correct after app restart and backup restore. |
 | Settings and permissions | Settings tab includes direct Android shortcuts for overlay permission, activity-recognition permission on supported Android versions, and the app's system permission page. | Verify Android-version behavior, denied/revoked permissions, and return-to-app refresh on-device. |
+| Glass interface | Shared Haze-backed glass material across Home, Characters, Collection, workshop, Settings, and bottom navigation: live backdrop blur, translucent tint, subtle noise, ambient colour fields, soft elevation, and edge highlights. | Validate blur appearance, text contrast, scrolling frame pacing, and battery impact on the Xiaomi 13T Pro and a lower-tier Android device. |
 | Custom familiar creator | Name, Pet/Pimon/Hsin foundation, Playful/Calm/Social/Balanced behavior, tint, and procedural accessory choices persist and apply to the live overlay. | Original sprite authoring and custom animation authoring are not implemented. |
 | Music reactions | Optional active media-session detection with AudioManager fallback and debounced transitions. Each familiar has an ordered music animation playlist with an independent cursor; available dance, expressive, play, and interaction animations are sequenced. Music-owned actions yield immediately to touch and physics. | Physical-device detection/pacing verification remains open. Track metadata and beat/BPM analysis are not implemented. |
 | Battery reactions | Battery monitor drives charging and low-battery behavior. | Verify thresholds and visual transitions on-device. |
@@ -64,6 +65,15 @@ Their character artwork, story content, unlock logic, and day/night switching we
 - [x] Keep music animation from taking over walking, climbing, direct interactions, or physics states.
 - [ ] Verify playback detection on-device across multiple music apps and screen-off/background playback. This remains unverified; playlist implementation proceeded without that device test.
 - [x] Implement per-character phrase-based music choreography with independent performance state, animation-derived timing, expressive accents, anti-repeat selection, and idle-pose rests.
+
+
+## Glass interface
+
+- [x] Add a reusable glass surface and shared backdrop state.
+- [x] Apply real backdrop blur and layered translucent materials to cards and bottom navigation.
+- [x] Add ambient background gradients, soft shadows, noise, and thin edge highlights.
+- [x] Keep the effect on the existing Android/Compose toolchain rather than requiring a major platform migration.
+- [ ] Check contrast, clipping, animation-preview readability, scroll smoothness, and battery impact on physical devices.
 
 
 ## Autonomous high jumps
