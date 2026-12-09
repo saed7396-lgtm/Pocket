@@ -405,15 +405,18 @@ class PetOverlayService : Service() {
         val special = loadActiveSpecialCharacter()
         val playlist = MusicAnimationPlaylistFactory.create(profile, special)
         val style = special?.musicPerformanceStyle ?: profile.musicPerformanceStyle
+        // Manifest characters use their own manifest ID even when their shared
+        // fallback physics profile is the base Pet profile.
+        val characterId = special?.id?.lowercase() ?: profile.id
         musicAnimationJob = serviceScope.launch {
             while (musicPlaybackActive && stateMachine.currentState is PetState.Music) {
-                val cue = musicAnimationDirector.peek(profile.id, playlist, style)
+                val cue = musicAnimationDirector.peek(characterId, playlist, style)
                 if (cue == null) {
                     delay(1_000L)
                     continue
                 }
                 if (overlayManager.playMusicAnimation(cue.category)) {
-                    musicAnimationDirector.advance(profile.id, playlist)
+                    musicAnimationDirector.advance(characterId, playlist)
                     delay(cue.durationMs)
                     if (cue.pauseAfterMs > 0L && musicPlaybackActive && stateMachine.currentState is PetState.Music) {
                         overlayManager.playMusicRest()
@@ -954,11 +957,7 @@ class PetOverlayService : Service() {
     private fun activeProfile() = PetRegistry.getRuntimeProfile(settings.selectedPetId)
 
     private fun loadActiveSpecialCharacter() =
-        when (settings.selectedPetId) {
-            "abby" -> SpecialCharacterRepository.load(applicationContext, "Abby")
-            "red_bouncer" -> SpecialCharacterRepository.load(applicationContext, "red_bouncer")
-            else -> null
-        }
+        SpecialCharacterRepository.load(applicationContext, settings.selectedPetId)
 
     private fun applySettings(newSettings: PetSettings) {
         val sizeChanged = newSettings.petSize != settings.petSize
