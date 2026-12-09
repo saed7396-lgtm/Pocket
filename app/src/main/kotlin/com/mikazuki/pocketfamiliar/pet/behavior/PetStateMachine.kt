@@ -58,9 +58,9 @@ class PetStateMachine(
             is PetState.StepActivity -> scheduleReactionReturn(1_600L..2_800L)
             is PetState.HardLanding -> scheduleRecover()
             is PetState.Recovering -> scheduleReactionReturn(700L..1_400L)
+            is PetState.Charging -> scheduleReactionReturn(2_500L..4_000L)
+            is PetState.LowBattery -> scheduleReactionReturn(2_500L..4_000L)
             is PetState.Music,
-            is PetState.Charging,
-            is PetState.LowBattery,
             is PetState.Held,
             is PetState.Thrown,
             is PetState.Falling,
