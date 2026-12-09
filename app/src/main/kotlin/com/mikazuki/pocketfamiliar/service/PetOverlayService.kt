@@ -49,6 +49,8 @@ import com.mikazuki.pocketfamiliar.pet.physics.ImpactSeverity
 import com.mikazuki.pocketfamiliar.pet.physics.PetPhysicsEngine
 import com.mikazuki.pocketfamiliar.util.BatteryMonitor
 import com.mikazuki.pocketfamiliar.util.MusicPlaybackDebouncer
+import com.mikazuki.pocketfamiliar.model.MusicAnimationDirector
+import com.mikazuki.pocketfamiliar.model.MusicAnimationPlaylistFactory
 import com.mikazuki.pocketfamiliar.util.StepTracker
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -95,6 +97,8 @@ class PetOverlayService : Service() {
     private var settings: PetSettings = PetSettings()
     private var tickJob: Job? = null
     private var musicWatchJob: Job? = null
+    private var musicAnimationJob: Job? = null
+    private val musicAnimationDirector = MusicAnimationDirector()
     private var batteryWatchJob: Job? = null
     private var musicPlaybackActive = false
     private val musicPlaybackDebouncer = MusicPlaybackDebouncer()
@@ -266,6 +270,7 @@ class PetOverlayService : Service() {
         startupInProgress = false
         tickJob?.cancel()
         musicWatchJob?.cancel()
+        musicAnimationJob?.cancel()
         batteryWatchJob?.cancel()
         stateBeforeMusic = null
         stateMachine.stop()
@@ -390,6 +395,31 @@ class PetOverlayService : Service() {
      * all physics states retain control; music mode can begin once the familiar
      * naturally returns to idle. This avoids music freezing movement.
      */
+    /**
+     * Each familiar owns an independent ordered playlist cursor. The playlist
+     * pauses whenever another state takes control and resumes at its next cue.
+     */
+    private fun startMusicAnimationPlaylist() {
+        musicAnimationJob?.cancel()
+        val profile = activeProfile()
+        val playlist = MusicAnimationPlaylistFactory.create(profile, loadActiveSpecialCharacter())
+        musicAnimationJob = serviceScope.launch {
+            while (musicPlaybackActive && stateMachine.currentState is PetState.Music) {
+                val cue = musicAnimationDirector.next(profile.id, playlist)
+                if (cue == null) {
+                    delay(1_000L)
+                    continue
+                }
+                if (overlayManager.playMusicAnimation(cue.category)) {
+                    delay(cue.durationMs)
+                } else {
+                    Log.w(TAG, "Music animation unavailable: ${profile.id}/${cue.category}")
+                    delay(500L)
+                }
+            }
+        }
+    }
+
     private fun reconcileMusicAnimationState() {
         val state = stateMachine.currentState
         if (musicPlaybackActive) {
@@ -757,6 +787,13 @@ class PetOverlayService : Service() {
 
     private fun onPetStateChanged(state: PetState) {
         overlayManager.applyState(state)
+        if (state is PetState.Music) {
+            startMusicAnimationPlaylist()
+        } else {
+            musicAnimationJob?.cancel()
+            musicAnimationJob = null
+            overlayManager.cancelMusicAnimation()
+        }
         if (state is PetState.HardLanding) {
             // Preserve the authored landing strip across the short Recovering state.
             overlayManager.playSpecialAnimation("land", loop = false, forceRestart = true)
