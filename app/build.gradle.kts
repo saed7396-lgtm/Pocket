@@ -9,7 +9,7 @@ val releaseStorePassword = System.getenv("POCKET_RELEASE_STORE_PASSWORD")
 val releaseKeyAlias = System.getenv("POCKET_RELEASE_KEY_ALIAS")
 val releaseKeyPassword = System.getenv("POCKET_RELEASE_KEY_PASSWORD")
 val releaseTag = System.getenv("POCKET_RELEASE_TAG")?.trim()?.removePrefix("v")
-val releaseVersionName = releaseTag?.takeIf { Regex("""\\d+\\.\\d+\\.\\d+([.-][A-Za-z0-9.-]+)?""").matches(it) }
+val releaseVersionName = releaseTag?.takeIf { Regex("""\d+\.\d+\.\d+([.-][A-Za-z0-9.-]+)?""").matches(it) }
 val releaseVersionParts = releaseVersionName?.substringBefore('-')?.split('.')?.mapNotNull { it.toIntOrNull() }
 val releaseVersionCode = releaseVersionParts?.takeIf { it.size == 3 }?.let { it[0] * 1_000_000 + it[1] * 1_000 + it[2] }?.takeIf { it > 21 }
 val hasReleaseSigning = listOf(
