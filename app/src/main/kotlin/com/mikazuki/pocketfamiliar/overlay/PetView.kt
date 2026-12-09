@@ -249,12 +249,12 @@ class PetView(context: Context) : View(context) {
         // Direction remains state-driven for Abby's imported directional strips.
         val specialDirectionalFlip = specialCharacterProfile?.id?.equals("Abby", ignoreCase = true) == true &&
             (currentState is PetState.WalkLeft || currentState is PetState.RunLeft ||
-                currentState is PetState.ClimbLeft)
+                currentState is PetState.ClimbLeft || currentState is PetState.CeilingCrawlLeft)
         val newFlip = if (specialDirectionalFlip) true else profile.isFlippedForState(currentState)
         if (newAnim != currentAnimation || newFlip != flipped) {
             currentAnimation = newAnim
             currentFrameIndex = 0
-            lastFrameTimeMs = System.currentTimeMillis()
+            lastFrameTimeMs = SystemClock.uptimeMillis()
             flipped = newFlip
             loadCurrentFrame()
         }
@@ -262,13 +262,13 @@ class PetView(context: Context) : View(context) {
     }
 
     fun tick() {
-        if (currentAnimation == null) return
-        val now = System.currentTimeMillis()
-        var advanced = false
-        while (currentAnimation != null &&
-            now - lastFrameTimeMs >= effectiveFrameDurationMs(currentAnimation!!)
-        ) {
-            val anim = currentAnimation ?: break
+        val anim = currentAnimation
+        if (anim == null) return
+        val now = SystemClock.uptimeMillis()
+        if (now - lastFrameTimeMs >= effectiveFrameDurationMs(anim)) {
+            // Advance at most one frame per render tick. Catch-up loops made
+            // animations skip through several frames after a delayed UI frame,
+            // which looked like random bursts of playback speed.
             if (specialOverrideAnimation != null && !anim.loop && currentFrameIndex >= anim.frames.lastIndex) {
                 specialOverrideAnimation = null
                 specialOverrideCategory = null
@@ -276,20 +276,17 @@ class PetView(context: Context) : View(context) {
                 currentFrameIndex = 0
                 lastFrameTimeMs = now
                 loadAnimationForCurrentState()
-                advanced = true
-                break
             } else {
-                lastFrameTimeMs += effectiveFrameDurationMs(anim)
                 currentFrameIndex = if (anim.loop) {
                     (currentFrameIndex + 1) % anim.frames.size
                 } else {
                     (currentFrameIndex + 1).coerceAtMost(anim.frames.lastIndex)
                 }
+                lastFrameTimeMs = now
                 loadCurrentFrame()
-                advanced = true
             }
+            invalidate()
         }
-        if (advanced) invalidate()
         if (profile.proceduralMotion || usingAtlasFallback) invalidate()
     }
 
