@@ -798,7 +798,7 @@ class PetOverlayService : Service() {
             if (count >= 25) unlockAchievement(FamiliarAchievements.BOOP_MASTER)
         }
 
-        stateMachine.forceState(reactionForTouch(interaction))
+        stateMachine.forceState(PetState.Happy)
         if (!wasSleeping) {
             val category = when (interaction) {
                 TouchInteraction.PET -> "happy"
@@ -811,11 +811,6 @@ class PetOverlayService : Service() {
             }
             overlayManager.playSpecialAnimation(category, forceRestart = true)
         }
-    }
-
-    private fun reactionForTouch(interaction: TouchInteraction): PetState = when (interaction) {
-        TouchInteraction.PET, TouchInteraction.TAP -> PetState.Grooming
-        else -> PetState.Happy
     }
 
     private fun onDragReleased(releaseVelocityX: Float, releaseVelocityY: Float) {
