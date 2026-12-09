@@ -31,7 +31,7 @@ The old visible Developer Tools, Gifts, and Theme Rewards sections are no longer
 
 ### Wallpaper glass interface
 
-The app window is translucent and asks Android to show the device's current system wallpaper behind it. On Android 12 and newer, Pocket Familiar applies the platform's background-blur effect to that wallpaper; translucent Compose surfaces then add layered tint, fine edge highlights, and local backdrop treatment. This is the wallpaper-through-glass effect, not a generated gradient pretending to be wallpaper. If Android or the device disables cross-window blur, the wallpaper remains visible with translucent surfaces but the system blur may be unavailable. No wallpaper file is copied and no storage permission is requested.
+The app window is translucent and asks Android to show the device's current system wallpaper behind it. On Android 12 and newer, Pocket Familiar applies the platform's background-blur effect to that wallpaper; the full Compose content remains transparent, allowing the wallpaper and platform blur to extend across the entire activity below the status bar. Translucent Compose surfaces then add layered tint, fine edge highlights, and local backdrop treatment. This is the wallpaper-through-glass effect, not a generated gradient pretending to be wallpaper. If Android or the device disables cross-window blur, the wallpaper remains visible with translucent surfaces but the system blur may be unavailable. No wallpaper file is copied and no storage permission is requested.
 ## Gameplay
 
 - Persistent overlay with walking, running, climbing, ceiling crawling, sleeping, falling, jumping, grabbing, throwing, bouncing, landing, and recovery.
@@ -67,7 +67,7 @@ Run the following Gradle tasks:
 
 GitHub Actions runs Android validation on changes to pocket-development. CI success verifies the configured tests and APK assembly; it does not replace physical-device visual and interaction checks.
 
-**Current development version:** 0.4.0 (versionCode 4000). This is a development-branch build, not a published release.
+**Current development version:** 0.4.1 (versionCode 4001). This is a development-branch build, not a published release.
 
 **Device smoke test:** v0.3.3 was installed and launched successfully on a Xiaomi 13T Pro running Android 16. The Red Bouncer floating companion was confirmed visible and animating on-screen. This verifies basic installation, launch, and overlay rendering only. The broader checks in `docs/FINAL_DEVICE_TEST_CHECKLIST.md`, including touch interactions, permissions, gallery/profile behavior, persistence, and backup/restore, remain open.
 
