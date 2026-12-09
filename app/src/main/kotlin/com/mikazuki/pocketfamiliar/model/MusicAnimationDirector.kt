@@ -8,13 +8,20 @@ data class MusicAnimationCue(val category: String, val durationMs: Long)
 class MusicAnimationDirector {
     private val cursors = mutableMapOf<String, Int>()
 
-    fun next(characterId: String, playlist: List<MusicAnimationCue>): MusicAnimationCue? {
+    fun peek(characterId: String, playlist: List<MusicAnimationCue>): MusicAnimationCue? {
         if (playlist.isEmpty()) return null
         val cursor = cursors[characterId] ?: 0
-        val cue = playlist[cursor % playlist.size]
-        cursors[characterId] = (cursor + 1) % playlist.size
-        return cue
+        return playlist[cursor % playlist.size]
     }
+
+    fun advance(characterId: String, playlist: List<MusicAnimationCue>) {
+        if (playlist.isEmpty()) return
+        val cursor = cursors[characterId] ?: 0
+        cursors[characterId] = (cursor + 1) % playlist.size
+    }
+
+    fun next(characterId: String, playlist: List<MusicAnimationCue>): MusicAnimationCue? =
+        peek(characterId, playlist)?.also { advance(characterId, playlist) }
 
     fun currentIndex(characterId: String): Int = cursors[characterId] ?: 0
 }
