@@ -112,7 +112,7 @@ fun CharacterGalleryScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
 
 @Composable
 private fun GalleryCharacterCard(profile: PetProfile, selected: Boolean, onClick: () -> Unit) {
-    Card(
+    GlassCard(
         modifier = Modifier.width(158.dp).clickable(onClick = onClick),
         shape = RoundedCornerShape(22.dp),
         border = androidx.compose.foundation.BorderStroke(
@@ -208,7 +208,7 @@ private fun CharacterProfilePage(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         OutlinedButton(onClick = onBack) { Text("← Gallery") }
-        Card(
+        GlassCard(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(26.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.62f)),
@@ -246,7 +246,7 @@ private fun CharacterProfilePage(
             ProfileStat("Memories", memories.size.toString(), Modifier.weight(1f))
         }
 
-        Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp)) {
+        GlassCard(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp)) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Memories & discoveries", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 if (memories.isEmpty()) {
@@ -265,7 +265,7 @@ private fun CharacterProfilePage(
                 }
             }
         }
-        Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp)) {
+        GlassCard(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp)) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("Achievement record", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text("${achievements.size} achievements earned. Open Collection to view every achievement and its requirements.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -276,7 +276,7 @@ private fun CharacterProfilePage(
 
 @Composable
 private fun ProfileStat(label: String, value: String, modifier: Modifier = Modifier) {
-    Card(modifier = modifier, shape = RoundedCornerShape(16.dp)) {
+    GlassCard(modifier = modifier, shape = RoundedCornerShape(16.dp)) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
