@@ -30,7 +30,6 @@ import com.mikazuki.pocketfamiliar.model.FamiliarAchievement
 import com.mikazuki.pocketfamiliar.model.FamiliarAchievements
 import com.mikazuki.pocketfamiliar.model.FamiliarReward
 import com.mikazuki.pocketfamiliar.model.FamiliarRewardEngine
-import com.mikazuki.pocketfamiliar.model.FamiliarFormMode
 import com.mikazuki.pocketfamiliar.model.PetRegistry
 import com.mikazuki.pocketfamiliar.model.PetSettings
 import com.mikazuki.pocketfamiliar.model.SpecialCharacterRepository
@@ -56,7 +55,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import java.util.Calendar
 import kotlin.random.Random
 import kotlin.math.hypot
 
@@ -91,7 +89,6 @@ class PetOverlayService : Service() {
 
     private var settings: PetSettings = PetSettings()
     private var tickJob: Job? = null
-    private var formSwitchJob: Job? = null
     private var musicWatchJob: Job? = null
     private var batteryWatchJob: Job? = null
     private var musicPlaybackActive = false
@@ -237,15 +234,14 @@ class PetOverlayService : Service() {
 
         serviceScope.launch {
             try {
-                settings = settingsRepository.settingsFlow.first().withAutomaticForm()
+                settings = settingsRepository.settingsFlow.first()
                 startOverlay()
                 startupInProgress = false
-                startFormSwitchWatcher()
                 startBatteryReactionWatcher()
                 requestedDebugState?.let(::forceDebugState)
 
                 settingsRepository.settingsFlow.collect { newSettings ->
-                    applySettings(newSettings.withAutomaticForm())
+                    applySettings(newSettings)
                 }
             } catch (cancelled: CancellationException) {
                 startupInProgress = false
@@ -263,7 +259,6 @@ class PetOverlayService : Service() {
         super.onDestroy()
         startupInProgress = false
         tickJob?.cancel()
-        formSwitchJob?.cancel()
         musicWatchJob?.cancel()
         batteryWatchJob?.cancel()
         stateBeforeMusic = null
@@ -290,8 +285,8 @@ class PetOverlayService : Service() {
         visitorTimerMs = nextVisitorDelayMs()
         overlayManager.create(settings.petSize, sw / 2, sh / 4)
         overlayManager.setProfile(profile)
-        overlayManager.setSpecialCharacterProfile(loadActiveSpecialCharacter())
         overlayManager.setCleanMode(settings.cleanMode)
+        overlayManager.setSpecialCharacterProfile(loadActiveSpecialCharacter())
         overlayManager.setAnimationSpeed(settings.animationSpeed)
 
         physics.apply {
@@ -803,7 +798,7 @@ class PetOverlayService : Service() {
             if (count >= 25) unlockAchievement(FamiliarAchievements.BOOP_MASTER)
         }
 
-        stateMachine.forceState(reactionForTouch(activeProfile().id, interaction))
+        stateMachine.forceState(reactionForTouch(interaction))
         if (!wasSleeping) {
             val category = when (interaction) {
                 TouchInteraction.PET -> "happy"
@@ -818,20 +813,8 @@ class PetOverlayService : Service() {
         }
     }
 
-    private fun reactionForTouch(id: String, interaction: TouchInteraction): PetState = when (id) {
-        "emi" -> when (interaction) {
-            TouchInteraction.BOOP, TouchInteraction.DOUBLE_TAP, TouchInteraction.TICKLE -> PetState.Happy
-            else -> PetState.Music
-        }
-        "kaelani" -> when (interaction) {
-            TouchInteraction.PET, TouchInteraction.TAP -> PetState.Grooming
-            else -> PetState.Happy
-        }
-        "mira" -> when (interaction) {
-            TouchInteraction.PET -> PetState.Grooming
-            TouchInteraction.TAP, TouchInteraction.DOUBLE_TAP -> PetState.Happy
-            else -> PetState.Idle
-        }
+    private fun reactionForTouch(interaction: TouchInteraction): PetState = when (interaction) {
+        TouchInteraction.PET, TouchInteraction.TAP -> PetState.Grooming
         else -> PetState.Happy
     }
 
@@ -897,47 +880,24 @@ class PetOverlayService : Service() {
         Log.d(TAG, "achievement=${achievement.title} familiar=$id")
     }
 
-    private fun activeProfile() = PetRegistry.getRuntimeProfile(settings.selectedPetId, settings.useFamiliarForm)
+    private fun activeProfile() = PetRegistry.getRuntimeProfile(settings.selectedPetId)
 
     private fun loadActiveSpecialCharacter() =
         when (settings.selectedPetId) {
-            "reincarnated_wolf" -> SpecialCharacterRepository.load(applicationContext, "ReincarnatedWolf")
             "abby" -> SpecialCharacterRepository.load(applicationContext, "Abby")
             "red_bouncer" -> SpecialCharacterRepository.load(applicationContext, "red_bouncer")
             else -> null
         }
-
-    private fun PetSettings.withAutomaticForm(): PetSettings = copy(
-        useFamiliarForm = FamiliarFormMode.isNight(formMode, Calendar.getInstance().get(Calendar.HOUR_OF_DAY)),
-    )
-
-    private fun isNightFormTime(): Boolean =
-        FamiliarFormMode.isNight("auto", Calendar.getInstance().get(Calendar.HOUR_OF_DAY))
-
-    private fun startFormSwitchWatcher() {
-        formSwitchJob?.cancel()
-        formSwitchJob = serviceScope.launch {
-            while (true) {
-                delay(60_000L)
-                val shouldUseNightForm = isNightFormTime()
-                if (settings.formMode == "auto" && settings.useFamiliarForm != shouldUseNightForm) {
-                    applySettings(settings.copy(useFamiliarForm = shouldUseNightForm))
-                    memoryRepository.discover(activeProfile().id, if (shouldUseNightForm) "night_form_seen" else "day_form_seen")
-                    Log.d(TAG, "Automatic form switched to ${if (shouldUseNightForm) "night spirit" else "day attendant"}")
-                }
-            }
-        }
-    }
 
     private fun applySettings(newSettings: PetSettings) {
         val sizeChanged = newSettings.petSize != settings.petSize
         val animationSpeedChanged = newSettings.animationSpeed != settings.animationSpeed
         val visitorSizeChanged = newSettings.visitorSizeMultiplier != settings.visitorSizeMultiplier
         val visitorToggleChanged = newSettings.surpriseVisitorsEnabled != settings.surpriseVisitorsEnabled
-        val profileChanged = newSettings.selectedPetId != settings.selectedPetId ||
-            newSettings.useFamiliarForm != settings.useFamiliarForm
+        val profileChanged = newSettings.selectedPetId != settings.selectedPetId
         val visitorIntervalChanged = newSettings.visitorIntervalSeconds != settings.visitorIntervalSeconds
         settings = newSettings
+        overlayManager.setCleanMode(newSettings.cleanMode)
         if (!newSettings.surpriseVisitorsEnabled && visitorActive) finishVisitor()
         if (visitorToggleChanged && newSettings.surpriseVisitorsEnabled) visitorTimerMs = nextVisitorDelayMs()
         if (!newSettings.topRestingEnabled) {
@@ -954,7 +914,6 @@ class PetOverlayService : Service() {
             visitorTimerMs = newSettings.visitorIntervalSeconds * 1_000f
         }
         updateGyroscopeRegistration()
-        overlayManager.setCleanMode(newSettings.cleanMode)
         if (animationSpeedChanged) overlayManager.setAnimationSpeed(newSettings.animationSpeed)
 
         if (sizeChanged) {
@@ -970,7 +929,7 @@ class PetOverlayService : Service() {
             restActive = false
             restStage = 0
             hangoutOverlay.hideSwing()
-            val profile = PetRegistry.getRuntimeProfile(newSettings.selectedPetId, newSettings.useFamiliarForm)
+            val profile = PetRegistry.getRuntimeProfile(newSettings.selectedPetId)
             overlayManager.setProfile(profile)
             overlayManager.setSpecialCharacterProfile(loadActiveSpecialCharacter())
             physics.profile = profile.physics

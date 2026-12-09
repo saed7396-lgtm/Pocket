@@ -1,9 +1,0 @@
-Animal Pack Remastered
-By Kenney Vleugels (Kenney.nl)
-
-License: Creative Commons Zero (CC0 1.0)
-https://creativecommons.org/publicdomain/zero/1.0/
-
-You may use these assets in personal and commercial projects. Credit is appreciated but not required.
-Source collection mirror: https://github.com/Tiddybub/2d-assets/tree/main/characters/animal-pack-remastered
-Original creator: https://kenney.nl

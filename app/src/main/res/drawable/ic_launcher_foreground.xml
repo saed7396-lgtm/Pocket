@@ -4,34 +4,22 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Body -->
     <path
-        android:pathData="M30,80 Q26,84 26,88 L26,96 Q26,100 30,100 L78,100 Q82,100 82,96 L82,88 Q82,84 78,80 L78,36 Q78,28 54,28 Q30,28 30,36 Z"
-        android:fillColor="#7C6AF5" />
-    <!-- Left ear -->
+        android:fillColor="#7FE0B0"
+        android:pathData="M54,14 C76,14 94,32 94,54 C94,76 76,94 54,94 C32,94 14,76 14,54 C14,32 32,14 54,14 Z" />
     <path
-        android:pathData="M32,40 L38,28 L44,40 Z"
-        android:fillColor="#5A4FD6" />
-    <!-- Right ear -->
+        android:fillColor="#1A1A2E"
+        android:pathData="M54,23 C71,23 85,37 85,54 C85,71 71,85 54,85 C37,85 23,71 23,54 C23,37 37,23 54,23 Z" />
     <path
-        android:pathData="M64,40 L70,28 L76,40 Z"
-        android:fillColor="#5A4FD6" />
-    <!-- Left eye white: cx=44 cy=54 r=6 -->
+        android:fillColor="#F2FFF7"
+        android:pathData="M54,31 L62,46 L78,54 L62,62 L54,78 L46,62 L30,54 L46,46 Z" />
     <path
-        android:pathData="M38,54 A6,6 0 1 0 50,54 A6,6 0 1 0 38,54 Z"
-        android:fillColor="#FFFFFF" />
-    <!-- Left pupil: cx=45 cy=54 r=3 -->
+        android:fillColor="#A7F0C8"
+        android:pathData="M54,42 L59,50 L67,54 L59,59 L54,67 L49,59 L41,54 L49,50 Z" />
     <path
-        android:pathData="M42,54 A3,3 0 1 0 48,54 A3,3 0 1 0 42,54 Z"
-        android:fillColor="#1A1A2E" />
-    <!-- Right eye white: cx=64 cy=54 r=6 -->
+        android:fillColor="#F2FFF7"
+        android:pathData="M22,25 L25,32 L32,35 L25,38 L22,45 L19,38 L12,35 L19,32 Z" />
     <path
-        android:pathData="M58,54 A6,6 0 1 0 70,54 A6,6 0 1 0 58,54 Z"
-        android:fillColor="#FFFFFF" />
-    <!-- Right pupil: cx=65 cy=54 r=3 -->
-    <path
-        android:pathData="M62,54 A3,3 0 1 0 68,54 A3,3 0 1 0 62,54 Z"
-        android:fillColor="#1A1A2E" />
-    <!-- Nose -->
-    <path android:pathData="M51,66 L54,70 L57,66 Z" android:fillColor="#FF8BB5" />
+        android:fillColor="#F2FFF7"
+        android:pathData="M86,22 L89,28 L95,31 L89,34 L86,40 L83,34 L77,31 L83,28 Z" />
 </vector>

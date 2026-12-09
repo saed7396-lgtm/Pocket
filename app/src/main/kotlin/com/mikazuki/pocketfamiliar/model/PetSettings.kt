@@ -16,17 +16,13 @@ data class PetSettings(
     /** Whether the service should restart automatically after device boot. */
     val autoStartOnBoot: Boolean = false,
     /** Identifier for the selected pet sprite pack. */
-    val selectedPetId: String = "familiar",
-    /** Runtime form state. EMK forms are selected automatically from local time. */
-    val useFamiliarForm: Boolean = false,
-    /** Form selection: auto, day, or night. */
-    val formMode: String = "auto",
+    val selectedPetId: String = "pet",
+    /** Hide the decorative theme overlay while keeping the character visible. */
+    val cleanMode: Boolean = true,
     /** Identifier for the active earned cosmetic screen theme. */
     val selectedThemeId: String = FamiliarThemeCatalog.DEFAULT_THEME_ID,
     /** Debug-only theme ids that can be stacked regardless of unlock state. */
     val debugThemeIds: Set<String> = emptySet(),
-    /** Hide decorative screen effects while keeping the animated familiar visible. */
-    val cleanMode: Boolean = true,
     /** Enable tilt steering from the device rotation vector sensor. */
     val gyroscopeEnabled: Boolean = false,
     /** Loop the companion around the keyboard while it is visible. Enabled by default. */

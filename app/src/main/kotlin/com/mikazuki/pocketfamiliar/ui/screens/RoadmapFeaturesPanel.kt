@@ -31,13 +31,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.mikazuki.pocketfamiliar.data.FamiliarGameplayRepository
 import com.mikazuki.pocketfamiliar.data.FamiliarMemoryRepository
-import com.mikazuki.pocketfamiliar.data.FamiliarProgressRepository
 import com.mikazuki.pocketfamiliar.data.PocketBackupRepository
 import com.mikazuki.pocketfamiliar.data.PocketBackupSyncWorker
-import com.mikazuki.pocketfamiliar.model.AttendantStoryProgress
-import com.mikazuki.pocketfamiliar.model.BossRestorationState
 import com.mikazuki.pocketfamiliar.model.PetRegistry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -49,10 +45,7 @@ import java.util.Date
 fun RoadmapFeaturesPanel(vm: HomeViewModel) {
     val context = LocalContext.current
     val settings by vm.settings.collectAsStateWithLifecycle()
-    val activeProgress by vm.progress.collectAsStateWithLifecycle()
     val scope = androidx.compose.runtime.rememberCoroutineScope()
-    val progressRepository = remember(context) { FamiliarProgressRepository(context) }
-    val gameplayRepository = remember(context) { FamiliarGameplayRepository(context) }
     val memoryRepository = remember(context) { FamiliarMemoryRepository(context) }
     val backupRepository = remember(context) { PocketBackupRepository(context) }
     var autoSyncEnabled by rememberSaveable { mutableStateOf(context.getSharedPreferences(PocketBackupSyncWorker.PREFS, android.content.Context.MODE_PRIVATE).getBoolean(PocketBackupSyncWorker.KEY_ENABLED, false)) }
@@ -62,19 +55,10 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel) {
     var journalSearch by rememberSaveable { mutableStateOf("") }
     val customPrefs = remember(context) { context.getSharedPreferences("custom_familiar", android.content.Context.MODE_PRIVATE) }
     var customName by rememberSaveable { mutableStateOf(customPrefs.getString("display_name", "My Familiar") ?: "My Familiar") }
-    var customBase by rememberSaveable { mutableStateOf(customPrefs.getString("base_id", "emi") ?: "emi") }
+    var customBase by rememberSaveable { mutableStateOf(customPrefs.getString("base_id", "pet")?.takeIf { it in setOf("pet", "pimon", "hsin") } ?: "pet") }
     var customPersonality by rememberSaveable { mutableStateOf(context.getSharedPreferences("custom_familiar", android.content.Context.MODE_PRIVATE).getString("personality", "balanced") ?: "balanced") }
     var customTint by rememberSaveable { mutableIntStateOf(context.getSharedPreferences("custom_familiar", android.content.Context.MODE_PRIVATE).getInt("visual_tint", 0xFFB58BFF.toInt())) }
     var customAccessory by rememberSaveable { mutableStateOf(context.getSharedPreferences("custom_familiar", android.content.Context.MODE_PRIVATE).getString("visual_accessory", "none") ?: "none") }
-    val attendantProgress = listOf("emi", "kaelani", "mira").map { id ->
-        val progress = progressRepository.load(id)
-        AttendantStoryProgress(
-            familiarId = id,
-            achievementCount = gameplayRepository.achievementIds(id).size,
-            memoryCount = memoryRepository.memoryCount(id),
-        )
-    }
-    val restoration = BossRestorationState(attendants = attendantProgress)
     val selectedMemories = memoryRepository.memoryIds(settings.selectedPetId)
     val allMemoryEntries = memoryRepository.memoryEntries(settings.selectedPetId)
     val journalCategories = listOf("All") + allMemoryEntries.map { it.category }.distinct().sorted()
@@ -186,40 +170,14 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel) {
                 }
             }
             Text(
-                "Memories are discovered through bonding, play, gifts, achievements, walking, music and form changes. Each discovery is saved locally.",
+                "Memories are discovered through bonding, play, gifts, achievements, walking and music. Each discovery is saved locally.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
-            Text("Seraphi Astrea · Restoration", style = MaterialTheme.typography.titleMedium)
-            Text(
-                if (restoration.canUnlockSeraphiAscendedSpirit) {
-                    "Ascended Spirit milestone reached. All three attendants have made three discoveries and earned an achievement."
-                } else {
-                    "Ascended Spirit: each attendant needs at least one achievement and three discoveries."
-                },
-                style = MaterialTheme.typography.bodySmall,
-                color = if (restoration.canUnlockSeraphiAscendedSpirit) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                if (restoration.canRestoreSeraphiHumanForm) {
-                    "Restoration requirements reached. The story milestone is ready."
-                } else {
-                    "Restored Human: each attendant needs three achievements and five discoveries."
-                },
-                style = MaterialTheme.typography.bodySmall,
-                color = if (restoration.canRestoreSeraphiHumanForm) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            attendantProgress.forEach { attendant ->
-                Text(
-                    "${attendant.familiarId.replaceFirstChar { it.uppercase() }} · ${attendant.achievementCount} achievements · ${attendant.memoryCount} discoveries",
-                    style = MaterialTheme.typography.labelSmall,
-                )
-            }
-
             Text("Create Your Familiar", style = MaterialTheme.typography.titleMedium)
             Text(
-                "Choose an EMK foundation and give your familiar its own name. Its behavior and animations follow the chosen foundation.",
+                "Choose an existing animated companion as a foundation, then give your familiar its own name and personality.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -234,7 +192,7 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel) {
                 modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                listOf("emi", "kaelani", "mira").forEach { id ->
+                listOf("pet", "pimon", "hsin").forEach { id ->
                     OutlinedButton(onClick = { customBase = id }) {
                         Text(if (customBase == id) "✓ ${id.replaceFirstChar { it.uppercase() }}" else id.replaceFirstChar { it.uppercase() }, maxLines = 1)
                     }

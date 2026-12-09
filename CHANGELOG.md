@@ -4,6 +4,14 @@ All notable Pocket Familiar changes are recorded here. Entries under release hea
 
 ## [Unreleased]
 
+### Changed
+- Removed 17 retired character forms/profiles: Emi, Kaelani, Mira and their night forms; all Seraphi forms; The Wolf; Owl, Rabbit, and Frog Spirits; Familiar; Moonwing; Shinobu Kocho; and Shinobu Oshino.
+- Removed the associated character artwork, story content, unlock logic, and day/night form switching. The shared play engine, animation primitives, physics, overlay rendering, progression, and backup systems remain in place.
+- Rebased the custom familiar creator on the retained Pet, Pimon, and Hsin animation packs.
+- Migrated retired saved character selections to Pet and cleared only retired-character progress. Progress for retained characters and saved custom familiars is preserved.
+- Updated the app icon and project documentation for the reduced roster.
+
+
 ### Fixed
 - Packaged Kaelani's and Mira's existing four-frame jump/land strips and connected them to their animation manifests, removing the idle-frame fallback for those actions.
 - Reduced Abby's autonomous idle rotation to seven calmer loopable actions while keeping all 30 animation categories available for gameplay states and explicit actions.
@@ -41,7 +49,7 @@ All notable Pocket Familiar changes are recorded here. Entries under release hea
 ### Verification notes
 - The v0.3.2 signed APK was published as `app-release.apk` and its signature verification step passed.
 - CI build success does not replace physical-device checks. See `docs/FINAL_DEVICE_TEST_CHECKLIST.md`.
-- Dedicated EMK night-form sprite atlases and production Seraphi artwork remain outstanding. See `docs/EMK_RUNTIME_ASSETS.md` and `docs/ROADMAP_IMPLEMENTATION_STATUS.md`.
+- The v0.3.2 notes describe the historical roster at release time. The development branch now uses a reduced roster; see the current README and roadmap.
 
 ## Earlier releases
 

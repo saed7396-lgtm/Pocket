@@ -49,10 +49,8 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -73,24 +71,15 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mikazuki.pocketfamiliar.R
 import com.mikazuki.pocketfamiliar.data.FamiliarProgressRepository
 import com.mikazuki.pocketfamiliar.model.BatteryMood
-import com.mikazuki.pocketfamiliar.model.FamiliarFormMode
 import com.mikazuki.pocketfamiliar.model.FamiliarProgress
 import com.mikazuki.pocketfamiliar.model.PetRegistry
-import java.util.Calendar
-import kotlinx.coroutines.delay
 
 private enum class PocketTab(val label: String) {
     HOME("Home"), PROGRESS("Progress"), COLLECTION("Collection"), SETTINGS("Settings")
 }
 
 @Composable
-fun HomeScreen(
-    vm: HomeViewModel = viewModel(),
-    onReplaySignal: (() -> Unit)? = null,
-    onReplayRestored: (() -> Unit)? = null,
-    signalLabel: String = "Story · The Signal",
-    restoredLabel: String = "Seraphi · Final Chapter",
-) {
+fun HomeScreen(vm: HomeViewModel = viewModel()) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val settings by vm.settings.collectAsStateWithLifecycle()
@@ -98,15 +87,9 @@ fun HomeScreen(
     val battery by vm.batteryState.collectAsStateWithLifecycle()
     val hasPermission by vm.hasOverlayPermission.collectAsStateWithLifecycle()
     var selectedTab by rememberSaveable { mutableStateOf(PocketTab.HOME.name) }
-    var currentHour by remember { mutableIntStateOf(Calendar.getInstance().get(Calendar.HOUR_OF_DAY)) }
     var showDeveloperTools by rememberSaveable { mutableStateOf(false) }
 
-    LaunchedEffect(Unit) {
-        while (true) {
-            currentHour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-            delay(60_000L)
-        }
-    }
+
 
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
@@ -117,9 +100,7 @@ fun HomeScreen(
     }
 
     val tab = runCatching { PocketTab.valueOf(selectedTab) }.getOrDefault(PocketTab.HOME)
-    val supportsForms = settings.selectedPetId in setOf("emi", "kaelani", "mira", "custom_familiar")
-    val isNightForm = FamiliarFormMode.isNight(settings.formMode, currentHour)
-    val runtimeProfile = PetRegistry.getRuntimeProfile(settings.selectedPetId, supportsForms && isNightForm)
+    val runtimeProfile = PetRegistry.getRuntimeProfile(settings.selectedPetId)
     val profile = PetRegistry.getById(settings.selectedPetId)
     val progressRepository = remember(context) { FamiliarProgressRepository(context) }
     val rosterProgress = remember(familiarProgress) {
@@ -185,7 +166,7 @@ fun HomeScreen(
                             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                 Text("YOUR COMPANION", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
                                 Text(profile.displayName, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                                Text(if (supportsForms && isNightForm) "Night spirit form" else if (supportsForms) "Day attendant form" else "Spirit form", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                                Text("Companion", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
                                 Text("${familiarProgress.lifetimeSteps} steps · Best juggle ×${familiarProgress.bestJuggleCombo}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
                             }
                         }
@@ -243,20 +224,7 @@ fun HomeScreen(
                             }
                         }
                     }
-                    if (onReplaySignal != null || onReplayRestored != null) {
-                        SettingsGroup("Stories", "Continue your companion's story.") {
-                            if (onReplaySignal != null) OutlinedButton(onClick = onReplaySignal, modifier = Modifier.fillMaxWidth()) {
-                                Icon(Icons.Default.CollectionsBookmark, contentDescription = null)
-                                Spacer(Modifier.width(8.dp))
-                                Text(signalLabel)
-                            }
-                            if (onReplayRestored != null) OutlinedButton(onClick = onReplayRestored, modifier = Modifier.fillMaxWidth()) {
-                                Icon(Icons.Default.CollectionsBookmark, contentDescription = null)
-                                Spacer(Modifier.width(8.dp))
-                                Text(restoredLabel)
-                            }
-                        }
-                    }
+
                 }
 
                 PocketTab.PROGRESS -> {
@@ -308,23 +276,13 @@ fun HomeScreen(
                         )
                     }
 
-                    SettingsGroup("Character form", "Choose how your companion changes between day and night.") {
-                        Text("Current form: ${if (supportsForms && isNightForm) "Night spirit" else if (supportsForms) "Day attendant" else "Single form"}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                        if (supportsForms) {
-                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                listOf("auto" to "Auto", "day" to "Day", "night" to "Night").forEach { (mode, label) ->
-                                    if (settings.formMode == mode) Button(onClick = { vm.setFormMode(mode) }, modifier = Modifier.weight(1f)) { Text(label) }
-                                    else OutlinedButton(onClick = { vm.setFormMode(mode) }, modifier = Modifier.weight(1f)) { Text(label) }
-                                }
-                            }
-                            Text("Automatic follows local time: day 06:00–17:59, night 18:00–05:59.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        } else Text("This companion currently has one form.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+
 
                     SettingsGroup("Display", "Adjust the floating character and keep the screen uncluttered.") {
                         SettingSlider(stringResource(R.string.label_pet_size), settings.petSize, 0.35f..3f, { "${"%.1f".format(it)}×" }, vm::setPetSize)
+                         HorizontalDivider()
+                         SettingToggle("Clean mode · character only", settings.cleanMode, vm::setCleanMode)
                         HorizontalDivider()
-                        SettingToggle("Clean mode · character only", settings.cleanMode, vm::setCleanMode)
                     }
 
                     SettingsGroup("Behavior", "Small preferences for your companion's daily routine.") {

@@ -1,43 +1,42 @@
-# Pocket Familiar: Final Device Test Checklist
+# Pocket Familiar: Device Test Checklist
 
 Use the debug APK from the latest successful Android validation run. Test on a physical Android 8+ device.
 
-## Install and launch
-- [ ] Install the debug APK and launch the app.
-- [ ] Confirm first launch does not crash.
-- [ ] Grant overlay permission and start a familiar.
-- [ ] Stop and restart the familiar service.
+## Install, upgrade, and migration
+- [ ] Install the debug APK and confirm first launch does not crash.
+- [ ] Upgrade over an older installation with a retired character selected. Confirm it falls back to Pet.
+- [ ] Confirm retained character progress and saved custom familiars remain available.
+- [ ] Confirm retired-character entries no longer appear in the selector.
 
-## Overlay interaction
-- [ ] Confirm the familiar stays visible over another app.
-- [ ] Drag, release, flick, tap, and pet the familiar.
-- [ ] Confirm movement, reactions, and recovery remain responsive.
-- [ ] Switch between Emi, Kaelani, and Mira.
-- [ ] Test Red Bouncer, The Wolf, and Abby: selector portraits, idle, walk/run, jump/fall, climb/ceiling crawl, reactions, sleep, and directional flipping where applicable.
-- [ ] Observe each special character for at least two minutes; confirm idle actions do not switch too frequently and one-shot actions finish before returning to normal behavior.
-- [ ] Check The Wolf's climb/ceiling-crawl wall/platform artwork and Red Bouncer's repeated hold frames for visual glitches or awkward pacing.
-- [ ] Test MonoPixelArt Test Warrior: idle, walk/run, jump/fall, climb, sleep, special, dash, and hurt.
+## Overlay and shared play engine
+- [ ] Grant overlay permission, start the companion, stop it, and start it again.
+- [ ] Confirm the companion stays visible over another app.
+- [ ] Drag, release, flick, tap, pet, boop, tickle, catch, and juggle.
+- [ ] Test walking, running, climbing, ceiling crawling, jumping, falling, bouncing, landing, recovery, sleep, and wake-up.
+- [ ] Open and close the keyboard. Confirm keyboard-aware climbing stays above the IME.
+- [ ] Test gyroscope steering if the device has the required sensor.
+- [ ] Test surprise visitors and top-edge resting places.
+
+## Retained character roster
+- [ ] Test Pet, Pimon, Hsin, and MonoPixelArt Test Warrior.
+- [ ] Test Abby and Red Bouncer: portrait, idle, walk/run, jump/fall, climb/ceiling crawl, reactions, sleep, and directional flipping.
+- [ ] Observe special-character idle rotations and one-shot actions for awkward pacing or stuck animations.
+- [ ] Create a custom familiar using each available foundation and verify its name, personality, tint, and accessory.
+- [ ] Toggle Clean mode. Confirm the decorative theme overlay hides and the character remains visible.
 
 ## Progress and persistence
-- [ ] Earn Bond/Play progress and a reward.
-- [ ] Close and reopen the app; confirm progress remains.
-- [ ] Open the memory journal, search, and change category filters.
-- [ ] Test day/night selection and automatic mode.
-- [ ] Test music and battery reactions where the device supports them.
+- [ ] Earn Bond/Play progress, steps, a reward, and an achievement.
+- [ ] Open the discovery journal, search, and change category filters.
+- [ ] Close and reopen the app. Confirm retained progress and settings remain.
 
 ## Backup and restore
-- [ ] Export a backup to a user-selected folder.
-- [ ] Import that backup and confirm progress/settings remain intact.
-- [ ] If scheduled backup is enabled, confirm its status/error display is understandable.
+- [ ] Export a JSON backup to a user-selected folder.
+- [ ] Restore the backup and confirm retained progress, settings, and custom familiar data remain intact.
+- [ ] If scheduled backup is enabled, confirm its status and error messages are understandable.
 
 ## Final checks
-- [ ] Rotate the device if supported by its configuration.
 - [ ] Revoke overlay permission and confirm the app handles it without crashing.
-- [ ] Leave the overlay running, background the app, and return.
+- [ ] Background the app while the overlay is running, then return.
 - [ ] Record device model, Android version, and any crash/error text.
 
-## Known limitations before device sign-off
-- Dedicated production multi-frame night-form art for Emi, Kaelani, and Mira is not complete.
-- Seraphi's three progression forms still need dedicated production character artwork/animation.
-- The familiar creator has a working foundation, but original sprite/animation authoring is not complete.
-- CI verifies unit tests and debug/release APK assembly. It does not replace the physical-device checks above.
+CI verifies configured tests and debug/release APK assembly. It does not replace these physical-device checks.

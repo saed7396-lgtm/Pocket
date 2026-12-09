@@ -1,31 +1,42 @@
 # Roadmap implementation status
 
-This document records what is actually implemented on `pocket-development`. It intentionally distinguishes runtime behavior from artwork and services that are not yet packaged. Last reconciled with the runtime roster and documentation on 2026-12-09.
+This document records the current implementation on pocket-development. The active roster is Pet, Pimon, Hsin, MonoPixelArt Test Warrior, Abby, Red Bouncer, and user-created custom familiars.
 
-| # | Feature | Current implementation | Remaining gap |
-|---|---|---|---|
-| 1 | Day/night form switching | Overlay service supports automatic local-time switching (06:00–17:59 day, 18:00–05:59 night) plus persisted manual Day/Night overrides and an Automatic setting in the home screen. The selected mode is included in JSON backup/restore. | Device soak test and daylight-saving/time-change verification. |
-| 2 | EMK day-form sprite packs | Emi, Kaelani, and Mira use packaged character-specific horizontal strips for idle, locomotion, signature, reaction, and sleep actions, with the character's idle strip used as a safe fallback if an optional action strip is missing. Emi also has a dedicated jump/land strip. | Kaelani and Mira now use their dedicated four-frame jump/land strips; verify frame pacing and landing transitions on-device. |
-| 3 | EMK night spirit-animal sprite packs | Each attendant has a night-form image with animated character-specific aura and orbiting motes, plus state-aware procedural motion. | Dedicated multi-frame night sprite atlases for all three attendants are not yet packaged. |
-| 4 | Seraphi Base Spirit | Selectable runtime character with state routing, procedural motion, pulsing celestial halo, and orbiting particles. | Current character frames reuse the Seraphi launcher foreground asset; production character animation art is still needed. |
-| 5 | Seraphi Ascended Spirit | Persistent unlock is derived from each attendant earning at least one achievement and recording at least three memories/discoveries. Unlocked profile appears in the familiar selector with a golden visual treatment. | Dedicated ascended artwork and animation atlas are not packaged. |
-| 6 | Memory/discovery | Local per-familiar discovery journal records bond, play, gift, achievement, walking, music, form, and story milestones. Entries are displayed newest-first with category labels, short descriptions, timestamps, category filtering, and case-insensitive search across title/category/description. | No known implementation gap remains; confirm search and filtering usability on-device. |
-| 7 | Seraphi Restored Human story unlock | Final story chapter becomes available when each attendant records at least 3 achievements and 5 memories/discoveries. Completing it records a permanent story/memory reward and unlocks a selectable Restored Human runtime profile with celestial effects. | Dedicated restored-human character art and additional branching story content; the selectable profile currently reuses Seraphi's launcher foreground art. |
-| 8 | Music playback reactions | Overlay polls Android's public music-active signal and enters the Music state from idle, walking, or sleep; it restores the interrupted idle/walk/sleep state when playback ends, unless the user has interacted in the meantime. First playback records a discovery. | Track metadata, BPM/beat analysis, and app-specific playback integration remain unimplemented. Avoid claiming beat synchronization until a permission-safe metadata/session source and tests are added. |
-| 9 | Cloud backup/sync | Manual JSON export/import plus opt-in scheduled background sync to a user-selected SAF folder, persisted URI permission, network-constrained WorkManager jobs, immediate first sync, and a disable control. The worker records last attempt, last successful backup, status, and the latest provider error in local preferences. Backup covers gameplay stores, memories, custom familiar, Seraphi unlock, settings, and story progress. | Provider reliability depends on the selected cloud app's persistent folder grant; periodic sync follows Android's minimum scheduling interval and is not instant per event. |
-| 10 | Original-character familiar creator | User can name a familiar, choose an EMK foundation, choose Playful/Calm/Social/Balanced autonomous behavior, select a Violet/Cyan/Rose/Gold runtime tint, and equip a procedural Halo/Crown/Star/Bow accessory. All creator choices persist in the custom_familiar preference store, are included in backup, and render on the live overlay. | No original generated sprite art or custom animation authoring. |
-| 11 | Additional CC0 animal companions | Owl Spirit, Rabbit Spirit, and Frog Spirit are bundled locally from Kenney's Animal Pack Remastered. They appear as selectable profiles and use the existing procedural motion system. The CC0 license and source are recorded under docs/art/third-party. | Static source illustrations only; bespoke animation frames and EMK-matched redesigns are still needed. |
-| 12 | Clean character-only overlay mode | Persistent Clean mode setting, enabled by default, hides the full-screen theme overlay plus Seraphi celestial and night-spirit decorative effects. Character sprite animation, movement, dragging, and touch reactions remain active. The setting is available in Pet Settings and persists across launches. | On-device visual confirmation across day/night forms and character profiles. |
-| 13 | App UI redesign | Four-section bottom navigation separates Home, Progress, Collection, and Settings. Home shows each selectable character's individual Bond and Play levels; settings are grouped by form, display, movement, behavior, and developer tools. Light/dark color schemes use a consistent Pocket Familiar palette instead of Android dynamic colors. | Verify layout, roster readability, and navigation on a small phone screen. |
-| 14 | Gyroscope steering | Optional persisted rotation-vector steering moves the familiar left/right when the phone is tilted; sensor registration is disabled when the setting is off. | Confirm sensor availability and tune tilt thresholds on-device. |
-| 15 | Keyboard-aware wall climbing | Overlay reads visible IME insets; when the keyboard opens, the familiar climbs the nearest screen edge to the keyboard top and holds there, then resumes normal movement when it closes. | Android overlay IME inset reporting varies by device and keyboard; verify on-device, especially MIUI/HyperOS. |
-| 16 | Character size range | Display slider expanded from 0.5–2.0× to 0.35–3.0×, with overlay dimensions clamped to a safe 24–192 dp range. | Verify extreme sizes on-device. |
-| 17 | MonoPixelArt test warrior | Separate selectable test warrior uses the pack's no-weapon idle, walk, run, jump, fall, climb, sleep, special, dash, and hurt sprite strips. Existing characters are unchanged; source and license are documented in `docs/ASSET_CREDITS.md`. | Additional pack actions and weapon variants are not yet mapped; visual quality and frame timing need on-device review. |
-| 18 | Manifest-driven SpecialCharacter runtime | `SpecialCharacterRepository` loads per-character manifests and animation strips from app assets; `SpecialCharacterAnimationController` maps all gameplay states to named animation categories with idle and movement fallbacks. Red Bouncer, The Wolf, and Abby each have 30 categories. Static inspection of the v0.3.2 APK confirmed 197 Red Bouncer frames, 194 Wolf frames, and 197 Abby frames, with all referenced strips matching their declared 200×200 RGBA frame geometry. Abby's autonomous idle pool is limited to seven calmer loopable actions; all 30 categories remain available to state/action routing. | Physical-device timing and transition checks remain. Red Bouncer has repeated adjacent frames in several looping strips, and The Wolf's climb/ceiling-crawl frames include wall/platform scenery; confirm their pacing and appearance in the overlay. |
+## Current implementation
 
-## Safety and branch policy
+| Area | Current implementation | Remaining gap |
+|---|---|---|
+| Shared play engine | One behavior state machine drives idle, walking, running, climbing, ceiling crawling, jumping, falling, held, thrown, landing, recovery, sleeping, music, charging, and low-battery states. | Continue regression testing as the roster changes. |
+| Physics and touch play | Shared physics engine supports gravity, wall/floor collision, bouncing, dragging, throwing, catches, juggling, keyboard-aware movement, and optional gyroscope steering. | Physical-device tuning across screen sizes, keyboards, and sensor behavior. |
+| Character profiles | Six built-in profiles: Pet, Pimon, Hsin, MonoPixelArt Test Warrior, Abby, and Red Bouncer. Each retains its own artwork, animation mapping, behavior preferences, and physical profile. | Validate every retained profile on-device. |
+| Animation runtime | Strip/atlas frame primitives are shared. Abby and Red Bouncer use the manifest-driven SpecialCharacter controller with state/action category routing and safe fallbacks. | Check pacing, directional flips, one-shot completion, and fallback appearance on-device. |
+| Progression and rewards | Per-character Bond/Play progression, steps, gifts, Charms, achievements, and reward calculations. | Continue testing persistence and backup migration. |
+| Memories and discoveries | Local per-character discovery journal with timestamps, categories, descriptions, newest-first ordering, filtering, and text search. | Confirm search/filter usability on a small screen. |
+| Custom familiar creator | Name, Pet/Pimon/Hsin foundation, Playful/Calm/Social/Balanced behavior, tint, and procedural accessory choices persist and apply to the live overlay. | Original sprite authoring and custom animation authoring are not implemented. |
+| Music reactions | Uses Android's public music-active signal. Music state restores the interrupted state when playback ends, unless the user has interacted in the meantime. | Track metadata and beat/BPM analysis are not implemented. |
+| Battery reactions | Battery monitor drives charging and low-battery behavior. | Verify thresholds and visual transitions on-device. |
+| Backup and restore | Manual JSON export/import plus optional scheduled backup to a user-selected Storage Access Framework folder. | Provider reliability and Android background scheduling vary by device and cloud provider. |
+| Surprise visitors and resting | Optional companion visitors, top-edge resting places, size multiplier, and frequency controls. | Verify multi-overlay stability and battery impact. |
+| Compose UI | Home, Progress, Collection, and Settings sections. The selector shows only retained profiles and custom familiars. Clean mode hides the decorative theme overlay while leaving the character visible. | Check roster layout and controls on small screens. |
 
-- All roadmap changes are kept on `pocket-development`.
-- `main` is not modified or merged.
+## Retired systems
+
+The following character-specific content has been removed from this branch: Emi, Kaelani, Mira and their night forms; Seraphi Base/Ascended/Restored forms; The Wolf; Owl, Rabbit, and Frog Spirits; Familiar; Moonwing; Shinobu Kocho; and Shinobu Oshino.
+
+Their character artwork, story content, unlock logic, and day/night switching were removed. Shared gameplay systems were retained and are still used by the remaining characters.
+
+## Data migration
+
+- Old selected IDs for retired characters normalize to Pet.
+- Retired-character progress, gameplay counters, and memories are cleared on upgrade.
+- Progress for Pet, Pimon, Hsin, MonoPixelArt Test Warrior, Abby, Red Bouncer, and saved custom familiars is preserved.
+- Existing custom familiar foundations that referenced a retired character migrate to Pet.
+- Backup restore also normalizes retired character IDs.
+
+## Branch and verification policy
+
+- Development changes stay on pocket-development.
+- main and the published v0.3.2 release remain untouched.
 - Backup restore is user-initiated through Android's document picker.
-- A successful CI build verifies compilation and configured tests, not visual quality or on-device behavior.
+- CI validates configured unit tests and debug/release APK assembly.
+- CI success does not replace physical-device visual, interaction, lifecycle, and migration checks.

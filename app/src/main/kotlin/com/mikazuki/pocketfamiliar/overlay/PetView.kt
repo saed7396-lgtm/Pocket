@@ -51,7 +51,6 @@ class PetView(context: Context) : View(context) {
     private var flipped: Boolean = false
     private var usingAtlasFallback: Boolean = false
     private var visualColorFilter: ColorFilter? = null
-    private var cleanMode: Boolean = true
 
     private val atlasCache = mutableMapOf<Int, Bitmap>()
     private val assetStripCache = mutableMapOf<String, Bitmap>()
@@ -60,20 +59,6 @@ class PetView(context: Context) : View(context) {
         isAntiAlias = false
         isFilterBitmap = false
         isDither = false
-    }
-    private val celestialPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeWidth = 3.5f
-    }
-    private val celestialParticlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.FILL
-    }
-    private val spiritAuraPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeWidth = 2.5f
-    }
-    private val spiritParticlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.FILL
     }
     private val accessoryPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -97,12 +82,6 @@ class PetView(context: Context) : View(context) {
         currentFrameIndex = 0
         usingAtlasFallback = false
         loadAnimationForCurrentState()
-        invalidate()
-    }
-
-    fun setCleanMode(enabled: Boolean) {
-        if (cleanMode == enabled) return
-        cleanMode = enabled
         invalidate()
     }
 
@@ -310,10 +289,6 @@ class PetView(context: Context) : View(context) {
             applyProceduralMotion(canvas, w.toFloat(), h.toFloat())
         }
 
-        if (!cleanMode) {
-            drawSeraphiCelestialEffects(canvas, w.toFloat(), h.toFloat())
-            drawNightSpiritEffects(canvas, w.toFloat(), h.toFloat())
-        }
         when (val frame = currentAtlasFrame) {
             null -> currentDrawable?.let { drawable ->
                 drawable.colorFilter = visualColorFilter
@@ -375,55 +350,6 @@ class PetView(context: Context) : View(context) {
             }
         }
         accessoryPaint.style = Paint.Style.STROKE
-    }
-
-    /** Procedural night-form aura and floating spirit motes complement the single-image art. */
-    private fun drawNightSpiritEffects(canvas: Canvas, w: Float, h: Float) {
-        val form = when {
-            profile.displayName.endsWith("Sparkborn Trickster") -> 0
-            profile.displayName.endsWith("Bloom Spirit") -> 1
-            profile.displayName.endsWith("Dreamwatch Scholar") -> 2
-            else -> return
-        }
-        val t = SystemClock.uptimeMillis() / 1000f
-        val colors = intArrayOf(0xFFFFD84D.toInt(), 0xFFB9F3C8.toInt(), 0xFF8BC9FF.toInt())
-        val accent = colors[form]
-        spiritAuraPaint.color = accent
-        spiritAuraPaint.alpha = (105 + 45 * (sin(t * 2f) + 1f)).toInt().coerceIn(0, 195)
-        spiritAuraPaint.strokeWidth = (w * 0.012f).coerceAtLeast(1.5f)
-        canvas.drawOval(RectF(w * 0.16f, h * 0.12f, w * 0.84f, h * 0.84f), spiritAuraPaint)
-        spiritParticlePaint.color = accent
-        for (index in 0 until 5) {
-            val angle = t * (0.45f + index * 0.09f) + index * (Math.PI.toFloat() * 2f / 5f)
-            val x = w * 0.5f + kotlin.math.cos(angle) * w * 0.37f
-            val y = h * 0.5f + kotlin.math.sin(angle) * h * 0.34f
-            val radius = (w * (0.012f + 0.006f * (sin(t * 2.5f + index) + 1f))).coerceAtLeast(1.5f)
-            canvas.drawCircle(x, y, radius, spiritParticlePaint)
-        }
-    }
-
-    /** Gives Seraphi's forms a distinct, state-reactive celestial signature. */
-    private fun drawSeraphiCelestialEffects(canvas: Canvas, w: Float, h: Float) {
-        if (profile.id != "seraphi_astrea" && profile.id != "seraphi_ascended" && profile.id != "seraphi_restored_human") return
-        val t = SystemClock.uptimeMillis() / 1000f
-        val ascended = profile.id == "seraphi_ascended"
-        val restoredHuman = profile.id == "seraphi_restored_human"
-        val primary = when { ascended -> 0xFFFFD98A.toInt(); restoredHuman -> 0xFFE7D6FF.toInt(); else -> 0xFFC6A7FF.toInt() }
-        val secondary = when { ascended -> 0xFFFFF0C2.toInt(); restoredHuman -> 0xFFFFFFFF.toInt(); else -> 0xFF8E75D8.toInt() }
-        val pulse = 0.88f + (sin(t * 2.2f) + 1f) * 0.06f
-        celestialPaint.color = primary
-        celestialPaint.alpha = (190 * pulse).toInt().coerceIn(0, 255)
-        celestialPaint.strokeWidth = (w * 0.018f).coerceAtLeast(2f)
-        val halo = RectF(w * 0.27f, h * 0.13f, w * 0.73f, h * 0.29f)
-        canvas.drawOval(halo, celestialPaint)
-        celestialParticlePaint.color = secondary
-        for (index in 0 until 3) {
-            val angle = t * (0.8f + index * 0.16f) + index * (Math.PI.toFloat() * 2f / 3f)
-            val x = w * 0.5f + kotlin.math.cos(angle) * w * 0.31f
-            val y = h * 0.21f + kotlin.math.sin(angle) * h * 0.10f
-            val radius = (w * (0.018f + 0.004f * sin(t * 3f + index))).coerceAtLeast(2f)
-            canvas.drawCircle(x, y, radius, celestialParticlePaint)
-        }
     }
 
     /** Gives static art readable idle/walk/run/reaction animation. */

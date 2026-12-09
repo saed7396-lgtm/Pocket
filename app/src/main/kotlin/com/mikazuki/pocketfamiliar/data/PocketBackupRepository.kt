@@ -3,7 +3,6 @@ package com.mikazuki.pocketfamiliar.data
 import android.content.Context
 import com.mikazuki.pocketfamiliar.model.PetRegistry
 import com.mikazuki.pocketfamiliar.model.PetSettings
-import com.mikazuki.pocketfamiliar.story.data.StoryProgressRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -11,7 +10,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * Portable backup file for gameplay, settings, discoveries and story progress.
+ * Portable backup file for gameplay, settings, progression, discoveries, and custom companion data.
  * The user can place the JSON file in Google Drive or another provider through
  * Android's document picker. This is manual cloud-file backup, not live sync.
  */
@@ -21,7 +20,6 @@ class PocketBackupRepository(private val context: Context) {
         "familiar_gameplay",
         "familiar_memories",
         "custom_familiar",
-        "seraphi_progress",
     )
 
     fun createBackup(): String {
@@ -54,11 +52,9 @@ class PocketBackupRepository(private val context: Context) {
             .put("sleepEnabled", settings.sleepEnabled)
             .put("autoStartOnBoot", settings.autoStartOnBoot)
             .put("selectedPetId", settings.selectedPetId)
-            .put("useFamiliarForm", settings.useFamiliarForm)
-            .put("formMode", settings.formMode)
+            .put("cleanMode", settings.cleanMode)
             .put("selectedThemeId", settings.selectedThemeId)
             .put("debugThemeIds", JSONArray(settings.debugThemeIds))
-            .put("cleanMode", settings.cleanMode)
             .put("gyroscopeEnabled", settings.gyroscopeEnabled)
             .put("keyboardClimbingLoopEnabled", settings.keyboardClimbingLoopEnabled)
             .put("surpriseVisitorsEnabled", settings.surpriseVisitorsEnabled)
@@ -66,10 +62,7 @@ class PocketBackupRepository(private val context: Context) {
             .put("visitorSizeMultiplier", settings.visitorSizeMultiplier.toDouble())
             .put("visitorIntervalSeconds", settings.visitorIntervalSeconds.toDouble()))
 
-        val story = runBlocking(Dispatchers.IO) { StoryProgressRepository(context).progressFlow.first() }
-        root.put("story", JSONObject()
-            .put("completedEpisodes", JSONArray(story.completedEpisodeIds))
-            .put("memoryFragments", JSONArray(story.memoryFragmentIds)))
+
 
         return root.toString(2)
     }
@@ -106,12 +99,10 @@ class PocketBackupRepository(private val context: Context) {
                 animationSpeed = value.optDouble("animationSpeed", 1.0).toFloat().coerceIn(0.1f, 2.0f),
                 sleepEnabled = value.optBoolean("sleepEnabled", true),
                 autoStartOnBoot = value.optBoolean("autoStartOnBoot", false),
-                selectedPetId = value.optString("selectedPetId", "familiar").let { if (it == "default") "familiar" else it },
-                useFamiliarForm = value.optBoolean("useFamiliarForm", false),
-                formMode = value.optString("formMode", "auto").takeIf { it in setOf("auto", "day", "night") } ?: "auto",
+                selectedPetId = value.optString("selectedPetId", "pet").let { if (it == "default" || it == "familiar") "pet" else it },
+                cleanMode = value.optBoolean("cleanMode", true),
                 selectedThemeId = value.optString("selectedThemeId", PetSettings().selectedThemeId),
                 debugThemeIds = value.optJSONArray("debugThemeIds")?.toStringSet() ?: emptySet(),
-                cleanMode = value.optBoolean("cleanMode", true),
                 gyroscopeEnabled = value.optBoolean("gyroscopeEnabled", false),
                 keyboardClimbingLoopEnabled = value.optBoolean("keyboardClimbingLoopEnabled", true),
                 surpriseVisitorsEnabled = value.optBoolean("surpriseVisitorsEnabled", true),
@@ -123,12 +114,7 @@ class PocketBackupRepository(private val context: Context) {
             restored++
         }
 
-        root.optJSONObject("story")?.let { value ->
-            val episodes = value.optJSONArray("completedEpisodes")?.toStringSet() ?: emptySet()
-            val memories = value.optJSONArray("memoryFragments")?.toStringSet() ?: emptySet()
-            runBlocking(Dispatchers.IO) { StoryProgressRepository(context).restoreProgress(episodes, memories) }
-            restored++
-        }
+
         // Rebuild runtime-only profile and unlock caches from the restored preferences.
         PetRegistry.initializeCustomProfile(context)
         return restored

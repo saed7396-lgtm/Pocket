@@ -117,7 +117,6 @@ class PetOverlayManager(
 
     fun setCleanMode(enabled: Boolean) {
         themeView?.visibility = if (enabled) View.INVISIBLE else View.VISIBLE
-        petView?.setCleanMode(enabled)
     }
     fun setAnimationSpeed(multiplier: Float) { petView?.setAnimationSpeed(multiplier) }
     fun tick() {

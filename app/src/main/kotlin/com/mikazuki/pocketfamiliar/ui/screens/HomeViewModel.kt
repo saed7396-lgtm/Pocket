@@ -9,7 +9,6 @@ import android.provider.Settings
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.mikazuki.pocketfamiliar.data.FamiliarGameplayRepository
-import com.mikazuki.pocketfamiliar.data.FamiliarMemoryRepository
 import com.mikazuki.pocketfamiliar.data.FamiliarProgressRepository
 import com.mikazuki.pocketfamiliar.data.PetSettingsRepository
 import com.mikazuki.pocketfamiliar.model.BatteryState
@@ -25,9 +24,6 @@ import com.mikazuki.pocketfamiliar.model.PetSettings
 import com.mikazuki.pocketfamiliar.service.ACTION_DEBUG_STATE
 import com.mikazuki.pocketfamiliar.service.EXTRA_DEBUG_STATE
 import com.mikazuki.pocketfamiliar.service.PetOverlayService
-import com.mikazuki.pocketfamiliar.story.data.StoryProgressRepository
-import com.mikazuki.pocketfamiliar.story.model.StoryEpisode
-import com.mikazuki.pocketfamiliar.story.model.StoryProgress
 import com.mikazuki.pocketfamiliar.util.BatteryMonitor
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -40,16 +36,11 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repository = PetSettingsRepository(application)
     private val progressRepository = FamiliarProgressRepository(application)
-    private val memoryRepository = FamiliarMemoryRepository(application)
     private val gameplayRepository = FamiliarGameplayRepository(application)
-    private val storyRepository = StoryProgressRepository(application)
     private val batteryMonitor = BatteryMonitor(application)
 
     val settings: StateFlow<PetSettings> = repository.settingsFlow
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PetSettings())
-
-    val storyProgress: StateFlow<StoryProgress> = storyRepository.progressFlow
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), StoryProgress())
 
     val batteryState: StateFlow<BatteryState> = batteryMonitor.batteryState
     val giftCatalog: List<FamiliarGift> = FamiliarGiftCatalog.all
@@ -69,9 +60,6 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _giftMessage = MutableStateFlow<String?>(null)
     val giftMessage: StateFlow<String?> = _giftMessage.asStateFlow()
-
-    private val _storyMessage = MutableStateFlow<String?>(null)
-    val storyMessage: StateFlow<String?> = _storyMessage.asStateFlow()
 
     init {
         batteryMonitor.register()
@@ -119,28 +107,6 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         else context.startService(intent)
     }
 
-    fun completeStoryEpisode(episode: StoryEpisode) {
-        viewModelScope.launch {
-            if (episode.id == "episode_seraphi_restored") {
-                PetRegistry.setSeraphiHumanUnlocked(getApplication(), true)
-            }
-            val firstCompletion = storyRepository.completeEpisode(episode.id, episode.memoryRewardId)
-            if (firstCompletion) {
-                val rewardFamiliarId = episode.focusFamiliarId ?: settings.value.selectedPetId
-                val reward = FamiliarReward(charms = 10)
-                val updated = progressRepository.addReward(rewardFamiliarId, reward)
-                memoryRepository.discover(rewardFamiliarId, episode.memoryRewardId)
-                if (settings.value.selectedPetId == rewardFamiliarId) {
-                    _progress.value = updated
-                }
-                refreshProgress(settings.value.selectedPetId)
-                _storyMessage.value = "${episode.memoryRewardTitle} recovered · +10 Charms for ${PetRegistry.getById(rewardFamiliarId).displayName}"
-            } else {
-                _storyMessage.value = "${episode.title} replay complete."
-            }
-        }
-    }
-
     fun redeemGift(gift: FamiliarGift) {
         val id = settings.value.selectedPetId
         val profile = PetRegistry.getById(id)
@@ -173,35 +139,11 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
     fun clearDebugThemes() = viewModelScope.launch { repository.clearDebugThemes() }
     fun clearGiftMessage() { _giftMessage.value = null }
-    fun clearStoryMessage() { _storyMessage.value = null }
 
     private fun refreshProgress(id: String) {
         _progress.value = progressRepository.load(id)
         _achievementCount.value = gameplayRepository.achievementIds(id).size
-        val attendants = listOf("emi", "kaelani", "mira").map { familiarId ->
-            val progress = progressRepository.load(familiarId)
-            AttendantRestorationSnapshot(
-                achievements = gameplayRepository.achievementIds(familiarId).size,
-                memories = memoryRepository.memoryCount(familiarId),
-            )
-        }
-        PetRegistry.setSeraphiAscendedUnlocked(
-            getApplication(),
-            attendants.all { it.achievements >= 1 && it.memories >= 3 },
-        )
     }
-
-    fun canRestoreSeraphiHumanForm(): Boolean =
-        listOf("emi", "kaelani", "mira").all { familiarId ->
-            val progress = progressRepository.load(familiarId)
-            gameplayRepository.achievementIds(familiarId).size >= 3 &&
-                memoryRepository.memoryCount(familiarId) >= 5
-        }
-
-    private data class AttendantRestorationSnapshot(
-        val achievements: Int,
-        val memories: Int,
-    )
 
     fun setPetSize(value: Float) = viewModelScope.launch { repository.setPetSize(value) }
     fun setMovementSpeed(value: Float) = viewModelScope.launch { repository.setMovementSpeed(value) }
@@ -209,8 +151,6 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     fun setSleepEnabled(value: Boolean) = viewModelScope.launch { repository.setSleepEnabled(value) }
     fun setAutoStartOnBoot(value: Boolean) = viewModelScope.launch { repository.setAutoStartOnBoot(value) }
     fun setSelectedPetId(id: String) = viewModelScope.launch { repository.setSelectedPetId(id) }
-    fun setFormMode(mode: String) = viewModelScope.launch { repository.setFormMode(mode) }
-    fun setUseFamiliarForm(value: Boolean) = viewModelScope.launch { repository.setUseFamiliarForm(value) }
     fun setCleanMode(value: Boolean) = viewModelScope.launch { repository.setCleanMode(value) }
     fun setGyroscopeEnabled(value: Boolean) = viewModelScope.launch { repository.setGyroscopeEnabled(value) }
     fun setKeyboardClimbingLoopEnabled(value: Boolean) = viewModelScope.launch { repository.setKeyboardClimbingLoopEnabled(value) }
