@@ -402,10 +402,12 @@ class PetOverlayService : Service() {
     private fun startMusicAnimationPlaylist() {
         musicAnimationJob?.cancel()
         val profile = activeProfile()
-        val playlist = MusicAnimationPlaylistFactory.create(profile, loadActiveSpecialCharacter())
+        val special = loadActiveSpecialCharacter()
+        val playlist = MusicAnimationPlaylistFactory.create(profile, special)
+        val style = special?.musicPerformanceStyle ?: profile.musicPerformanceStyle
         musicAnimationJob = serviceScope.launch {
             while (musicPlaybackActive && stateMachine.currentState is PetState.Music) {
-                val cue = musicAnimationDirector.peek(profile.id, playlist)
+                val cue = musicAnimationDirector.peek(profile.id, playlist, style)
                 if (cue == null) {
                     delay(1_000L)
                     continue
@@ -413,6 +415,10 @@ class PetOverlayService : Service() {
                 if (overlayManager.playMusicAnimation(cue.category)) {
                     musicAnimationDirector.advance(profile.id, playlist)
                     delay(cue.durationMs)
+                    if (cue.pauseAfterMs > 0L && musicPlaybackActive && stateMachine.currentState is PetState.Music) {
+                        overlayManager.playMusicRest()
+                        delay(cue.pauseAfterMs)
+                    }
                 } else {
                     // A higher-priority one-shot is still finishing. Retry this
                     // same cue instead of skipping it or cutting that animation short.

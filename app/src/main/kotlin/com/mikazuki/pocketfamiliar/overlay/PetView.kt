@@ -194,6 +194,18 @@ class PetView(context: Context) : View(context) {
         return true
     }
 
+    /** Holds a quiet idle pose during the natural breath between music phrases. */
+    fun playMusicRest(): Boolean {
+        if (specialOverrideAnimation != null && !musicOverrideActive) return false
+        val animation = specialAnimationController?.animation("idle") ?: profile.idleAnim
+        specialOverrideCategory = "idle"
+        specialOverrideAnimation = animation.copy(loop = true)
+        musicOverrideActive = true
+        currentAnimation = null
+        loadAnimationForCurrentState()
+        return true
+    }
+
     fun cancelMusicAnimation() {
         if (!musicOverrideActive) return
         musicOverrideActive = false
