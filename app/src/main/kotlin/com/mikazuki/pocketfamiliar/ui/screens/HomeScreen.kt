@@ -426,6 +426,10 @@ private fun SettingsScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
                                 onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/saed7396-lgtm/Pocket"))) },
                                 modifier = Modifier.fillMaxWidth(),
                             ) { Text("Project website · GitHub") }
+                            OutlinedButton(
+                                onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/oozumoo"))) },
+                                modifier = Modifier.fillMaxWidth(),
+                            ) { Text("Support the Developer · Telegram") }
                         }
                         SettingsGroup("Updates", "Check the latest stable version published on GitHub.") {
                             OutlinedButton(onClick = vm::checkForUpdates, modifier = Modifier.fillMaxWidth()) {
