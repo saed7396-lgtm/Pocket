@@ -70,3 +70,14 @@ real multi-frame strips for locomotion and reactions, with no procedural
 bobbing layered over the authored animation. Sleep loops; jump/land and
 character reactions play as one-shots. The supplied source archives are kept
 unchanged for reproducible builds.
+
+
+## Manifest-driven special characters
+
+The independent `SpecialCharacter` runtime loads a character manifest and its named animation strips from app assets. `SpecialCharacterAnimationController` maps gameplay states to available categories and falls back to idle (or climb/walk for ceiling crawling) when a category is absent.
+
+- **Red Bouncer**: selectable profile; source pack `docs/art/source-packs/special/RedBouncer.zip`. Its UI portrait is generated from the configured idle frame during the import workflow.
+- **The Wolf**: selectable profile; source pack `docs/art/source-packs/special/ReincarnatedWolf.zip`. Its UI portrait is generated from the configured idle frame during the import workflow.
+- **Abby**: bundled manifest and animation frames under `app/src/main/assets/special_characters/abby/`, with `special_abby_avatar.png` used for the UI portrait.
+
+The import workflow validates archive CRCs, manifest/category consistency, 200×200 RGBA PNG frame strips, frame counts, FPS/loop metadata, and the configured portrait frame before importing. A successful import/build confirms packaging and structure, not the visual quality or correct timing of every animation on a physical device.
