@@ -124,6 +124,9 @@ class PetPhysicsEngineTest {
 
         assertTrue("High jump should move upward", engine.y < 1_872f)
         assertTrue("High jump should still be ascending", engine.velocityY < 0f)
+
+        val apexTransition = engine.update(PetState.Jumping, 1.2f, 80f)
+        assertEquals(ForcedTransition.BeginFalling, apexTransition)
     }
 
 }
