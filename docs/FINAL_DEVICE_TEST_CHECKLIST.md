@@ -16,7 +16,7 @@ Use the debug APK from the latest successful Android validation run. Test on a p
 - [ ] Rotate/recreate the activity if supported by the device setup and confirm the selected tab/profile behaves sensibly.
 
 ## Character gallery and profiles
-- [ ] Confirm categories appear: Core Companions, Special Companions, Experimental, and My Creations (when a custom familiar exists).
+- [ ] Confirm the exact category labels appear: Companions, Special Companions, Experimental, and My Creation (when a custom familiar exists).
 - [ ] Confirm each gallery card displays the correct character and a live animation preview, not a static image.
 - [ ] Observe idle, walking, happy, jumping, and sleeping preview states. Check for blank frames, incorrect character art, flicker, or stuck states.
 - [ ] Scroll through the full gallery and check animation smoothness, touch response, and memory/battery impact.
