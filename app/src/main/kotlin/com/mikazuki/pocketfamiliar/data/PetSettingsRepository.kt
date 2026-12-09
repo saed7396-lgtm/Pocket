@@ -95,7 +95,7 @@ class PetSettingsRepository(private val context: Context) {
     }
 
     suspend fun restoreSettings(value: PetSettings) = context.dataStore.edit { prefs ->
-        prefs[Keys.PET_SIZE] = value.petSize
+        prefs[Keys.PET_SIZE] = value.petSize.coerceIn(0.5f, 2.0f)
         prefs[Keys.MOVEMENT_SPEED] = value.movementSpeed.coerceIn(30f, 200f)
         prefs[Keys.ANIMATION_SPEED] = value.animationSpeed.coerceIn(0.1f, 2.0f)
         prefs[Keys.SLEEP_ENABLED] = value.sleepEnabled
