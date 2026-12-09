@@ -17,7 +17,7 @@ This document records the current implementation on `pocket-development`. The ac
 | Memories and discoveries | Local per-character discovery journal with timestamps, categories, descriptions, newest-first ordering, filtering, and text search. Profile pages expose the character's memory/discovery history. | Profile pages refresh repository-backed memories while active; verify that new entries appear promptly and remain correct after app restart and backup restore. |
 | Settings and permissions | Settings tab includes direct Android shortcuts for overlay permission, activity-recognition permission on supported Android versions, and the app's system permission page. | Verify Android-version behavior, denied/revoked permissions, and return-to-app refresh on-device. |
 | Custom familiar creator | Name, Pet/Pimon/Hsin foundation, Playful/Calm/Social/Balanced behavior, tint, and procedural accessory choices persist and apply to the live overlay. | Original sprite authoring and custom animation authoring are not implemented. |
-| Music reactions | Uses Android's public music-active signal. Music state restores the interrupted state when playback ends, unless the user has interacted in the meantime. | Track metadata and beat/BPM analysis are not implemented. |
+| Music reactions | Optional active media-session detection with AudioManager fallback and debounced transitions. Each familiar has an ordered music animation playlist with an independent cursor; available dance, expressive, play, and interaction animations are sequenced. Music-owned actions yield immediately to touch and physics. | Physical-device detection/pacing verification remains open. Track metadata and beat/BPM analysis are not implemented. |
 | Battery reactions | Battery monitor drives charging and low-battery behavior. | Verify thresholds and visual transitions on-device. |
 | Backup and restore | Manual JSON export/import plus optional scheduled backup to a user-selected Storage Access Framework folder. | Provider reliability and Android background scheduling vary by device and cloud provider. |
 | Surprise visitors and resting | Optional companion visitors, top-edge resting places, size multiplier, and frequency controls. | Verify multi-overlay stability and battery impact. |
@@ -62,5 +62,5 @@ Their character artwork, story content, unlock logic, and day/night switching we
 - [x] Keep AudioManager as a no-extra-permission fallback.
 - [x] Debounce playback start/stop signals to filter transient audio-focus gaps.
 - [x] Keep music animation from taking over walking, climbing, direct interactions, or physics states.
-- [ ] Verify playback detection on-device across multiple music apps and screen-off/background playback.
-- [ ] Implement per-character music animation playlists after detection is validated.
+- [ ] Verify playback detection on-device across multiple music apps and screen-off/background playback. This remains unverified; playlist implementation proceeded without that device test.
+- [x] Implement per-character ordered music animation playlists with independent cursors and animation-derived timing.
