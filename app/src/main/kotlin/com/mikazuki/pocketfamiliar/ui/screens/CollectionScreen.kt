@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.mikazuki.pocketfamiliar.data.FamiliarGameplayRepository
@@ -46,8 +47,9 @@ import com.mikazuki.pocketfamiliar.model.PetRegistry
 @Composable
 fun CollectionScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
     val context = LocalContext.current
+    val settings by vm.settings.collectAsStateWithLifecycle()
     val gameplay = FamiliarGameplayRepository(context)
-    val characters = PetRegistry.all
+    val characters = remember(settings.selectedPetId) { PetRegistry.all }
     var selectedCharacter by rememberSaveable { mutableStateOf("all") }
     if (selectedCharacter != "all" && characters.none { it.id == selectedCharacter }) selectedCharacter = "all"
     val selectedProfiles = if (selectedCharacter == "all") characters else characters.filter { it.id == selectedCharacter }
