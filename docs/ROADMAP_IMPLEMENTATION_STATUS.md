@@ -1,23 +1,27 @@
 # Roadmap implementation status
 
-This document records the current implementation on pocket-development. The active roster is Pet, Pimon, Hsin, MonoPixelArt Test Warrior, Abby, Red Bouncer, and user-created custom familiars.
+This document records the current implementation on `pocket-development`. The active roster is Pet, Pimon, Hsin, MonoPixelArt Test Warrior, Abby, Red Bouncer, and user-created custom familiars.
 
 ## Current implementation
 
 | Area | Current implementation | Remaining gap |
 |---|---|---|
-| Shared play engine | One behavior state machine drives idle, walking, running, climbing, ceiling crawling, jumping, falling, held, thrown, landing, recovery, sleeping, music, charging, and low-battery states. | Continue regression testing as the roster changes. |
+| Shared play engine | One behavior state machine drives idle, walking, running, climbing, ceiling crawling, jumping, falling, held, thrown, landing, recovery, sleeping, music, charging, and low-battery states. | Continue regression testing as the roster and UI evolve. |
 | Physics and touch play | Shared physics engine supports gravity, wall/floor collision, bouncing, dragging, throwing, catches, juggling, keyboard-aware movement, and optional gyroscope steering. | Physical-device tuning across screen sizes, keyboards, and sensor behavior. |
-| Character profiles | Six built-in profiles: Pet, Pimon, Hsin, MonoPixelArt Test Warrior, Abby, and Red Bouncer. Each retains its own artwork, animation mapping, behavior preferences, and physical profile. | Validate every retained profile on-device. |
+| Character profiles | Six built-in profiles: Pet, Pimon, Hsin, MonoPixelArt Test Warrior, Abby, and Red Bouncer. Each retains its own artwork, animation mapping, behavior preferences, and physical profile. | Validate every retained profile and profile-page data on-device. |
 | Animation runtime | Strip/atlas frame primitives are shared. Abby and Red Bouncer use the manifest-driven SpecialCharacter controller with state/action category routing and safe fallbacks. | Check pacing, directional flips, one-shot completion, and fallback appearance on-device. |
-| Progression and rewards | Per-character Bond/Play progression, steps, gifts, Charms, achievements, and reward calculations. | Continue testing persistence and backup migration. |
-| Memories and discoveries | Local per-character discovery journal with timestamps, categories, descriptions, newest-first ordering, filtering, and text search. | Confirm search/filter usability on a small screen. |
+| Character gallery | Dedicated Characters tab groups companions into Core Companions, Special Companions, Experimental, and My Creations. Gallery cards use the real PetView renderer and cycle through idle, walking, happy, jumping, and sleeping previews. | Verify preview smoothness, lifecycle cleanup, category membership, and scrolling performance on-device. |
+| Character profile pages | Selecting a character opens a profile with a live preview, progress summary, achievements, and memory/discovery history. | Confirm values update after gameplay and remain correct after app restart and backup restore. |
+| Collection and achievements | Dedicated Collection tab presents icon-led achievement cards, descriptions, locked/completed states, overall progress, and per-character filtering. Custom familiar creation and backup/restore controls remain accessible in this area. | Verify achievement unlock state, filtering, accessibility/readability, and custom familiar refresh on-device. |
+| Progression and rewards | Per-character Bond/Play progression, steps, Charms, achievements, and reward calculations remain in the data/model layer. | The old Gifts and Theme Rewards UI is removed. Review any remaining legacy reward data/API only if it becomes unused or causes confusion; do not delete persistence blindly. |
+| Memories and discoveries | Local per-character discovery journal with timestamps, categories, descriptions, newest-first ordering, filtering, and text search. Profile pages expose the character's memory/discovery history. | Confirm search/filter usability and profile history on a small screen. |
+| Settings and permissions | Settings tab includes direct Android shortcuts for overlay permission, activity-recognition permission on supported Android versions, and the app's system permission page. | Verify Android-version behavior, denied/revoked permissions, and return-to-app refresh on-device. |
 | Custom familiar creator | Name, Pet/Pimon/Hsin foundation, Playful/Calm/Social/Balanced behavior, tint, and procedural accessory choices persist and apply to the live overlay. | Original sprite authoring and custom animation authoring are not implemented. |
 | Music reactions | Uses Android's public music-active signal. Music state restores the interrupted state when playback ends, unless the user has interacted in the meantime. | Track metadata and beat/BPM analysis are not implemented. |
 | Battery reactions | Battery monitor drives charging and low-battery behavior. | Verify thresholds and visual transitions on-device. |
 | Backup and restore | Manual JSON export/import plus optional scheduled backup to a user-selected Storage Access Framework folder. | Provider reliability and Android background scheduling vary by device and cloud provider. |
 | Surprise visitors and resting | Optional companion visitors, top-edge resting places, size multiplier, and frequency controls. | Verify multi-overlay stability and battery impact. |
-| Compose UI | Home, Progress, Collection, and Settings sections. The selector shows only retained profiles and custom familiars. Clean mode hides the decorative theme overlay while leaving the character visible. | Check roster layout and controls on small screens. |
+| Main navigation | Four destinations: Home, Characters, Collection, and Settings. Visible Developer Tools, Gifts, and Theme Rewards sections were removed from the UI. | Confirm navigation/back behavior and ensure no orphaned visible entry points remain. |
 
 ## Retired systems
 
@@ -32,6 +36,14 @@ Their character artwork, story content, unlock logic, and day/night switching we
 - Progress for Pet, Pimon, Hsin, MonoPixelArt Test Warrior, Abby, Red Bouncer, and saved custom familiars is preserved.
 - Existing custom familiar foundations that referenced a retired character migrate to Pet.
 - Backup restore also normalizes retired character IDs.
+- Removing visible Gifts/Theme Rewards UI does not by itself delete legacy reward persistence or shared progression calculations.
+
+## Latest UI validation
+
+- Commit: `597f37813cdd7acb853ac70394927b3cdab25e60`.
+- Android validation run #405 completed successfully, including configured unit tests and debug/release APK assembly.
+- The CI artifact contains debug and release APK outputs.
+- CI does not validate actual device rendering, frame pacing, navigation ergonomics, Android permission screens, overlay behavior, or migration against a real existing installation. Those remain open device-test items; see `docs/FINAL_DEVICE_TEST_CHECKLIST.md`.
 
 ## Branch and verification policy
 
