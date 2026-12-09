@@ -1078,6 +1078,7 @@ class PetOverlayService : Service() {
             ForcedTransition.CeilingCrawlLeft -> stateMachine.forceState(PetState.CeilingCrawlLeft)
             ForcedTransition.CeilingCrawlRight -> stateMachine.forceState(PetState.CeilingCrawlRight)
             ForcedTransition.JumpOff -> stateMachine.forceState(PetState.Jumping)
+            ForcedTransition.BeginFalling -> stateMachine.forceState(PetState.Falling)
             ForcedTransition.Land -> {
                 currentJuggleCombo = 0
                 // Every impact gets Abby's dedicated land strip. The landing
