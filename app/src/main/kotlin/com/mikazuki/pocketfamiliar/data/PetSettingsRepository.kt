@@ -46,7 +46,7 @@ class PetSettingsRepository(private val context: Context) {
             animationSpeed = (prefs[Keys.ANIMATION_SPEED] ?: 1.0f).coerceIn(0.1f, 2.0f),
             sleepEnabled = prefs[Keys.SLEEP_ENABLED] ?: true,
             autoStartOnBoot = prefs[Keys.AUTO_START] ?: false,
-            selectedPetId = prefs[Keys.SELECTED_PET_ID] ?: "default",
+            selectedPetId = (prefs[Keys.SELECTED_PET_ID] ?: "familiar").let { if (it == "default") "familiar" else it },
             useFamiliarForm = prefs[Keys.USE_FAMILIAR_FORM] ?: false,
             formMode = prefs[Keys.FORM_MODE] ?: "auto",
             selectedThemeId = prefs[Keys.SELECTED_THEME_ID] ?: FamiliarThemeCatalog.DEFAULT_THEME_ID,
@@ -66,7 +66,7 @@ class PetSettingsRepository(private val context: Context) {
     suspend fun setAnimationSpeed(value: Float) = context.dataStore.edit { it[Keys.ANIMATION_SPEED] = value.coerceIn(0.1f, 2.0f) }
     suspend fun setSleepEnabled(value: Boolean) = context.dataStore.edit { it[Keys.SLEEP_ENABLED] = value }
     suspend fun setAutoStartOnBoot(value: Boolean) = context.dataStore.edit { it[Keys.AUTO_START] = value }
-    suspend fun setSelectedPetId(value: String) = context.dataStore.edit { it[Keys.SELECTED_PET_ID] = value }
+    suspend fun setSelectedPetId(value: String) = context.dataStore.edit { it[Keys.SELECTED_PET_ID] = if (value == "default") "familiar" else value }
     suspend fun setUseFamiliarForm(value: Boolean) = context.dataStore.edit { it[Keys.USE_FAMILIAR_FORM] = value }
     suspend fun setFormMode(value: String) = context.dataStore.edit { it[Keys.FORM_MODE] = value.takeIf { mode -> mode in setOf("auto", "day", "night") } ?: "auto" }
     suspend fun setSelectedThemeId(value: String) = context.dataStore.edit { it[Keys.SELECTED_THEME_ID] = value }
