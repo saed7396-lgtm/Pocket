@@ -25,7 +25,7 @@ The redesigned interface has four main destinations:
 - **Home:** active companion preview, current companion name, steps, best juggle, phone battery state, and overlay start/stop controls.
 - **Characters:** a categorized gallery of retained companions and custom familiars. Cards use the in-app animation renderer for live previews rather than static artwork. The category labels are **Companions**, **Special Companions**, **Experimental**, and **My Creation**.
 - **Collection:** an achievement-focused collection with icons, descriptions, completion/locked states, progress totals, and character filtering. Character profiles also surface individual progress, achievements, and discovery/memory history.
-- **Settings:** app preferences and direct shortcuts to Android overlay permission, activity-recognition permission (where supported), and the app's Android permission settings.
+- **Settings:** five swipeable categories for Access, Movement, Display, Behavior, and Visitors. Tap the category tabs or swipe horizontally to move between them. Includes direct Android permission shortcuts.
 
 The old visible Developer Tools, Gifts, and Theme Rewards sections are no longer part of the main UI. This is a UI cleanup, not a deletion of unrelated shared gameplay or persistence code. The custom familiar creator and backup/restore controls remain available in the Collection/workshop area.
 
@@ -67,7 +67,7 @@ Run the following Gradle tasks:
 
 GitHub Actions runs Android validation on changes to pocket-development. CI success verifies the configured tests and APK assembly; it does not replace physical-device visual and interaction checks.
 
-**Current development version:** 0.4.1 (versionCode 4001). This is a development-branch build, not a published release.
+**Current development version:** 0.4.2 (versionCode 4002). This is a development-branch build, not a published release.
 
 **Device smoke test:** v0.3.3 was installed and launched successfully on a Xiaomi 13T Pro running Android 16. The Red Bouncer floating companion was confirmed visible and animating on-screen. This verifies basic installation, launch, and overlay rendering only. The broader checks in `docs/FINAL_DEVICE_TEST_CHECKLIST.md`, including touch interactions, permissions, gallery/profile behavior, persistence, and backup/restore, remain open.
 
