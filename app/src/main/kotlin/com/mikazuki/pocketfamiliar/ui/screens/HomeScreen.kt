@@ -103,7 +103,10 @@ fun HomeScreen(vm: HomeViewModel = viewModel()) {
     val runtimeProfile = PetRegistry.getRuntimeProfile(settings.selectedPetId)
 
     ProvidePocketGlass(state = hazeState) {
+    Box(Modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxSize().pocketGlassBackdrop(hazeState))
     Scaffold(
+        modifier = Modifier.fillMaxSize(),
         containerColor = Color.Transparent,
         bottomBar = {
             NavigationBar(
@@ -133,7 +136,7 @@ fun HomeScreen(vm: HomeViewModel = viewModel()) {
     ) { innerPadding ->
         when (selectedTab) {
             PocketTab.HOME -> HomeDashboard(
-                modifier = Modifier.fillMaxSize().padding(innerPadding).pocketGlassBackdrop(hazeState),
+                modifier = Modifier.fillMaxSize().padding(innerPadding),
                 profileName = profile.displayName,
                 previewProfile = runtimeProfile,
                 lifetimeSteps = progress.lifetimeSteps,
@@ -150,6 +153,7 @@ fun HomeScreen(vm: HomeViewModel = viewModel()) {
             PocketTab.COLLECTION -> CollectionScreen(vm, Modifier.fillMaxSize().padding(innerPadding).pocketGlassBackdrop(hazeState))
             PocketTab.SETTINGS -> SettingsScreen(vm, Modifier.fillMaxSize().padding(innerPadding).pocketGlassBackdrop(hazeState))
         }
+    }
     }
     }
 }
