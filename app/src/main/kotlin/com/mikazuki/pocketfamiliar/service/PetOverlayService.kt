@@ -903,6 +903,7 @@ class PetOverlayService : Service() {
         when (settings.selectedPetId) {
             "reincarnated_wolf" -> SpecialCharacterRepository.load(applicationContext, "ReincarnatedWolf")
             "abby" -> SpecialCharacterRepository.load(applicationContext, "Abby")
+            "red_bouncer" -> SpecialCharacterRepository.load(applicationContext, "red_bouncer")
             else -> null
         }
 
