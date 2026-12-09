@@ -5,6 +5,7 @@ import com.mikazuki.pocketfamiliar.pet.animation.PetAnimation
 import com.mikazuki.pocketfamiliar.pet.animation.PetFrame
 import com.mikazuki.pocketfamiliar.pet.behavior.PetState
 import org.json.JSONObject
+import kotlin.random.Random
 import kotlin.math.roundToLong
 
 /**
@@ -18,7 +19,6 @@ data class SpecialCharacterProfile(
     val frameHeight: Int,
     val animations: Map<String, PetAnimation>,
     val idleBehaviorWeights: Map<String, Float>,
-    val playbackOrder: List<String>,
 )
 
 object SpecialCharacterRepository {
@@ -67,19 +67,7 @@ object SpecialCharacterRepository {
         }
 
         require(animations.containsKey("idle")) { "SpecialCharacter requires an idle animation" }
-        val playbackOrder = root.optJSONArray("playback_order")?.let { order ->
-            (0 until order.length()).map { order.getString(it) }
-        } ?: animations.keys.toList()
-        require(playbackOrder.size == playbackOrder.toSet().size && playbackOrder.toSet() == animations.keys) {
-            "playback_order must contain every animation category exactly once"
-        }
-        root.optJSONArray("supported_categories")?.let { supported ->
-            val declared = (0 until supported.length()).map { supported.getString(it) }.toSet()
-            require(declared == animations.keys) {
-                "Supported categories and animation definitions differ: declared=${declared.size}, loaded=${animations.size}"
-            }
-        }
-        SpecialCharacterProfile(id, displayName, frameWidth, frameHeight, animations, weights, playbackOrder)
+        SpecialCharacterProfile(id, displayName, frameWidth, frameHeight, animations, weights)
     }.getOrNull()
 }
 
@@ -91,7 +79,7 @@ class SpecialCharacterAnimationController(
 
     fun animationForState(state: PetState): PetAnimation {
         val category = when (state) {
-            is PetState.Idle -> "idle"
+            is PetState.Idle -> chooseIdleCategory()
             is PetState.WalkLeft, is PetState.WalkRight -> "walk"
             is PetState.RunLeft, is PetState.RunRight -> "run"
             is PetState.Sleep, is PetState.DeepSleep -> "sleep"
@@ -115,11 +103,18 @@ class SpecialCharacterAnimationController(
             ?: profile.animations.values.first()
     }
 
+    private fun chooseIdleCategory(): String {
+        val available = profile.idleBehaviorWeights.entries
+            .filter { it.value > 0f && profile.animations.containsKey(it.key) }
+        if (available.isEmpty()) return "idle"
+        val total = available.sumOf { it.value.toDouble() }.toFloat()
+        if (total <= 0f) return "idle"
 
+        var cursor = Random.nextFloat() * total
+        for ((category, weight) in available) {
+            cursor -= weight
+            if (cursor <= 0f) return category
+        }
+        return available.last().key
+    }
 }
-
-
-/**
- * Per-character ordered playback cursor shared by manifest-driven and built-in
- * characters. Only physics-owned locomotion is omitted from the idle showcase.
- */
