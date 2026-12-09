@@ -1,36 +1,48 @@
 # Sonic source pack
 
-This folder preserves the two original source archives supplied for the Sonic character.
+This folder preserves the two original source archives supplied for Sonic and a reproducibly generated, app-ready pack.
 
 ## Source archives
 
 - `red_hedgehog.zip`: core movement and expression artwork.
 - `red_hedgehog2.zip`: additional expressions, interactions and special actions.
 
-Both archives passed ZIP CRC validation. All inspected PNG files are RGBA with transparency.
+Both originals passed ZIP CRC validation. All inspected PNGs are RGBA with transparency. The original archives are retained unchanged.
 
-## Inspection findings
+## Generated app-ready pack
 
-See [SONIC_INSPECTION.md](SONIC_INSPECTION.md) for the complete file inventory and measured image dimensions.
+- `sonic.zip`: validated manifest-driven pack used by Pocket Familiar's special-character importer.
+- Character ID: `sonic`
+- Display name: `Sonic`
+- Category: `SpecialCharacter`
+- Animation categories: 30
+- Frames: 8 per category, 240 total
+- Frame canvas: 200x200 RGBA
+- UI avatar: derived from the first frame of Sonic's own idle animation.
 
-The current Pocket Familiar importer requires each animation to be a horizontal strip of equally sized 200x200 RGBA frames. The source material is mixed:
+All 30 source sheets were visually inspected using the generated contact sheets. Each sheet contains eight horizontally ordered poses. The build script splits those poses, preserves alpha, applies a consistent per-animation scale, and centers them on transparent 200x200 canvases. It does not redraw the character or modify the two original archives.
 
-- `idle.png`, `idle_variation.png`, `run.png`, and `walk.png` are 1600x200 strips, eight 200x200 frames each.
-- `portrait.png` is already 200x200 RGBA and can be used as the UI portrait source.
-- The remaining 26 animation images have larger, irregular dimensions and are not yet in the importer's 200x200 strip format.
+## Reproducible conversion
 
-## Import status
+Run:
 
-The original ZIPs are intentionally preserved unchanged. They are source artwork, not yet a ready-to-import character pack. Do not assign guessed frame counts or blindly resize these sheets: their frame layout and boundaries must be verified first.
+```bash
+python3 -m pip install Pillow
+python3 tools/build_sonic_pack.py
+python3 tools/import_special_character_packs.py
+```
 
-The app importer now skips source-only ZIPs that do not contain a manifest, while continuing to validate any manifest-driven pack normally. This allows the original archives to remain in this folder without breaking Android validation.
+The script writes `sonic.zip` in this folder. The GitHub Actions workflow `.github/workflows/build-sonic-pack.yml` runs the same conversion and importer validation, then commits the generated pack to `pocket-development`.
 
-## Next conversion requirements
+## Import behavior
 
-1. Verify the frame layout of each larger source sheet.
-2. Split each animation into individual frames, preserving order and transparency.
-3. Normalize frames to the app's 200x200 canvas without cropping the character.
-4. Create a single Sonic pack archive with a manifest covering the supported animation categories.
-5. Derive the UI avatar from the supplied portrait or a verified idle frame, then run the importer and Android validation.
+The importer skips source-only ZIPs that do not contain a manifest, while continuing to validate manifest-driven packs. This allows the original artwork archives and the generated app-ready pack to coexist in this folder without breaking Android validation.
 
-No manifest is included yet because the majority of the source animation sheets do not match the importer's required strip dimensions.
+## Verification status
+
+- [x] Original archive CRC checks
+- [x] Visual contact sheets generated and inspected
+- [x] 30 animation categories converted to eight 200x200 frames each
+- [x] Manifest generated and pack CRC validated
+- [x] Special-character importer accepted Sonic and generated the UI avatar
+- [ ] Full Android build and app runtime verification
