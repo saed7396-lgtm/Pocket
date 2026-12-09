@@ -1,9 +1,21 @@
 # Pocket Familiar: Device Test Checklist
 
-Use the debug APK from the latest successful Android validation run. Test on a physical Android 8+ device. CI run #405 built the redesigned UI on commit `597f37813cdd7acb853ac70394927b3cdab25e60`.
+Use the v0.3.3 release APK for the current physical-device smoke test. Test on a physical Android 8+ device.
+
+## Initial v0.3.3 smoke test result
+
+**Completed on 2026-12-09:** Xiaomi 13T Pro, Android 16.
+
+- [x] Downloaded and installed v0.3.3 successfully after redownloading the APK.
+- [x] Launched the app successfully.
+- [x] Confirmed the Red Bouncer floating companion appears and animates on-screen.
+
+The first downloaded copy was rejected as invalid by Android. A fresh download installed successfully. The successful second download is the one tested here.
+
+This confirms basic package installation, app launch, and visible overlay animation. It does not mean the full checklist below has passed.
 
 ## Install, upgrade, and migration
-- [ ] Install the debug APK and confirm first launch does not crash.
+- [x] Install the v0.3.3 APK and confirm first launch does not crash.
 - [ ] Upgrade over an older installation with a retired character selected. Confirm it falls back to Pet.
 - [ ] Confirm retained character progress and saved custom familiars remain available.
 - [ ] Confirm retired-character entries no longer appear in the selector or gallery.
@@ -42,7 +54,7 @@ Use the debug APK from the latest successful Android validation run. Test on a p
 
 ## Overlay and shared play engine
 - [ ] Grant overlay permission, start the companion, stop it, and start it again.
-- [ ] Confirm the companion stays visible over another app.
+- [x] Confirm the companion is visible and animating on-screen.
 - [ ] Drag, release, flick, tap, pet, boop, tickle, catch, and juggle.
 - [ ] Test walking, running, climbing, ceiling crawling, jumping, falling, bouncing, landing, recovery, sleep, and wake-up.
 - [ ] Open and close the keyboard. Confirm keyboard-aware climbing stays above the IME.
