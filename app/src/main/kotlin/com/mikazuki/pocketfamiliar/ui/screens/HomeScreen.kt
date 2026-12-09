@@ -149,9 +149,9 @@ fun HomeScreen(vm: HomeViewModel = viewModel()) {
                 onStart = vm::startPet,
                 onStop = vm::stopPet,
             )
-            PocketTab.CHARACTERS -> CharacterGalleryScreen(vm, Modifier.fillMaxSize().padding(innerPadding).pocketGlassBackdrop(hazeState))
-            PocketTab.COLLECTION -> CollectionScreen(vm, Modifier.fillMaxSize().padding(innerPadding).pocketGlassBackdrop(hazeState))
-            PocketTab.SETTINGS -> SettingsScreen(vm, Modifier.fillMaxSize().padding(innerPadding).pocketGlassBackdrop(hazeState))
+            PocketTab.CHARACTERS -> CharacterGalleryScreen(vm, Modifier.fillMaxSize().padding(innerPadding))
+            PocketTab.COLLECTION -> CollectionScreen(vm, Modifier.fillMaxSize().padding(innerPadding))
+            PocketTab.SETTINGS -> SettingsScreen(vm, Modifier.fillMaxSize().padding(innerPadding))
         }
     }
     }
