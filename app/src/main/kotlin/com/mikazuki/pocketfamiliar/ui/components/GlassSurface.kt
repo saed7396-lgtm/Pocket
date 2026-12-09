@@ -168,7 +168,10 @@ fun GlassCard(
         modifier = glassModifier,
         shape = shape,
         border = border,
-        colors = colors ?: CardDefaults.cardColors(containerColor = Color.Transparent),
+        colors = colors ?: CardDefaults.cardColors(
+            containerColor = Color.Transparent,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ),
         content = content,
     )
 }
