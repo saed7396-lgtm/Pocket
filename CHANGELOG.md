@@ -10,6 +10,7 @@ All notable Pocket Familiar changes are recorded here. The Unreleased section tr
 - Added phrase-based music performances with groove/accent roles, per-character styles, anti-repeat selection, varied timing, and idle-pose rests. Future character packs can configure the system in their manifests without Kotlin registration.
 - Added occasional autonomous high jumps from grounded idle/walking/running states. High jumps reuse each character's existing jump, fall, and landing animations and shared physics.
 - Added a shared glass UI material across Home, Characters, Collection, workshop, Settings, and bottom navigation, combining backdrop blur, translucent tint layers, subtle noise, ambient colour fields, soft elevation, and fine edge highlights.
+- Added explicit theme-aware glass-card text colours: primary/secondary glass surfaces use their matching on-container colours, while neutral glass uses on-surface colours. Text automatically switches between light and dark palettes with the system theme.
 
 ### Changed
 - No microphone permission, audio capture, or recording is used. Beat/BPM synchronization remains future work.
@@ -21,7 +22,7 @@ All notable Pocket Familiar changes are recorded here. The Unreleased section tr
 - Cleared stale pre-music state when touch or physics interrupts a music performance, preventing a previously sleeping character from unexpectedly returning to sleep later.
 
 ### Verification
-- Automated CI validation for the current music, high-jump, and glass UI changes is tracked by the development workflow. Physical-device detection, choreography, autonomous jump pacing, glass rendering quality, scrolling smoothness, and battery impact checks remain open; see `docs/FINAL_DEVICE_TEST_CHECKLIST.md`.
+- Automated CI validation for the current music, high-jump, and glass UI changes is tracked by the development workflow. Light/dark text contrast and all glass surfaces still require physical-device validation. Physical-device detection, choreography, autonomous jump pacing, glass rendering quality, scrolling smoothness, and battery impact checks remain open; see `docs/FINAL_DEVICE_TEST_CHECKLIST.md`.
 
 ## [0.3.3] - 2026-12-09
 
