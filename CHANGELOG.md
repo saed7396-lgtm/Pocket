@@ -2,7 +2,21 @@
 
 All notable Pocket Familiar changes are recorded here. The Unreleased section tracks development-branch changes not yet included in a release. Roadmap status and known gaps remain in `docs/ROADMAP_IMPLEMENTATION_STATUS.md`.
 
-## [0.3.5] - In development
+## [0.4.0] - In development
+
+### Changed
+- Bumped the development app version to 0.4.0 (versionCode 4000). This is a development build, not a published release.
+
+### Wallpaper glass correction
+- Added a translucent Android activity window that displays the actual system wallpaper behind Pocket Familiar.
+- Enabled Android 12+ system background blur behind the window, with a translucent fallback when cross-window blur is unavailable.
+- Reduced glass-surface opacity so the wallpaper can show through; retained theme-aware text colours.
+- No wallpaper image access or storage permission is required.
+
+### Verification
+- CI validation for this development version is pending. Wallpaper visibility, blur quality, contrast, scrolling smoothness, and battery/thermal impact require physical-device validation.
+
+## [0.3.5] - Published
 
 ### Added
 - Added optional active-media-session playback detection with AudioManager fallback and stable start/stop debounce.
