@@ -54,3 +54,13 @@ Their character artwork, story content, unlock logic, and day/night switching we
 - Backup restore is user-initiated through Android's document picker.
 - CI validates configured unit tests and debug/release APK assembly.
 - CI success does not replace physical-device visual, interaction, lifecycle, and migration checks.
+
+
+## Music playback detection hardening
+
+- [x] Optional active-media-session detection through Android Notification Access.
+- [x] Keep AudioManager as a no-extra-permission fallback.
+- [x] Debounce playback start/stop signals to filter transient audio-focus gaps.
+- [x] Keep music animation from taking over walking, climbing, direct interactions, or physics states.
+- [ ] Verify playback detection on-device across multiple music apps and screen-off/background playback.
+- [ ] Implement per-character music animation playlists after detection is validated.

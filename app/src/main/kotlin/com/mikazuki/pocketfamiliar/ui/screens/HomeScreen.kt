@@ -1,6 +1,7 @@
 package com.mikazuki.pocketfamiliar.ui.screens
 
 import android.content.Intent
+import android.content.ComponentName
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
@@ -237,6 +238,15 @@ private fun SettingsScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
     val settings by vm.settings.collectAsStateWithLifecycle()
     val hasOverlayPermission by vm.hasOverlayPermission.collectAsStateWithLifecycle()
     val hasActivityPermission by vm.hasActivityPermission.collectAsStateWithLifecycle()
+    var hasMusicSessionAccess by remember { mutableStateOf(isMusicSessionAccessEnabled(context)) }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) hasMusicSessionAccess = isMusicSessionAccessEnabled(context)
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
     val activityPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         vm.refreshPermissionsAndProgress()
     }
@@ -256,6 +266,19 @@ private fun SettingsScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
                 actionLabel = if (hasOverlayPermission) "Manage" else "Allow",
                 onClick = {
                     context.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}")))
+                },
+            )
+            HorizontalDivider()
+            PermissionRow(
+                title = "Music playback detection",
+                description = if (hasMusicSessionAccess)
+                    "Enabled · reads active media-session playback states. Audio fallback remains available."
+                else
+                    "Optional · improves detection for music apps. Audio fallback works without it.",
+                allowed = hasMusicSessionAccess,
+                actionLabel = if (hasMusicSessionAccess) "Manage" else "Enable",
+                onClick = {
+                    context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
                 },
             )
             HorizontalDivider()
@@ -412,4 +435,15 @@ private fun batteryIconTint(mood: BatteryMood) = when (mood) {
     BatteryMood.CHARGING -> MaterialTheme.colorScheme.tertiary
     BatteryMood.TIRED, BatteryMood.SLEEPY -> MaterialTheme.colorScheme.error
     else -> MaterialTheme.colorScheme.onSurface
+}
+
+
+private fun isMusicSessionAccessEnabled(context: android.content.Context): Boolean {
+    val enabledListeners = Settings.Secure.getString(
+        context.contentResolver,
+        Settings.Secure.ENABLED_NOTIFICATION_LISTENERS,
+    ).orEmpty()
+    return enabledListeners.split(':').any { flattened ->
+        ComponentName.unflattenFromString(flattened)?.packageName == context.packageName
+    }
 }

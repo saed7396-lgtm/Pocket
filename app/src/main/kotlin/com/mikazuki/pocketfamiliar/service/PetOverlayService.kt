@@ -6,6 +6,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
+import android.content.ComponentName
 import android.content.pm.ServiceInfo
 import android.hardware.Sensor
 import android.hardware.SensorEvent
@@ -13,11 +14,14 @@ import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.hardware.display.DisplayManager
 import android.media.AudioManager
+import android.media.session.MediaSessionManager
+import android.media.session.PlaybackState
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.provider.Settings
+import android.os.SystemClock
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.mikazuki.pocketfamiliar.MainActivity
@@ -44,6 +48,7 @@ import com.mikazuki.pocketfamiliar.pet.physics.ForcedTransition
 import com.mikazuki.pocketfamiliar.pet.physics.ImpactSeverity
 import com.mikazuki.pocketfamiliar.pet.physics.PetPhysicsEngine
 import com.mikazuki.pocketfamiliar.util.BatteryMonitor
+import com.mikazuki.pocketfamiliar.util.MusicPlaybackDebouncer
 import com.mikazuki.pocketfamiliar.util.StepTracker
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -92,6 +97,7 @@ class PetOverlayService : Service() {
     private var musicWatchJob: Job? = null
     private var batteryWatchJob: Job? = null
     private var musicPlaybackActive = false
+    private val musicPlaybackDebouncer = MusicPlaybackDebouncer()
     private var stateBeforeMusic: PetState? = null
     private var isOverlayRunning = false
     private var startupInProgress = false
@@ -341,38 +347,63 @@ class PetOverlayService : Service() {
     }
 
     /**
-     * Uses Android's public audio activity signal. No notification access or
-     * special permission is needed; the familiar reacts while media is playing.
+     * Prefer Android media-session playback state when Notification Access is enabled.
+     * AudioManager remains a no-permission fallback for apps that do not publish sessions.
+     * The debouncer filters short focus changes and noisy OEM playback transitions.
      */
     private fun startMusicPlaybackWatcher() {
         musicWatchJob?.cancel()
         musicWatchJob = serviceScope.launch {
             val audioManager = getSystemService(AUDIO_SERVICE) as AudioManager
+            val mediaSessionManager = getSystemService(MEDIA_SESSION_SERVICE) as MediaSessionManager
+            val listenerComponent = ComponentName(this@PetOverlayService, MusicSessionNotificationListener::class.java)
+
             while (true) {
-                delay(1_000L)
-                val playing = audioManager.isMusicActive
-                if (playing && !musicPlaybackActive) {
-                    musicPlaybackActive = true
-                    memoryRepository.discover(activeProfile().id, "music_first")
-                    val state = stateMachine.currentState
-                    if (!stateMachine.holdSleep && (
-                        state is PetState.Idle ||
-                        state is PetState.WalkLeft ||
-                        state is PetState.WalkRight ||
-                        state is PetState.Sleep ||
-                        state is PetState.DeepSleep
-                    )) {
-                        stateBeforeMusic = state
-                        stateMachine.forceState(PetState.Music)
+                val sessionPlaying = try {
+                    mediaSessionManager.getActiveSessions(listenerComponent).any { controller ->
+                        val state = controller.playbackState?.state
+                        state == PlaybackState.STATE_PLAYING || state == PlaybackState.STATE_BUFFERING
                     }
-                } else if (!playing && musicPlaybackActive) {
-                    musicPlaybackActive = false
-                    if (stateMachine.currentState is PetState.Music) {
-                        stateMachine.forceState(stateBeforeMusic ?: PetState.Idle)
-                    }
-                    stateBeforeMusic = null
+                } catch (securityError: SecurityException) {
+                    false
+                } catch (error: RuntimeException) {
+                    Log.w(TAG, "Media-session query failed; using AudioManager fallback", error)
+                    false
                 }
+
+                val audioActive = runCatching { audioManager.isMusicActive }.getOrDefault(false)
+                val rawPlaying = sessionPlaying || audioActive
+                musicPlaybackDebouncer.update(rawPlaying, SystemClock.elapsedRealtime())?.let { playing ->
+                    musicPlaybackActive = playing
+                    Log.d(TAG, "music playback " + (if (playing) "started" else "stopped") + " (session=" + sessionPlaying + ", audio=" + audioActive + ")")
+                    if (playing) memoryRepository.discover(activeProfile().id, "music_first")
+                }
+
+                reconcileMusicAnimationState()
+                delay(500L)
             }
+        }
+    }
+
+    /**
+     * Music may replace only calm states. Walking, climbing, interaction, and
+     * all physics states retain control; music mode can begin once the familiar
+     * naturally returns to idle. This avoids music freezing movement.
+     */
+    private fun reconcileMusicAnimationState() {
+        val state = stateMachine.currentState
+        if (musicPlaybackActive) {
+            val canEnterMusic = !stateMachine.holdSleep && !keyboardWasVisible &&
+                (state is PetState.Idle || state is PetState.Sleep || state is PetState.DeepSleep)
+            if (canEnterMusic && state !is PetState.Music) {
+                if (stateBeforeMusic == null) stateBeforeMusic = state
+                stateMachine.forceState(PetState.Music)
+            }
+        } else {
+            if (state is PetState.Music) {
+                stateMachine.forceState(stateBeforeMusic ?: PetState.Idle)
+            }
+            stateBeforeMusic = null
         }
     }
 

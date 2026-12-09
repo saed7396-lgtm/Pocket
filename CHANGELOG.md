@@ -60,3 +60,10 @@ All notable Pocket Familiar changes are recorded here. Entries under release hea
 ## Earlier releases
 
 For earlier tagged releases and their original release notes, see the [GitHub Releases page](https://github.com/saed7396-lgtm/Pocket/releases).
+
+
+## Unreleased
+
+- Improved music playback detection with optional Android media-session access and AudioManager fallback.
+- Added stable start/stop debounce and kept music animation from overriding movement or physics states.
+- Added a Settings shortcut for optional Notification Access.

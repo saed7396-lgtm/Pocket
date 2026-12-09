@@ -74,3 +74,8 @@ GitHub Actions runs Android validation on changes to pocket-development. CI succ
 - main and the published stable release remain untouched by development-branch work.
 
 See the implementation roadmap, device checklist, and changelog in this repository.
+
+
+### Music playback detection
+
+Music detection prefers Android active media sessions when the user enables Notification Access in Settings. The permission is optional; AudioManager activity detection remains as a fallback. Playback transitions are debounced (shorter confirmation for start, longer for stop), and music animation only takes over calm states so movement, physics, and direct interactions remain in control. Pocket Familiar does not read or store notification text.
