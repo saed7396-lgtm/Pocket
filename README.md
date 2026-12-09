@@ -18,7 +18,7 @@ Pocket Familiar combines overlay pets, tactile physics, touch play, progression,
 - Character preferences that provide bonus flavor/rewards without ever blocking progression
 - Cute autonomous behaviors including eating, grooming, happy reactions, sleep, and deep sleep
 - Character-specific action-strip animation runtime with safe idle fallback
-- Additional selectable companions include Pimon, Hsin, and Pet (seven authored action strips each), the manifest-driven Red Bouncer and Abby packs, and the MonoPixelArt test warrior
+- Additional selectable companions include Pimon, Hsin, and Pet (seven authored action strips each), the manifest-driven Red Bouncer, The Wolf, and Abby packs, and the MonoPixelArt test warrior
 - Optional Kenney CC0 Owl Spirit, Rabbit Spirit, and Frog Spirit companions use static artwork with procedural motion
 - Battery/activity reaction hooks for charging, low battery, music, and walking
 
@@ -143,4 +143,4 @@ The familiar selector also includes three locally bundled animal companions from
 
 ### Additional character pack notes
 
-Red Bouncer and Abby use the manifest-driven `SpecialCharacter` animation system. Red Bouncer's original source archive is retained at `docs/art/source-packs/special/RedBouncer.zip`; Abby's manifest and animation frames are bundled under `app/src/main/assets/special_characters/abby/`. The MonoPixelArt Test Warrior is a separate test profile using selected no-weapon strips. These additions do not alter the locked EMK/Seraphi canon.
+Red Bouncer, The Wolf, and Abby use the manifest-driven `SpecialCharacter` animation system. Their source archives are retained under `docs/art/source-packs/special/`; Abby's manifest and animation frames are bundled under `app/src/main/assets/special_characters/abby/`. The MonoPixelArt Test Warrior is a separate test profile using selected no-weapon strips. These additions do not alter the locked EMK/Seraphi canon.
