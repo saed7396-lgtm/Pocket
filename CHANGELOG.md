@@ -4,28 +4,30 @@ All notable Pocket Familiar changes are recorded here. Entries under release hea
 
 ## [Unreleased]
 
-### Changed
-- Removed 17 retired character forms/profiles: Emi, Kaelani, Mira and their night forms; all Seraphi forms; The Wolf; Owl, Rabbit, and Frog Spirits; Familiar; Moonwing; Shinobu Kocho; and Shinobu Oshino.
-- Removed the associated character artwork, story content, unlock logic, and day/night form switching. The shared play engine, animation primitives, physics, overlay rendering, progression, and backup systems remain in place.
-- Rebased the custom familiar creator on the retained Pet, Pimon, and Hsin animation packs.
-- Migrated retired saved character selections to Pet and cleared only retired-character progress. Progress for retained characters and saved custom familiars is preserved.
-- Updated the app icon and project documentation for the reduced roster.
+### Added
+- Reworked the main Compose navigation into four destinations: Home, Characters, Collection, and Settings.
+- Added a categorized character gallery: Core Companions, Special Companions, Experimental, and My Creations.
+- Added live gallery previews using the same PetView renderer as the companion runtime, cycling through idle, walking, happy, jumping, and sleeping states.
+- Added individual character profile pages with live previews, progress summaries, achievements, and memory/discovery history.
+- Added an achievement-focused collection screen with icons, descriptions, locked/completed states, overall progress, and per-character filtering.
+- Added Settings shortcuts to Android overlay permission, activity-recognition permission on supported versions, and the app's system permission settings.
 
+### Changed
+- Removed the visible Developer Tools, Gifts, and Theme Rewards sections from the redesigned UI.
+- Kept the custom familiar creator and backup/restore controls available from the Collection/workshop area.
+- Kept shared progression, reward calculations, and persistence separate from the removed reward UI; this interface cleanup does not intentionally erase legacy stored reward data.
+- Updated README, implementation roadmap, and device checklist to describe the new navigation and remaining device-validation work.
 
 ### Fixed
-- Packaged Kaelani's and Mira's existing four-frame jump/land strips and connected them to their animation manifests, removing the idle-frame fallback for those actions.
-- Reduced Abby's autonomous idle rotation to seven calmer loopable actions while keeping all 30 animation categories available for gameplay states and explicit actions.
-- Corrected Abby's declared frame total to 197 and updated the special-pack importer to calculate frame totals from validated animation strips.
-- Added controller tests covering every gameplay-state-to-animation mapping.
+- Corrected first-time gallery preview initialization so a PetView using the default profile still loads its first animation.
+- Corrected character profile padding/navigation and refreshed the collection's character registry when a custom familiar is created.
+- Added the missing Compose `remember` import required by the Collection screen.
 
 ### Verification
-- Static inspection of the v0.3.2 APK confirmed all three special-character packs contain 30 categories: Red Bouncer (197 frames), The Wolf (194), and Abby (197). All referenced strips passed frame-dimension and RGBA checks.
-- Static visual review found repeated hold frames in several Red Bouncer loops and wall/platform scenery in The Wolf's climb strips. Physical-device pacing and appearance checks remain required.
-
-### Documentation
-- Removed the duplicate MonoPixelArt roadmap entry so each tracked feature appears once.
-- Aligned the README and implementation roadmap to list both Red Bouncer and The Wolf under the manifest-driven SpecialCharacter runtime.
-- Expanded the special-character device-verification gap to cover Red Bouncer, The Wolf, and Abby.
+- Android validation run #405 passed on commit `597f37813cdd7acb853ac70394927b3cdab25e60`.
+- Configured unit tests and debug/release APK assembly completed successfully; the workflow uploaded the debug and release APKs as an Actions artifact.
+- CI success confirms the configured automated checks and APK assembly. It does not confirm physical-device preview smoothness, profile data accuracy, permission shortcut behavior, or navigation usability. Complete `docs/FINAL_DEVICE_TEST_CHECKLIST.md` before treating the redesign as device-verified.
+- No public release was created. The development changes remain on `pocket-development`; `main` and the published v0.3.2 release remain untouched.
 
 ## [0.3.2] - 2026-12-09
 
