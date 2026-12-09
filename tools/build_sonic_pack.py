@@ -52,7 +52,7 @@ def read_sources() -> dict[str, Image.Image]:
                 base = Path(member).stem.lower()
                 if base == "portrait":
                     continue
-                category = base[4:] if len(base) > 4 and base[:2].isdigit() and base[2] == "_" else base
+                category = base[3:] if len(base) > 3 and base[:2].isdigit() and base[2] == "_" else base
                 if category not in CATEGORIES:
                     raise ValueError(f"Unexpected animation image: {member}")
                 if category in found:
@@ -66,8 +66,6 @@ def read_sources() -> dict[str, Image.Image]:
 
 
 def normalize_sheet(image: Image.Image, category: str) -> Image.Image:
-    if image.width == FRAME_COUNT * FRAME and image.height == FRAME:
-        return image.copy()
     if image.width < FRAME_COUNT or image.height < 1:
         raise ValueError(f"{category}: invalid source dimensions {image.size}")
 
