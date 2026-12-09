@@ -113,6 +113,8 @@ class PetOverlayManager(
     }
     fun playSpecialAnimation(category: String, loop: Boolean = false, forceRestart: Boolean = false): Boolean =
         petView?.playSpecialAnimation(category, loop, forceRestart) ?: false
+    fun playMusicAnimation(category: String): Boolean = petView?.playMusicAnimation(category) ?: false
+    fun cancelMusicAnimation() { petView?.cancelMusicAnimation() }
     fun setTheme(theme: FamiliarTheme) { themeView?.setTheme(theme) }
 
     fun setCleanMode(enabled: Boolean) {
