@@ -56,7 +56,7 @@ This confirms basic package installation, app launch, and visible overlay animat
 - [ ] Grant overlay permission, start the companion, stop it, and start it again.
 - [x] Confirm the companion is visible and animating on-screen.
 - [ ] Drag, release, flick, tap, pet, boop, tickle, catch, and juggle.
-- [ ] Test walking, running, climbing, ceiling crawling, jumping, falling, bouncing, landing, recovery, sleep, and wake-up.
+- [ ] Test walking, running, climbing, ceiling crawling, manual jumping, automatic high jumps, falling, bouncing, landing, recovery, sleep, and wake-up. Leave the companion idle/walking for at least one cooldown window and confirm the high jump starts naturally, rises clearly, and lands without clipping or interrupting touch.
 - [ ] Open and close the keyboard. Confirm keyboard-aware climbing stays above the IME.
 - [ ] Test gyroscope steering if the device has the required sensor.
 - [ ] Test surprise visitors and top-edge resting places.
