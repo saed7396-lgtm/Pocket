@@ -23,7 +23,7 @@ The retired character set and its associated story, unlock, and day/night-form s
 The redesigned interface has four main destinations:
 
 - **Home:** active companion preview, current companion name, steps, best juggle, phone battery state, and overlay start/stop controls.
-- **Characters:** a categorized gallery of retained companions and custom familiars. Cards use the in-app animation renderer for live previews rather than static artwork. Categories are Core Companions, Special Companions, Experimental, and My Creations.
+- **Characters:** a categorized gallery of retained companions and custom familiars. Cards use the in-app animation renderer for live previews rather than static artwork. The category labels are **Companions**, **Special Companions**, **Experimental**, and **My Creation**.
 - **Collection:** an achievement-focused collection with icons, descriptions, completion/locked states, progress totals, and character filtering. Character profiles also surface individual progress, achievements, and discovery/memory history.
 - **Settings:** app preferences and direct shortcuts to Android overlay permission, activity-recognition permission (where supported), and the app's Android permission settings.
 
