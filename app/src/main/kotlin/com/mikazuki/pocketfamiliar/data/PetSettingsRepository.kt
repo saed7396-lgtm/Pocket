@@ -94,6 +94,8 @@ class PetSettingsRepository(private val context: Context) {
         prefs[Keys.DEBUG_THEME_IDS] = emptySet()
     }
 
+    suspend fun resetSettings() = context.dataStore.edit { prefs -> prefs.clear() }
+
     suspend fun restoreSettings(value: PetSettings) = context.dataStore.edit { prefs ->
         prefs[Keys.PET_SIZE] = value.petSize.coerceIn(0.5f, 2.0f)
         prefs[Keys.MOVEMENT_SPEED] = value.movementSpeed.coerceIn(30f, 200f)
