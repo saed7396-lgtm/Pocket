@@ -8,7 +8,6 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.mikazuki.pocketfamiliar.story.model.StoryProgress
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 private val Context.storyDataStore: DataStore<Preferences> by preferencesDataStore(name = "story_progress")
@@ -36,18 +35,15 @@ class StoryProgressRepository(private val context: Context) {
 
     /** Returns true only the first time this episode is completed. */
     suspend fun completeEpisode(episodeId: String, memoryFragmentId: String): Boolean {
-        val snapshot = context.storyDataStore.data.first()
-        val alreadyCompleted = episodeId in (snapshot[Keys.COMPLETED_EPISODES] ?: emptySet())
-
+        var firstCompletion = false
         context.storyDataStore.edit { prefs ->
             val episodes = prefs[Keys.COMPLETED_EPISODES]?.toMutableSet() ?: mutableSetOf()
             val memories = prefs[Keys.MEMORY_FRAGMENTS]?.toMutableSet() ?: mutableSetOf()
-            episodes += episodeId
+            firstCompletion = episodes.add(episodeId)
             memories += memoryFragmentId
             prefs[Keys.COMPLETED_EPISODES] = episodes
             prefs[Keys.MEMORY_FRAGMENTS] = memories
         }
-
-        return !alreadyCompleted
+        return firstCompletion
     }
 }
