@@ -106,6 +106,24 @@ jobs:
           fi
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
+      - name: Reject reused manual release tags
+        if: \u0024{{ github.event_name == 'workflow_dispatch' }}
+        uses: actions/github-script@v7
+        env:
+          RELEASE_TAG: \u0024{{ steps.release.outputs.tag }}
+        with:
+          script: |
+            try {
+              await github.rest.git.getRef({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                ref: `tags/\u0024{{ env.RELEASE_TAG }}`
+              });
+              core.setFailed(`Release tag \u0024{{ env.RELEASE_TAG }} already exists. Choose a new version.`);
+            } catch (error) {
+              if (error.status !== 404) throw error;
+            }
+
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
