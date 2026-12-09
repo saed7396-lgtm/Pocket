@@ -13,11 +13,11 @@ All notable Pocket Familiar changes are recorded here. Entries under release hea
 - Added Settings shortcuts to Android overlay permission, activity-recognition permission on supported versions, and the app's system permission settings.
 
 ### Changed
-- Bumped the development app version to 0.3.3 (versionCode 3003). This is a development-branch build number, not a public release.
+- Bumped the development app version to 0.3.3 (versionCode 3003).
 - Removed the visible Developer Tools, Gifts, and Theme Rewards sections from the redesigned UI.
 - Kept the custom familiar creator and backup/restore controls available from the Collection/workshop area.
 - Kept shared progression, reward calculations, and persistence separate from the removed reward UI; this interface cleanup does not intentionally erase legacy stored reward data.
-- Updated README, implementation roadmap, and device checklist to describe the new navigation and remaining device-validation work.
+- Updated README, implementation roadmap, and device checklist to describe the new navigation and device-validation status.
 
 ### Fixed
 - Character profile progress, achievement counts, and memories now refresh every 1.5 seconds while the profile page remains open, instead of remaining stale after gameplay updates.
@@ -26,11 +26,12 @@ All notable Pocket Familiar changes are recorded here. Entries under release hea
 - Added the missing Compose `remember` import required by the Collection screen.
 
 ### Verification
-- Android validation run #417 passed on commit `6fc2c259e6068c2a460439f3659ebe0eda1a90c4` after a retry of a transient Maven Central HTTP 429 dependency-download failure.
-- Run #417 validated the pre-bump source state. The 0.3.3 version bump itself will be validated by the next CI run.
-- Configured unit tests and debug/release APK assembly completed successfully; the workflow uploaded both APKs as an Actions artifact. The workflow log explicitly reports the release APK is unsigned because the release-signing secrets are not configured. Use the debug APK for device testing; do not treat the unsigned release APK as an installable public release.
-- CI success confirms the configured automated checks and APK assembly. It does not confirm physical-device preview smoothness, profile data accuracy, permission shortcut behavior, or navigation usability. Complete `docs/FINAL_DEVICE_TEST_CHECKLIST.md` before treating the redesign as device-verified.
-- No public release was created. The development changes remain on `pocket-development`; `main` and the published v0.3.2 release remain untouched.
+- Android validation run #421 passed after the release-workflow safeguards were updated.
+- Signed v0.3.3 release workflow run #199 completed successfully and published the v0.3.3 APK.
+- Physical-device smoke test completed on Xiaomi 13T Pro (Android 16): v0.3.3 downloaded, installed after a fresh redownload, launched, and displayed the animated Red Bouncer floating overlay.
+- The device test confirms basic installation, app launch, and visible overlay animation. It does **not** yet confirm all touch actions, character gallery/profile screens, achievements, permission shortcuts, migration, persistence, or backup/restore. See `docs/FINAL_DEVICE_TEST_CHECKLIST.md` for remaining checks.
+- The first APK download was rejected by Android; downloading the release APK again allowed installation. The successful second installation is the tested result.
+- Development work remains on `pocket-development`; `main` was not changed.
 
 ## [0.3.2] - 2026-12-09
 
