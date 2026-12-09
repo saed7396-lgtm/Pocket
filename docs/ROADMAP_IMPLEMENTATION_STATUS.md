@@ -1,6 +1,6 @@
 # Roadmap implementation status
 
-This document records what is actually implemented on `pocket-development`. It intentionally distinguishes runtime behavior from artwork and services that are not yet packaged.
+This document records what is actually implemented on `pocket-development`. It intentionally distinguishes runtime behavior from artwork and services that are not yet packaged. Last reconciled against commit `2334b535` (v0.3.2 release) on 2026-12-09.
 
 | # | Feature | Current implementation | Remaining gap |
 |---|---|---|---|
@@ -17,6 +17,9 @@ This document records what is actually implemented on `pocket-development`. It i
 | 12 | Clean character-only overlay mode | Persistent Clean mode setting, enabled by default, hides the full-screen theme overlay plus Seraphi celestial and night-spirit decorative effects. Character sprite animation, movement, dragging, and touch reactions remain active. The setting is available in Pet Settings and persists across launches. | On-device visual confirmation across day/night forms and character profiles. |
 | 10 | Original-character familiar creator | User can name a familiar, choose an EMK foundation, choose Playful/Calm/Social/Balanced autonomous behavior, select a Violet/Cyan/Rose/Gold runtime tint, and equip a procedural Halo/Crown/Star/Bow accessory. All creator choices persist in the custom_familiar preference store, are included in backup, and render on the live overlay. | No original generated sprite art or custom animation authoring. |
 
+| 18 | Manifest-driven SpecialCharacter runtime | `SpecialCharacterRepository` loads per-character manifests and animation strips from app assets; `SpecialCharacterAnimationController` maps gameplay states to named animation categories with idle and movement fallbacks. Red Bouncer is registered as a selectable profile and its source archive is retained under `docs/art/source-packs/special/`. Abby has a bundled manifest, animation frames, and UI portrait. | Verify every Red Bouncer/Abby animation category and timing on-device; source-pack availability and successful build import do not prove every state looks correct. |
+| 19 | MonoPixelArt test warrior | Separate selectable `mono_pixel_test` profile uses authored no-weapon strips for idle, walk, run, jump, fall, climb, sleep, special, dash, and hurt. Source/license terms are documented in `docs/ASSET_CREDITS.md`. | Additional source-pack actions and weapon variants are not mapped; frame timing and visual quality still need device review. |
+
 ## Safety and branch policy
 
 - All roadmap changes are kept on `pocket-development`.
@@ -29,4 +32,4 @@ This document records what is actually implemented on `pocket-development`. It i
 | 15 | Keyboard-aware wall climbing | Overlay reads visible IME insets; when the keyboard opens, the familiar climbs the nearest screen edge to the keyboard top and holds there, then resumes normal movement when it closes. | Android overlay IME inset reporting varies by device and keyboard; verify on-device, especially MIUI/HyperOS. |
 | 16 | Character size range | Display slider expanded from 0.5–2.0× to 0.35–3.0×, with overlay dimensions clamped to a safe 24–192 dp range. | Verify extreme sizes on-device. |
 
-| 17 | MonoPixelArt test character | Separate selectable test warrior uses the pack's no-weapon idle, walk, run, jump, fall, wall-stick, sit-loop, rolling, dash, and hurt sprite strips. Existing characters are unchanged; source and license are documented in `docs/ASSET_CREDITS.md`. | Additional pack actions and weapon variants are not yet mapped; visual quality and frame timing need on-device review. |
+| 17 | MonoPixelArt test character | Separate selectable test warrior uses the pack's no-weapon idle, walk, run, jump, fall, climb, sleep, special, dash, and hurt sprite strips. Existing characters are unchanged; source and license are documented in `docs/ASSET_CREDITS.md`. | Additional pack actions and weapon variants are not yet mapped; visual quality and frame timing need on-device review. |
