@@ -18,12 +18,23 @@ Target SDK: 35 (Android 15)
 
 The retired character set and its associated story, unlock, and day/night-form systems have been removed from the development branch. Existing installs migrate retired selections to Pet. Progress belonging to retained characters and saved custom familiars is preserved.
 
+## App navigation
+
+The redesigned interface has four main destinations:
+
+- **Home:** active companion preview, current companion name, steps, best juggle, phone battery state, and overlay start/stop controls.
+- **Characters:** a categorized gallery of retained companions and custom familiars. Cards use the in-app animation renderer for live previews rather than static artwork. Categories are Core Companions, Special Companions, Experimental, and My Creations.
+- **Collection:** an achievement-focused collection with icons, descriptions, completion/locked states, progress totals, and character filtering. Character profiles also surface individual progress, achievements, and discovery/memory history.
+- **Settings:** app preferences and direct shortcuts to Android overlay permission, activity-recognition permission (where supported), and the app's Android permission settings.
+
+The old visible Developer Tools, Gifts, and Theme Rewards sections are no longer part of the main UI. This is a UI cleanup, not a deletion of unrelated shared gameplay or persistence code. The custom familiar creator and backup/restore controls remain available in the Collection/workshop area.
+
 ## Gameplay
 
 - Persistent overlay with walking, running, climbing, ceiling crawling, sleeping, falling, jumping, grabbing, throwing, bouncing, landing, and recovery.
 - Touch play: tap, pet, boop, tickle, catch, juggle, and trick throws.
 - Shared physics and behavior state machine, with per-character physics and preferences.
-- Per-character Bond/Play progression, steps, gifts, achievements, Charms, and discovery journal.
+- Per-character Bond/Play progression, steps, achievements, Charms, and discovery journal. Legacy reward data remains in persistence where needed, but the removed reward UI is not exposed in the redesigned navigation.
 - Music, battery, charging, keyboard, and gyroscope reactions.
 - Clean mode to hide the decorative theme overlay, plus size/speed controls, surprise visitors, and favorite resting places.
 - Custom companion creator with name, personality, tint, and procedural accessories.
@@ -40,9 +51,9 @@ The character roster is separate from the shared play engine. Removing a charact
 - pet/animation: animation frame and strip primitives.
 - overlay: character rendering and overlay windows.
 - service: overlay lifecycle, input, sensors, music, battery, and keyboard behavior.
-- ui: Compose screens and settings.
+- ui: Compose navigation, character gallery/profiles, collection, and settings.
 
-Abby and Red Bouncer use the manifest-driven special-character animation runtime. Other retained companions use their bundled animation strips. Core gameplay remains offline-capable.
+Abby and Red Bouncer use the manifest-driven special-character animation runtime. Other retained companions use their bundled animation strips. Gallery previews reuse the same renderer and animation assets as the overlay. Core gameplay remains offline-capable.
 
 ## Build and test
 
@@ -51,7 +62,7 @@ Run the following Gradle tasks:
 - ./gradlew assembleDebug
 - ./gradlew assembleRelease
 
-GitHub Actions runs Android validation on changes to pocket-development. CI success verifies the configured tests and APK assembly; it does not replace physical-device visual and interaction checks.
+GitHub Actions runs Android validation on changes to pocket-development. CI success verifies the configured tests and APK assembly; it does not replace physical-device visual and interaction checks. In particular, the redesigned gallery previews, profile navigation, achievement filtering, and Android permission shortcuts still require hands-on device verification.
 
 ## Development policy
 
