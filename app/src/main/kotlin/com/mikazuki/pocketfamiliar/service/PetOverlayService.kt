@@ -20,6 +20,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.os.PowerManager
 import android.provider.Settings
 import android.os.SystemClock
 import android.util.Log
@@ -44,6 +45,8 @@ import com.mikazuki.pocketfamiliar.pet.behavior.PetState
 import com.mikazuki.pocketfamiliar.pet.behavior.PetStateMachine
 import com.mikazuki.pocketfamiliar.pet.behavior.isAirborne
 import com.mikazuki.pocketfamiliar.pet.behavior.isClimbing
+import com.mikazuki.pocketfamiliar.pet.behavior.isWalking
+import com.mikazuki.pocketfamiliar.pet.behavior.isRunning
 import com.mikazuki.pocketfamiliar.pet.physics.ForcedTransition
 import com.mikazuki.pocketfamiliar.pet.physics.ImpactSeverity
 import com.mikazuki.pocketfamiliar.pet.physics.PetPhysicsEngine
@@ -68,7 +71,6 @@ import kotlin.math.hypot
 private const val TAG = "PetOverlayService"
 private const val NOTIFICATION_ID = 1001
 private const val CHANNEL_ID = "pocket_familiar_overlay"
-private const val TICK_MS = 16L
 private const val THROW_THRESHOLD_PX_S = 180f
 private const val SOFT_CATCH_SPEED_PX_S = 650f
 private const val STEP_REWARD_CHUNK = 250
@@ -93,6 +95,7 @@ class PetOverlayService : Service() {
     private lateinit var gameplayRepository: FamiliarGameplayRepository
     private lateinit var memoryRepository: FamiliarMemoryRepository
     private lateinit var displayManager: DisplayManager
+    private lateinit var powerManager: PowerManager
 
     private var settings: PetSettings = PetSettings()
     private var tickJob: Job? = null
@@ -175,7 +178,12 @@ class PetOverlayService : Service() {
     }
 
     private val displayListener = object : DisplayManager.DisplayListener {
-        override fun onDisplayChanged(displayId: Int) { if (isOverlayRunning) updateScreenDimensions() }
+        override fun onDisplayChanged(displayId: Int) {
+            if (isOverlayRunning) {
+                updateScreenDimensions()
+                updateGyroscopeRegistration()
+            }
+        }
         override fun onDisplayAdded(displayId: Int) = Unit
         override fun onDisplayRemoved(displayId: Int) = Unit
     }
@@ -189,6 +197,7 @@ class PetOverlayService : Service() {
         batteryMonitor = BatteryMonitor(applicationContext)
         stepTracker = StepTracker(applicationContext, ::onSteps)
         displayManager = getSystemService(DisplayManager::class.java)
+        powerManager = getSystemService(PowerManager::class.java)
         sensorManager = getSystemService(SENSOR_SERVICE) as SensorManager
         rotationSensor = sensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
         gravitySensor = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
@@ -454,13 +463,40 @@ class PetOverlayService : Service() {
         }
     }
 
+    /**
+     * Match the simulation rate to the work currently visible on screen.
+     * Physics and direct interaction retain a 60 Hz cadence; ambient states
+     * use fewer wakeups, and Android Battery Saver reduces the rate further.
+     * When the display is off, the overlay is invisible, so its frame loop sleeps.
+     */
+    private fun nextTickDelayMs(): Long {
+        val state = stateMachine.currentState
+        val batterySaver = powerManager.isPowerSaveMode
+        return when {
+            keyboardWasVisible || visitorActive || state.isAirborne || state.isClimbing ||
+                state.isWalking || state.isRunning || state is PetState.Held ->
+                if (batterySaver) 33L else 16L
+            state is PetState.Music || state is PetState.Happy ||
+                state is PetState.Grooming || state is PetState.Eating ->
+                if (batterySaver) 66L else 33L
+            state is PetState.Sleep || state is PetState.DeepSleep ||
+                state is PetState.Charging || state is PetState.LowBattery -> 100L
+            else -> if (batterySaver) 66L else 33L
+        }
+    }
+
     private fun startTickLoop() {
         tickJob?.cancel()
         tickJob = serviceScope.launch {
-            var lastMs = System.currentTimeMillis()
+            var lastMs = SystemClock.elapsedRealtime()
             while (true) {
-                delay(TICK_MS)
-                val now = System.currentTimeMillis()
+                delay(if (powerManager.isInteractive) nextTickDelayMs() else 1_000L)
+                val now = SystemClock.elapsedRealtime()
+                if (!powerManager.isInteractive) {
+                    // Do not accumulate a giant physics delta while the screen is off.
+                    lastMs = now
+                    continue
+                }
                 val delta = ((now - lastMs) / 1000f).coerceAtMost(0.1f)
                 lastMs = now
                 tick(delta)
