@@ -45,6 +45,7 @@ import com.mikazuki.pocketfamiliar.pet.physics.ImpactSeverity
 import com.mikazuki.pocketfamiliar.pet.physics.PetPhysicsEngine
 import com.mikazuki.pocketfamiliar.util.BatteryMonitor
 import com.mikazuki.pocketfamiliar.util.StepTracker
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -93,6 +94,7 @@ class PetOverlayService : Service() {
     private var musicPlaybackActive = false
     private var stateBeforeMusic: PetState? = null
     private var isOverlayRunning = false
+    private var startupInProgress = false
     private var currentJuggleCombo = 0
     private var touchGestureConsumed = false
     private var pendingRewardSteps = 0
@@ -222,19 +224,32 @@ class PetOverlayService : Service() {
             requestedDebugState?.let(::forceDebugState)
             return START_STICKY
         }
+        // Guard startup itself: repeated start commands may arrive while the first settings read is suspended.
+        if (startupInProgress) return START_STICKY
+        startupInProgress = true
 
         batteryMonitor.register()
         stepTracker.register()
         displayManager.registerDisplayListener(displayListener, Handler(Looper.getMainLooper()))
 
         serviceScope.launch {
-            settings = settingsRepository.settingsFlow.first().withAutomaticForm()
-            startOverlay()
-            startFormSwitchWatcher()
-            requestedDebugState?.let(::forceDebugState)
+            try {
+                settings = settingsRepository.settingsFlow.first().withAutomaticForm()
+                startOverlay()
+                startupInProgress = false
+                startFormSwitchWatcher()
+                requestedDebugState?.let(::forceDebugState)
 
-            settingsRepository.settingsFlow.collect { newSettings ->
-                applySettings(newSettings.withAutomaticForm())
+                settingsRepository.settingsFlow.collect { newSettings ->
+                    applySettings(newSettings.withAutomaticForm())
+                }
+            } catch (cancelled: CancellationException) {
+                startupInProgress = false
+                throw cancelled
+            } catch (error: Throwable) {
+                startupInProgress = false
+                Log.e(TAG, "Overlay startup or settings collection failed", error)
+                stopSelf()
             }
         }
         return START_STICKY
@@ -242,6 +257,7 @@ class PetOverlayService : Service() {
 
     override fun onDestroy() {
         super.onDestroy()
+        startupInProgress = false
         tickJob?.cancel()
         formSwitchJob?.cancel()
         musicWatchJob?.cancel()
