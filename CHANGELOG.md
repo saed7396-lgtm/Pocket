@@ -2,7 +2,7 @@
 
 All notable Pocket Familiar changes are recorded here. The Unreleased section tracks development-branch changes not yet included in a release. Roadmap status and known gaps remain in `docs/ROADMAP_IMPLEMENTATION_STATUS.md`.
 
-## [0.3.4] - In development
+## [0.3.5] - In development
 
 ### Added
 - Added optional active-media-session playback detection with AudioManager fallback and stable start/stop debounce.
@@ -13,6 +13,7 @@ All notable Pocket Familiar changes are recorded here. The Unreleased section tr
 - Added explicit theme-aware glass-card text colours: primary/secondary glass surfaces use their matching on-container colours, while neutral glass uses on-surface colours. Text automatically switches between light and dark palettes with the system theme.
 
 ### Changed
+- Bumped the development app version to 0.3.5 (versionCode 3005). This remains a development build, not a published release.
 - Added adaptive overlay update pacing: active movement retains a fast cadence, ambient states use fewer updates, Android Battery Saver reduces the cadence further, and the animation/physics loop sleeps while the display is off. Gyroscope listeners are disabled while the display is non-interactive.
 - No microphone permission, audio capture, or recording is used. Beat/BPM synchronization remains future work.
 - Added Haze 1.6.10 with Kotlin 2.1.0 and Compose BOM 2025.05.00 to provide real backdrop blur without migrating the project to the newer Android 17/Compose 1.12 toolchain.
