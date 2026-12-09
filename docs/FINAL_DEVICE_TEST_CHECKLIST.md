@@ -20,6 +20,8 @@ This confirms basic package installation, app launch, and visible overlay animat
 - [ ] Confirm retained character progress and saved custom familiars remain available.
 - [ ] Confirm retired-character entries no longer appear in the selector or gallery.
 - [ ] Confirm the four bottom destinations appear: Home, Characters, Collection, and Settings.
+- [ ] Check the glass surfaces on Home, Characters, Collection, Settings, and the bottom navigation: background blur should be visible without making text or icons hard to read.
+- [ ] Scroll each screen and watch for blur flicker, clipped rounded corners, blank regions, frame drops, or excessive battery/heat. Repeat with character previews animating.
 
 ## Home and navigation
 - [ ] Confirm Home shows the active companion preview, companion name, steps, best juggle, battery state, and overlay controls.
