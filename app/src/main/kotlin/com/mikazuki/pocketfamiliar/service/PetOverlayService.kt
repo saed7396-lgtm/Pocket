@@ -340,8 +340,8 @@ class PetOverlayService : Service() {
 
     /**
      * Battery reactions are short ambient responses, never movement overrides.
-     * They only interrupt ordinary idle/walking states and return through the
-     * state machine's normal reaction timer.
+     * They wait for idle rather than freezing a walk mid-stride, then return
+     * through the state machine's normal reaction timer.
      */
     private fun startBatteryReactionWatcher() {
         batteryWatchJob?.cancel()
@@ -358,8 +358,7 @@ class PetOverlayService : Service() {
 
                 val state = stateMachine.currentState
                 val canReact = !stateMachine.holdSleep && !keyboardWasVisible && !restActive &&
-                    !visitorActive && (state is PetState.Idle ||
-                    state is PetState.WalkLeft || state is PetState.WalkRight)
+                    !visitorActive && state is PetState.Idle
                 if (canReact && reaction != null) {
                     stateMachine.forceState(reaction)
                 } else if (reaction == null &&
