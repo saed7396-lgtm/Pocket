@@ -118,7 +118,7 @@ object PetRegistry {
             fallAnim = jumpLand, climbAnim = walk, jumpAnim = jumpLand,
             holdAnim = jumpLand, throwAnim = jumpLand, hardLandAnim = jumpLand,
             recoverAnim = happy, eatAnim = happy, groomAnim = happy, happyAnim = happy,
-            musicAnim = special, stepAnim = run, chargingAnim = sleep,
+            musicAnim = special, stepAnim = run, chargingAnim = idle,
             lowBatteryAnim = sleep, deepSleepAnim = sleep,
             preferences = FamiliarPreferences(
                 favoriteInterests = setOf(FamiliarInterest.PLAY, FamiliarInterest.WALKING),
@@ -168,7 +168,7 @@ object PetRegistry {
             musicAnim = idle,
             musicAnimationOrder = emptyList(),
             stepAnim = run,
-            chargingAnim = sleep,
+            chargingAnim = idle,
             lowBatteryAnim = sleep,
             deepSleepAnim = sleep,
             // Keep the warrior's sword flourish for explicit special-action triggers,
