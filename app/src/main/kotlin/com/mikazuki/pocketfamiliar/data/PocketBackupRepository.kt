@@ -1,6 +1,8 @@
 package com.mikazuki.pocketfamiliar.data
 
 import android.content.Context
+import android.content.SharedPreferences
+import android.util.Log
 import com.mikazuki.pocketfamiliar.model.PetRegistry
 import com.mikazuki.pocketfamiliar.model.PetSettings
 import kotlinx.coroutines.Dispatchers
@@ -11,8 +13,7 @@ import org.json.JSONObject
 
 /**
  * Portable backup file for gameplay, settings, progression, discoveries, and custom companion data.
- * The user can place the JSON file in Google Drive or another provider through
- * Android's document picker. This is manual cloud-file backup, not live sync.
+ * The user can place the JSON file in a document provider. This is manual file backup, not live sync.
  */
 class PocketBackupRepository(private val context: Context) {
     private val preferenceFiles = listOf(
@@ -20,6 +21,11 @@ class PocketBackupRepository(private val context: Context) {
         "familiar_gameplay",
         "familiar_memories",
         "custom_familiar",
+    )
+
+    private data class PreparedBackup(
+        val stores: Map<String, Map<String, Any>>,
+        val settings: PetSettings?,
     )
 
     fun createBackup(): String {
@@ -62,65 +68,195 @@ class PocketBackupRepository(private val context: Context) {
             .put("visitorSizeMultiplier", settings.visitorSizeMultiplier.toDouble())
             .put("visitorIntervalSeconds", settings.visitorIntervalSeconds.toDouble()))
 
-
-
         return root.toString(2)
     }
 
+    /**
+     * Validates the entire backup before changing storage. Store writes are snapshotted and rolled
+     * back if any SharedPreferences/DataStore write or custom-profile rebuild fails.
+     */
     fun restoreBackup(json: String): Int {
-        val root = JSONObject(json)
-        require(root.optString("format") == "pocket-familiar-backup") { "This is not a Pocket Familiar backup." }
-        require(root.optInt("version") in 1..2) { "This backup version is not supported." }
-        val stores = root.getJSONObject("stores")
-        var restored = 0
-        preferenceFiles.forEach { name ->
-            val values = stores.optJSONObject(name) ?: return@forEach
-            val editor = context.getSharedPreferences(name, Context.MODE_PRIVATE).edit().clear()
-            val keys = values.keys()
-            while (keys.hasNext()) {
-                val key = keys.next()
-                when (val value = values.get(key)) {
-                    is String -> editor.putString(key, value)
-                    is Int -> editor.putInt(key, value)
-                    is Long -> editor.putLong(key, value)
-                    is Boolean -> editor.putBoolean(key, value)
-                    is Number -> editor.putFloat(key, value.toFloat())
-                    is JSONArray -> editor.putStringSet(key, value.toStringSet())
+        val prepared = parseBackup(json)
+        val oldStores = prepared.stores.keys.associateWith { name ->
+            context.getSharedPreferences(name, Context.MODE_PRIVATE).all.toMap()
+        }
+        val oldSettings = if (prepared.settings != null) {
+            runBlocking(Dispatchers.IO) { PetSettingsRepository(context).settingsFlow.first() }
+        } else {
+            null
+        }
+
+        val attemptedStores = mutableListOf<String>()
+        var settingsRestoreAttempted = false
+        try {
+            prepared.stores.forEach { (name, values) ->
+                attemptedStores += name
+                replaceStore(name, values)
+            }
+            prepared.settings?.let { value ->
+                settingsRestoreAttempted = true
+                runBlocking(Dispatchers.IO) { PetSettingsRepository(context).restoreSettings(value) }
+            }
+            PetRegistry.initializeCustomProfile(context)
+        } catch (error: Exception) {
+            var rollbackError: Exception? = null
+            attemptedStores.asReversed().forEach { name ->
+                try {
+                    replaceStore(name, oldStores[name].orEmpty())
+                } catch (failure: Exception) {
+                    rollbackError = rollbackError ?: failure
+                    rollbackError?.addSuppressed(failure)
                 }
             }
-            editor.apply()
-            restored++
+            if (settingsRestoreAttempted && oldSettings != null) {
+                try {
+                    runBlocking(Dispatchers.IO) { PetSettingsRepository(context).restoreSettings(oldSettings) }
+                } catch (failure: Exception) {
+                    rollbackError = rollbackError ?: failure
+                    rollbackError?.addSuppressed(failure)
+                }
+            }
+            try {
+                PetRegistry.initializeCustomProfile(context)
+            } catch (failure: Exception) {
+                rollbackError = rollbackError ?: failure
+                rollbackError?.addSuppressed(failure)
+            }
+            if (rollbackError != null) {
+                Log.e(TAG, "Backup restore failed and rollback was incomplete", rollbackError)
+                throw IllegalStateException("Backup restore failed; rollback was incomplete.", error).apply {
+                    addSuppressed(rollbackError)
+                }
+            }
+            throw IllegalStateException("Backup restore failed; previous local data was restored.", error)
         }
 
-        root.optJSONObject("settings")?.let { value ->
-            val settings = PetSettings(
-                petSize = value.optDouble("petSize", 1.0).toFloat(),
-                movementSpeed = value.optDouble("movementSpeed", 80.0).toFloat().coerceIn(30f, 200f),
-                animationSpeed = value.optDouble("animationSpeed", 1.0).toFloat().coerceIn(0.1f, 2.0f),
-                sleepEnabled = value.optBoolean("sleepEnabled", true),
-                autoStartOnBoot = value.optBoolean("autoStartOnBoot", false),
-                selectedPetId = value.optString("selectedPetId", "pet").let { if (it == "default" || it == "familiar") "pet" else it },
-                cleanMode = value.optBoolean("cleanMode", true),
-                selectedThemeId = value.optString("selectedThemeId", PetSettings().selectedThemeId),
-                debugThemeIds = value.optJSONArray("debugThemeIds")?.toStringSet() ?: emptySet(),
-                gyroscopeEnabled = value.optBoolean("gyroscopeEnabled", false),
-                keyboardClimbingLoopEnabled = value.optBoolean("keyboardClimbingLoopEnabled", true),
-                surpriseVisitorsEnabled = value.optBoolean("surpriseVisitorsEnabled", true),
-                topRestingEnabled = value.optBoolean("topRestingEnabled", true),
-                visitorSizeMultiplier = value.optDouble("visitorSizeMultiplier", 1.0).toFloat().coerceIn(0.5f, 2f),
-                visitorIntervalSeconds = value.optDouble("visitorIntervalSeconds", 60.0).toFloat().coerceIn(15f, 300f),
-            )
-            runBlocking(Dispatchers.IO) { PetSettingsRepository(context).restoreSettings(settings) }
-            restored++
-        }
-
-
-        // Rebuild runtime-only profile and unlock caches from the restored preferences.
-        PetRegistry.initializeCustomProfile(context)
-        return restored
+        return prepared.stores.size + if (prepared.settings != null) 1 else 0
     }
 
-    private fun JSONArray.toStringSet(): Set<String> = buildSet {
-        for (index in 0 until length()) add(optString(index))
+    private fun parseBackup(json: String): PreparedBackup {
+        val root = JSONObject(json)
+        require(root.optString("format") == "pocket-familiar-backup") {
+            "This is not a Pocket Familiar backup."
+        }
+        val version = root.opt("version")
+        require(version is Number && version.toInt() in 1..2 && version.toDouble() == version.toInt().toDouble()) {
+            "This backup version is not supported."
+        }
+        val stores = root.optJSONObject("stores")
+            ?: throw IllegalArgumentException("Backup is missing its stores object.")
+
+        val parsedStores = linkedMapOf<String, Map<String, Any>>()
+        preferenceFiles.forEach { name ->
+            if (stores.has(name)) {
+                val values = stores.optJSONObject(name)
+                    ?: throw IllegalArgumentException("Backup store '$name' is not a JSON object.")
+                parsedStores[name] = values.toPreferenceMap(name)
+            }
+        }
+
+        val settings = if (root.has("settings")) {
+            val value = root.optJSONObject("settings")
+                ?: throw IllegalArgumentException("Backup settings must be a JSON object.")
+            value.toPetSettings()
+        } else {
+            null
+        }
+        require(parsedStores.isNotEmpty() || settings != null) {
+            "Backup contains no recognized data to restore."
+        }
+        return PreparedBackup(parsedStores, settings)
+    }
+
+    private fun JSONObject.toPreferenceMap(storeName: String): Map<String, Any> {
+        val result = linkedMapOf<String, Any>()
+        val keys = keys()
+        while (keys.hasNext()) {
+            val key = keys.next()
+            val raw = get(key)
+            result[key] = when (raw) {
+                is String -> raw
+                is Int -> raw
+                is Long -> raw
+                is Boolean -> raw
+                is Number -> raw.toFloat().also {
+                    require(it.isFinite()) { "Backup store '$storeName' contains a non-finite number at '$key'." }
+                }
+                is JSONArray -> raw.toStringSetStrict("$storeName.$key")
+                else -> throw IllegalArgumentException("Unsupported value in backup store '$storeName' at '$key'.")
+            }
+        }
+        return result
+    }
+
+    private fun JSONObject.toPetSettings(): PetSettings {
+        fun number(key: String, default: Float, minimum: Float, maximum: Float): Float {
+            if (!has(key)) return default
+            val raw = get(key)
+            require(raw is Number) { "Backup setting '$key' must be numeric." }
+            val value = raw.toFloat()
+            require(value.isFinite()) { "Backup setting '$key' must be finite." }
+            return value.coerceIn(minimum, maximum)
+        }
+
+        fun boolean(key: String, default: Boolean): Boolean {
+            if (!has(key)) return default
+            return get(key) as? Boolean
+                ?: throw IllegalArgumentException("Backup setting '$key' must be boolean.")
+        }
+
+        fun string(key: String, default: String): String {
+            if (!has(key)) return default
+            return get(key) as? String
+                ?: throw IllegalArgumentException("Backup setting '$key' must be text.")
+        }
+
+        val defaults = PetSettings()
+        val debugThemes = optJSONArray("debugThemeIds")?.toStringSetStrict("settings.debugThemeIds") ?: emptySet()
+        return PetSettings(
+            petSize = number("petSize", defaults.petSize, 0.5f, 2f),
+            movementSpeed = number("movementSpeed", defaults.movementSpeed, 30f, 200f),
+            animationSpeed = number("animationSpeed", defaults.animationSpeed, 0.1f, 2f),
+            sleepEnabled = boolean("sleepEnabled", defaults.sleepEnabled),
+            autoStartOnBoot = boolean("autoStartOnBoot", defaults.autoStartOnBoot),
+            selectedPetId = string("selectedPetId", defaults.selectedPetId),
+            cleanMode = boolean("cleanMode", defaults.cleanMode),
+            selectedThemeId = string("selectedThemeId", defaults.selectedThemeId),
+            debugThemeIds = debugThemes,
+            gyroscopeEnabled = boolean("gyroscopeEnabled", defaults.gyroscopeEnabled),
+            keyboardClimbingLoopEnabled = boolean("keyboardClimbingLoopEnabled", defaults.keyboardClimbingLoopEnabled),
+            surpriseVisitorsEnabled = boolean("surpriseVisitorsEnabled", defaults.surpriseVisitorsEnabled),
+            topRestingEnabled = boolean("topRestingEnabled", defaults.topRestingEnabled),
+            visitorSizeMultiplier = number("visitorSizeMultiplier", defaults.visitorSizeMultiplier, 0.5f, 2f),
+            visitorIntervalSeconds = number("visitorIntervalSeconds", defaults.visitorIntervalSeconds, 15f, 300f),
+        )
+    }
+
+    private fun JSONArray.toStringSetStrict(label: String): Set<String> = buildSet {
+        for (index in 0 until length()) {
+            val value = get(index)
+            require(value is String) { "Backup value '$label' must contain only text values." }
+            add(value)
+        }
+    }
+
+    private fun replaceStore(name: String, values: Map<String, *>): Unit {
+        val editor = context.getSharedPreferences(name, Context.MODE_PRIVATE).edit().clear()
+        values.forEach { (key, value) ->
+            when (value) {
+                is String -> editor.putString(key, value)
+                is Int -> editor.putInt(key, value)
+                is Long -> editor.putLong(key, value)
+                is Float -> editor.putFloat(key, value)
+                is Boolean -> editor.putBoolean(key, value)
+                is Set<*> -> editor.putStringSet(key, value.filterIsInstance<String>().toSet())
+                else -> throw IllegalArgumentException("Unsupported stored value type for '$name.$key'.")
+            }
+        }
+        check(editor.commit()) { "Could not persist backup store '$name'." }
+    }
+
+    private companion object {
+        const val TAG = "PocketBackupRepository"
     }
 }

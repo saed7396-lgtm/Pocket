@@ -17,6 +17,17 @@ import kotlinx.coroutines.flow.map
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "pet_settings")
 
+internal fun normalizeSelectedPetId(value: String, knownIds: Set<String>): String {
+    val removedIds = setOf(
+        "default", "familiar", "emi", "kaelani", "mira", "seraphi_astrea",
+        "seraphi_ascended", "seraphi_restored_human", "reincarnated_wolf",
+        "kenney_owl", "kenney_rabbit", "kenney_frog", "moonwing",
+        "shinobu_kocho", "shinobu_oshino",
+    )
+    val candidate = if (value in removedIds) "pet" else value
+    return candidate.takeIf { it in knownIds } ?: "pet"
+}
+
 /** Single source of truth for user-controlled settings, backed by DataStore. */
 class PetSettingsRepository(private val context: Context) {
 
@@ -58,16 +69,8 @@ class PetSettingsRepository(private val context: Context) {
         )
     }
 
-    private fun normalizePetId(value: String): String {
-        val removedIds = setOf(
-            "default", "familiar", "emi", "kaelani", "mira", "seraphi_astrea",
-            "seraphi_ascended", "seraphi_restored_human", "reincarnated_wolf",
-            "kenney_owl", "kenney_rabbit", "kenney_frog", "moonwing",
-            "shinobu_kocho", "shinobu_oshino",
-        )
-        val candidate = if (value in removedIds) "pet" else value
-        return candidate.takeIf { id -> PetRegistry.all.any { it.id == id } } ?: "pet"
-    }
+    private fun normalizePetId(value: String): String =
+        normalizeSelectedPetId(value, PetRegistry.all.map { it.id }.toSet())
 
     suspend fun setPetSize(value: Float) = context.dataStore.edit { it[Keys.PET_SIZE] = value.coerceIn(0.5f, 2.0f) }
     suspend fun setMovementSpeed(value: Float) = context.dataStore.edit { it[Keys.MOVEMENT_SPEED] = value.coerceIn(30f, 200f) }
