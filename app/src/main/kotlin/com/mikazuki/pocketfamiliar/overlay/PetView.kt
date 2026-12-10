@@ -163,14 +163,18 @@ class PetView(context: Context) : View(context) {
     /** Plays a manifest category as a one-shot action, then returns to the current state. */
     fun playSpecialAnimation(
         category: String,
-        loop: Boolean = false,
+        loop: Boolean? = null,
         forceRestart: Boolean = false,
     ): Boolean {
         // Explicit interactions may interrupt and replay the same action.
         if (specialOverrideAnimation != null && !forceRestart) return false
-        val animation = animationForCategory(category) ?: return false
+        val animation = specialAnimationController?.animationForPlayback(category, loop)
+            ?: if (specialAnimationController == null) animationForCategory(category)?.let { candidate ->
+                if (loop == null) candidate else candidate.copy(loop = loop)
+            } else null
+            ?: return false
         specialOverrideCategory = category
-        specialOverrideAnimation = animation.copy(loop = loop)
+        specialOverrideAnimation = animation
         musicOverrideActive = false
         currentAnimation = null
         loadAnimationForCurrentState()
