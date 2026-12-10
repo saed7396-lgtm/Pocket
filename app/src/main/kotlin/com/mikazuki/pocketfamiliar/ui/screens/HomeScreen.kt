@@ -354,7 +354,14 @@ private fun SettingsScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
                 ) { Text("Reset settings") }
             },
             dismissButton = {
-                OutlinedButton(onClick = { showResetDialog = false }, modifier = Modifier.heightIn(min = 40.dp * settings.buttonScale)) { Text("Cancel") }
+                OutlinedButton(
+                    onClick = { showResetDialog = false },
+                    modifier = Modifier.heightIn(min = 40.dp * settings.buttonScale),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.12f),
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                    ),
+                ) { Text("Cancel") }
             },
         )
     }
@@ -444,6 +451,10 @@ private fun SettingsScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
                                 context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}")))
                             },
                             modifier = Modifier.fillMaxWidth().heightIn(min = 40.dp * settings.buttonScale),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.12f),
+                                contentColor = MaterialTheme.colorScheme.onSurface,
+                            ),
                         ) { Text("Open Android app permissions") }
                     }
                     1 -> SettingsGroup("Movement", "Control how your companion explores.") {
@@ -494,7 +505,7 @@ private fun SettingsScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
                     }
                     5 -> {
                         SettingsGroup("About Pocket Familiar", "A small companion that lives on your screen.") {
-                            Text("Pocket Familiar brings animated companions, personal routines, discoveries, and playful interactions to Android. The project is built to stay lightweight and let each familiar feel a little different.", style = MaterialTheme.typography.bodyMedium)
+                            Text("Pocket Familiar brings animated companions, personal routines, discoveries, and playful interactions to Android. The project is built to stay lightweight and let each familiar feel a little different.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
                             Text("Version ${com.mikazuki.pocketfamiliar.BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                             OutlinedButton(
                                 onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/saed7396-lgtm/Pocket"))) },
@@ -553,10 +564,17 @@ private fun PermissionRow(
     ) {
         Icon(if (allowed) Icons.Default.Home else Icons.Default.Error, contentDescription = null, tint = if (allowed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+            Text(title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
             Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        OutlinedButton(onClick = onClick, modifier = Modifier.heightIn(min = 40.dp * buttonScale)) { Text(actionLabel) }
+        OutlinedButton(
+            onClick = onClick,
+            modifier = Modifier.heightIn(min = 40.dp * buttonScale),
+            colors = ButtonDefaults.outlinedButtonColors(
+                containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.12f),
+                contentColor = MaterialTheme.colorScheme.onSurface,
+            ),
+        ) { Text(actionLabel) }
     }
 }
 
@@ -580,7 +598,7 @@ private fun SettingsGroup(title: String, description: String, content: @Composab
     ) {
         Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
                 Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
@@ -600,8 +618,8 @@ private fun SettingSlider(label: String, value: Float, valueRange: ClosedFloatin
     }
     Column {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text(label, style = MaterialTheme.typography.bodyMedium)
-            Text(displayText, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+            Text(displayText, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
         }
         Slider(value = sliderPos, onValueChange = { sliderPos = it }, valueRange = valueRange, onValueChangeFinished = { onValueChangeFinished(sliderPos) }, modifier = Modifier.fillMaxWidth())
     }
@@ -610,7 +628,7 @@ private fun SettingSlider(label: String, value: Float, valueRange: ClosedFloatin
 @Composable
 private fun SettingToggle(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-        Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
         Switch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }
