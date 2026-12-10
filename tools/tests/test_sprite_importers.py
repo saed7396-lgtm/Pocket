@@ -182,6 +182,32 @@ class SpriteImporterValidationTest(unittest.TestCase):
             self.assertEqual({"autonomous_high_jump": True}, generated["behaviors"])
             self.assertNotIn("high_jump", generated["animations"])
 
+    def test_special_manifest_rejects_non_boolean_behavior_metadata(self):
+        from zipfile import ZipFile
+        import json
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            archive_path = root / "invalid_behavior.zip"
+            stage_root = root / "stage"
+            stage_root.mkdir()
+            manifest = {
+                "character_name": "test_character",
+                "display_name": "Test Character",
+                "category": "SpecialCharacter",
+                "frame_width": 200,
+                "frame_height": 200,
+                "supported_categories": ["idle"],
+                "animations": {
+                    "idle": {"file": "idle.png", "frame_count": 2, "fps": 4, "loop": True},
+                },
+                "behaviors": {"autonomous_high_jump": "true"},
+                "avatar_source": {"type": "animation", "animation": "idle", "frame": 0},
+            }
+            with ZipFile(archive_path, "w") as archive:
+                archive.writestr("manifest.json", json.dumps(manifest))
+            with self.assertRaisesRegex(ValueError, "autonomous_high_jump must be a boolean"):
+                special.build_pack(archive_path, stage_root, set())
+
     def test_archive_path_rejects_traversal(self):
         with self.assertRaises(ValueError):
             special.safe_member("pack", "../escape.png")
