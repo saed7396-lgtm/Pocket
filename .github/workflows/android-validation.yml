@@ -61,7 +61,7 @@ jobs:
           POCKET_RELEASE_STORE_PASSWORD: ${{ secrets.POCKET_RELEASE_STORE_PASSWORD }}
           POCKET_RELEASE_KEY_ALIAS: ${{ secrets.POCKET_RELEASE_KEY_ALIAS }}
           POCKET_RELEASE_KEY_PASSWORD: ${{ secrets.POCKET_RELEASE_KEY_PASSWORD }}
-        run: ./gradlew lint testDebugUnitTest assembleDebug assembleRelease --stacktrace
+        run: ./gradlew lint testDebugUnitTest assembleDebug assembleDebugAndroidTest assembleRelease --stacktrace
 
       - name: Verify release APK signature and certificate continuity
         shell: bash

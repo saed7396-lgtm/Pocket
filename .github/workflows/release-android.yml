@@ -127,7 +127,7 @@ jobs:
       - name: Run tests and build signed release APK
         env:
           POCKET_RELEASE_TAG: ${{ steps.release.outputs.tag }}
-        run: ./gradlew lint testDebugUnitTest assembleDebug assembleRelease --stacktrace
+        run: ./gradlew lint testDebugUnitTest assembleDebug assembleDebugAndroidTest assembleRelease --stacktrace
 
       - name: Verify APK signature
         shell: bash
