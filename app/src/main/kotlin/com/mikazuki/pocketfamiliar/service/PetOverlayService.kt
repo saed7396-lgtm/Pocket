@@ -970,14 +970,17 @@ class PetOverlayService : Service() {
             if (count >= 25) unlockAchievement(FamiliarAchievements.BOOP_MASTER)
         }
 
-        stateMachine.forceState(PetState.Happy)
+        // Touch is an event, not a command to enter a generic happy mood.
+        // Keep the base state neutral; the selected authored reaction owns the
+        // visual response and returns to idle when its one-shot finishes.
+        stateMachine.forceState(PetState.Idle)
         if (!wasSleeping) {
             val categories = SpecialCharacterInteractionCategories.forInteraction(interaction)
-            val played = categories.shuffled().any { category ->
-                overlayManager.playSpecialAnimation(category, forceRestart = true)
+            val played = categories.any { category ->
+                overlayManager.playSpecialAnimation(category, loop = false)
             }
             if (!played && "interact" !in categories) {
-                overlayManager.playSpecialAnimation("interact", forceRestart = true)
+                overlayManager.playSpecialAnimation("interact", loop = false)
             }
         }
     }
