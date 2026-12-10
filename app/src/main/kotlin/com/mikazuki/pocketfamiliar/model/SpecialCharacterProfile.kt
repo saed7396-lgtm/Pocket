@@ -114,6 +114,12 @@ class SpecialCharacterAnimationController(
 ) {
     fun animation(category: String): PetAnimation? = profile.animations[category]
 
+    /** Preserve the manifest-authored loop flag unless a caller explicitly overrides it. */
+    fun animationForPlayback(category: String, loopOverride: Boolean? = null): PetAnimation? =
+        profile.animations[category]?.let { animation ->
+            if (loopOverride == null) animation else animation.copy(loop = loopOverride)
+        }
+
     fun animationForState(state: PetState): PetAnimation {
         val category = when (state) {
             is PetState.Idle -> chooseIdleCategory()
