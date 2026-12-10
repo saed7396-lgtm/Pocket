@@ -115,10 +115,11 @@ object SpecialCharacterInteractionCategories {
         TouchInteraction.PET to listOf("happy"),
         TouchInteraction.TAP to listOf("curious", "shy", "confused"),
         TouchInteraction.DOUBLE_TAP to listOf("wave"),
-        TouchInteraction.BOOP to listOf("surprise"),
+        TouchInteraction.BOOP to listOf("surprise", "angry"),
         TouchInteraction.TICKLE to listOf("laugh"),
         TouchInteraction.THROW to listOf("special_ability"),
         TouchInteraction.JUGGLE to listOf("special_ability"),
+        TouchInteraction.CATCH to listOf("interact"),
     )
 
     fun forInteraction(interaction: TouchInteraction): List<String> =
