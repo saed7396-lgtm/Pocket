@@ -75,14 +75,12 @@ class PetStateMachine(
         delay(Random.nextLong(behavior.idleDelayMs.first, behavior.idleDelayMs.last + 1))
 
         val sleep = if (isSleepEnabled()) behavior.sleepWeight.coerceAtLeast(0f) else 0f
-        val eat = behavior.eatWeight.coerceAtLeast(0f)
-        val groom = behavior.groomWeight.coerceAtLeast(0f)
+        // Eating and grooming require an activity context (food or a deliberate
+        // self-care action) that the idle scheduler does not currently possess.
         // Happiness is an event reaction, not an autonomous idle activity.
-        // It is entered by touch/gameplay triggers and must not be randomly
-        // inserted between unrelated behaviors.
         val walk = behavior.walkWeight.coerceAtLeast(0f)
         val run = behavior.runWeight.coerceAtLeast(0f)
-        val total = sleep + eat + groom + walk + run
+        val total = sleep + walk + run
         if (total <= 0f) {
             transitionTo(PetState.Idle)
             return@launch
@@ -96,8 +94,6 @@ class PetStateMachine(
 
         val next = when {
             take(sleep) -> PetState.Sleep
-            take(eat) -> PetState.Eating
-            take(groom) -> PetState.Grooming
             take(walk) -> if (Random.nextBoolean()) PetState.WalkLeft else PetState.WalkRight
             else -> if (Random.nextBoolean()) PetState.RunLeft else PetState.RunRight
         }
