@@ -38,28 +38,33 @@ object SpecialCharacterRepository {
         require(root.optString("category") == "SpecialCharacter") { "Not a SpecialCharacter manifest" }
 
         val id = root.getString("character_name")
+        require(id.matches(Regex("[A-Za-z0-9_]+"))) { "Invalid character_name '$id'" }
         require(id.equals(characterId, ignoreCase = true)) { "Manifest ID '$id' does not match requested character '$characterId'" }
-        val displayName = root.optString("display_name", id)
+        val displayName = root.optString("display_name", id).trim()
+        require(displayName.isNotEmpty()) { "display_name must not be blank" }
         val frameWidth = root.optInt("frame_width", 200)
         val frameHeight = root.optInt("frame_height", 200)
-        require(frameWidth > 0 && frameHeight > 0)
+        require(frameWidth > 0 && frameHeight > 0) { "Frame dimensions must be positive" }
 
         val animationJson = root.getJSONObject("animations")
+        require(animationJson.length() > 0) { "animations must not be empty" }
         val animations = linkedMapOf<String, PetAnimation>()
         val keys = animationJson.keys()
         while (keys.hasNext()) {
             val category = keys.next()
+            require(category.matches(Regex("[a-z0-9_]+"))) { "Invalid animation category '$category'" }
             val definition = animationJson.getJSONObject(category)
             val filename = definition.getString("file")
             require(filename.endsWith(".png", ignoreCase = true) && filename == filename.substringAfterLast('/') && filename.indexOf(92.toChar()) < 0 && ".." !in filename) {
                 "Invalid animation asset filename '$filename' in category '$category'"
             }
             val frameCount = definition.getInt("frame_count")
-            val fps = definition.optDouble("fps", 8.0).toFloat()
+            val fpsValue = definition.opt("fps") ?: 8.0
+            require(fpsValue is Number) { "Invalid FPS value in category '$category'" }
+            val fps = fpsValue.toFloat()
             val loopValue = definition.opt("loop")
-            require(loopValue == null || loopValue is Boolean) { "Invalid loop flag in category '$category'" }
-            val loop = loopValue as? Boolean ?: true
-            require(frameCount > 0 && fps.isFinite() && fps > 0f)
+            require(loopValue is Boolean) { "Invalid or missing loop flag in category '$category'" }
+            require(frameCount > 0 && fps.isFinite() && fps > 0f) { "Invalid frame count or FPS in category '$category'" }
             val path = "$assetDirectory/$filename"
             val frames = (0 until frameCount).map { frame ->
                 PetFrame.AssetStrip(path, frame, frameCount)
@@ -67,44 +72,70 @@ object SpecialCharacterRepository {
             animations[category] = PetAnimation(
                 frames = frames,
                 frameDurationMs = (1_000f / fps).roundToLong().coerceAtLeast(1L),
-                loop = loop,
+                loop = loopValue,
             )
-        }
-
-        val weightsJson = root.optJSONObject("personality")
-            ?.optJSONObject("idle_behavior_weights") ?: JSONObject()
-        val weights = linkedMapOf<String, Float>()
-        val weightKeys = weightsJson.keys()
-        while (weightKeys.hasNext()) {
-            val key = weightKeys.next()
-            val value = weightsJson.optDouble(key, 0.0).toFloat()
-            if (value.isFinite() && value > 0f && animations.containsKey(key)) weights[key] = value
         }
 
         require(animations.containsKey("idle")) { "SpecialCharacter requires an idle animation" }
         root.optJSONArray("supported_categories")?.let { declared ->
-            val names = (0 until declared.length()).map { declared.getString(it) }
+            val names = (0 until declared.length()).map { index ->
+                declared.opt(index).also { require(it is String) { "supported_categories entries must be strings" } } as String
+            }
             require(names.size == animations.size && names.toSet() == animations.keys) {
                 "supported_categories does not match the animations object"
             }
         }
-        val musicOrderJson = root.optJSONArray("music_animation_order")
+
+        val personalityValue = root.opt("personality")
+        require(personalityValue == null || personalityValue is JSONObject) { "personality must be an object" }
+        val weightsValue = (personalityValue as? JSONObject)?.opt("idle_behavior_weights")
+        require(weightsValue == null || weightsValue is JSONObject) { "idle_behavior_weights must be an object" }
+        val weightsJson = weightsValue as? JSONObject ?: JSONObject()
+        val weights = linkedMapOf<String, Float>()
+        val weightKeys = weightsJson.keys()
+        while (weightKeys.hasNext()) {
+            val key = weightKeys.next()
+            val rawWeight = weightsJson.opt(key)
+            require(key in animations && rawWeight is Number) { "Invalid idle behavior weight for '$key'" }
+            val value = rawWeight.toFloat()
+            require(value.isFinite() && value > 0f) { "Idle behavior weight for '$key' must be finite and positive" }
+            weights[key] = value
+        }
+
+        val musicOrderValue = root.opt("music_animation_order")
+        require(musicOrderValue == null || musicOrderValue is org.json.JSONArray) { "music_animation_order must be an array" }
+        val musicOrderJson = musicOrderValue as? org.json.JSONArray
         val musicOrder = if (musicOrderJson == null) emptyList() else
-            (0 until musicOrderJson.length()).mapNotNull { index ->
-                musicOrderJson.optString(index).takeIf { it.isNotBlank() && animations.containsKey(it) }
+            (0 until musicOrderJson.length()).map { index ->
+                val item = musicOrderJson.opt(index)
+                require(item is String && item.isNotBlank() && item in animations) {
+                    "music_animation_order contains an invalid category at index $index"
+                }
+                item
             }.distinct()
 
-        val behaviorJson = root.optJSONObject("behaviors")
-        val autonomousHighJumpEnabled = behaviorJson?.optBoolean("autonomous_high_jump", false) == true
+        val behaviorValue = root.opt("behaviors")
+        require(behaviorValue == null || behaviorValue is JSONObject) { "behaviors must be an object" }
+        val behaviorJson = behaviorValue as? JSONObject
+        val highJumpValue = behaviorJson?.opt("autonomous_high_jump")
+        require(highJumpValue == null || highJumpValue is Boolean) { "autonomous_high_jump must be a boolean" }
+        val autonomousHighJumpEnabled = highJumpValue == true
 
-        val musicStyle = MusicPerformanceStyle.fromManifest(root.optString("music_performance_style", "playful"))
-        val rolesJson = root.optJSONObject("music_animation_roles") ?: JSONObject()
+        val musicStyleName = root.optString("music_performance_style", "playful")
+        val musicStyle = MusicPerformanceStyle.values().firstOrNull { it.name.equals(musicStyleName, ignoreCase = true) }
+            ?: error("Unknown music_performance_style '$musicStyleName'")
+        val rolesValue = root.opt("music_animation_roles")
+        require(rolesValue == null || rolesValue is JSONObject) { "music_animation_roles must be an object" }
+        val rolesJson = rolesValue as? JSONObject ?: JSONObject()
         val roles = linkedMapOf<String, MusicAnimationRole>()
         val roleKeys = rolesJson.keys()
         while (roleKeys.hasNext()) {
             val key = roleKeys.next()
-            val role = runCatching { MusicAnimationRole.valueOf(rolesJson.optString(key).uppercase()) }.getOrNull()
-            if (role != null && animations.containsKey(key)) roles[key] = role
+            val rawRole = rolesJson.opt(key)
+            require(key in animations && rawRole is String) { "Invalid music animation role for '$key'" }
+            val role = runCatching { MusicAnimationRole.valueOf(rawRole.uppercase()) }.getOrNull()
+                ?: error("Unknown music animation role '$rawRole' for '$key'")
+            roles[key] = role
         }
 
         SpecialCharacterProfile(id, displayName, frameWidth, frameHeight, animations, weights, musicOrder, musicStyle, roles, autonomousHighJumpEnabled)
