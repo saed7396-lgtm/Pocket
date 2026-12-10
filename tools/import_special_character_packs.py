@@ -114,21 +114,28 @@ def build_pack(archive_path: Path, stage_root: Path, seen_ids: set[str]) -> dict
         if not isinstance(idle_weights, dict):
             raise ValueError(f"{character_id}: idle_behavior_weights must be an object")
         for category, weight in idle_weights.items():
-            if category not in animations or isinstance(weight, bool) or not isinstance(weight, (int, float)) or not math.isfinite(weight) or weight <= 0:
+            if isinstance(weight, bool) or not isinstance(weight, (int, float)) or not math.isfinite(weight) or weight <= 0:
                 raise ValueError(f"{character_id}: invalid idle behavior weight for {category!r}")
+            if category not in animations:
+                print(f"WARNING {character_id}: ignoring idle weight for missing category {category!r}")
 
         music_style = manifest.get("music_performance_style", "playful")
         if not isinstance(music_style, str) or music_style.lower() not in {"calm", "playful", "energetic"}:
             raise ValueError(f"{character_id}: unsupported music_performance_style {music_style!r}")
         music_order = manifest.get("music_animation_order", [])
-        if not isinstance(music_order, list) or any(not isinstance(item, str) or not item.strip() or item not in animations for item in music_order):
-            raise ValueError(f"{character_id}: music_animation_order must contain existing animation categories")
+        if not isinstance(music_order, list) or any(not isinstance(item, str) or not item.strip() for item in music_order):
+            raise ValueError(f"{character_id}: music_animation_order must contain non-empty strings")
+        for item in music_order:
+            if item not in animations:
+                print(f"WARNING {character_id}: ignoring music order entry for missing category {item!r}")
         music_roles = manifest.get("music_animation_roles", {})
         if not isinstance(music_roles, dict):
             raise ValueError(f"{character_id}: music_animation_roles must be an object")
         for category, role in music_roles.items():
-            if category not in animations or not isinstance(role, str) or role.upper() not in {"GROOVE", "ACCENT", "PLAYFUL"}:
+            if not isinstance(role, str) or role.upper() not in {"GROOVE", "ACCENT", "PLAYFUL"}:
                 raise ValueError(f"{character_id}: invalid music animation role for {category!r}")
+            if category not in animations:
+                print(f"WARNING {character_id}: ignoring music role for missing category {category!r}")
 
         behaviors = manifest.get("behaviors", {})
         if not isinstance(behaviors, dict):
