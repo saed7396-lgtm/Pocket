@@ -144,7 +144,7 @@ jobs:
           }
           printf '%s\n' "$SIGNATURE_INFO"
           EXPECTED_CERT_SHA256="8A10810EE57E065FF6D82B70665F5B1AA171FB3F023F3C25888D899D90A8A649"
-          ACTUAL_CERT="$(printf '%s\n' "$SIGNATURE_INFO" | sed -nE 's/.*Signer #1 certificate SHA-256 digest: ([0-9a-fA-F:]+).*/\1/p' | head -n 1 | tr -d ':' | tr '[:lower:]' '[:upper:]')"
+          ACTUAL_CERT="$(printf '%s\n' "$SIGNATURE_INFO" | sed -nE 's/.*certificate SHA-256 digest: ([0-9a-fA-F:]+).*/\1/p' | head -n 1 | tr -d ':' | tr '[:lower:]' '[:upper:]')"
           if [ "$ACTUAL_CERT" != "$EXPECTED_CERT_SHA256" ]; then
             echo "::error::Release signing certificate mismatch. Expected $EXPECTED_CERT_SHA256, got ${ACTUAL_CERT:-missing}."
             exit 1

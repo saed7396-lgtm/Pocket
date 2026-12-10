@@ -87,7 +87,7 @@ jobs:
             exit 1
           }
           printf '%s\n' "$SIGNATURE_INFO"
-          ACTUAL_CERT="$(printf '%s\n' "$SIGNATURE_INFO" | sed -nE 's/.*Signer #1 certificate SHA-256 digest: ([0-9a-fA-F:]+).*/\1/p' | head -n 1 | tr -d ':' | tr '[:lower:]' '[:upper:]')"
+          ACTUAL_CERT="$(printf '%s\n' "$SIGNATURE_INFO" | sed -nE 's/.*certificate SHA-256 digest: ([0-9a-fA-F:]+).*/\1/p' | head -n 1 | tr -d ':' | tr '[:lower:]' '[:upper:]')"
           if [ "$ACTUAL_CERT" != "$EXPECTED_CERT_SHA256" ]; then
             echo "::error::Release certificate fingerprint mismatch. Expected $EXPECTED_CERT_SHA256, got ${ACTUAL_CERT:-missing}."
             exit 1
