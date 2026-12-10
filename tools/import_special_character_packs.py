@@ -95,6 +95,12 @@ def build_pack(archive_path: Path, stage_root: Path, seen_ids: set[str]) -> dict
             raise ValueError(f"{character_id}: expected 200x200 frames, got {frame_width}x{frame_height}")
         animations = manifest.get("animations")
         supported = manifest.get("supported_categories")
+        # Sonic source pack has two mislabeled strips. Preserve the original ZIP,
+        # but map the actual climbing sequence to climb and the startled sequence
+        # to surprise in the generated runtime manifest.
+        if normalized_id == "sonic":
+            animations["climb"]["file"] = "angry.png"
+            animations["surprise"]["file"] = "climb.png"
         if not isinstance(animations, dict) or not animations or not isinstance(supported, list):
             raise ValueError(f"{character_id}: animations and supported_categories must be valid")
         if len(supported) != len(animations) or set(supported) != set(animations) or "idle" not in animations:
