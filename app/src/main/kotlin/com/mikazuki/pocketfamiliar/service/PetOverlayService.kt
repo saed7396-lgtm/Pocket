@@ -107,7 +107,6 @@ class PetOverlayService : Service() {
     private var musicPlaybackActive = false
     private val musicPlaybackDebouncer = MusicPlaybackDebouncer()
     private var stateBeforeMusic: PetState? = null
-    private var previousPetState: PetState? = null
     private var isOverlayRunning = false
     private var startupInProgress = false
     private var displayListenerRegistered = false
@@ -850,17 +849,11 @@ class PetOverlayService : Service() {
     }
 
     private fun onPetStateChanged(state: PetState) {
-        val previous = previousPetState
-        previousPetState = state
         // If touch or physics interrupts music, discard the old pre-music state.
         // Otherwise a pet woken from sleep could incorrectly return to sleep
         // when playback later stops.
         if (state !is PetState.Music && musicPlaybackActive) stateBeforeMusic = null
         overlayManager.applyState(state)
-        if (state is PetState.Idle && (previous is PetState.Sleep || previous is PetState.DeepSleep)) {
-            // Wake-up is a transition reaction, not an idle-loop animation.
-            overlayManager.playSpecialAnimation("wake_up", loop = false, forceRestart = true)
-        }
         if (state is PetState.Music) {
             startMusicAnimationPlaylist()
         } else {
