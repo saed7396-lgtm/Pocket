@@ -106,11 +106,20 @@ object MusicAnimationPlaylistFactory {
     // expressive action. Environmental actions (swing/climb), emotions, social
     // reactions and abilities require their own triggers.
     private val defaultSpecialOrder = listOf("dance", "play")
+    private val redBouncerDefaultOrder = listOf("bounce", "play", "dance")
     private val musicSafeCategories = setOf("dance", "play", "groove", "bounce", "sway")
 
     fun create(profile: PetProfile, special: SpecialCharacterProfile?): List<MusicAnimationCue> {
         if (special != null) {
-            val order = special.musicAnimationOrder.ifEmpty { defaultSpecialOrder }
+            // Red Bouncer's identity is built around elastic movement. Prefer
+            // its authored bounce strip during music, but only when that strip
+            // actually exists. The remaining categories are safe fallbacks.
+            val fallbackOrder = if (special.id.equals("red_bouncer", ignoreCase = true)) {
+                redBouncerDefaultOrder
+            } else {
+                defaultSpecialOrder
+            }
+            val order = special.musicAnimationOrder.ifEmpty { fallbackOrder }
             return order.asSequence()
                 .map { it.lowercase() }
                 .filter { it in musicSafeCategories }
