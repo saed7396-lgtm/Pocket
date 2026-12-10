@@ -99,7 +99,7 @@ class ThemeOverlayView(context: Context) : View(context) {
             val xBase = ((i * 71f) % width.coerceAtLeast(1))
             val x = xBase + sin(elapsedSeconds * 0.9f + i) * 36f
             val size = 5.5f + (i % 4) * 1.8f
-            softPaint.color = if (i % 3 == 0) Color.rgb(255, 205, 220) else Color.rgb(255, 170, 198)
+            softPaint.color = if (i % 3 == 0) Color.rgb(224, 224, 224) else Color.rgb(196, 196, 196)
             softPaint.alpha = 190
             drawPetal(canvas, x, y, size, elapsedSeconds * 42f + i * 19f)
         }
@@ -110,7 +110,7 @@ class ThemeOverlayView(context: Context) : View(context) {
         val inset = 14f * d
         val corner = 62f * d
         val pulse = (175 + 70 * (0.5f + 0.5f * sin(elapsedSeconds * 2.3f))).toInt()
-        linePaint.color = Color.rgb(30, 125, 255)
+        linePaint.color = Color.rgb(188, 188, 188)
         linePaint.alpha = pulse
         linePaint.strokeWidth = 2.25f * d
 
@@ -125,7 +125,7 @@ class ThemeOverlayView(context: Context) : View(context) {
         cornerPath(inset, height - inset, 1f, -1f)
         cornerPath(width - inset, height - inset, -1f, -1f)
 
-        linePaint.color = Color.rgb(255, 187, 24)
+        linePaint.color = Color.rgb(132, 132, 132)
         linePaint.alpha = 185
         repeat(7) { i ->
             val y = height * (0.16f + i * 0.115f)
@@ -143,7 +143,7 @@ class ThemeOverlayView(context: Context) : View(context) {
             val wobble = sin(elapsedSeconds * 0.7f + i) * 12f * d
             val x = width / 2f + cos(angle) * (radiusX + wobble)
             val y = height / 2f + sin(angle) * (radiusY + wobble)
-            softPaint.color = Color.rgb(255, 177, 83)
+            softPaint.color = Color.rgb(190, 190, 190)
             softPaint.alpha = 95 + (i % 4) * 24
             canvas.drawCircle(x, y, (2.8f + i % 3) * d, softPaint)
         }
@@ -153,7 +153,7 @@ class ThemeOverlayView(context: Context) : View(context) {
         val d = resources.displayMetrics.density
         val cx = width / 2f
         val cy = height / 2f
-        linePaint.color = Color.rgb(255, 210, 95)
+        linePaint.color = Color.rgb(205, 205, 205)
         linePaint.alpha = 135
         linePaint.strokeWidth = 1.7f * d
         repeat(3) { ring ->
@@ -171,7 +171,7 @@ class ThemeOverlayView(context: Context) : View(context) {
             }
             canvas.restore()
         }
-        drawEdgeStars(canvas, Color.rgb(255, 231, 155), 18)
+        drawEdgeStars(canvas, Color.rgb(224, 224, 224), 18)
     }
 
     private fun drawMoonDust(canvas: Canvas) {
@@ -180,7 +180,7 @@ class ThemeOverlayView(context: Context) : View(context) {
             val speed = 8f + (i % 6) * 3f
             val y = height - ((elapsedSeconds * speed + i * 83f) % (height + 50f))
             val x = ((i * 137f) % width.coerceAtLeast(1)) + sin(elapsedSeconds * 0.35f + i) * 18f * d
-            softPaint.color = if (i % 4 == 0) Color.rgb(180, 205, 255) else Color.rgb(220, 225, 245)
+            softPaint.color = if (i % 4 == 0) Color.rgb(190, 190, 190) else Color.rgb(226, 226, 226)
             softPaint.alpha = 70 + (i % 5) * 24
             canvas.drawCircle(x, y, (1.35f + i % 3 * 0.75f) * d, softPaint)
         }
@@ -195,16 +195,16 @@ class ThemeOverlayView(context: Context) : View(context) {
             val bob = sin(elapsedSeconds * 0.8f + i * 0.7f) * 4f * d
             val topY = edge + bob
             val bottomY = height - edge + bob
-            softPaint.color = if (i % 2 == 0) Color.rgb(61, 153, 120) else Color.rgb(238, 179, 74)
+            softPaint.color = if (i % 2 == 0) Color.rgb(164, 164, 164) else Color.rgb(210, 210, 210)
             softPaint.alpha = 145
             canvas.drawCircle(x, if (i % 3 == 0) topY else bottomY, (2.6f + i % 3) * d, softPaint)
         }
-        linePaint.color = Color.rgb(50, 130, 100)
+        linePaint.color = Color.rgb(145, 145, 145)
         linePaint.alpha = 95
         linePaint.strokeWidth = 2.2f * d
         canvas.drawLine(edge, edge, edge, height - edge, linePaint)
         canvas.drawLine(width - edge, edge, width - edge, height - edge, linePaint)
-        drawEdgeStars(canvas, Color.rgb(255, 218, 126), 12)
+        drawEdgeStars(canvas, Color.rgb(216, 216, 216), 12)
     }
 
     private fun drawEdgeStars(canvas: Canvas, color: Int, count: Int) {
