@@ -197,13 +197,6 @@ class SpecialCharacterAnimationController(
 ) {
     fun animation(category: String): PetAnimation? = profile.animations[category]
 
-    /**
-     * Automatic high jumps are a distinct action when a pack authors one.
-     * Older packs safely reuse their normal jump strip.
-     */
-    fun highJumpCategory(): String =
-        if (profile.animations.containsKey("high_jump")) "high_jump" else "jump"
-
     /** Preserve the manifest-authored loop flag unless a caller explicitly overrides it. */
     fun animationForPlayback(category: String, loopOverride: Boolean? = null): PetAnimation? =
         profile.animations[category]?.let { animation ->
