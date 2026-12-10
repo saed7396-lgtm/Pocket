@@ -147,6 +147,30 @@ class MusicAnimationDirectorTest {
         assertEquals(listOf("dance", "play"), playlist.map { it.category })
     }
 
+    @Test fun redBouncerPrefersItsBounceStripForMusicAndFallsBackWhenAbsent() {
+        val animation = PetAnimation(listOf(PetFrame.AssetStrip("test.png", 0, 1)), 200L)
+        val redBouncer = SpecialCharacterProfile(
+            id = "red_bouncer", displayName = "Red Bouncer", frameWidth = 200, frameHeight = 200,
+            animations = listOf("idle", "bounce", "play", "dance").associateWith { animation },
+            idleBehaviorWeights = emptyMap(),
+        )
+        val withoutBounce = redBouncer.copy(animations = mapOf("idle" to animation, "play" to animation, "dance" to animation))
+        val generic = redBouncer.copy(id = "another_character")
+
+        assertEquals(
+            listOf("bounce", "play", "dance"),
+            MusicAnimationPlaylistFactory.create(PetRegistry.getById("pet"), redBouncer).map { it.category },
+        )
+        assertEquals(
+            listOf("play", "dance"),
+            MusicAnimationPlaylistFactory.create(PetRegistry.getById("pet"), withoutBounce).map { it.category },
+        )
+        assertEquals(
+            listOf("dance", "play"),
+            MusicAnimationPlaylistFactory.create(PetRegistry.getById("pet"), generic).map { it.category },
+        )
+    }
+
     @Test fun emptyPlaylistReturnsNull() {
         assertNull(director.next("pet", emptyList()))
     }
