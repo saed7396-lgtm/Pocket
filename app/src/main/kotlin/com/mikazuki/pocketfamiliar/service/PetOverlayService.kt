@@ -38,7 +38,6 @@ import com.mikazuki.pocketfamiliar.model.FamiliarRewardEngine
 import com.mikazuki.pocketfamiliar.model.PetRegistry
 import com.mikazuki.pocketfamiliar.model.PetSettings
 import com.mikazuki.pocketfamiliar.model.SpecialCharacterRepository
-import com.mikazuki.pocketfamiliar.model.SpecialCharacterAnimationController
 import com.mikazuki.pocketfamiliar.model.SpecialCharacterInteractionCategories
 import com.mikazuki.pocketfamiliar.model.TouchInteraction
 import com.mikazuki.pocketfamiliar.overlay.PetOverlayManager
