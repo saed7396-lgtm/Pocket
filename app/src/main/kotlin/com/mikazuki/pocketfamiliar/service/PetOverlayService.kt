@@ -541,14 +541,14 @@ class PetOverlayService : Service() {
                     // A small upward impulse followed by gravity creates a natural hop down,
                     // even if the keyboard disappears halfway through a climb.
                     physics.velocityX = if (physics.x < physics.screenWidth / 2f) 170f else -170f
-                    physics.velocityY = -260f
+                    physics.velocityY = -260f * physics.gravityDirection
                     stateMachine.forceState(PetState.Falling)
                 } else if (stateMachine.currentState.isClimbing) {
                     // In non-loop mode the familiar can be partway up the
                     // keyboard edge. When the IME disappears, release the
                     // climb state into gravity instead of leaving it hovering.
                     physics.velocityX = 0f
-                    physics.velocityY = 100f
+                    physics.velocityY = 100f * physics.gravityDirection
                     stateMachine.forceState(PetState.Falling)
                 }
                 keyboardLoopStage = 0
