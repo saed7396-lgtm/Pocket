@@ -148,9 +148,9 @@ class SpecialCharacterAnimationController(
             is PetState.Held -> "interact"
             is PetState.Thrown -> "special_ability"
             is PetState.HardLanding -> "land"
-            is PetState.Recovering -> "confused"
+            is PetState.Recovering -> "idle"
             is PetState.Eating -> chooseAvailableCategory(listOf("eat", "drink"))
-            is PetState.Grooming -> "curious"
+            is PetState.Grooming -> "idle_variation"
             is PetState.Happy -> "happy"
             is PetState.Music -> "dance"
             is PetState.StepActivity -> "play"
