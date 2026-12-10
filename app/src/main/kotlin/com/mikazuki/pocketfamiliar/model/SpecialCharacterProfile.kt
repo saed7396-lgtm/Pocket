@@ -129,14 +129,59 @@ object SpecialCharacterInteractionCategories {
         TouchInteraction.BOOP to listOf("surprise", "angry"),
         TouchInteraction.TICKLE to listOf("laugh", "angry"),
     )
-    private val touchCursors = mutableMapOf<TouchInteraction, Int>()
+    private val touchCursors = mutableMapOf<String, Int>()
 
-    /** Rotate Abby's authored alternatives so every emotional reaction can occur. */
+    private val sonicTouchCategories = mapOf(
+        TouchInteraction.PET to listOf("happy", "curious", "interact"),
+        TouchInteraction.TAP to listOf("curious", "confused", "interact"),
+        TouchInteraction.DOUBLE_TAP to listOf("wave", "surprise", "interact"),
+        TouchInteraction.BOOP to listOf("surprise", "angry", "interact"),
+        TouchInteraction.TICKLE to listOf("laugh", "angry", "interact"),
+        TouchInteraction.THROW to listOf("special_ability", "interact"),
+        TouchInteraction.JUGGLE to listOf("special_ability", "play", "interact"),
+        TouchInteraction.CATCH to listOf("interact", "happy"),
+    )
+
+    private val redBouncerTouchCategories = mapOf(
+        TouchInteraction.PET to listOf("happy", "shy", "interact"),
+        TouchInteraction.TAP to listOf("curious", "confused", "interact"),
+        TouchInteraction.DOUBLE_TAP to listOf("surprise", "wave", "interact"),
+        TouchInteraction.BOOP to listOf("surprise", "angry", "interact"),
+        TouchInteraction.TICKLE to listOf("laugh", "happy", "interact"),
+        TouchInteraction.THROW to listOf("special_ability", "interact"),
+        TouchInteraction.JUGGLE to listOf("special_ability", "play", "interact"),
+        TouchInteraction.CATCH to listOf("interact", "happy"),
+    )
+
+    /** Rotate authored alternatives so repeated gestures can reach every available reaction. */
     fun candidatesForInteraction(interaction: TouchInteraction): List<String> {
         val options = abbyTouchCategories[interaction] ?: forInteraction(interaction)
+        return rotateCandidates("abby:$interaction", options)
+    }
+
+    /**
+     * Character-aware touch routing for manifest-driven packs.
+     * Candidate lists are filtered against the loaded manifest, so absent art is
+     * never requested and the caller can safely fall back to interact/idle.
+     */
+    fun candidatesForInteraction(
+        interaction: TouchInteraction,
+        profile: SpecialCharacterProfile,
+    ): List<String> {
+        val preferred = when (profile.id.lowercase()) {
+            "abby" -> abbyTouchCategories[interaction] ?: forInteraction(interaction)
+            "sonic" -> sonicTouchCategories[interaction] ?: forInteraction(interaction)
+            "red_bouncer" -> redBouncerTouchCategories[interaction] ?: forInteraction(interaction)
+            else -> forInteraction(interaction)
+        }
+        val available = preferred.filter(profile.animations::containsKey)
+        return rotateCandidates(profile.id.lowercase() + ":" + interaction, available)
+    }
+
+    private fun rotateCandidates(key: String, options: List<String>): List<String> {
         if (options.size < 2) return options
-        val start = touchCursors[interaction] ?: 0
-        touchCursors[interaction] = (start + 1) % options.size
+        val start = touchCursors[key] ?: 0
+        touchCursors[key] = (start + 1) % options.size
         return options.drop(start) + options.take(start)
     }
 
