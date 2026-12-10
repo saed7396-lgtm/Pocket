@@ -27,6 +27,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.mikazuki.pocketfamiliar.data.PocketBackupRepository
@@ -102,17 +104,17 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel, buttonScale: Float = 1f) {
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                Text("Base character", style = MaterialTheme.typography.titleSmall)
+                Text("Base character", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
                 ChoiceRow(listOf("pet", "pimon", "hsin"), customBase, buttonScale) { customBase = it }
-                Text("Personality", style = MaterialTheme.typography.titleSmall)
+                Text("Personality", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
                 ChoiceRow(listOf("playful", "calm", "social", "balanced"), customPersonality, buttonScale) { customPersonality = it }
-                Text("Appearance tint", style = MaterialTheme.typography.titleSmall)
+                Text("Appearance tint", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
                 Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf("Violet" to 0xFFB58BFF.toInt(), "Cyan" to 0xFF7FE8FF.toInt(), "Rose" to 0xFFFF9FCB.toInt(), "Gold" to 0xFFFFD98A.toInt()).forEach { (label, tint) ->
                         OutlinedButton(onClick = { customTint = tint }, modifier = Modifier.heightIn(min = 40.dp * buttonScale), colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = if (customTint == tint) MaterialTheme.colorScheme.primary.copy(alpha = 0.16f) else MaterialTheme.colorScheme.surface.copy(alpha = 0.12f), contentColor = MaterialTheme.colorScheme.onSurface)) { Text(if (customTint == tint) "✓ $label" else label) }
                     }
                 }
-                Text("Accessory", style = MaterialTheme.typography.titleSmall)
+                Text("Accessory", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
                 Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf("none" to "None", "halo" to "Halo", "crown" to "Crown", "star" to "Star", "bow" to "Bow").forEach { (id, label) ->
                         OutlinedButton(onClick = { customAccessory = id }, modifier = Modifier.heightIn(min = 40.dp * buttonScale), colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = if (customAccessory == id) MaterialTheme.colorScheme.primary.copy(alpha = 0.16f) else MaterialTheme.colorScheme.surface.copy(alpha = 0.12f), contentColor = MaterialTheme.colorScheme.onSurface)) { Text(if (customAccessory == id) "✓ $label" else label) }
@@ -166,7 +168,7 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel, buttonScale: Float = 1f) {
 private fun ChoiceRow(options: List<String>, selected: String, buttonScale: Float, onSelect: (String) -> Unit) {
     Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         options.forEach { option ->
-            OutlinedButton(onClick = { onSelect(option) }, modifier = Modifier.heightIn(min = 40.dp * buttonScale), colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = if (selected == option) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surface.copy(alpha = 0.08f), contentColor = MaterialTheme.colorScheme.onSurface)) {
+            OutlinedButton(onClick = { onSelect(option) }, modifier = Modifier.heightIn(min = 40.dp * buttonScale).semantics { this.selected = selected == option }, colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = if (selected == option) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surface.copy(alpha = 0.08f), contentColor = MaterialTheme.colorScheme.onSurface)) {
                 Text(if (selected == option) "✓ ${option.replaceFirstChar { it.uppercase() }}" else option.replaceFirstChar { it.uppercase() })
             }
         }
