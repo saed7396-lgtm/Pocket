@@ -223,7 +223,7 @@ private fun CharacterProfilePage(
     ) {
         OutlinedButton(
             onClick = onBack,
-            modifier = Modifier.heightIn(min = 40.dp * buttonScale),
+            modifier = Modifier.heightIn(min = 48.dp * buttonScale),
             colors = ButtonDefaults.outlinedButtonColors(
                 containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.12f),
                 contentColor = MaterialTheme.colorScheme.onSurface,
@@ -253,7 +253,7 @@ private fun CharacterProfilePage(
                 FilledTonalButton(
                     onClick = onSelect,
                     enabled = !isSelected,
-                    modifier = Modifier.heightIn(min = 44.dp * buttonScale),
+                    modifier = Modifier.heightIn(min = 48.dp * buttonScale),
                     colors = ButtonDefaults.filledTonalButtonColors(
                         containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f),
                         contentColor = MaterialTheme.colorScheme.onSurface,
