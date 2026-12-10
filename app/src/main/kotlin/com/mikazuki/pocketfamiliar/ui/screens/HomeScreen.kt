@@ -325,6 +325,7 @@ private fun SettingsScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
     val updateMessage by vm.updateCheckMessage.collectAsStateWithLifecycle()
     val latestReleaseUrl by vm.latestReleaseUrl.collectAsStateWithLifecycle()
     var showResetDialog by remember { mutableStateOf(false) }
+    var showAboutPage by remember { mutableStateOf(false) }
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
@@ -337,7 +338,18 @@ private fun SettingsScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
         vm.refreshPermissionsAndProgress()
     }
 
-    val categories = listOf("Access", "Movement", "Display", "Behavior", "Visitors", "About")
+    if (showAboutPage) {
+        AboutScreen(
+            buttonScale = settings.buttonScale,
+            updateMessage = updateMessage,
+            latestReleaseUrl = latestReleaseUrl,
+            onBack = { showAboutPage = false },
+            onCheckForUpdates = vm::checkForUpdates,
+        )
+        return
+    }
+
+    val categories = listOf("Access", "Movement", "Display", "Behavior", "Visitors")
     val pagerState = rememberPagerState(pageCount = { categories.size })
     val scope = rememberCoroutineScope()
 
@@ -382,6 +394,14 @@ private fun SettingsScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
                 Text("Settings", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                 Text("Changes save automatically. Swipe between categories or tap a tab to jump directly.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+            OutlinedButton(
+                onClick = { showAboutPage = true },
+                modifier = Modifier.heightIn(min = 44.dp * settings.buttonScale),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.12f),
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                ),
+            ) { Text("About") }
             OutlinedButton(
                 onClick = { showResetDialog = true },
                 modifier = Modifier.heightIn(min = 44.dp * settings.buttonScale),
@@ -537,35 +557,6 @@ private fun SettingsScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
                             Text("Average interval between appearances. Actual arrival time varies slightly.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
-                    5 -> {
-                        SettingsGroup("About Pocket Familiar", "A small companion that lives on your screen.") {
-                            Text("Pocket Familiar brings animated companions, personal routines, discoveries, and playful interactions to Android. The project is built to stay lightweight and let each familiar feel a little different.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
-                            Text("Version ${com.mikazuki.pocketfamiliar.BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            OutlinedButton(
-                                onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/saed7396-lgtm/Pocket"))) },
-                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp * settings.buttonScale),
-                                colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.12f), contentColor = MaterialTheme.colorScheme.onSurface),
-                            ) { Text("Project website · GitHub") }
-                        }
-                        SettingsGroup("Updates", "Check the latest stable version published on GitHub.") {
-                            OutlinedButton(onClick = vm::checkForUpdates, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp * settings.buttonScale), colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.12f), contentColor = MaterialTheme.colorScheme.onSurface)) {
-                                Text("Check for updates")
-                            }
-                            if (updateMessage != null) {
-                                Text(updateMessage.orEmpty(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                            if (latestReleaseUrl != null && updateMessage?.startsWith("Update available") == true) {
-                                FilledTonalButton(
-                                    onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(latestReleaseUrl))) },
-                                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp * settings.buttonScale),
-                                    colors = ButtonDefaults.filledTonalButtonColors(
-                                        containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f),
-                                        contentColor = MaterialTheme.colorScheme.onSurface,
-                                    ),
-                                ) { Text("Open latest release") }
-                            }
-                        }
-                    }
                 }
                 Spacer(Modifier.height(8.dp))
             }
@@ -612,6 +603,80 @@ private fun PageHeading(title: String, subtitle: String) {
 }
 
 @Composable
+
+@Composable
+private fun AboutScreen(
+    buttonScale: Float,
+    updateMessage: String?,
+    latestReleaseUrl: String?,
+    onBack: () -> Unit,
+    onCheckForUpdates: () -> Unit,
+) {
+    val context = LocalContext.current
+    Column(
+        modifier = Modifier.fillMaxSize().padding(top = 18.dp, bottom = 8.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text("About", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                Text("Project information, support and updates.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            OutlinedButton(
+                onClick = onBack,
+                modifier = Modifier.heightIn(min = 44.dp * buttonScale),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.12f),
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                ),
+            ) { Text("Back") }
+        }
+        Column(
+            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+                .padding(horizontal = 18.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            SettingsGroup("About Pocket Familiar", "A small companion that lives on your screen.") {
+                Text("Pocket Familiar brings animated companions, personal routines, discoveries, and playful interactions to Android. The project is built to stay lightweight and let each familiar feel a little different.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+                Text("Version ${com.mikazuki.pocketfamiliar.BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                OutlinedButton(
+                    onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/saed7396-lgtm/Pocket"))) },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp * buttonScale),
+                    colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.12f), contentColor = MaterialTheme.colorScheme.onSurface),
+                ) { Text("Project website · GitHub") }
+                OutlinedButton(
+                    onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/oozumoo"))) },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp * buttonScale),
+                    colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.12f), contentColor = MaterialTheme.colorScheme.onSurface),
+                ) { Text("Support the Developer · Telegram") }
+            }
+            SettingsGroup("Updates", "Check the latest stable version published on GitHub.") {
+                OutlinedButton(
+                    onClick = onCheckForUpdates,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp * buttonScale),
+                    colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.12f), contentColor = MaterialTheme.colorScheme.onSurface),
+                ) { Text("Check for updates") }
+                if (updateMessage != null) {
+                    Text(updateMessage, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                if (latestReleaseUrl != null && updateMessage?.startsWith("Update available") == true) {
+                    FilledTonalButton(
+                        onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(latestReleaseUrl))) },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp * buttonScale),
+                        colors = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.16f),
+                            contentColor = MaterialTheme.colorScheme.onSurface,
+                        ),
+                    ) { Text("Open latest release") }
+                }
+            }
+        }
+    }
+}
+
 private fun SettingsGroup(title: String, description: String, content: @Composable ColumnScope.() -> Unit) {
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
