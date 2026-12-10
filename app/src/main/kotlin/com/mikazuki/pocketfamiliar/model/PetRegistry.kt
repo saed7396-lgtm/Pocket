@@ -116,9 +116,9 @@ object PetRegistry {
             previewResId = R.drawable.pet_anim_idle,
             idleAnim = idle, walkAnim = walk, runAnim = run, sleepAnim = sleep,
             fallAnim = jumpLand, climbAnim = walk, jumpAnim = jumpLand,
-            holdAnim = jumpLand, throwAnim = jumpLand, hardLandAnim = jumpLand,
-            recoverAnim = happy, eatAnim = happy, groomAnim = happy, happyAnim = happy,
-            musicAnim = special, stepAnim = run, chargingAnim = idle,
+            holdAnim = idle, throwAnim = special, hardLandAnim = jumpLand,
+            recoverAnim = idle, eatAnim = idle, groomAnim = idle, happyAnim = happy,
+            musicAnim = idle, musicAnimationOrder = emptyList(), stepAnim = run, chargingAnim = idle,
             lowBatteryAnim = idle, deepSleepAnim = sleep,
             preferences = FamiliarPreferences(
                 favoriteInterests = setOf(FamiliarInterest.PLAY, FamiliarInterest.WALKING),
