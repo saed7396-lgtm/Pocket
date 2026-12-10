@@ -1118,7 +1118,7 @@ class PetOverlayService : Service() {
             }
             ForcedTransition.TurnRight -> {
                 stateMachine.forceState(PetState.WalkRight)
-                overlayManager.playSpecialAnimation("push")
+                if (!overlayManager.playSpecialAnimation("push")) overlayManager.playSpecialAnimation("interact")
             }
             ForcedTransition.ClimbLeft -> stateMachine.forceState(PetState.ClimbLeft)
             ForcedTransition.ClimbRight -> stateMachine.forceState(PetState.ClimbRight)
