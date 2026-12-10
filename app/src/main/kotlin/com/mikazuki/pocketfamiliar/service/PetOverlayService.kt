@@ -1013,6 +1013,9 @@ class PetOverlayService : Service() {
             touchGestureConsumed = false
             physics.velocityX = 0f
             physics.velocityY = 0f
+            // Drag-start entered Held; a consumed gesture must still release
+            // that state or the familiar remains frozen after the finger lifts.
+            stateMachine.forceState(PetState.Idle)
             return
         }
 
