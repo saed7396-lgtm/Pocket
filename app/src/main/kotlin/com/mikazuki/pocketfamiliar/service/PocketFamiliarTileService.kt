@@ -48,7 +48,9 @@ class PocketFamiliarTileService : TileService() {
                     if (running) R.string.quick_settings_tile_active
                     else R.string.quick_settings_tile_inactive
                 )
-                stateDescription = subtitle
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    stateDescription = subtitle
+                }
             }
             contentDescription = getString(
                 if (running) R.string.quick_settings_tile_active
