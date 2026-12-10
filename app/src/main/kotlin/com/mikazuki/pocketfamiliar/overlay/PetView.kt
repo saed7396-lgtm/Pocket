@@ -166,8 +166,11 @@ class PetView(context: Context) : View(context) {
         loop: Boolean? = null,
         forceRestart: Boolean = false,
     ): Boolean {
-        // Explicit interactions may interrupt and replay the same action.
-        if (specialOverrideAnimation != null && !forceRestart) return false
+        // A fresh touch may interrupt music or a looping environmental pose,
+        // but it must not cut off another one-shot emotional/physical reaction.
+        if (specialOverrideAnimation != null && !musicOverrideActive &&
+            specialOverrideAnimation?.loop == false && !forceRestart
+        ) return false
         val animation = if (specialAnimationController != null) {
             specialAnimationController?.animationForPlayback(category, loop)
         } else {
