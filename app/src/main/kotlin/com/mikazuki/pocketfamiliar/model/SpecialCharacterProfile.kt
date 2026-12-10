@@ -154,7 +154,8 @@ class SpecialCharacterAnimationController(
             is PetState.Happy -> "happy"
             is PetState.Music -> "dance"
             is PetState.StepActivity -> "play"
-            is PetState.Charging -> "sit"
+            // Phone charging is not evidence that the character has a seat.
+            is PetState.Charging -> "idle_variation"
             is PetState.LowBattery -> "sad"
             is PetState.ClimbLeft, is PetState.ClimbRight -> "climb"
             is PetState.CeilingCrawlLeft, is PetState.CeilingCrawlRight -> "ceiling_crawl"
