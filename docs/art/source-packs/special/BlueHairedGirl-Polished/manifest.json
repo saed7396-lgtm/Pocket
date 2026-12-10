@@ -1,0 +1,23 @@
+{
+  "avatar_source": {"animation":"idle","frame":0},
+  "frame_height":200,
+  "music_animation_roles":{"dance":"groove"},
+  "music_animation_order":["dance"],
+  "display_name":"Blue-haired Girl",
+  "category":"SpecialCharacter",
+  "music_performance_style":"playful",
+  "animations":{
+    "idle":{"loop":true,"frame_count":8,"file":"idle.png","fps":6},
+    "walk":{"loop":true,"frame_count":10,"file":"walk.png","fps":9},
+    "run":{"loop":true,"frame_count":8,"file":"run.png","fps":12},
+    "jump":{"file":"jump.png","frame_count":6,"fps":8,"loop":false},
+    "fall":{"file":"fall.png","frame_count":4,"fps":8,"loop":true},
+    "land":{"file":"land.png","frame_count":4,"fps":8,"loop":false},
+    "dance":{"file":"dance.png","frame_count":8,"fps":9,"loop":true}
+  },
+  "personality":{"idle_behavior_weights":{"idle":0.65,"dance":0.05}},
+  "frame_width":200,
+  "character_name":"girl",
+  "supported_categories":["idle","walk","run","jump","fall","land","dance"],
+  "notes":"Original character pack schema retained. New jump/fall/land/dance poses use proportionally converted native 64x128 artwork; no stretching. Original idle/walk/run unchanged."
+}
