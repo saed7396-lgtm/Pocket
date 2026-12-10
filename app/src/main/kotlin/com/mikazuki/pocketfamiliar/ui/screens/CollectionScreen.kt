@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.Flight
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.TouchApp
 import com.mikazuki.pocketfamiliar.ui.components.GlassCard
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -63,7 +64,7 @@ fun CollectionScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text("Collection", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            Text("Collection", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
             Text("Achievements earned through play, movement and interaction.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         GlassCard(
@@ -84,9 +85,9 @@ fun CollectionScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
             modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(7.dp),
         ) {
-            OutlinedButton(onClick = { selectedCharacter = "all" }, modifier = Modifier.heightIn(min = 40.dp * settings.buttonScale)) { Text(if (selectedCharacter == "all") "✓ All" else "All") }
+            OutlinedButton(onClick = { selectedCharacter = "all" }, modifier = Modifier.heightIn(min = 40.dp * settings.buttonScale), colors = ButtonDefaults.outlinedButtonColors(containerColor = if (selectedCharacter == "all") MaterialTheme.colorScheme.primary.copy(alpha = 0.16f) else MaterialTheme.colorScheme.surface.copy(alpha = 0.12f), contentColor = MaterialTheme.colorScheme.onSurface)) { Text(if (selectedCharacter == "all") "✓ All" else "All") }
             characters.forEach { profile ->
-                OutlinedButton(onClick = { selectedCharacter = profile.id }, modifier = Modifier.heightIn(min = 40.dp * settings.buttonScale)) {
+                OutlinedButton(onClick = { selectedCharacter = profile.id }, modifier = Modifier.heightIn(min = 40.dp * settings.buttonScale), colors = ButtonDefaults.outlinedButtonColors(containerColor = if (selectedCharacter == profile.id) MaterialTheme.colorScheme.primary.copy(alpha = 0.16f) else MaterialTheme.colorScheme.surface.copy(alpha = 0.12f), contentColor = MaterialTheme.colorScheme.onSurface)) {
                     Text(if (selectedCharacter == profile.id) "✓ ${profile.displayName}" else profile.displayName, maxLines = 1)
                 }
             }
@@ -94,7 +95,7 @@ fun CollectionScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
         selectedProfiles.forEach { profile ->
             val earned = gameplay.achievementIds(profile.id)
             if (selectedCharacter == "all") {
-                Text(profile.displayName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text(profile.displayName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
             }
             FamiliarAchievements.all.forEach { achievement ->
                 AchievementCard(achievement, achievement.id in earned)
@@ -103,7 +104,7 @@ fun CollectionScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
         Text("Achievements are tracked separately for every character. Locked entries remain visible so their requirements are easy to understand.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         GlassCard(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp)) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("Workshop & Backup", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Text("Workshop & Backup", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                 Text("Create a custom companion or protect your local collection.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
@@ -134,7 +135,7 @@ private fun AchievementCard(achievement: FamiliarAchievement, unlocked: Boolean)
                 Icon(achievementIcon(achievement.id), contentDescription = null, modifier = Modifier.size(28.dp), tint = if (unlocked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(achievement.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                Text(achievement.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                 Text(achievement.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(if (unlocked) "COMPLETED" else "NOT YET EARNED", style = MaterialTheme.typography.labelSmall, color = if (unlocked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline)
             }
