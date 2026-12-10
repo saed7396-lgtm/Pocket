@@ -38,6 +38,7 @@ import com.mikazuki.pocketfamiliar.model.FamiliarRewardEngine
 import com.mikazuki.pocketfamiliar.model.PetRegistry
 import com.mikazuki.pocketfamiliar.model.PetSettings
 import com.mikazuki.pocketfamiliar.model.SpecialCharacterRepository
+import com.mikazuki.pocketfamiliar.model.SpecialCharacterAnimationController
 import com.mikazuki.pocketfamiliar.model.SpecialCharacterInteractionCategories
 import com.mikazuki.pocketfamiliar.model.TouchInteraction
 import com.mikazuki.pocketfamiliar.overlay.PetOverlayManager
@@ -885,6 +886,12 @@ class PetOverlayService : Service() {
         if (state is PetState.Jumping) {
             if (pendingAutomaticHighJump) {
                 pendingAutomaticHighJump = false
+                // Prefer the pack's dedicated high-jump strip. If it has none,
+                // replay the ordinary jump as a one-shot instead of inventing art.
+                val special = loadActiveSpecialCharacter()
+                val category = special?.let(::SpecialCharacterAnimationController)?.highJumpCategory()
+                    ?: "jump"
+                overlayManager.playSpecialAnimation(category, loop = false, forceRestart = true)
                 val direction = if (Random.nextBoolean()) 150f else -150f
                 physics.launchHighJump(horizontalVelocity = direction)
             } else {
