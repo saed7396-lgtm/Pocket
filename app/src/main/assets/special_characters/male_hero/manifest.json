@@ -19,5 +19,5 @@
   "personality": {"idle_behavior_weights": {"idle": 1.0}},
   "avatar_source": {"type": "drawable", "file": "special_male_hero_avatar.png"},
   "animations_count": 7,
-  "total_frames": 45
+  "total_frames": 46
 }
