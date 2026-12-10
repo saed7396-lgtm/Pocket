@@ -223,6 +223,17 @@ class SpecialCharacterAnimationControllerTest {
     }
 
     @Test
+    fun autonomousHighJumpIsEnabledOnlyForManifestOptedInCharacters() {
+        val sonic = profile(emptyMap(), id = "sonic", autonomousHighJumpEnabled = true)
+        val redBouncer = profile(emptyMap(), id = "red_bouncer", autonomousHighJumpEnabled = true)
+        val abby = profile(emptyMap(), id = "abby")
+
+        assertTrue(sonic.autonomousHighJumpEnabled)
+        assertTrue(redBouncer.autonomousHighJumpEnabled)
+        assertFalse(abby.autonomousHighJumpEnabled)
+    }
+
+    @Test
     fun sonicPhysicalStatesStayOnItsAuthoredMovementAndAbilityStrips() {
         val sonic = profile(
             animations = listOf(
@@ -426,6 +437,7 @@ class SpecialCharacterAnimationControllerTest {
         animations: Map<String, PetAnimation>,
         weights: Map<String, Float> = emptyMap(),
         id: String = "test",
+        autonomousHighJumpEnabled: Boolean = false,
     ) = SpecialCharacterProfile(
         id = id,
         displayName = "Test",
@@ -433,5 +445,6 @@ class SpecialCharacterAnimationControllerTest {
         frameHeight = 200,
         animations = animations,
         idleBehaviorWeights = weights,
+        autonomousHighJumpEnabled = autonomousHighJumpEnabled,
     )
 }
