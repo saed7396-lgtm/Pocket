@@ -3,6 +3,8 @@ package com.mikazuki.pocketfamiliar.ui.screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -122,7 +124,7 @@ fun CharacterGalleryScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
 @Composable
 private fun GalleryCharacterCard(profile: PetProfile, selected: Boolean, playbackSpeed: Float, buttonScale: Float, onClick: () -> Unit) {
     GlassCard(
-        modifier = Modifier.width(158.dp).clickable(role = Role.Button, onClick = onClick),
+        modifier = Modifier.width(158.dp).semantics { this.selected = selected }.clickable(role = Role.Button, onClick = onClick),
         shape = RoundedCornerShape(22.dp),
         border = androidx.compose.foundation.BorderStroke(
             if (selected) 2.dp else 1.dp,
