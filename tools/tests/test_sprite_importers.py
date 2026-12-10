@@ -35,7 +35,7 @@ class SpriteImporterValidationTest(unittest.TestCase):
 
     def test_special_strip_rejects_wrong_dimensions(self):
         with self.assertRaisesRegex(ValueError, "expected"):
-            special.validate_strip(make_strip(400, 200, 2), "wrong.png", 2, 200, 200)
+            special.validate_strip(make_strip(400, 200, 2), "wrong.png", 3, 200, 200)
 
     def test_special_strip_rejects_opaque_background(self):
         with self.assertRaisesRegex(ValueError, "transparent background"):
