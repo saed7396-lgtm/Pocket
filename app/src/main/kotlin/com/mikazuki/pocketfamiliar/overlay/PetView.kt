@@ -260,7 +260,9 @@ class PetView(context: Context) : View(context) {
             specialOverrideAnimation = null
             specialOverrideCategory = null
         }
-        val wakeAnimation = if (wasSleeping && state !is PetState.Sleep && state !is PetState.DeepSleep) {
+        // Wake-up is a grounded idle transition, not a visual override for
+        // walking, climbing, falling, being thrown, or other physics-owned states.
+        val wakeAnimation = if (wasSleeping && state is PetState.Idle) {
             specialAnimationController?.animation("wake_up")
         } else null
 
@@ -338,6 +340,7 @@ class PetView(context: Context) : View(context) {
                 // the next real state transition or interaction.
                 val postWakeSit = if (
                     completedCategory == "wake_up" &&
+                    currentState is PetState.Idle &&
                     specialCharacterProfile?.id.equals("Abby", ignoreCase = true)
                 ) {
                     specialAnimationController?.animationForPlayback("sit", loopOverride = true)
