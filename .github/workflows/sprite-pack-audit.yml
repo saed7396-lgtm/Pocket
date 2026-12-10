@@ -32,8 +32,8 @@ jobs:
 
           root = Path("docs/art/source-packs")
           packs = sorted(root.glob("*.zip"))
-          if len(packs) != 3:
-              raise SystemExit(f"Expected 3 character packs, found {len(packs)}")
+          if len(packs) != 4:
+              raise SystemExit(f"Expected 4 regular character packs, found {len(packs)}")
 
           failed = False
           for pack in packs:
@@ -70,5 +70,5 @@ jobs:
 
           if failed:
               raise SystemExit("One or more character packs failed validation")
-          print("\\nAll three source packs passed ZIP and image-decoding checks.")
+          print("\\nAll four regular source packs passed ZIP and image-decoding checks.")
           PY

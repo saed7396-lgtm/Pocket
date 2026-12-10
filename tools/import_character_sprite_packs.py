@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Import the three verified horizontal sprite packs as Android drawable resources.
+"""Import the four verified horizontal sprite packs as Android drawable resources.
 
 The source ZIPs stay checked into docs/art/source-packs. This script extracts only
-the seven known animation strips for each character immediately before Gradle
+the known animation strips for each character immediately before Gradle
 builds, so generated PNGs do not need to be duplicated in Git.
 """
 from __future__ import annotations
