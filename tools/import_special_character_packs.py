@@ -175,19 +175,24 @@ def install_packs(packs: list[dict], backup_root: Path) -> None:
             avatar = DRAWABLE_ROOT / pack["avatar_name"]
             backup_dir = backup_root / f"{pack['id']}.assets"
             backup_avatar = backup_root / pack["avatar_name"]
+            destination_installed = False
+            avatar_installed = False
             try:
-                # Keep both backup moves inside the transaction. If the second
-                # move fails, the first original must be restored immediately.
+                # Keep backup and install operations in one transaction. Track
+                # which paths contain new files so originals are never deleted
+                # when a backup move itself fails.
                 if destination.exists():
                     os.replace(destination, backup_dir)
                 if avatar.exists():
                     os.replace(avatar, backup_avatar)
                 os.replace(pack["staged_dir"], destination)
+                destination_installed = True
                 os.replace(pack["staged_avatar"], avatar)
+                avatar_installed = True
             except Exception:
-                if destination.exists():
+                if destination_installed and destination.exists():
                     shutil.rmtree(destination)
-                if avatar.exists():
+                if avatar_installed and avatar.exists():
                     avatar.unlink()
                 if backup_dir.exists():
                     os.replace(backup_dir, destination)
