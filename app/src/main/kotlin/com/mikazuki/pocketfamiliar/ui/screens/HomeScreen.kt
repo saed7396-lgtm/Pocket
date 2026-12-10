@@ -337,6 +337,9 @@ private fun SettingsScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
     val activityPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         vm.refreshPermissionsAndProgress()
     }
+    val categories = listOf("Access", "Movement", "Display", "Behavior", "Visitors")
+    val pagerState = rememberPagerState(pageCount = { categories.size })
+    val scope = rememberCoroutineScope()
 
     if (showAboutPage) {
         AboutScreen(
@@ -348,10 +351,6 @@ private fun SettingsScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
         )
         return
     }
-
-    val categories = listOf("Access", "Movement", "Display", "Behavior", "Visitors")
-    val pagerState = rememberPagerState(pageCount = { categories.size })
-    val scope = rememberCoroutineScope()
 
     if (showResetDialog) {
         AlertDialog(
