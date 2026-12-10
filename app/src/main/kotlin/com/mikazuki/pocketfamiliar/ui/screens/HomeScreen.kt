@@ -67,6 +67,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -624,7 +627,7 @@ private fun SettingSlider(label: String, value: Float, valueRange: ClosedFloatin
             Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
             Text(displayText, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
         }
-        Slider(value = sliderPos, onValueChange = { sliderPos = it }, valueRange = valueRange, onValueChangeFinished = { onValueChangeFinished(sliderPos) }, modifier = Modifier.fillMaxWidth())
+        Slider(value = sliderPos, onValueChange = { sliderPos = it }, valueRange = valueRange, onValueChangeFinished = { onValueChangeFinished(sliderPos) }, modifier = Modifier.fillMaxWidth().semantics { contentDescription = label; stateDescription = displayText })
     }
 }
 
