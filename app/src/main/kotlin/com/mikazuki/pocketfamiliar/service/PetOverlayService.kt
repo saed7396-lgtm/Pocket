@@ -1159,11 +1159,9 @@ class PetOverlayService : Service() {
             ForcedTransition.CeilingCrawlLeft -> stateMachine.forceState(PetState.CeilingCrawlLeft)
             ForcedTransition.CeilingCrawlRight -> stateMachine.forceState(PetState.CeilingCrawlRight)
             ForcedTransition.JumpOff -> {
-                // Leaving the ceiling must begin with an actual impulse. Merely
-                // switching to Jumping leaves zero velocity, so gravity turns
-                // the pose into a straight drop with no wall clearance.
-                val fromLeftWall = stateMachine.currentState is PetState.CeilingCrawlLeft
-                physics.launchFromEdge(fromLeftWall)
+                // The synchronous Jumping state callback applies the edge impulse
+                // using the current wall position. Keep launch initialization in
+                // one place to avoid resetting flight twice for the same exit.
                 stateMachine.forceState(PetState.Jumping)
             }
             ForcedTransition.BeginFalling -> stateMachine.forceState(PetState.Falling)
