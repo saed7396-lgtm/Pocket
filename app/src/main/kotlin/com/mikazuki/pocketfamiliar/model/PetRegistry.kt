@@ -357,7 +357,7 @@ object PetRegistry {
             happyWeight = 0.17f,
             walkWeight = 0.46f,
             runWeight = 0.14f,
-            idleDelayMs = 2_400L..4_500L,
+            idleDelayMs = 4_000L..7_000L,
         ),
         physics = FamiliarPhysicsProfile(
             mass = 0.82f,
