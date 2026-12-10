@@ -241,7 +241,7 @@ class PetView(context: Context) : View(context) {
         "sad" -> profile.lowBatteryAnim
         "dance", "play" -> profile.musicAnim
         "sit" -> profile.chargingAnim
-        "push", "special_ability", "dash" -> profile.throwAnim
+        "special_ability", "dash" -> profile.throwAnim
         "hurt", "land" -> profile.hardLandAnim
         "wake_up" -> profile.recoverAnim
         else -> null
