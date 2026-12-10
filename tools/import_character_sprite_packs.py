@@ -31,10 +31,8 @@ CHARACTERS = {
         "07_sleep.png": ("sleep", 2, 400, 200),
     }),
     "blue_haired_girl": ("blue_haired_girl.zip", {
-        "idle.png": ("idle", 8, 1600, 200), "walk.png": ("walk", 10, 2000, 200),
-        "run.png": ("run", 8, 1600, 200), "jump.png": ("jump", 6, 1200, 200),
-        "fall.png": ("fall", 4, 800, 200), "land.png": ("land", 4, 800, 200),
-        "dance.png": ("dance", 8, 1600, 200),
+        "jump.png": ("jump", 6, 1200, 200), "fall.png": ("fall", 4, 800, 200),
+        "land.png": ("land", 4, 800, 200), "dance.png": ("dance", 8, 1600, 200),
     }),
     "pet": ("pocket_familiar_sprite_pack.zip", {
         "idle.png": ("idle", 4, 800, 200), "walk.png": ("walk", 4, 800, 200),
@@ -67,6 +65,62 @@ def validate_strip(data: bytes, label: str, frames: int, width: int, height: int
         return clearance
 
 
+def build_blue_haired_cycles(source: ZipFile) -> dict[str, tuple[bytes, int]]:
+    """Rebuild real front-facing idle/walk/run cycles from the preserved 64x128 sheets."""
+    specifications = {
+        "idle": ("source-originals/64X128_Idle_Free.png", 8),
+        "walk": ("source-originals/64X128_Walking_Free.png", 10),
+        "run": ("source-originals/64X128_Runing_Free.png", 8),
+    }
+    prepared = {}
+    max_height = 0
+    baseline = 0
+    for action, (filename, count) in specifications.items():
+        if filename not in source.namelist():
+            raise FileNotFoundError(f"blue_haired_girl.zip: missing {filename}")
+        with Image.open(BytesIO(source.read(filename))) as sheet:
+            if sheet.format != "PNG":
+                raise ValueError(f"{filename}: expected PNG, got {sheet.format}")
+            sheet.load()
+            expected_size = (count * 64, 512)
+            if sheet.size != expected_size:
+                raise ValueError(f"{filename}: expected {expected_size}, got {sheet.size}")
+            rgba = sheet.convert("RGBA")
+            frames = []
+            for index in range(count):
+                cell = rgba.crop((index * 64, 0, (index + 1) * 64, 128))
+                bounds = cell.getchannel("A").getbbox()
+                if bounds is None:
+                    raise ValueError(f"{filename}: front-facing frame {index} is empty")
+                max_height = max(max_height, bounds[3] - bounds[1])
+                baseline = max(baseline, bounds[3])
+                frames.append((cell, bounds))
+            prepared[action] = frames
+
+    if max_height <= 0:
+        raise ValueError("Blue-haired Girl source sheets contain no visible frames")
+    shared_scale = min(1.6, (200 - 24) / max_height)
+    result = {}
+    for action, frames in prepared.items():
+        strip = Image.new("RGBA", (len(frames) * 200, 200), (0, 0, 0, 0))
+        for index, (cell, bounds) in enumerate(frames):
+            frame = cell.crop(bounds)
+            size = (max(1, round(frame.width * shared_scale)), max(1, round(frame.height * shared_scale)))
+            frame = frame.resize(size, Image.Resampling.NEAREST)
+            bottom = 177 - round((baseline - bounds[3]) * shared_scale)
+            top = max(8, min(192 - frame.height, bottom - frame.height))
+            canvas = Image.new("RGBA", (200, 200), (0, 0, 0, 0))
+            canvas.alpha_composite(frame, ((200 - frame.width) // 2, top))
+            strip.alpha_composite(canvas, (index * 200, 0))
+        output = BytesIO()
+        strip.save(output, format="PNG", optimize=True)
+        data = output.getvalue()
+        validate_strip(data, f"blue_haired_girl/{action}", len(frames), len(frames) * 200, 200)
+        result[action] = (data, len(frames))
+        print(f"REBUILT blue_haired_girl/{action}: {len(frames)} source frames at shared scale {shared_scale:.4f}")
+    return result
+
+
 def generated_files() -> list[Path]:
     files = [path for character in CHARACTERS for path in DEST.glob(f"{character}_anim_*.png")]
     preview = DEST / "blue_haired_girl_preview.png"
@@ -92,6 +146,14 @@ def main() -> None:
                 if corrupt:
                     raise ValueError(f"{archive_name}: ZIP CRC failure in {corrupt}")
                 available = set(source.namelist())
+                blue_cycles = build_blue_haired_cycles(source) if character == "blue_haired_girl" else {}
+                for action, (data, frames) in blue_cycles.items():
+                    name = f"{character}_anim_{action}.png"
+                    staged = stage / name
+                    staged.write_bytes(data)
+                    staged_outputs[DEST / name] = staged
+                    imported += 1
+
                 for source_name, (action, frames, width, height) in entries.items():
                     if source_name not in available:
                         raise FileNotFoundError(f"{archive_name}: missing {source_name}")
@@ -104,9 +166,10 @@ def main() -> None:
                     staged.write_bytes(data)
                     staged_outputs[DEST / name] = staged
                     imported += 1
+
                 if character == "blue_haired_girl":
-                    with Image.open(BytesIO(source.read("idle.png"))) as image:
-                        image.load()
+                    idle_data, idle_frames = blue_cycles["idle"]
+                    with Image.open(BytesIO(idle_data)) as image:
                         preview = image.convert("RGBA").crop((0, 0, 200, 200))
                         staged = stage / "blue_haired_girl_preview.png"
                         preview.save(staged, format="PNG", optimize=True)
