@@ -84,6 +84,12 @@ const val ACTION_DEBUG_STATE = "com.mikazuki.pocketfamiliar.DEBUG_STATE"
 const val EXTRA_DEBUG_STATE = "debug_state"
 
 class PetOverlayService : Service() {
+    companion object {
+        @Volatile
+        var characterRunning: Boolean = false
+            private set
+    }
+
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     private lateinit var overlayManager: PetOverlayManager
@@ -250,10 +256,15 @@ class PetOverlayService : Service() {
         if (intent?.action == ACTION_TOGGLE_CHARACTER) {
             if (isOverlayRunning) {
                 pauseCharacter()
-            } else if (!startupInProgress) {
-                resumeCharacter()
+                return START_STICKY
             }
-            return START_STICKY
+            // If preferences are loaded, resume directly. Otherwise use the normal
+            // startup path so the first tile tap uses the saved familiar settings.
+            if (settingsLoaded && !startupInProgress) {
+                resumeCharacter()
+                return START_STICKY
+            }
+            if (startupInProgress) return START_STICKY
         }
 
         if (isOverlayRunning) {
@@ -352,6 +363,8 @@ class PetOverlayService : Service() {
         }
 
         isOverlayRunning = true
+        characterRunning = true
+        requestQuickSettingsTileUpdate()
         stateMachine.start()
         startTickLoop()
         updateGyroscopeRegistration()
@@ -385,6 +398,8 @@ class PetOverlayService : Service() {
         restDurationMs = 0f
         visitorActive = false
         isOverlayRunning = false
+        characterRunning = false
+        requestQuickSettingsTileUpdate()
         updateForegroundNotification()
     }
 
@@ -396,6 +411,10 @@ class PetOverlayService : Service() {
         startOverlay()
         startBatteryReactionWatcher()
         updateForegroundNotification()
+    }
+
+    private fun requestQuickSettingsTileUpdate() {
+        PocketFamiliarTileService.requestTileUpdate(this)
     }
 
     private fun updateForegroundNotification() {
@@ -1310,18 +1329,12 @@ class PetOverlayService : Service() {
 
     private fun buildNotification(): Notification {
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        val toggle = PendingIntent.getService(
-            this, 2,
-            Intent(this, PetOverlayService::class.java).apply { action = ACTION_TOGGLE_CHARACTER },
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
         val active = isOverlayRunning
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(getString(if (active) R.string.notification_title else R.string.notification_title_paused))
             .setContentText(getString(if (active) R.string.notification_text else R.string.notification_text_paused))
             .setContentIntent(open)
-            .addAction(0, getString(if (active) R.string.notification_action_stop else R.string.notification_action_start), toggle)
             .setOngoing(true)
             .setSilent(true)
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
