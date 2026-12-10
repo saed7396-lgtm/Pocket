@@ -2,6 +2,7 @@ package com.mikazuki.pocketfamiliar.service
 
 import android.content.ComponentName
 import android.content.Intent
+import android.app.PendingIntent
 import android.graphics.drawable.Icon
 import android.os.Build
 import android.provider.Settings
@@ -21,9 +22,20 @@ class PocketFamiliarTileService : TileService() {
     override fun onClick() {
         super.onClick()
         if (!Settings.canDrawOverlays(this)) {
-            startActivityAndCollapse(
-                Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            )
+            val launchIntent = Intent(this, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                val pendingIntent = PendingIntent.getActivity(
+                    this,
+                    0,
+                    launchIntent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+                startActivityAndCollapse(pendingIntent)
+            } else {
+                @Suppress("DEPRECATION")
+                startActivityAndCollapse(launchIntent)
+            }
             return
         }
 
