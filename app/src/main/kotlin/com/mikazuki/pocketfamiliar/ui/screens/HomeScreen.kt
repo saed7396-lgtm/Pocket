@@ -602,8 +602,6 @@ private fun PageHeading(title: String, subtitle: String) {
 }
 
 @Composable
-
-@Composable
 private fun AboutScreen(
     buttonScale: Float,
     updateMessage: String?,
@@ -676,6 +674,7 @@ private fun AboutScreen(
     }
 }
 
+@Composable
 private fun SettingsGroup(title: String, description: String, content: @Composable ColumnScope.() -> Unit) {
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
