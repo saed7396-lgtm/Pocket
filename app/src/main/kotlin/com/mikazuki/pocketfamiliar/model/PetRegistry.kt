@@ -118,7 +118,7 @@ object PetRegistry {
             fallAnim = jumpLand, climbAnim = walk, jumpAnim = jumpLand,
             holdAnim = idle, throwAnim = special, hardLandAnim = jumpLand,
             recoverAnim = idle, eatAnim = idle, groomAnim = idle, happyAnim = happy,
-            musicAnim = idle, musicAnimationOrder = emptyList(), stepAnim = run, chargingAnim = idle,
+            musicAnim = idle, musicAnimationOrder = emptyList(), stepAnim = walk, chargingAnim = idle,
             lowBatteryAnim = idle, deepSleepAnim = sleep,
             preferences = FamiliarPreferences(
                 favoriteInterests = setOf(FamiliarInterest.PLAY, FamiliarInterest.WALKING),
@@ -167,7 +167,7 @@ object PetRegistry {
             happyAnim = idle,
             musicAnim = idle,
             musicAnimationOrder = emptyList(),
-            stepAnim = run,
+            stepAnim = walk,
             chargingAnim = idle,
             lowBatteryAnim = idle,
             deepSleepAnim = sleep,
