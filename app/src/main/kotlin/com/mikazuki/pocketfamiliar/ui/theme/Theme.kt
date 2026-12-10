@@ -13,28 +13,32 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
+// Pocket uses a neutral monochrome foundation. Hierarchy comes from contrast,
+// surface elevation and tint strength rather than separate accent hues.
 private val LightColors = lightColorScheme(
-    primary = Color(0xFF6550A8), onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFE9E0FF), onPrimaryContainer = Color(0xFF25134F),
-    secondary = Color(0xFF397D70), onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFD8F2E9), onSecondaryContainer = Color(0xFF102F29),
-    tertiary = Color(0xFF95651F), onTertiary = Color(0xFFFFFFFF),
-    background = Color(0xFFF7F5FA), onBackground = Color(0xFF1D1A24),
-    surface = Color(0xFFFFFBFF), onSurface = Color(0xFF1D1A24),
-    surfaceVariant = Color(0xFFECE7F2), onSurfaceVariant = Color(0xFF494451),
-    outline = Color(0xFF7B7484), outlineVariant = Color(0xFFD0CAD8), error = Color(0xFFBA1A1A),
+    primary = Color(0xFF55545A), onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFFE6E5E9), onPrimaryContainer = Color(0xFF242328),
+    secondary = Color(0xFF66656B), onSecondary = Color(0xFFFFFFFF),
+    secondaryContainer = Color(0xFFECEBED), onSecondaryContainer = Color(0xFF29282D),
+    tertiary = Color(0xFF77767C), onTertiary = Color(0xFFFFFFFF),
+    background = Color(0xFFF5F5F6), onBackground = Color(0xFF1D1D20),
+    surface = Color(0xFFFCFCFD), onSurface = Color(0xFF1D1D20),
+    surfaceVariant = Color(0xFFE9E9EB), onSurfaceVariant = Color(0xFF505055),
+    outline = Color(0xFF77777D), outlineVariant = Color(0xFFD0D0D4),
+    error = Color(0xFF66666B),
 )
 
 private val DarkColors = darkColorScheme(
-    primary = Color(0xFFCAB8FF), onPrimary = Color(0xFF34205F),
-    primaryContainer = Color(0xFF49377A), onPrimaryContainer = Color(0xFFECE4FF),
-    secondary = Color(0xFF9ADBCB), onSecondary = Color(0xFF123A32),
-    secondaryContainer = Color(0xFF28564B), onSecondaryContainer = Color(0xFFB9F0E0),
-    tertiary = Color(0xFFFFD18B), onTertiary = Color(0xFF4E3507),
-    background = Color(0xFF121018), onBackground = Color(0xFFEAE5F0),
-    surface = Color(0xFF1B1822), onSurface = Color(0xFFEAE5F0),
-    surfaceVariant = Color(0xFF2A2633), onSurfaceVariant = Color(0xFFCBC4D4),
-    outline = Color(0xFF958DA0), outlineVariant = Color(0xFF494451), error = Color(0xFFFFB4AB),
+    primary = Color(0xFFD0CFD5), onPrimary = Color(0xFF29282D),
+    primaryContainer = Color(0xFF45444A), onPrimaryContainer = Color(0xFFF0EFF3),
+    secondary = Color(0xFFBDBCC2), onSecondary = Color(0xFF29282D),
+    secondaryContainer = Color(0xFF3A393F), onSecondaryContainer = Color(0xFFE7E6EB),
+    tertiary = Color(0xFFA9A8AE), onTertiary = Color(0xFF29282D),
+    background = Color(0xFF121214), onBackground = Color(0xFFEAE9ED),
+    surface = Color(0xFF1B1B1F), onSurface = Color(0xFFEAE9ED),
+    surfaceVariant = Color(0xFF2A2A2F), onSurfaceVariant = Color(0xFFC7C6CC),
+    outline = Color(0xFF929197), outlineVariant = Color(0xFF49484E),
+    error = Color(0xFFC7C6CC),
 )
 
 @Composable
