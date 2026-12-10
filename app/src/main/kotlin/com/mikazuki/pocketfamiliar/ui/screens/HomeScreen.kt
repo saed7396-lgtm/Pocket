@@ -205,7 +205,7 @@ private fun HomeDashboard(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text("Pocket Familiar", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            Text("Pocket Familiar", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
             Text("Your little companion, wherever you go.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text("Swipe left or right to explore the app.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -223,7 +223,7 @@ private fun HomeDashboard(
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 Box(
-                    modifier = Modifier.size(124.dp).clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surface.copy(alpha = 0.72f)),
+                    modifier = Modifier.size(124.dp).clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surface.copy(alpha = 0.42f)),
                     contentAlignment = Alignment.Center,
                 ) {
                     AnimatedFamiliarPreview(previewProfile, Modifier.size(112.dp))
@@ -233,17 +233,17 @@ private fun HomeDashboard(
                     Text(profileName, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                     Text("$lifetimeSteps steps together", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
                     Text("Best juggle ×$bestJuggle", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
-                    OutlinedButton(onClick = onOpenCharacters, modifier = Modifier.heightIn(min = 40.dp * buttonScale)) { Text("Change companion") }
+                    OutlinedButton(onClick = onOpenCharacters, modifier = Modifier.heightIn(min = 40.dp * buttonScale), colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.12f), contentColor = MaterialTheme.colorScheme.onSurface)) { Text("Change companion") }
                 }
             }
         }
         GlassCard(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp)) {
             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Quick access", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                Text("Quick access", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    OutlinedButton(onClick = onOpenCharacters, modifier = Modifier.weight(1f).heightIn(min = 40.dp * buttonScale)) { Text("Characters") }
-                    OutlinedButton(onClick = onOpenCollection, modifier = Modifier.weight(1f).heightIn(min = 40.dp * buttonScale)) { Text("Collection") }
-                    OutlinedButton(onClick = onOpenSettings, modifier = Modifier.weight(1f).heightIn(min = 40.dp * buttonScale)) { Text("Settings") }
+                    OutlinedButton(onClick = onOpenCharacters, modifier = Modifier.weight(1f).heightIn(min = 40.dp * buttonScale), colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.12f), contentColor = MaterialTheme.colorScheme.onSurface)) { Text("Characters") }
+                    OutlinedButton(onClick = onOpenCollection, modifier = Modifier.weight(1f).heightIn(min = 40.dp * buttonScale), colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.12f), contentColor = MaterialTheme.colorScheme.onSurface)) { Text("Collection") }
+                    OutlinedButton(onClick = onOpenSettings, modifier = Modifier.weight(1f).heightIn(min = 40.dp * buttonScale), colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.12f), contentColor = MaterialTheme.colorScheme.onSurface)) { Text("Settings") }
                 }
             }
         }
@@ -256,7 +256,7 @@ private fun HomeDashboard(
                         tint = if (hasOverlayPermission) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
                     )
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(if (hasOverlayPermission) "Overlay permission ready" else "Permission required", fontWeight = FontWeight.SemiBold)
+                        Text(if (hasOverlayPermission) "Overlay permission ready" else "Permission required", fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
                         Text(
                             if (hasOverlayPermission) "Your companion can appear over other apps."
                             else "Allow display over other apps before starting your companion.",
@@ -285,7 +285,7 @@ private fun HomeDashboard(
                             contentColor = MaterialTheme.colorScheme.onSurface,
                         ),
                     ) { Text("Start") }
-                    OutlinedButton(onClick = onStop, modifier = Modifier.weight(1f).heightIn(min = 44.dp * buttonScale)) { Text("Stop") }
+                    OutlinedButton(onClick = onStop, modifier = Modifier.weight(1f).heightIn(min = 44.dp * buttonScale), colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.12f), contentColor = MaterialTheme.colorScheme.onSurface)) { Text("Stop") }
                 }
             }
         }
@@ -293,7 +293,7 @@ private fun HomeDashboard(
             Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Icon(if (charging) Icons.Default.BatteryChargingFull else Icons.Default.BatteryFull, contentDescription = null, tint = batteryIconTint(batteryMood))
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text("Phone status", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    Text("Phone status", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
                     val chargingLabel = if (charging) " · Charging" else ""
                     Text("$batteryPercent% battery · ${batteryMoodLabel(batteryMood)}$chargingLabel", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
