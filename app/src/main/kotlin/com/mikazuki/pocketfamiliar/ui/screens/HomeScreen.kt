@@ -245,7 +245,7 @@ private fun HomeDashboard(
                     Text(profileName, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                     Text("$lifetimeSteps steps together", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
                     Text("Best juggle ×$bestJuggle", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
-                    OutlinedButton(onClick = onOpenCharacters, modifier = Modifier.heightIn(min = 40.dp * buttonScale), colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.12f), contentColor = MaterialTheme.colorScheme.onSurface)) { Text("Change companion") }
+                    OutlinedButton(onClick = onOpenCharacters, modifier = Modifier.heightIn(min = 48.dp * buttonScale), colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.12f), contentColor = MaterialTheme.colorScheme.onSurface)) { Text("Change companion") }
                 }
             }
         }
@@ -253,9 +253,9 @@ private fun HomeDashboard(
             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("Quick access", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    OutlinedButton(onClick = onOpenCharacters, modifier = Modifier.weight(1f).heightIn(min = 40.dp * buttonScale), colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.12f), contentColor = MaterialTheme.colorScheme.onSurface)) { Text("Characters") }
-                    OutlinedButton(onClick = onOpenCollection, modifier = Modifier.weight(1f).heightIn(min = 40.dp * buttonScale), colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.12f), contentColor = MaterialTheme.colorScheme.onSurface)) { Text("Collection") }
-                    OutlinedButton(onClick = onOpenSettings, modifier = Modifier.weight(1f).heightIn(min = 40.dp * buttonScale), colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.12f), contentColor = MaterialTheme.colorScheme.onSurface)) { Text("Settings") }
+                    OutlinedButton(onClick = onOpenCharacters, modifier = Modifier.weight(1f).heightIn(min = 48.dp * buttonScale), colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.12f), contentColor = MaterialTheme.colorScheme.onSurface)) { Text("Characters") }
+                    OutlinedButton(onClick = onOpenCollection, modifier = Modifier.weight(1f).heightIn(min = 48.dp * buttonScale), colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.12f), contentColor = MaterialTheme.colorScheme.onSurface)) { Text("Collection") }
+                    OutlinedButton(onClick = onOpenSettings, modifier = Modifier.weight(1f).heightIn(min = 48.dp * buttonScale), colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.12f), contentColor = MaterialTheme.colorScheme.onSurface)) { Text("Settings") }
                 }
             }
         }
@@ -279,7 +279,7 @@ private fun HomeDashboard(
                     if (!hasOverlayPermission) {
                         FilledTonalButton(
                             onClick = { context.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}"))) },
-                            modifier = Modifier.heightIn(min = 40.dp * buttonScale),
+                            modifier = Modifier.heightIn(min = 48.dp * buttonScale),
                             colors = ButtonDefaults.filledTonalButtonColors(
                                 containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
                                 contentColor = MaterialTheme.colorScheme.onSurface,
@@ -291,13 +291,13 @@ private fun HomeDashboard(
                     FilledTonalButton(
                         onClick = onStart,
                         enabled = hasOverlayPermission,
-                        modifier = Modifier.weight(1f).heightIn(min = 44.dp * buttonScale),
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp * buttonScale),
                         colors = androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(
                             containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f),
                             contentColor = MaterialTheme.colorScheme.onSurface,
                         ),
                     ) { Text("Start") }
-                    OutlinedButton(onClick = onStop, modifier = Modifier.weight(1f).heightIn(min = 44.dp * buttonScale), colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.12f), contentColor = MaterialTheme.colorScheme.onSurface)) { Text("Stop") }
+                    OutlinedButton(onClick = onStop, modifier = Modifier.weight(1f).heightIn(min = 48.dp * buttonScale), colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.12f), contentColor = MaterialTheme.colorScheme.onSurface)) { Text("Stop") }
                 }
             }
         }
@@ -577,7 +577,7 @@ private fun PermissionRow(
         }
         OutlinedButton(
             onClick = onClick,
-            modifier = Modifier.heightIn(min = 40.dp * buttonScale),
+            modifier = Modifier.heightIn(min = 48.dp * buttonScale),
             colors = ButtonDefaults.outlinedButtonColors(
                 containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.12f),
                 contentColor = MaterialTheme.colorScheme.onSurface,
