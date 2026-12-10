@@ -1094,19 +1094,57 @@ class PetOverlayService : Service() {
         val visitorToggleChanged = newSettings.surpriseVisitorsEnabled != settings.surpriseVisitorsEnabled
         val profileChanged = newSettings.selectedPetId != settings.selectedPetId
         val visitorIntervalChanged = newSettings.visitorIntervalSeconds != settings.visitorIntervalSeconds
+        val keyboardLoopChanged = newSettings.keyboardClimbingLoopEnabled != settings.keyboardClimbingLoopEnabled
+        val sleepDisabled = settings.sleepEnabled && !newSettings.sleepEnabled
+        val restingWasEnabled = settings.topRestingEnabled
         settings = newSettings
         overlayManager.setCleanMode(newSettings.cleanMode)
         if (!newSettings.surpriseVisitorsEnabled && visitorActive) finishVisitor()
         if (visitorToggleChanged && newSettings.surpriseVisitorsEnabled) visitorTimerMs = nextVisitorDelayMs()
+
+        if (keyboardLoopChanged && keyboardWasVisible) {
+            // Re-anchor at the keyboard edge before switching modes. This avoids
+            // leaving the familiar stranded halfway through the previous route.
+            physics.keyboardInsetPx = overlayManager.getImeInsetPx() + dp(12)
+            keyboardLoopStage = 0
+            keyboardLoopStartsLeft = physics.x + physics.petWidth / 2f < physics.screenWidth / 2f
+            stateMachine.holdClimb = true
+            physics.x = if (keyboardLoopStartsLeft) 0f else (physics.screenWidth - physics.petWidth).coerceAtLeast(0).toFloat()
+            physics.y = keyboardTopY()
+            val edgeState = if (keyboardLoopStartsLeft) PetState.ClimbLeft else PetState.ClimbRight
+            if (newSettings.keyboardClimbingLoopEnabled) setKeyboardLoopState(edgeState)
+            else stateMachine.forceState(edgeState)
+        }
+
+        if (sleepDisabled && !stateMachine.holdSleep &&
+            (stateMachine.currentState is PetState.Sleep || stateMachine.currentState is PetState.DeepSleep)
+        ) {
+            stateMachine.forceState(PetState.Idle)
+        }
+
         if (!newSettings.topRestingEnabled) {
             val wasResting = restActive
             restActive = false
             restStage = 0
+            restDurationMs = 0f
             if (wasResting) {
                 stateMachine.holdSleep = false
-                if (stateMachine.currentState == PetState.Sleep) stateMachine.forceState(PetState.Idle)
+                when {
+                    stateMachine.currentState.isClimbing -> {
+                        physics.velocityX = 0f
+                        physics.velocityY = 100f
+                        stateMachine.forceState(PetState.Falling)
+                    }
+                    stateMachine.currentState is PetState.Sleep ||
+                        stateMachine.currentState is PetState.DeepSleep ||
+                        stateMachine.currentState.isWalking ||
+                        stateMachine.currentState.isRunning -> stateMachine.forceState(PetState.Idle)
+                }
             }
             hangoutOverlay.hideSwing()
+        }
+        if (newSettings.topRestingEnabled && !restingWasEnabled) {
+            restTimerMs = Random.nextLong(18_000L, 30_001L).toFloat()
         }
         if (visitorIntervalChanged) {
             visitorTimerMs = newSettings.visitorIntervalSeconds * 1_000f
