@@ -976,12 +976,21 @@ class PetOverlayService : Service() {
             if (count >= 25) unlockAchievement(FamiliarAchievements.BOOP_MASTER)
         }
 
-        // Touch is an event, not a command to enter a generic happy mood.
-        // Keep the base state neutral; the selected authored reaction owns the
-        // visual response and returns to idle when its one-shot finishes.
-        stateMachine.forceState(PetState.Idle)
+        // Touch may interrupt ambient behavior, but never freezes a physical
+        // transition. In particular, do not replace falling/climbing/landing
+        // with Idle, because the physics engine would stop advancing.
+        val stateBeforeTouch = stateMachine.currentState
+        val canInterruptForTouch = !stateBeforeTouch.isAirborne &&
+            !stateBeforeTouch.isClimbing &&
+            stateBeforeTouch !is PetState.Held &&
+            stateBeforeTouch !is PetState.HardLanding
+        if (wasSleeping || canInterruptForTouch) {
+            // Touch is an event, not a command to enter a generic happy mood.
+            // Keep the base state neutral; the authored reaction owns the visual.
+            stateMachine.forceState(PetState.Idle)
+        }
         val now = SystemClock.uptimeMillis()
-        if (!wasSleeping && now >= nextTouchReactionAllowedAtMs) {
+        if (!wasSleeping && canInterruptForTouch && now >= nextTouchReactionAllowedAtMs) {
             val categories = SpecialCharacterInteractionCategories.forInteraction(interaction)
             val played = categories.any { category ->
                 overlayManager.playSpecialAnimation(category, loop = false)
