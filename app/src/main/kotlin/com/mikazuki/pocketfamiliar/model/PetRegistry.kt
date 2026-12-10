@@ -286,11 +286,13 @@ object PetRegistry {
             recoverAnim = idle,
             eatAnim = idle,
             groomAnim = idle,
-            happyAnim = dance,
+            // The pack has dance art but no dedicated happy reaction.
+            // Keep ordinary touch reactions neutral; dance belongs to music.
+            happyAnim = idle,
             musicAnim = dance,
             stepAnim = walk,
             chargingAnim = idle,
-            lowBatteryAnim = fall,
+            lowBatteryAnim = idle,
             deepSleepAnim = idle,
             behavior = FamiliarBehaviorProfile(
                 sleepWeight = 0.10f,
