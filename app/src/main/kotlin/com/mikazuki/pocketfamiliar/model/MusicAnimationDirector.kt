@@ -25,6 +25,7 @@ data class MusicAnimationCue(
     val durationMs: Long,
     val role: MusicAnimationRole = MusicAnimationRole.ACCENT,
     val pauseAfterMs: Long = 0L,
+    val endsPhrase: Boolean = false,
 )
 
 /** Builds short performance phrases rather than replaying a fixed queue. */
@@ -62,8 +63,15 @@ class MusicAnimationDirector(private val random: Random = Random.Default) {
             random.nextFloat() * (style.durationScale.endInclusive - style.durationScale.start)
         val duration = (selected.durationMs * scale).toLong().coerceIn(700L, 5_000L)
         val endsPhrase = state.phraseStep == phraseLength - 1
-        val pause = if (endsPhrase) random.nextLong(style.pauseMs.first, style.pauseMs.last + 1L) else 0L
-        return selected.copy(durationMs = duration, pauseAfterMs = pause).also { state.pendingCue = it }
+        // Every cue gets a small neutral breath. Phrase endings get a longer
+        // pause, but the director still remembers where it was in the phrase.
+        val pause = if (endsPhrase) {
+            random.nextLong(style.pauseMs.first, style.pauseMs.last + 1L)
+        } else {
+            random.nextLong(220L, 361L)
+        }
+        return selected.copy(durationMs = duration, pauseAfterMs = pause, endsPhrase = endsPhrase)
+            .also { state.pendingCue = it }
     }
 
     /** Advance only after the overlay accepted the cue, so interruptions never skip actions. */
@@ -74,7 +82,7 @@ class MusicAnimationDirector(private val random: Random = Random.Default) {
         state.recentCategories += played.category
         while (state.recentCategories.size > 2) state.recentCategories.removeAt(0)
         state.completedCues += 1
-        if (played.pauseAfterMs > 0L) {
+        if (played.endsPhrase) {
             state.phraseStep = 0
             state.phraseGrooveSteps = null
         } else {
