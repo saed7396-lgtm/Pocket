@@ -45,11 +45,11 @@ fun rememberPocketGlassStyle(): HazeStyle {
                 if (dark) Color(0xFFCAD5FF).copy(alpha = 0.055f)
                 else Color.White.copy(alpha = 0.085f),
             ),
-            blurRadius = 36.dp,
-            noiseFactor = 0.10f,
+            blurRadius = 30.dp,
+            noiseFactor = 0.075f,
             fallbackTint = HazeTint(
-                if (dark) Color(0xFF171724).copy(alpha = 0.76f)
-                else Color(0xFFF8F7FF).copy(alpha = 0.72f),
+                if (dark) Color(0xFF171724).copy(alpha = 0.58f)
+                else Color(0xFFF8F7FF).copy(alpha = 0.56f),
             ),
         )
     }
@@ -114,15 +114,15 @@ fun GlassCard(
         Brush.linearGradient(
             if (dark) {
                 listOf(
-                    Color.White.copy(alpha = 0.38f),
-                    Color.White.copy(alpha = 0.08f),
-                    Color(0xFFB9C8FF).copy(alpha = 0.22f),
+                    Color.White.copy(alpha = 0.26f),
+                    Color.White.copy(alpha = 0.055f),
+                    Color(0xFFB9C8FF).copy(alpha = 0.14f),
                 )
             } else {
                 listOf(
-                    Color.White.copy(alpha = 0.92f),
-                    Color.White.copy(alpha = 0.28f),
-                    Color(0xFF9B8BD0).copy(alpha = 0.20f),
+                    Color.White.copy(alpha = 0.58f),
+                    Color.White.copy(alpha = 0.18f),
+                    Color(0xFF9B8BD0).copy(alpha = 0.12f),
                 )
             },
         )
@@ -145,7 +145,7 @@ fun GlassCard(
         )
     }
     val glassModifier = modifier
-        .shadow(8.dp, shape, clip = false)
+        .shadow(5.dp, shape, clip = false)
         .clip(shape)
         .then(
             if (hazeState != null && !LocalInspectionMode.current) {
