@@ -336,7 +336,10 @@ class PetView(context: Context) : View(context) {
                 // A natural sleep exit plays wake_up first, then settles into
                 // Abby's authored looping sit pose. The loop is released by
                 // the next real state transition or interaction.
-                val postWakeSit = if (completedCategory == "wake_up") {
+                val postWakeSit = if (
+                    completedCategory == "wake_up" &&
+                    specialCharacterProfile?.id.equals("Abby", ignoreCase = true)
+                ) {
                     specialAnimationController?.animationForPlayback("sit", loopOverride = true)
                 } else null
                 if (postWakeSit != null) {
