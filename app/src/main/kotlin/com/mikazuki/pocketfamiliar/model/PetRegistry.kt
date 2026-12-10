@@ -165,13 +165,14 @@ object PetRegistry {
             eatAnim = idle,
             groomAnim = idle,
             happyAnim = special,
-            musicAnim = special,
+            musicAnim = idle,
+            musicAnimationOrder = emptyList(),
             stepAnim = run,
             chargingAnim = sleep,
             lowBatteryAnim = sleep,
             deepSleepAnim = sleep,
-            // Keep the warrior's sword flourish in the normal autonomous behavior
-            // cycle, but reserve dash and hurt for actual throw/impact events.
+            // Keep the warrior's sword flourish for explicit special-action triggers,
+            // not as an unrelated music or idle animation.
             recoverAnim = idle,
             behavior = FamiliarBehaviorProfile(
                 sleepWeight = 0.10f,
@@ -235,14 +236,17 @@ object PetRegistry {
             fallAnim = jumpLand,
             climbAnim = walk,
             jumpAnim = jumpLand,
-            holdAnim = jumpLand,
-            throwAnim = jumpLand,
+            // This seven-action pack has no dedicated hold/eat/groom/dance
+            // artwork. Reuse neutral idle rather than mislabeling unrelated art.
+            holdAnim = idle,
+            throwAnim = special,
             hardLandAnim = jumpLand,
-            recoverAnim = happy,
-            eatAnim = happy,
-            groomAnim = happy,
+            recoverAnim = idle,
+            eatAnim = idle,
+            groomAnim = idle,
             happyAnim = happy,
-            musicAnim = special.copy(loop = true),
+            musicAnim = idle,
+            musicAnimationOrder = emptyList(),
             stepAnim = run,
             chargingAnim = sleep,
             lowBatteryAnim = sleep,
