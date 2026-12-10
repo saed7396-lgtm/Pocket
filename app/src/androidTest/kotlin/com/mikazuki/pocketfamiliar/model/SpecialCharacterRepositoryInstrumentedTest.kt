@@ -18,7 +18,17 @@ class SpecialCharacterRepositoryInstrumentedTest {
         ids.forEach { id ->
             val profile = SpecialCharacterRepository.load(context, id)
             assertNotNull("Manifest should load for $id", profile)
-            assertTrue("$id must provide idle", profile!!.animations.containsKey("idle"))
+            val loaded = profile!!
+            assertTrue("$id must provide idle", loaded.animations.containsKey("idle"))
+            assertTrue("$id must have positive frame dimensions", loaded.frameWidth > 0 && loaded.frameHeight > 0)
+            loaded.animations.forEach { (category, animation) ->
+                assertTrue("$id/$category must contain frames", animation.frames.isNotEmpty())
+                assertTrue("$id/$category must have a positive frame duration", animation.frameDurationMs > 0L)
+            }
+            assertTrue("$id has an idle weight for a missing category", loaded.idleBehaviorWeights.keys.all(loaded.animations::containsKey))
+            assertTrue("$id has a music category missing from its manifest", loaded.musicAnimationOrder.all(loaded.animations::containsKey))
+            assertTrue("$id has a music role for a missing category", loaded.musicAnimationRoles.keys.all(loaded.animations::containsKey))
+            assertEquals("$id high-jump opt-in must remain character-specific", id in setOf("sonic", "red_bouncer"), loaded.autonomousHighJumpEnabled)
         }
 
         assertEquals(30, SpecialCharacterRepository.load(context, "sonic")!!.animations.size)
