@@ -60,7 +60,7 @@ fun CharacterGalleryScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
 
     val categories = remember(profiles) {
         listOf(
-            GalleryCategory("Companions", "The everyday companion roster.", profiles.filter { it.id in setOf("pet", "pimon", "hsin") }),
+            GalleryCategory("Companions", "The everyday companion roster.", profiles.filter { it.id in setOf("pet", "pimon", "hsin", "blue_haired_girl") }),
             GalleryCategory("Special Companions", "Distinctive characters with dedicated animation packs.", profiles.filter { it.id in setOf("abby", "red_bouncer") }),
             GalleryCategory("Experimental", "Prototype characters and animation tests.", profiles.filter { it.id in setOf("mono_pixel_test", "male_hero") }),
             GalleryCategory("My Creation", "Your custom familiar.", profiles.filter { it.id == "custom_familiar" }),

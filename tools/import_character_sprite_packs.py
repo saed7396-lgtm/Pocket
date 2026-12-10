@@ -7,9 +7,12 @@ builds, so generated PNGs do not need to be duplicated in Git.
 """
 from __future__ import annotations
 
+from io import BytesIO
 from pathlib import Path
 from struct import unpack
 from zipfile import ZipFile
+
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKS = ROOT / "docs" / "art" / "source-packs"
@@ -33,6 +36,15 @@ CHARACTERS = {
         "05_special_ability.png": ("special", 4, 800, 200),
         "06_happy_reaction.png": ("happy", 3, 600, 200),
         "07_sleep.png": ("sleep", 2, 400, 200),
+    }),
+    "blue_haired_girl": ("blue_haired_girl.zip", {
+        "idle.png": ("idle", 8, 1600, 200),
+        "walk.png": ("walk", 10, 2000, 200),
+        "run.png": ("run", 8, 1600, 200),
+        "jump.png": ("jump", 6, 1200, 200),
+        "fall.png": ("fall", 4, 800, 200),
+        "land.png": ("land", 4, 800, 200),
+        "dance.png": ("dance", 8, 1600, 200),
     }),
     "pet": ("pocket_familiar_sprite_pack.zip", {
         "idle.png": ("idle", 4, 800, 200),
@@ -84,9 +96,15 @@ def main() -> None:
                 destination.write_bytes(data)
                 print(f"Imported {destination.relative_to(ROOT)} ({frames} frames)")
                 imported += 1
-    if imported != 21:
-        raise ValueError(f"Expected 21 animation strips, imported {imported}")
-    print(f"Successfully imported {imported} animation strips for 3 characters.")
+            if character == "blue_haired_girl":
+                with Image.open(BytesIO(source.read("idle.png"))) as idle_strip:
+                    idle_strip.crop((0, 0, 200, 200)).save(
+                        DEST / "blue_haired_girl_preview.png", format="PNG", optimize=True
+                    )
+                print("Generated blue_haired_girl_preview.png from idle frame 0")
+    if imported != 28:
+        raise ValueError(f"Expected 28 animation strips, imported {imported}")
+    print(f"Successfully imported {imported} animation strips for 4 characters.")
 
 
 if __name__ == "__main__":
