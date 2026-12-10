@@ -138,8 +138,8 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel, buttonScale: Float = 1f) {
                 Text("Backup & sync", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                 Text("Your collection is stored locally. Export a backup or choose a folder for optional scheduled sync.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { createBackup.launch("pocket-familiar-backup.json") }, modifier = Modifier.weight(1f).heightIn(min = 40.dp * buttonScale)) { Text("Save backup") }
-                    OutlinedButton(onClick = { importBackup.launch(arrayOf("application/json", "text/json")) }, modifier = Modifier.weight(1f).heightIn(min = 40.dp * buttonScale)) { Text("Restore backup") }
+                    OutlinedButton(onClick = { createBackup.launch("pocket-familiar-backup.json") }, modifier = Modifier.weight(1f).heightIn(min = 40.dp * buttonScale), colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.12f), contentColor = MaterialTheme.colorScheme.onSurface)) { Text("Save backup") }
+                    OutlinedButton(onClick = { importBackup.launch(arrayOf("application/json", "text/json")) }, modifier = Modifier.weight(1f).heightIn(min = 40.dp * buttonScale), colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.12f), contentColor = MaterialTheme.colorScheme.onSurface)) { Text("Restore backup") }
                 }
                 Text(if (autoSyncEnabled) "Automatic backup is enabled." else "Automatic backup is off.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -166,7 +166,7 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel, buttonScale: Float = 1f) {
 private fun ChoiceRow(options: List<String>, selected: String, buttonScale: Float, onSelect: (String) -> Unit) {
     Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         options.forEach { option ->
-            OutlinedButton(onClick = { onSelect(option) }, modifier = Modifier.heightIn(min = 40.dp * buttonScale)) {
+            OutlinedButton(onClick = { onSelect(option) }, modifier = Modifier.heightIn(min = 40.dp * buttonScale), colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = if (selected == option) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surface.copy(alpha = 0.08f), contentColor = MaterialTheme.colorScheme.onSurface)) {
                 Text(if (selected == option) "✓ ${option.replaceFirstChar { it.uppercase() }}" else option.replaceFirstChar { it.uppercase() })
             }
         }
