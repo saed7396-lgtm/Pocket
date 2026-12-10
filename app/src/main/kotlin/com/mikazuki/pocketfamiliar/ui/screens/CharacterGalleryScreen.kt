@@ -175,12 +175,13 @@ fun AnimatedFamiliarPreview(profile: PetProfile, modifier: Modifier = Modifier, 
 
     LaunchedEffect(profile.id, petView, playbackSpeed) {
         val view = petView ?: return@LaunchedEffect
+        view.setAnimationSpeed(playbackSpeed)
         val states = listOf(PetState.Idle, PetState.WalkRight, PetState.Happy, PetState.Jumping, PetState.Sleep)
         var index = 0
         while (isActive) {
             view.applyState(states[index])
             repeat(82) {
-                delay((16f / playbackSpeed.coerceIn(0.5f, 2f)).toLong().coerceAtLeast(1L))
+                delay(16L)
                 view.tick()
             }
             index = (index + 1) % states.size
