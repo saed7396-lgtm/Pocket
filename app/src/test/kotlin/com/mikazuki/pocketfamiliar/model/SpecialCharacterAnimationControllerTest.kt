@@ -75,7 +75,7 @@ class SpecialCharacterAnimationControllerTest {
 
 
     @Test
-    fun idleSelectionNeverUsesEmotionalOrSocialReactionsWithoutAnEvent() {
+    fun idleSelectionNeverUsesEmotionalSocialOrSeatedActionsWithoutContext() {
         val idle = animation("idle")
         val profile = profile(
             animations = mapOf(
@@ -97,7 +97,7 @@ class SpecialCharacterAnimationControllerTest {
         val controller = SpecialCharacterAnimationController(profile)
         repeat(100) {
             val selected = controller.animationForState(PetState.Idle)
-            assertTrue(selected == idle || selected == profile.animations["sit"])
+            assertEquals(idle, selected)
         }
     }
 
