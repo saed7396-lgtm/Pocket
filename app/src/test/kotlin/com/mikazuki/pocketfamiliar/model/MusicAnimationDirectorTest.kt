@@ -111,7 +111,7 @@ class MusicAnimationDirectorTest {
             idleBehaviorWeights = emptyMap(),
         )
         val playlist = MusicAnimationPlaylistFactory.create(PetRegistry.getById("pet"), special)
-        assertEquals(listOf("dance", "wave", "happy"), playlist.map { it.category })
+        assertEquals(listOf("dance"), playlist.map { it.category })
         assertEquals(MusicAnimationRole.GROOVE, playlist.first().role)
         assertEquals(MusicAnimationRole.ACCENT, playlist[1].role)
     }
@@ -120,14 +120,27 @@ class MusicAnimationDirectorTest {
         val animation = PetAnimation(listOf(PetFrame.AssetStrip("test.png", 0, 1)), 200L)
         val special = SpecialCharacterProfile(
             id = "custom", displayName = "Custom", frameWidth = 200, frameHeight = 200,
-            animations = mapOf("bounce" to animation, "laugh" to animation),
+            animations = mapOf("bounce" to animation, "play" to animation),
             idleBehaviorWeights = emptyMap(),
             musicAnimationOrder = listOf("bounce", "laugh"),
-            musicAnimationRoles = mapOf("laugh" to MusicAnimationRole.GROOVE),
+            musicAnimationRoles = mapOf("play" to MusicAnimationRole.GROOVE),
         )
         val playlist = MusicAnimationPlaylistFactory.create(PetRegistry.getById("pet"), special)
         assertEquals(MusicAnimationRole.GROOVE, playlist[0].role)
         assertEquals(MusicAnimationRole.GROOVE, playlist[1].role)
+    }
+
+    @Test fun musicFactoryExcludesEnvironmentalAndEmotionalActions() {
+        val animation = PetAnimation(listOf(PetFrame.AssetStrip("test.png", 0, 1)), 200L)
+        val special = SpecialCharacterProfile(
+            id = "context_test", displayName = "Context", frameWidth = 200, frameHeight = 200,
+            animations = listOf("swing", "sad", "happy", "dance", "play", "wave")
+                .associateWith { animation },
+            idleBehaviorWeights = emptyMap(),
+            musicAnimationOrder = listOf("swing", "sad", "happy", "dance", "play", "wave"),
+        )
+        val playlist = MusicAnimationPlaylistFactory.create(PetRegistry.getById("pet"), special)
+        assertEquals(listOf("dance", "play"), playlist.map { it.category })
     }
 
     @Test fun emptyPlaylistReturnsNull() {
@@ -139,7 +152,7 @@ class MusicAnimationDirectorTest {
             musicAnimationOrder = listOf("happy", "dance", "not_a_real_category"),
         )
         val playlist = MusicAnimationPlaylistFactory.create(profile, null)
-        assertEquals(listOf("happy", "dance"), playlist.map { it.category })
+        assertEquals(listOf("dance"), playlist.map { it.category })
     }
 
     @Test fun specialPlaylistUsesAvailableCategoriesInAuthoredOrder() {
@@ -151,6 +164,6 @@ class MusicAnimationDirectorTest {
             musicAnimationOrder = listOf("wave", "dance", "interact"),
         )
         val playlist = MusicAnimationPlaylistFactory.create(PetRegistry.getById("future_character"), special)
-        assertEquals(listOf("wave", "dance", "interact"), playlist.map { it.category })
+        assertEquals(listOf("dance"), playlist.map { it.category })
     }
 }
