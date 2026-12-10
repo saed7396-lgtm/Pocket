@@ -886,12 +886,8 @@ class PetOverlayService : Service() {
         if (state is PetState.Jumping) {
             if (pendingAutomaticHighJump) {
                 pendingAutomaticHighJump = false
-                // Prefer the pack's dedicated high-jump strip. If it has none,
-                // replay the ordinary jump as a one-shot instead of inventing art.
-                val special = loadActiveSpecialCharacter()
-                val category = special?.let(::SpecialCharacterAnimationController)?.highJumpCategory()
-                    ?: "jump"
-                overlayManager.playSpecialAnimation(category, loop = false, forceRestart = true)
+                // High jump is a physics behavior, not a separate animation.
+                // The normal Jumping/Falling/Landing state animations remain in charge.
                 val direction = if (Random.nextBoolean()) 150f else -150f
                 physics.launchHighJump(horizontalVelocity = direction)
             } else {
