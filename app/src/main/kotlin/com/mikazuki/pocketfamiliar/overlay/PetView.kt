@@ -231,13 +231,14 @@ class PetView(context: Context) : View(context) {
         "idle", "idle_variation" -> profile.idleAnim
         "sleep" -> profile.sleepAnim
         "eat", "drink" -> profile.eatAnim
-        "groom", "curious", "shy" -> profile.groomAnim
-        "happy", "wave", "surprise", "laugh", "angry" -> profile.happyAnim
+        "groom" -> profile.groomAnim
+        // Standard packs have one authored reaction strip. Use it as the
+        // neutral closest fallback for social/emotional triggers, not idle.
+        "curious", "shy", "confused", "happy", "wave", "surprise", "laugh", "angry", "interact" -> profile.happyAnim
         "sad" -> profile.lowBatteryAnim
         "dance", "play" -> profile.musicAnim
         "sit" -> profile.chargingAnim
-        "interact", "push" -> profile.holdAnim
-        "special_ability", "dash" -> profile.throwAnim
+        "push", "special_ability", "dash" -> profile.throwAnim
         "hurt", "land" -> profile.hardLandAnim
         "wake_up" -> profile.recoverAnim
         else -> null
