@@ -77,8 +77,8 @@ data class PetProfile(
         is PetState.Held -> holdAnim
         is PetState.Thrown -> throwAnim
         is PetState.HardLanding -> hardLandAnim
-        // Recovery is a neutral physical transition, not an automatic happy reaction.
-        is PetState.Recovering -> recoverAnim
+        // No standard profile currently supplies a dedicated recovery animation.
+        is PetState.Recovering -> idleAnim
         is PetState.Eating -> eatAnim
         is PetState.Grooming -> groomAnim
         is PetState.Happy -> happyAnim
