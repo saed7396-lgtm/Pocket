@@ -63,12 +63,22 @@ jobs:
         run: ./gradlew testDebugUnitTest assembleDebug assembleRelease --stacktrace
 
       - name: Identify release APK signing state
+        shell: bash
         run: |
+          set -euo pipefail
           APK="app/build/outputs/apk/release/app-release.apk"
-          if [ -f "$APK" ] && jarsigner -verify "$APK" >/dev/null 2>&1; then
-            echo "Release APK signature verification passed."
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          APKSIGNER="$(find "$SDK_ROOT/build-tools" -type f -name apksigner 2>/dev/null | sort -V | tail -n 1 || true)"
+          if [ ! -f "$APK" ]; then
+            echo "::error::Release APK was not produced."
+            exit 1
+          elif [ -z "$APKSIGNER" ]; then
+            echo "::error::Android apksigner was not found; cannot verify release APK signature."
+            exit 1
+          elif "$APKSIGNER" verify --verbose --print-certs "$APK"; then
+            echo "Release APK signature verification passed with apksigner."
           else
-            echo "::warning::Release APK is unsigned. Configure all four POCKET_RELEASE_* GitHub Actions secrets to produce an installable signed release."
+            echo "::warning::Release APK signature verification failed. Check all four POCKET_RELEASE_* GitHub Actions secrets."
           fi
 
       - name: Upload debug and release APKs
