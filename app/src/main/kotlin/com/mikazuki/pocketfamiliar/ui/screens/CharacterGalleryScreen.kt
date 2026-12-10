@@ -128,8 +128,8 @@ private fun GalleryCharacterCard(profile: PetProfile, selected: Boolean, playbac
             if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
         ),
         colors = CardDefaults.cardColors(
-            containerColor = if (selected) MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.58f) else MaterialTheme.colorScheme.surface.copy(alpha = 0.38f),
-            contentColor = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
+            containerColor = if (selected) MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.28f) else MaterialTheme.colorScheme.surface.copy(alpha = 0.38f),
+            contentColor = MaterialTheme.colorScheme.onSurface,
         ),
     ) {
         Column(
