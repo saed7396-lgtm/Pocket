@@ -138,6 +138,7 @@ class PetOverlayService : Service() {
     private var visitorDirection = 1f
     private var autoHighJumpCooldownMs = Random.nextLong(18_000L, 32_001L).toFloat()
     private var pendingAutomaticHighJump = false
+    private var autonomousHighJumpEnabled = false
 
     private val rotationListener = object : SensorEventListener {
         override fun onSensorChanged(event: SensorEvent) {
@@ -318,7 +319,9 @@ class PetOverlayService : Service() {
         overlayManager.create(settings.petSize, sw / 2, sh / 4)
         overlayManager.setProfile(profile)
         overlayManager.setCleanMode(settings.cleanMode)
-        overlayManager.setSpecialCharacterProfile(loadActiveSpecialCharacter())
+        val specialCharacter = loadActiveSpecialCharacter()
+        autonomousHighJumpEnabled = specialCharacter?.autonomousHighJumpEnabled == true
+        overlayManager.setSpecialCharacterProfile(specialCharacter)
         overlayManager.setAnimationSpeed(settings.animationSpeed)
 
         physics.apply {
@@ -899,7 +902,7 @@ class PetOverlayService : Service() {
     /** Starts occasional high jumps only from safe, grounded locomotion states. */
     private fun updateAutomaticHighJump(state: PetState, delta: Float) {
         val canJump = state is PetState.Idle || state.isWalking || state.isRunning
-        if (!canJump || stateMachine.holdSleep || musicPlaybackActive ||
+        if (!autonomousHighJumpEnabled || !canJump || stateMachine.holdSleep || musicPlaybackActive ||
             keyboardWasVisible || restActive || visitorActive ||
             physics.gravityDirection < 0f
         ) return
@@ -1127,7 +1130,10 @@ class PetOverlayService : Service() {
             hangoutOverlay.hideSwing()
             val profile = PetRegistry.getRuntimeProfile(newSettings.selectedPetId)
             overlayManager.setProfile(profile)
-            overlayManager.setSpecialCharacterProfile(loadActiveSpecialCharacter())
+            val specialCharacter = loadActiveSpecialCharacter()
+            autonomousHighJumpEnabled = specialCharacter?.autonomousHighJumpEnabled == true
+            pendingAutomaticHighJump = false
+            overlayManager.setSpecialCharacterProfile(specialCharacter)
             physics.profile = profile.physics
             currentJuggleCombo = 0
             pendingRewardSteps = 0
