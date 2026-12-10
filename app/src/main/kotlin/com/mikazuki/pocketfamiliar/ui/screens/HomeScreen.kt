@@ -93,7 +93,8 @@ fun HomeScreen(vm: HomeViewModel = viewModel()) {
     val progress by vm.progress.collectAsStateWithLifecycle()
     val battery by vm.batteryState.collectAsStateWithLifecycle()
     val hasOverlayPermission by vm.hasOverlayPermission.collectAsStateWithLifecycle()
-    var selectedTabName by rememberSaveable { mutableStateOf(PocketTab.HOME.name) }
+    val tabPagerState = rememberPagerState(initialPage = 0, pageCount = { PocketTab.values().size })
+    val tabScope = rememberCoroutineScope()
 
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
@@ -105,7 +106,7 @@ fun HomeScreen(vm: HomeViewModel = viewModel()) {
 
     val hazeState = rememberHazeState()
     val glassStyle = rememberPocketGlassStyle()
-    val selectedTab = runCatching { PocketTab.valueOf(selectedTabName) }.getOrDefault(PocketTab.HOME)
+    val selectedTab = PocketTab.values().getOrElse(tabPagerState.currentPage) { PocketTab.HOME }
     val profile = PetRegistry.getById(settings.selectedPetId)
     val runtimeProfile = PetRegistry.getRuntimeProfile(settings.selectedPetId)
 
@@ -123,7 +124,7 @@ fun HomeScreen(vm: HomeViewModel = viewModel()) {
                 PocketTab.values().forEach { item ->
                     NavigationBarItem(
                         selected = selectedTab == item,
-                        onClick = { selectedTabName = item.name },
+                        onClick = { tabScope.launch { tabPagerState.animateScrollToPage(item.ordinal) } },
                         icon = {
                             Icon(
                                 imageVector = when (item) {
@@ -141,24 +142,32 @@ fun HomeScreen(vm: HomeViewModel = viewModel()) {
             }
         },
     ) { innerPadding ->
-        when (selectedTab) {
-            PocketTab.HOME -> HomeDashboard(
-                modifier = Modifier.fillMaxSize().padding(innerPadding),
-                profileName = profile.displayName,
-                previewProfile = runtimeProfile,
-                lifetimeSteps = progress.lifetimeSteps,
-                bestJuggle = progress.bestJuggleCombo,
-                batteryPercent = battery.levelPercent,
-                batteryMood = battery.mood,
-                charging = battery.isCharging,
-                hasOverlayPermission = hasOverlayPermission,
-                onOpenCharacters = { selectedTabName = PocketTab.CHARACTERS.name },
-                onStart = vm::startPet,
-                onStop = vm::stopPet,
-            )
-            PocketTab.CHARACTERS -> CharacterGalleryScreen(vm, Modifier.fillMaxSize().padding(innerPadding))
-            PocketTab.COLLECTION -> CollectionScreen(vm, Modifier.fillMaxSize().padding(innerPadding))
-            PocketTab.SETTINGS -> SettingsScreen(vm, Modifier.fillMaxSize().padding(innerPadding))
+        HorizontalPager(
+            state = tabPagerState,
+            modifier = Modifier.fillMaxSize().padding(innerPadding),
+            beyondViewportPageCount = 1,
+        ) { page ->
+            when (PocketTab.values()[page]) {
+                PocketTab.HOME -> HomeDashboard(
+                    modifier = Modifier.fillMaxSize(),
+                    profileName = profile.displayName,
+                    previewProfile = runtimeProfile,
+                    lifetimeSteps = progress.lifetimeSteps,
+                    bestJuggle = progress.bestJuggleCombo,
+                    batteryPercent = battery.levelPercent,
+                    batteryMood = battery.mood,
+                    charging = battery.isCharging,
+                    hasOverlayPermission = hasOverlayPermission,
+                    onOpenCharacters = { tabScope.launch { tabPagerState.animateScrollToPage(PocketTab.CHARACTERS.ordinal) } },
+                    onOpenCollection = { tabScope.launch { tabPagerState.animateScrollToPage(PocketTab.COLLECTION.ordinal) } },
+                    onOpenSettings = { tabScope.launch { tabPagerState.animateScrollToPage(PocketTab.SETTINGS.ordinal) } },
+                    onStart = vm::startPet,
+                    onStop = vm::stopPet,
+                )
+                PocketTab.CHARACTERS -> CharacterGalleryScreen(vm, Modifier.fillMaxSize())
+                PocketTab.COLLECTION -> CollectionScreen(vm, Modifier.fillMaxSize())
+                PocketTab.SETTINGS -> SettingsScreen(vm, Modifier.fillMaxSize())
+            }
         }
     }
     }
@@ -177,6 +186,8 @@ private fun HomeDashboard(
     charging: Boolean,
     hasOverlayPermission: Boolean,
     onOpenCharacters: () -> Unit,
+    onOpenCollection: () -> Unit,
+    onOpenSettings: () -> Unit,
     onStart: () -> Unit,
     onStop: () -> Unit,
 ) {
@@ -193,8 +204,8 @@ private fun HomeDashboard(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(28.dp),
             colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.62f),
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.18f),
+                contentColor = MaterialTheme.colorScheme.onSurface,
             ),
         ) {
             Row(
@@ -209,11 +220,21 @@ private fun HomeDashboard(
                     AnimatedFamiliarPreview(previewProfile, Modifier.size(112.dp))
                 }
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("ACTIVE COMPANION", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                    Text(profileName, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                    Text("$lifetimeSteps steps together", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                    Text("Best juggle ×$bestJuggle", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    Text("ACTIVE COMPANION", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface)
+                    Text(profileName, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                    Text("$lifetimeSteps steps together", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
+                    Text("Best juggle ×$bestJuggle", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
                     OutlinedButton(onClick = onOpenCharacters) { Text("Open gallery") }
+                }
+            }
+        }
+        GlassCard(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp)) {
+            Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("Quick access", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    OutlinedButton(onClick = onOpenCharacters, modifier = Modifier.weight(1f)) { Text("Characters") }
+                    OutlinedButton(onClick = onOpenCollection, modifier = Modifier.weight(1f)) { Text("Collection") }
+                    OutlinedButton(onClick = onOpenSettings, modifier = Modifier.weight(1f)) { Text("Settings") }
                 }
             }
         }
