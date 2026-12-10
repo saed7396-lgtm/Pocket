@@ -112,23 +112,28 @@ object SpecialCharacterRepository {
 /** Declarative mapping from existing touch events to optional manifest categories. */
 object SpecialCharacterInteractionCategories {
     private val categories = mapOf(
-        // Each physical gesture can produce a small, authored emotional range.
-        // Abby's extra reactions are alternatives, not idle-loop candidates.
-        TouchInteraction.PET to listOf("happy", "shy"),
-        TouchInteraction.TAP to listOf("curious", "confused"),
-        TouchInteraction.DOUBLE_TAP to listOf("wave", "shy"),
-        TouchInteraction.BOOP to listOf("surprise", "angry"),
-        TouchInteraction.TICKLE to listOf("laugh", "angry"),
+        TouchInteraction.PET to listOf("happy"),
+        TouchInteraction.TAP to listOf("curious"),
+        TouchInteraction.DOUBLE_TAP to listOf("wave"),
+        TouchInteraction.BOOP to listOf("surprise"),
+        TouchInteraction.TICKLE to listOf("laugh"),
         TouchInteraction.THROW to listOf("special_ability"),
         TouchInteraction.JUGGLE to listOf("special_ability"),
         TouchInteraction.CATCH to listOf("interact"),
     )
 
+    private val abbyTouchCategories = mapOf(
+        TouchInteraction.PET to listOf("happy", "shy"),
+        TouchInteraction.TAP to listOf("curious", "confused"),
+        TouchInteraction.DOUBLE_TAP to listOf("wave", "shy"),
+        TouchInteraction.BOOP to listOf("surprise", "angry"),
+        TouchInteraction.TICKLE to listOf("laugh", "angry"),
+    )
     private val touchCursors = mutableMapOf<TouchInteraction, Int>()
 
-    /** Return a stable, rotating candidate order so secondary reactions are reachable. */
+    /** Rotate Abby's authored alternatives so every emotional reaction can occur. */
     fun candidatesForInteraction(interaction: TouchInteraction): List<String> {
-        val options = categories[interaction] ?: listOf("interact")
+        val options = abbyTouchCategories[interaction] ?: forInteraction(interaction)
         if (options.size < 2) return options
         val start = touchCursors[interaction] ?: 0
         touchCursors[interaction] = (start + 1) % options.size
