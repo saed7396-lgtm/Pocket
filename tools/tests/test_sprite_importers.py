@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import sys
 import unittest
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 from io import BytesIO
 from pathlib import Path
 
@@ -69,6 +71,51 @@ class SpriteImporterValidationTest(unittest.TestCase):
     def test_special_strip_rejects_empty_frame(self):
         with self.assertRaisesRegex(ValueError, "frame 0 is empty"):
             special.validate_strip(make_strip(400, 200, 2, empty_frame=0), "empty.png", 2, 200, 200)
+
+
+    def test_special_install_restores_assets_when_second_backup_move_fails(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            asset_root = root / "assets"
+            drawable_root = root / "drawables"
+            backup_root = root / "backup"
+            staged_dir = root / "stage" / "red_bouncer"
+            staged_avatar = root / "stage" / "special_red_bouncer_avatar.png"
+            destination = asset_root / "red_bouncer"
+            avatar = drawable_root / "special_red_bouncer_avatar.png"
+            for folder in (asset_root, drawable_root, backup_root, staged_dir.parent):
+                folder.mkdir(parents=True, exist_ok=True)
+            destination.mkdir()
+            (destination / "original.txt").write_text("original pack")
+            avatar.write_text("original avatar")
+            staged_dir.mkdir()
+            (staged_dir / "new.txt").write_text("new pack")
+            staged_avatar.write_text("new avatar")
+
+            real_replace = special.os.replace
+            calls = 0
+
+            def fail_second_backup(source, target):
+                nonlocal calls
+                calls += 1
+                if calls == 2:
+                    raise OSError("simulated avatar backup failure")
+                return real_replace(source, target)
+
+            pack = {
+                "id": "red_bouncer",
+                "staged_dir": staged_dir,
+                "staged_avatar": staged_avatar,
+                "avatar_name": avatar.name,
+            }
+            with patch.object(special, "ASSET_ROOT", asset_root), \\
+                 patch.object(special, "DRAWABLE_ROOT", drawable_root), \\
+                 patch.object(special.os, "replace", side_effect=fail_second_backup):
+                with self.assertRaisesRegex(OSError, "simulated avatar backup failure"):
+                    special.install_packs([pack], backup_root)
+
+            self.assertEqual("original pack", (destination / "original.txt").read_text())
+            self.assertEqual("original avatar", avatar.read_text())
 
     def test_archive_path_rejects_traversal(self):
         with self.assertRaises(ValueError):
