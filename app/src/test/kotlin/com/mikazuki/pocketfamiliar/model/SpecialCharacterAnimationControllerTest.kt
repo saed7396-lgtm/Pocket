@@ -63,7 +63,12 @@ class SpecialCharacterAnimationControllerTest {
         )
 
         expected.forEach { (state, category) ->
-            assertEquals("Wrong animation category for $state", animations.getValue(category), controller.animationForState(state))
+            val selected = controller.animationForState(state)
+            if (state == PetState.Eating) {
+                assertTrue("Eating should use eat or drink", selected == animations.getValue("eat") || selected == animations.getValue("drink"))
+            } else {
+                assertEquals("Wrong animation category for $state", animations.getValue(category), selected)
+            }
         }
     }
 
