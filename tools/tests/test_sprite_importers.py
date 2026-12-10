@@ -1,0 +1,56 @@
+from __future__ import annotations
+
+import sys
+import unittest
+from io import BytesIO
+from pathlib import Path
+
+from PIL import Image, ImageDraw
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+import import_character_sprite_packs as regular
+import import_special_character_packs as special
+
+
+def make_strip(width, height, frames, *, transparent=True, empty_frame=None):
+    image = Image.new("RGBA", (width, height), (0, 0, 0, 0) if transparent else (20, 20, 20, 255))
+    draw = ImageDraw.Draw(image)
+    cell = width // frames
+    for index in range(frames):
+        if index != empty_frame:
+            draw.rectangle((index * cell + 8, 8, index * cell + cell - 9, height - 9), fill=(220, 40, 80, 255))
+    output = BytesIO()
+    image.save(output, format="PNG")
+    return output.getvalue()
+
+
+class SpriteImporterValidationTest(unittest.TestCase):
+    def test_regular_strip_accepts_valid_frames(self):
+        self.assertGreaterEqual(regular.validate_strip(make_strip(400, 200, 2), "valid.png", 2, 400, 200), 8)
+
+    def test_regular_strip_rejects_empty_frame(self):
+        with self.assertRaisesRegex(ValueError, "frame 1 is empty"):
+            regular.validate_strip(make_strip(400, 200, 2, empty_frame=1), "empty.png", 2, 400, 200)
+
+    def test_special_strip_rejects_wrong_dimensions(self):
+        with self.assertRaisesRegex(ValueError, "expected"):
+            special.validate_strip(make_strip(400, 200, 2), "wrong.png", 2, 200, 200)
+
+    def test_special_strip_rejects_opaque_background(self):
+        with self.assertRaisesRegex(ValueError, "transparent background"):
+            special.validate_strip(make_strip(400, 200, 2, transparent=False), "opaque.png", 2, 200, 200)
+
+    def test_special_strip_rejects_empty_frame(self):
+        with self.assertRaisesRegex(ValueError, "frame 0 is empty"):
+            special.validate_strip(make_strip(400, 200, 2, empty_frame=0), "empty.png", 2, 200, 200)
+
+    def test_archive_path_rejects_traversal(self):
+        with self.assertRaises(ValueError):
+            special.safe_member("pack", "../escape.png")
+        with self.assertRaises(ValueError):
+            special.safe_member("pack", r"..\escape.png")
+
+
+if __name__ == "__main__":
+    unittest.main()

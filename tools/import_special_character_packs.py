@@ -1,161 +1,232 @@
 #!/usr/bin/env python3
-"""Validate and import every manifest-driven SpecialCharacter sprite pack.
-
-Archives live in docs/art/source-packs/special/*.zip. Each archive must contain
-one manifest.json and its referenced PNG strips. The importer validates the
-whole pack, expands strips into Android assets, and derives a UI portrait from
-the configured frame of the pack's own idle animation.
-"""
+"""Validate and atomically import manifest-driven SpecialCharacter sprite packs."""
 from __future__ import annotations
 
 import json
+import math
+import os
+import re
+import shutil
+import tempfile
 from io import BytesIO
 from pathlib import Path, PurePosixPath
 from zipfile import ZipFile
 
-from PIL import Image
+try:
+    from PIL import Image
+except ImportError as exc:
+    raise SystemExit("Python 3 with Pillow is required. Install it with: python -m pip install Pillow") from exc
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE_ROOT = ROOT / "docs" / "art" / "source-packs" / "special"
 ASSET_ROOT = ROOT / "app" / "src" / "main" / "assets" / "special_characters"
 DRAWABLE_ROOT = ROOT / "app" / "src" / "main" / "res" / "drawable-nodpi"
-EXPECTED_CATEGORY = "SpecialCharacter"
+ID_PATTERN = re.compile(r"^[a-z0-9_]+$")
 
 
 def safe_member(prefix: str, filename: str) -> str:
-    candidate = PurePosixPath(filename)
-    if candidate.is_absolute() or ".." in candidate.parts:
+    normalized = filename.replace("\\", "/")
+    candidate = PurePosixPath(normalized)
+    if candidate.is_absolute() or any(part in ("", ".", "..") for part in candidate.parts):
         raise ValueError(f"Unsafe archive path: {filename}")
     return f"{prefix}/{candidate.as_posix()}" if prefix else candidate.as_posix()
 
 
-def import_archive(archive_path: Path, seen_ids: set[str]) -> int:
+def validate_strip(data: bytes, label: str, count: int, width: int, height: int) -> bytes:
+    if count <= 0 or width <= 0 or height <= 0:
+        raise ValueError(f"{label}: frame count and dimensions must be positive")
+    with Image.open(BytesIO(data)) as image:
+        if image.format != "PNG":
+            raise ValueError(f"{label}: expected PNG, got {image.format}")
+        image.load()
+        expected = (count * width, height)
+        if image.size != expected:
+            raise ValueError(f"{label}: expected {expected}, got {image.size}")
+        rgba = image.convert("RGBA")
+        alpha = rgba.getchannel("A")
+        minimum, maximum = alpha.getextrema()
+        if minimum != 0 or maximum == 0:
+            raise ValueError(f"{label}: transparent background and visible character pixels are required")
+        clearance = min(width, height)
+        for index in range(count):
+            bounds = alpha.crop((index * width, 0, (index + 1) * width, height)).getbbox()
+            if bounds is None:
+                raise ValueError(f"{label}: frame {index} is empty")
+            clearance = min(clearance, bounds[0], bounds[1], width - bounds[2], height - bounds[3])
+        if clearance <= 1:
+            print(f"WARNING {label}: {clearance}px edge clearance")
+        output = BytesIO()
+        rgba.save(output, format="PNG", optimize=True)
+        return output.getvalue()
+
+
+def read_manifest(archive: ZipFile, archive_name: str) -> tuple[str, dict]:
+    manifests = [name for name in archive.namelist()
+                 if name == "manifest.json" or name.rstrip("/").endswith("/manifest.json")]
+    if not manifests:
+        raise LookupError(f"{archive_name}: no manifest")
+    if len(manifests) != 1:
+        raise ValueError(f"{archive_name}: expected one manifest.json, found {len(manifests)}")
+    path = manifests[0]
+    return (path.rsplit("/", 1)[0] if "/" in path else "", json.loads(archive.read(path)))
+
+
+def build_pack(archive_path: Path, stage_root: Path, seen_ids: set[str]) -> dict | None:
     with ZipFile(archive_path) as archive:
         corrupt = archive.testzip()
         if corrupt:
             raise ValueError(f"{archive_path.name}: ZIP CRC failure in {corrupt}")
-
-        manifests = [
-            name for name in archive.namelist()
-            if name.rstrip("/").endswith("/manifest.json") or name == "manifest.json"
-        ]
-        if not manifests:
-            print(f"SKIPPED source-only archive (no manifest): {archive_path.name}")
-            return 0
-        if len(manifests) != 1:
-            raise ValueError(f"{archive_path.name}: expected at most one manifest.json, found {len(manifests)}")
-
-        manifest_path = manifests[0]
-        prefix = manifest_path.rsplit("/", 1)[0] if "/" in manifest_path else ""
-        manifest = json.loads(archive.read(manifest_path).decode("utf-8"))
+        try:
+            prefix, manifest = read_manifest(archive, archive_path.name)
+        except LookupError:
+            print(f"SKIPPED source-only archive: {archive_path.name}")
+            return None
         character_id = str(manifest.get("character_name", "")).strip()
-        if not character_id or not character_id.replace("_", "").isalnum():
+        if not ID_PATTERN.fullmatch(character_id):
             raise ValueError(f"{archive_path.name}: invalid character_name {character_id!r}")
-        if character_id.lower() in seen_ids:
+        normalized_id = character_id.lower()
+        if normalized_id in seen_ids:
             raise ValueError(f"Duplicate special character ID: {character_id}")
-        seen_ids.add(character_id.lower())
-        if manifest.get("category") != EXPECTED_CATEGORY:
-            raise ValueError(f"{character_id}: category must be {EXPECTED_CATEGORY}")
-
+        if manifest.get("category") != "SpecialCharacter":
+            raise ValueError(f"{character_id}: category must be SpecialCharacter")
         frame_width = int(manifest.get("frame_width", 0))
         frame_height = int(manifest.get("frame_height", 0))
         if (frame_width, frame_height) != (200, 200):
             raise ValueError(f"{character_id}: expected 200x200 frames, got {frame_width}x{frame_height}")
-
         animations = manifest.get("animations")
         supported = manifest.get("supported_categories")
-        if not isinstance(animations, dict) or not animations:
-            raise ValueError(f"{character_id}: animations must be a non-empty object")
-        if not isinstance(supported, list) or set(supported) != set(animations):
-            raise ValueError(f"{character_id}: supported_categories must exactly match animation keys")
-        if "idle" not in animations:
-            raise ValueError(f"{character_id}: an idle animation is required")
+        if not isinstance(animations, dict) or not animations or not isinstance(supported, list):
+            raise ValueError(f"{character_id}: animations and supported_categories must be valid")
+        if len(supported) != len(animations) or set(supported) != set(animations) or "idle" not in animations:
+            raise ValueError(f"{character_id}: supported categories must match animations and include idle")
 
         avatar_spec = manifest.get("avatar_source") or {}
         if not isinstance(avatar_spec, dict):
             raise ValueError(f"{character_id}: avatar_source must be an object")
+        avatar_type = avatar_spec.get("type", "animation")
         avatar_category = str(avatar_spec.get("animation", "idle"))
         avatar_frame = int(avatar_spec.get("frame", 0))
-        if avatar_category not in animations:
-            raise ValueError(f"{character_id}: avatar animation {avatar_category!r} does not exist")
-
-        output_dir = ASSET_ROOT / character_id.lower()
-        output_dir.mkdir(parents=True, exist_ok=True)
+        staged_dir = stage_root / normalized_id
+        staged_dir.mkdir(parents=True, exist_ok=True)
         avatar_image = None
+        total_frames = 0
+
         for category, spec in animations.items():
             if not isinstance(spec, dict):
                 raise ValueError(f"{character_id}/{category}: animation entry must be an object")
             filename = str(spec.get("file", ""))
-            if not filename.lower().endswith(".png"):
-                raise ValueError(f"{character_id}/{category}: expected a PNG filename")
+            if not filename.lower().endswith(".png") or filename != PurePosixPath(filename).name:
+                raise ValueError(f"{character_id}/{category}: expected a plain PNG filename")
             member = safe_member(prefix, filename)
             if member not in archive.namelist():
                 raise FileNotFoundError(f"{character_id}/{category}: missing {member}")
-
             count = int(spec.get("frame_count", 0))
             width = int(spec.get("frame_width", frame_width))
             height = int(spec.get("frame_height", frame_height))
             fps = float(spec.get("fps", 0))
             loop = spec.get("loop")
-            if count <= 0 or width != 200 or height != 200 or fps <= 0 or not isinstance(loop, bool):
-                raise ValueError(f"{character_id}/{category}: invalid frame_count/frame size/FPS/loop metadata")
+            if count <= 0 or width != frame_width or height != frame_height or not math.isfinite(fps) or fps <= 0 or not isinstance(loop, bool):
+                raise ValueError(f"{character_id}/{category}: invalid frame count, size, FPS, or loop flag")
+            normalized = validate_strip(archive.read(member), member, count, width, height)
+            (staged_dir / filename).write_bytes(normalized)
+            total_frames += count
+            if category == avatar_category and avatar_type != "ui_card":
+                if not 0 <= avatar_frame < count:
+                    raise ValueError(f"{character_id}: avatar frame {avatar_frame} is outside {category}")
+                with Image.open(BytesIO(normalized)) as image:
+                    avatar_image = image.crop((avatar_frame * width, 0, (avatar_frame + 1) * width, height)).copy()
+            print(f"VALIDATED {character_id}/{category}: {count} frames at {fps:g} FPS")
 
-            data = archive.read(member)
-            with Image.open(BytesIO(data)) as image:
-                if image.format != "PNG":
-                    raise ValueError(f"{member}: expected a PNG")
-                expected_size = (count * width, height)
-                if image.size != expected_size:
-                    raise ValueError(f"{member}: expected {expected_size}, got {image.size}")
+        if avatar_type == "ui_card":
+            avatar_file = str(avatar_spec.get("file", ""))
+            member = safe_member(prefix, avatar_file)
+            if member not in archive.namelist():
+                raise FileNotFoundError(f"{character_id}: missing UI card {member}")
+            with Image.open(BytesIO(archive.read(member))) as image:
                 image.load()
-                # Some optimized source packs use indexed-color PNGs with a
-                # transparency table. Normalize them to RGBA at import time so
-                # Android receives the same transparent artwork in a consistent
-                # format without requiring larger source archives.
-                rgba_image = image.convert("RGBA")
-                if rgba_image.getchannel("A").getextrema()[0] != 0:
-                    raise ValueError(f"{member}: expected transparent sprite pixels")
-                normalized = BytesIO()
-                rgba_image.save(normalized, format="PNG", optimize=True)
-                data = normalized.getvalue()
-                if category == avatar_category:
-                    if not 0 <= avatar_frame < count:
-                        raise ValueError(f"{character_id}: avatar frame {avatar_frame} is outside {category}")
-                    left = avatar_frame * width
-                    avatar_image = rgba_image.crop((left, 0, left + width, height)).copy()
+                avatar_image = image.convert("RGBA").copy()
+        elif avatar_type != "animation":
+            raise ValueError(f"{character_id}: unsupported avatar_source type {avatar_type!r}")
+        if avatar_image is None or avatar_image.getchannel("A").getbbox() is None:
+            raise ValueError(f"{character_id}: avatar contains no visible pixels")
 
-            destination = output_dir / filename
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            destination.write_bytes(data)
-            print(f"IMPORTED {character_id}/{category}: {count} frames at {fps:g} FPS, loop={loop}")
-
-        if avatar_image is None:
-            raise ValueError(f"{character_id}: could not derive portrait from {avatar_category}[{avatar_frame}]")
-        manifest["avatar_source"] = {"animation": avatar_category, "frame": avatar_frame}
+        manifest["supported_categories"] = list(animations)
         manifest["animations_count"] = len(animations)
-        manifest["total_frames"] = sum(int(spec["frame_count"]) for spec in animations.values())
-        (output_dir / "manifest.json").write_text(
-            json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
-            encoding="utf-8",
+        manifest["total_frames"] = total_frames
+        manifest["avatar_source"] = (
+            {"type": "ui_card", "file": str(avatar_spec["file"])}
+            if avatar_type == "ui_card"
+            else {"type": "animation", "animation": avatar_category, "frame": avatar_frame}
         )
-        drawable_name = f"special_{character_id.lower()}_avatar.png"
-        avatar_path = DRAWABLE_ROOT / drawable_name
-        DRAWABLE_ROOT.mkdir(parents=True, exist_ok=True)
-        avatar_image.save(avatar_path, format="PNG", optimize=True)
-        print(f"AVATAR {avatar_path.relative_to(ROOT)} derived from {avatar_category}[{avatar_frame}]")
-        print(f"SUCCESS: imported {len(animations)} animation categories for {character_id}")
-        return 1
+        (staged_dir / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        avatar_name = f"special_{normalized_id}_avatar.png"
+        staged_avatar = stage_root / avatar_name
+        avatar_image.save(staged_avatar, format="PNG", optimize=True)
+        seen_ids.add(normalized_id)
+        print(f"VALIDATED {character_id}: {len(animations)} categories / {total_frames} frames")
+        return {"id": normalized_id, "staged_dir": staged_dir, "staged_avatar": staged_avatar, "avatar_name": avatar_name}
+
+
+def install_packs(packs: list[dict], backup_root: Path) -> None:
+    installed = []
+    try:
+        for pack in packs:
+            destination = ASSET_ROOT / pack["id"]
+            avatar = DRAWABLE_ROOT / pack["avatar_name"]
+            backup_dir = backup_root / f"{pack['id']}.assets"
+            backup_avatar = backup_root / pack["avatar_name"]
+            if destination.exists():
+                os.replace(destination, backup_dir)
+            if avatar.exists():
+                os.replace(avatar, backup_avatar)
+            try:
+                os.replace(pack["staged_dir"], destination)
+                os.replace(pack["staged_avatar"], avatar)
+            except Exception:
+                if destination.exists():
+                    shutil.rmtree(destination)
+                if avatar.exists():
+                    avatar.unlink()
+                if backup_dir.exists():
+                    os.replace(backup_dir, destination)
+                if backup_avatar.exists():
+                    os.replace(backup_avatar, avatar)
+                raise
+            installed.append((destination, avatar, backup_dir, backup_avatar))
+    except Exception:
+        for destination, avatar, backup_dir, backup_avatar in reversed(installed):
+            if destination.exists():
+                shutil.rmtree(destination)
+            if avatar.exists():
+                avatar.unlink()
+            if backup_dir.exists():
+                os.replace(backup_dir, destination)
+            if backup_avatar.exists():
+                os.replace(backup_avatar, avatar)
+        raise
 
 
 def main() -> None:
     archives = sorted(SOURCE_ROOT.glob("*.zip"))
     if not archives:
         raise FileNotFoundError(f"No special character source packs found in {SOURCE_ROOT}")
-    seen_ids: set[str] = set()
-    imported = 0
-    for archive_path in archives:
-        imported += import_archive(archive_path, seen_ids)
-    print(f"SUCCESS: imported {imported} special character pack(s)")
+    ASSET_ROOT.parent.mkdir(parents=True, exist_ok=True)
+    DRAWABLE_ROOT.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="pocket-special-import-", dir=ASSET_ROOT.parent) as temporary:
+        stage_root = Path(temporary) / "stage"
+        backup_root = Path(temporary) / "backup"
+        stage_root.mkdir()
+        backup_root.mkdir()
+        seen_ids: set[str] = set()
+        packs = []
+        for archive_path in archives:
+            pack = build_pack(archive_path, stage_root, seen_ids)
+            if pack is not None:
+                packs.append(pack)
+        if not packs:
+            raise ValueError("No manifest-driven special-character packs were imported")
+        install_packs(packs, backup_root)
+    print(f"SUCCESS: imported {len(packs)} complete special-character pack(s)")
 
 
 if __name__ == "__main__":

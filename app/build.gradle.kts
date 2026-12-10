@@ -4,6 +4,38 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+val pocketPython = providers.gradleProperty("pocketPython")
+    .orElse(providers.environmentVariable("PYTHON"))
+    .orElse(if (System.getProperty("os.name").startsWith("Windows")) "py" else "python3")
+
+fun registerSpriteImporter(taskName: String, script: String) = tasks.register<Exec>(taskName) {
+    group = "build setup"
+    description = "Validate and import generated sprite resources from retained source archives."
+    workingDir(rootProject.projectDir)
+    commandLine(pocketPython.get(), script)
+    doFirst {
+        val python = pocketPython.get()
+        val check = try {
+            ProcessBuilder(python, "-c", "import PIL")
+                .directory(rootProject.projectDir)
+                .redirectErrorStream(true)
+                .start()
+        } catch (error: Exception) {
+            throw GradleException("Python 3 with Pillow is required. Install Python/Pillow or set -PpocketPython=/path/to/python.", error)
+        }
+        val output = check.inputStream.bufferedReader().use { it.readText() }
+        if (check.waitFor() != 0) {
+            throw GradleException("Python 3 with Pillow is required. Run '$python -m pip install Pillow'. $output")
+        }
+    }
+}
+
+val importRegularSpritePacks = registerSpriteImporter("importRegularSpritePacks", "tools/import_character_sprite_packs.py")
+val importSpecialCharacterPacks = registerSpriteImporter("importSpecialCharacterPacks", "tools/import_special_character_packs.py")
+
+tasks.named("preBuild").configure {
+    dependsOn(importRegularSpritePacks, importSpecialCharacterPacks)
+}
 val releaseStoreFile = System.getenv("POCKET_RELEASE_STORE_FILE")
 val releaseStorePassword = System.getenv("POCKET_RELEASE_STORE_PASSWORD")
 val releaseKeyAlias = System.getenv("POCKET_RELEASE_KEY_ALIAS")
