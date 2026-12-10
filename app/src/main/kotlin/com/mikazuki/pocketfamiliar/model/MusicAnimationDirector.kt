@@ -114,12 +114,15 @@ object MusicAnimationPlaylistFactory {
             // Red Bouncer's identity is built around elastic movement. Prefer
             // its authored bounce strip during music, but only when that strip
             // actually exists. The remaining categories are safe fallbacks.
-            val fallbackOrder = if (special.id.equals("red_bouncer", ignoreCase = true)) {
-                redBouncerDefaultOrder
+            val isRedBouncer = special.id.equals("red_bouncer", ignoreCase = true)
+            val order = if (isRedBouncer) {
+                // Keep the character's bounce identity first even when the
+                // manifest supplies an explicit sequence. Preserve all other
+                // authored choices after the preferred bounce/play/dance set.
+                (redBouncerDefaultOrder + special.musicAnimationOrder).distinct()
             } else {
-                defaultSpecialOrder
+                special.musicAnimationOrder.ifEmpty { defaultSpecialOrder }
             }
-            val order = special.musicAnimationOrder.ifEmpty { fallbackOrder }
             return order.asSequence()
                 .map { it.lowercase() }
                 .filter { it in musicSafeCategories }
