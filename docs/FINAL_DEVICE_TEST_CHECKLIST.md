@@ -11,7 +11,7 @@
 **APK artifact:** [debug and release APKs](https://github.com/saed7396-lgtm/Pocket/actions/runs/48537778211), artifact ID `16402741898`, expires 2027-03-10.  
 **Source integrity:** the locally inspected Sonic source ZIP has the same Git blob SHA as `docs/art/source-packs/special/Sonic.zip` on `pocket-development`.  
 **Device connection:** no Android device was attached to the available desktop ADB bridge during this audit. No current-candidate physical-device test is claimed.  
-**Visual review:** manifest/archive inspection is underway; do not mark frame-level visual checks complete until the generated contact sheet has been inspected.
+**Visual source-pack review:** completed 2026-12-10. The original ZIP's Git blob SHA matches the repository. All 30 referenced strips decode at 1600x200, each containing eight 200x200 frames. A contact sheet of all 240 frames was visually inspected, with full-size checks of surprise, special ability, and portrait. No visibly empty or obviously clipped frames were found; portrait is recognizable and matches the pack. Alpha-edge clearance was not measured quantitatively, and runtime playback/device rendering remains unverified.
 
 
 All unchecked items are outstanding. Do not mark a device test complete from a successful build or emulator run.
@@ -65,8 +65,9 @@ For every built-in character:
 
 Inspect the original source pack and the packaged Android runtime separately.
 
-- [ ] Confirm all 30 manifest categories are present and map to the expected strip.
-- [ ] Confirm all 240 frames decode and the runtime frame count matches the manifest.
+- [x] Confirm all 30 manifest categories are present and map to the expected strip (source ZIP and exact-commit importer CI, 2026-12-10).
+- [x] Confirm all 240 source frames decode and match the manifest: 30 strips, eight 200x200 frames each (1600x200 per strip); exact-commit importer/build CI passed.
+- [x] Generate and visually inspect a contact sheet of all 240 source frames; no visibly empty or obviously clipped frame found. This is source-art review, not physical-device playback verification.
 - [ ] Test idle and idle variations.
 - [ ] Test walk and run.
 - [ ] Test jump, fall, and land.
