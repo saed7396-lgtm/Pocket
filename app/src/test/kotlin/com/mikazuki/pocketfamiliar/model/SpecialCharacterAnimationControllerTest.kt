@@ -327,6 +327,37 @@ class SpecialCharacterAnimationControllerTest {
     }
 
     @Test
+    fun redBouncerPhysicalStatesUseItsAuthoredMovementAndRecoveryStrips() {
+        val redBouncer = profile(
+            animations = listOf(
+                "idle", "walk", "run", "jump", "fall", "land",
+                "special_ability", "climb", "ceiling_crawl", "confused",
+            ).associateWith { animation(it) },
+            id = "red_bouncer",
+        )
+        val controller = SpecialCharacterAnimationController(redBouncer)
+
+        val expected = listOf(
+            PetState.WalkLeft to "walk",
+            PetState.RunRight to "run",
+            PetState.Jumping to "jump",
+            PetState.Falling to "fall",
+            PetState.Thrown to "special_ability",
+            PetState.HardLanding to "land",
+            PetState.ClimbRight to "climb",
+            PetState.CeilingCrawlLeft to "ceiling_crawl",
+            PetState.Recovering to "confused",
+        )
+        expected.forEach { (state, category) ->
+            assertEquals(
+                "Red Bouncer must use its own $category strip for $state",
+                redBouncer.animations.getValue(category),
+                controller.animationForState(state),
+            )
+        }
+    }
+
+    @Test
     fun weightedIdleSelectionDoesNotRepeatTheSameNeutralPoseBackToBack() {
         val idle = animation("idle")
         val variation = animation("idle_variation")
