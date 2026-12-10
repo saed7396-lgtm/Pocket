@@ -28,7 +28,7 @@ class SpecialCharacterAnimationControllerTest {
     @Test
     fun everyGameplayStateUsesItsDedicatedSpecialCharacterCategory() {
         val categories = listOf(
-            "idle", "walk", "run", "sleep", "fall", "interact", "special_ability",
+            "idle", "idle_variation", "walk", "run", "sleep", "fall", "interact", "special_ability",
             "land", "eat", "drink", "confused", "curious", "happy", "dance", "play", "sit", "sad",
             "climb", "ceiling_crawl", "jump",
         )
