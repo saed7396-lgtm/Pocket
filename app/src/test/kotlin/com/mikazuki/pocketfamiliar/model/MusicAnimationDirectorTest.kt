@@ -148,7 +148,7 @@ class MusicAnimationDirectorTest {
     }
 
     @Test fun builtInPlaylistUsesProfileOrderWithoutDirectorChanges() {
-        val profile = PetRegistry.getById("pet").copy(
+        val profile = PetRegistry.getById("blue_haired_girl").copy(
             musicAnimationOrder = listOf("happy", "dance", "not_a_real_category"),
         )
         val playlist = MusicAnimationPlaylistFactory.create(profile, null)
