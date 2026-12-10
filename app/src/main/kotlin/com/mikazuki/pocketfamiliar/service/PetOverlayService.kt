@@ -996,11 +996,9 @@ class PetOverlayService : Service() {
         val now = SystemClock.uptimeMillis()
         if (!wasSleeping && canInterruptForTouch && now >= nextTouchReactionAllowedAtMs) {
             val special = loadActiveSpecialCharacter()
-            val categories = if (special?.id.equals("Abby", ignoreCase = true)) {
-                SpecialCharacterInteractionCategories.candidatesForInteraction(interaction)
-            } else {
-                SpecialCharacterInteractionCategories.forInteraction(interaction)
-            }
+            val categories = special?.let {
+                SpecialCharacterInteractionCategories.candidatesForInteraction(interaction, it)
+            } ?: SpecialCharacterInteractionCategories.forInteraction(interaction)
             val played = categories.any { category ->
                 overlayManager.playSpecialAnimation(category, loop = false)
             }
