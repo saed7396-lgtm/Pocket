@@ -146,6 +146,9 @@ class PetView(context: Context) : View(context) {
     }
 
     fun setSpecialCharacterProfile(newProfile: SpecialCharacterProfile?) {
+        if (profile.usesSpecialCharacterRuntime && newProfile == null) {
+            Log.e(TAG, "Special-character pack unavailable for ${profile.id}; unrelated fallback artwork is disabled")
+        }
         specialCharacterProfile = newProfile
         specialAnimationController = newProfile?.let(::SpecialCharacterAnimationController)
         specialOverrideAnimation = null
@@ -165,9 +168,7 @@ class PetView(context: Context) : View(context) {
     ): Boolean {
         // Explicit interactions may interrupt and replay the same action.
         if (specialOverrideAnimation != null && !forceRestart) return false
-        val animation = specialAnimationController?.animation(category)
-            ?: legacyAnimationForCategory(category)
-            ?: return false
+        val animation = animationForCategory(category) ?: return false
         specialOverrideCategory = category
         specialOverrideAnimation = animation.copy(loop = loop)
         musicOverrideActive = false
@@ -183,9 +184,7 @@ class PetView(context: Context) : View(context) {
     fun playMusicAnimation(category: String): Boolean {
         // Never replace a higher-priority non-music one-shot (landing, throw, etc.).
         if (specialOverrideAnimation != null && !musicOverrideActive) return false
-        val animation = specialAnimationController?.animation(category)
-            ?: legacyAnimationForCategory(category)
-            ?: return false
+        val animation = animationForCategory(category) ?: return false
         specialOverrideCategory = category
         specialOverrideAnimation = animation.copy(loop = false)
         musicOverrideActive = true
@@ -197,7 +196,9 @@ class PetView(context: Context) : View(context) {
     /** Holds a quiet idle pose during the natural breath between music phrases. */
     fun playMusicRest(): Boolean {
         if (specialOverrideAnimation != null && !musicOverrideActive) return false
-        val animation = specialAnimationController?.animation("idle") ?: profile.idleAnim
+        val animation = specialAnimationController?.animation("idle")
+            ?: if (profile.usesSpecialCharacterRuntime) null else profile.idleAnim
+            ?: return false
         specialOverrideCategory = "idle"
         specialOverrideAnimation = animation.copy(loop = true)
         musicOverrideActive = true
@@ -214,6 +215,10 @@ class PetView(context: Context) : View(context) {
         currentAnimation = null
         loadAnimationForCurrentState()
     }
+
+    private fun animationForCategory(category: String): PetAnimation? =
+        specialAnimationController?.animation(category)
+            ?: if (profile.usesSpecialCharacterRuntime) null else legacyAnimationForCategory(category)
 
     /** Maps interaction categories onto the closest available built-in action strip. */
     private fun legacyAnimationForCategory(category: String): PetAnimation? = when (category) {
@@ -270,6 +275,15 @@ class PetView(context: Context) : View(context) {
 
     /** Physics-owned states drive locomotion; idle reactions remain character-profile controlled. */
     private fun loadAnimationForCurrentState() {
+        if (profile.usesSpecialCharacterRuntime && specialAnimationController == null) {
+            currentAnimation = null
+            currentDrawable = null
+            currentAtlasFrame = null
+            currentAtlasBitmap = null
+            usingAtlasFallback = false
+            invalidate()
+            return
+        }
         val newAnim = specialOverrideAnimation
             ?: specialAnimationController?.animationForState(currentState)
             ?: profile.animationForState(currentState)
@@ -504,6 +518,13 @@ class PetView(context: Context) : View(context) {
                 if (decoded == null) {
                     usePreviewFallback(0)
                 } else {
+                    if (profile.usesSpecialCharacterRuntime) {
+                        val manifest = specialCharacterProfile ?: throw IllegalStateException("Missing special-character manifest for ${profile.id}")
+                        require(frame.frameCount > 0 && frame.frameIndex in 0 until frame.frameCount)
+                        require(decoded.width == frame.frameCount * manifest.frameWidth && decoded.height == manifest.frameHeight) {
+                            "Invalid strip dimensions for ${frame.assetPath}: ${decoded.width}x${decoded.height}; expected ${frame.frameCount * manifest.frameWidth}x${manifest.frameHeight}"
+                        }
+                    }
                     usingAtlasFallback = false
                     currentDrawable = null
                     currentAtlasFrame = PetFrame.Atlas(
@@ -524,6 +545,16 @@ class PetView(context: Context) : View(context) {
      * until a valid atlas is packaged in a later build.
      */
     private fun usePreviewFallback(failedResId: Int) {
+        if (profile.usesSpecialCharacterRuntime) {
+            usingAtlasFallback = false
+            currentAtlasFrame = null
+            currentAtlasBitmap = null
+            currentDrawable = null
+            currentAnimation = null
+            Log.e(TAG, "Special-character asset failed for ${profile.id}; refusing unrelated preview fallback (resource=$failedResId)")
+            invalidate()
+            return
+        }
         usingAtlasFallback = true
         currentAtlasFrame = null
         currentAtlasBitmap = null

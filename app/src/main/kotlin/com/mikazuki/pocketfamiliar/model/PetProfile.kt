@@ -15,6 +15,13 @@ data class FamiliarBehaviorProfile(
     val idleDelayMs: LongRange = 1_500L..4_000L,
 )
 
+enum class FamiliarGalleryCategory {
+    COMPANION,
+    SPECIAL_COMPANION,
+    EXPERIMENTAL,
+    MY_CREATION,
+}
+
 /** Defines one selectable familiar, its animations, preferences, and physical feel. */
 data class PetProfile(
     val id: String,
@@ -53,6 +60,10 @@ data class PetProfile(
     val visualTint: Int? = null,
     /** Procedural cosmetic overlay for user-created familiars. */
     val visualAccessory: String = "none",
+    /** Stable gallery classification, independent of character IDs in the UI. */
+    val galleryCategory: FamiliarGalleryCategory = FamiliarGalleryCategory.COMPANION,
+    /** True when animations must come from the manifest-driven special-character pack. */
+    val usesSpecialCharacterRuntime: Boolean = false,
 ) {
     fun animationForState(state: PetState): PetAnimation = when (state) {
         is PetState.Idle -> idleAnim

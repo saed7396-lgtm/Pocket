@@ -1,6 +1,7 @@
 package com.mikazuki.pocketfamiliar.model
 
 import android.content.Context
+import android.util.Log
 import com.mikazuki.pocketfamiliar.pet.animation.PetAnimation
 import com.mikazuki.pocketfamiliar.pet.animation.PetFrame
 import com.mikazuki.pocketfamiliar.pet.behavior.PetState
@@ -26,6 +27,8 @@ data class SpecialCharacterProfile(
 )
 
 object SpecialCharacterRepository {
+    private const val TAG = "SpecialCharacterRepository"
+
     fun load(context: Context, characterId: String): SpecialCharacterProfile? = runCatching {
         val assetDirectory = "special_characters/${characterId.lowercase()}"
         val manifest = context.assets.open("$assetDirectory/manifest.json").bufferedReader().use { it.readText() }
@@ -33,6 +36,7 @@ object SpecialCharacterRepository {
         require(root.optString("category") == "SpecialCharacter") { "Not a SpecialCharacter manifest" }
 
         val id = root.getString("character_name")
+        require(id.equals(characterId, ignoreCase = true)) { "Manifest ID '$id' does not match requested character '$characterId'" }
         val displayName = root.optString("display_name", id)
         val frameWidth = root.optInt("frame_width", 200)
         val frameHeight = root.optInt("frame_height", 200)
@@ -45,10 +49,15 @@ object SpecialCharacterRepository {
             val category = keys.next()
             val definition = animationJson.getJSONObject(category)
             val filename = definition.getString("file")
+            require(filename.endsWith(".png", ignoreCase = true) && filename == filename.substringAfterLast('/') && '\\\\' !in filename && ".." !in filename) {
+                "Invalid animation asset filename '$filename' in category '$category'"
+            }
             val frameCount = definition.getInt("frame_count")
             val fps = definition.optDouble("fps", 8.0).toFloat()
-            val loop = definition.optBoolean("loop", true)
-            require(frameCount > 0 && fps > 0f)
+            val loopValue = definition.opt("loop")
+            require(loopValue == null || loopValue is Boolean) { "Invalid loop flag in category '$category'" }
+            val loop = loopValue as? Boolean ?: true
+            require(frameCount > 0 && fps.isFinite() && fps > 0f)
             val path = "$assetDirectory/$filename"
             val frames = (0 until frameCount).map { frame ->
                 PetFrame.AssetStrip(path, frame, frameCount)
@@ -71,6 +80,12 @@ object SpecialCharacterRepository {
         }
 
         require(animations.containsKey("idle")) { "SpecialCharacter requires an idle animation" }
+        root.optJSONArray("supported_categories")?.let { declared ->
+            val names = (0 until declared.length()).map { declared.getString(it) }
+            require(names.size == animations.size && names.toSet() == animations.keys) {
+                "supported_categories does not match the animations object"
+            }
+        }
         val musicOrderJson = root.optJSONArray("music_animation_order")
         val musicOrder = if (musicOrderJson == null) emptyList() else
             (0 until musicOrderJson.length()).mapNotNull { index ->
@@ -88,6 +103,8 @@ object SpecialCharacterRepository {
         }
 
         SpecialCharacterProfile(id, displayName, frameWidth, frameHeight, animations, weights, musicOrder, musicStyle, roles)
+    }.onFailure { error ->
+        Log.e(TAG, "Failed to load special character '$characterId' manifest or animation metadata", error)
     }.getOrNull()
 }
 

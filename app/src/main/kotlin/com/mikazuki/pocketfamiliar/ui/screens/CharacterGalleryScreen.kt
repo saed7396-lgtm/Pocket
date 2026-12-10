@@ -50,7 +50,7 @@ import com.mikazuki.pocketfamiliar.pet.behavior.PetState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 
-private data class GalleryCategory(val title: String, val subtitle: String, val profiles: List<PetProfile>)
+private data class GalleryCategory(val title: String, val subtitle: String, val category: FamiliarGalleryCategory, val profiles: List<PetProfile>)
 
 @Composable
 fun CharacterGalleryScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
@@ -60,10 +60,10 @@ fun CharacterGalleryScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
 
     val categories = remember(profiles) {
         listOf(
-            GalleryCategory("Companions", "The everyday companion roster.", profiles.filter { it.id in setOf("pet", "pimon", "hsin", "blue_haired_girl") }),
-            GalleryCategory("Special Companions", "Distinctive characters with dedicated animation packs.", profiles.filter { it.id in setOf("abby", "red_bouncer", "sonic") }),
-            GalleryCategory("Experimental", "Prototype characters and animation tests.", profiles.filter { it.id in setOf("mono_pixel_test", "male_hero") }),
-            GalleryCategory("My Creation", "Your custom familiar.", profiles.filter { it.id == "custom_familiar" }),
+            GalleryCategory("Companions", "The everyday companion roster.", FamiliarGalleryCategory.COMPANION, profiles.filter { it.galleryCategory == FamiliarGalleryCategory.COMPANION }),
+            GalleryCategory("Special Companions", "Distinctive characters with dedicated animation packs.", FamiliarGalleryCategory.SPECIAL_COMPANION, profiles.filter { it.galleryCategory == FamiliarGalleryCategory.SPECIAL_COMPANION }),
+            GalleryCategory("Experimental", "Prototype characters and animation tests.", FamiliarGalleryCategory.EXPERIMENTAL, profiles.filter { it.galleryCategory == FamiliarGalleryCategory.EXPERIMENTAL }),
+            GalleryCategory("My Creation", "Your custom familiar.", FamiliarGalleryCategory.MY_CREATION, profiles.filter { it.galleryCategory == FamiliarGalleryCategory.MY_CREATION }),
         ).filter { it.profiles.isNotEmpty() }
     }
 
@@ -147,7 +147,7 @@ fun AnimatedFamiliarPreview(profile: PetProfile, modifier: Modifier = Modifier) 
     val context = LocalContext.current
     val runtimeProfile = remember(profile) { PetRegistry.getRuntimeProfile(profile.id) }
     val specialProfile = remember(profile.id) {
-        if (profile.id in setOf("abby", "red_bouncer", "male_hero", "sonic")) SpecialCharacterRepository.load(context, profile.id) else null
+        if (profile.usesSpecialCharacterRuntime) SpecialCharacterRepository.load(context, profile.id) else null
     }
     var petView by remember(profile.id) { mutableStateOf<PetView?>(null) }
 

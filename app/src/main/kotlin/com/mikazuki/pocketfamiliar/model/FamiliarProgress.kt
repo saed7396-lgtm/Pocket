@@ -40,10 +40,16 @@ data class FamiliarProgress(
     val bestAirTimeMs: Long = 0L,
     val unlockedAchievements: Set<String> = emptySet(),
 ) {
-    /** Legacy XP values are retained for old saves, but never drive progression. */
-    val level: Int get() = 1
-    val bondLevel: Int get() = 1
-    val playLevel: Int get() = 1
+    /** Levels are derived from persisted XP, including values earned by older app versions. */
+    val level: Int get() = bondLevel
+    val bondLevel: Int get() = levelForXp(bondXp)
+    val playLevel: Int get() = levelForXp(playXp)
+
+    fun applyReward(reward: FamiliarReward): FamiliarProgress = copy(
+        bondXp = (bondXp.toLong() + reward.bondXp.coerceAtLeast(0)).coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
+        playXp = (playXp.toLong() + reward.playXp.coerceAtLeast(0)).coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
+        charms = (charms.toLong() + reward.charms.coerceAtLeast(0)).coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
+    )
 
     /** Concrete discoveries replace relationship and XP milestones. */
     val signatureMemories: Int get() = listOf(

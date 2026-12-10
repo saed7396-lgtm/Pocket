@@ -22,12 +22,7 @@ class FamiliarProgressRepository(context: Context) {
 
     fun addReward(id: String, reward: FamiliarReward): FamiliarProgress {
         val current = load(id)
-        val next = current.copy(
-            // XP remains readable in old saves but no longer changes.
-            bondXp = current.bondXp,
-            playXp = current.playXp,
-            charms = current.charms + reward.charms,
-        )
+        val next = current.applyReward(reward)
         save(next)
         memories.discoverMilestones(id, next.giftsGiven, next.lifetimeSteps)
         return next

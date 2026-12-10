@@ -1034,8 +1034,8 @@ class PetOverlayService : Service() {
 
     private fun activeProfile() = PetRegistry.getRuntimeProfile(settings.selectedPetId)
 
-    private fun loadActiveSpecialCharacter() =
-        SpecialCharacterRepository.load(applicationContext, settings.selectedPetId)
+    private fun loadActiveSpecialCharacter() = activeProfile().takeIf { it.usesSpecialCharacterRuntime }
+        ?.let { SpecialCharacterRepository.load(applicationContext, it.id) }
 
     private fun applySettings(newSettings: PetSettings) {
         val sizeChanged = newSettings.petSize != settings.petSize
