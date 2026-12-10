@@ -93,7 +93,7 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel, buttonScale: Float = 1f) {
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         GlassCard(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Create your familiar", style = MaterialTheme.typography.titleMedium)
+                Text("Create your familiar", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                 Text("Choose an animated companion as a foundation, then give your familiar its own name and personality.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 OutlinedTextField(
                     value = customName,
@@ -109,13 +109,13 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel, buttonScale: Float = 1f) {
                 Text("Appearance tint", style = MaterialTheme.typography.titleSmall)
                 Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf("Violet" to 0xFFB58BFF.toInt(), "Cyan" to 0xFF7FE8FF.toInt(), "Rose" to 0xFFFF9FCB.toInt(), "Gold" to 0xFFFFD98A.toInt()).forEach { (label, tint) ->
-                        OutlinedButton(onClick = { customTint = tint }) { Text(if (customTint == tint) "✓ $label" else label) }
+                        OutlinedButton(onClick = { customTint = tint }, modifier = Modifier.heightIn(min = 40.dp * buttonScale), colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = if (customTint == tint) MaterialTheme.colorScheme.primary.copy(alpha = 0.16f) else MaterialTheme.colorScheme.surface.copy(alpha = 0.12f), contentColor = MaterialTheme.colorScheme.onSurface)) { Text(if (customTint == tint) "✓ $label" else label) }
                     }
                 }
                 Text("Accessory", style = MaterialTheme.typography.titleSmall)
                 Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf("none" to "None", "halo" to "Halo", "crown" to "Crown", "star" to "Star", "bow" to "Bow").forEach { (id, label) ->
-                        OutlinedButton(onClick = { customAccessory = id }) { Text(if (customAccessory == id) "✓ $label" else label) }
+                        OutlinedButton(onClick = { customAccessory = id }, modifier = Modifier.heightIn(min = 40.dp * buttonScale), colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = if (customAccessory == id) MaterialTheme.colorScheme.primary.copy(alpha = 0.16f) else MaterialTheme.colorScheme.surface.copy(alpha = 0.12f), contentColor = MaterialTheme.colorScheme.onSurface)) { Text(if (customAccessory == id) "✓ $label" else label) }
                     }
                 }
                 Button(
@@ -135,7 +135,7 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel, buttonScale: Float = 1f) {
 
         GlassCard(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Backup & sync", style = MaterialTheme.typography.titleMedium)
+                Text("Backup & sync", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                 Text("Your collection is stored locally. Export a backup or choose a folder for optional scheduled sync.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = { createBackup.launch("pocket-familiar-backup.json") }, modifier = Modifier.weight(1f).heightIn(min = 40.dp * buttonScale)) { Text("Save backup") }
@@ -143,7 +143,7 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel, buttonScale: Float = 1f) {
                 }
                 Text(if (autoSyncEnabled) "Automatic backup is enabled." else "Automatic backup is off.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { chooseSyncDestination.launch(null) }, modifier = Modifier.weight(1f)) {
+                    OutlinedButton(onClick = { chooseSyncDestination.launch(null) }, modifier = Modifier.weight(1f).heightIn(min = 40.dp * buttonScale), colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)) {
                         Text(if (autoSyncEnabled) "Change folder" else "Enable auto sync")
                     }
                     OutlinedButton(
@@ -154,6 +154,7 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel, buttonScale: Float = 1f) {
                         },
                         enabled = autoSyncEnabled,
                         modifier = Modifier.weight(1f).heightIn(min = 40.dp * buttonScale),
+                        colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
                     ) { Text("Disable sync") }
                 }
             }
