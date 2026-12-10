@@ -202,6 +202,45 @@ class SpecialCharacterAnimationControllerTest {
     }
 
     @Test
+    fun abbyTouchGesturesCanReachAllAuthoredEmotionalAlternatives() {
+        assertEquals(
+            setOf("happy", "shy"),
+            SpecialCharacterInteractionCategories.candidatesForInteraction(TouchInteraction.PET).toSet(),
+        )
+        assertEquals(
+            setOf("curious", "confused"),
+            SpecialCharacterInteractionCategories.candidatesForInteraction(TouchInteraction.TAP).toSet(),
+        )
+        assertEquals(
+            setOf("surprise", "angry"),
+            SpecialCharacterInteractionCategories.candidatesForInteraction(TouchInteraction.BOOP).toSet(),
+        )
+        assertEquals(
+            setOf("laugh", "angry"),
+            SpecialCharacterInteractionCategories.candidatesForInteraction(TouchInteraction.TICKLE).toSet(),
+        )
+    }
+
+    @Test
+    fun weightedIdleSelectionDoesNotRepeatTheSameNeutralPoseBackToBack() {
+        val idle = animation("idle")
+        val variation = animation("idle_variation")
+        val controller = SpecialCharacterAnimationController(
+            profile(
+                mapOf("idle" to idle, "idle_variation" to variation),
+                mapOf("idle" to 0.56f, "idle_variation" to 0.18f),
+            ),
+        )
+
+        var previous: PetAnimation? = null
+        repeat(20) {
+            val selected = controller.animationForState(PetState.Idle)
+            if (previous != null) assertNotEquals(previous, selected)
+            previous = selected
+        }
+    }
+
+    @Test
     fun wakeUpPlaybackIsExplicitlyOneShotEvenIfManifestDefaultsToLooping() {
         val controller = SpecialCharacterAnimationController(
             profile(mapOf("idle" to animation("idle"), "wake_up" to animation("wake_up", loop = true))),
