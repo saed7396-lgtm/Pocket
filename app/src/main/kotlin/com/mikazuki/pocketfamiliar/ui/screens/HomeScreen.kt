@@ -380,7 +380,7 @@ private fun SettingsScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
         ) {
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text("Settings", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-                Text("Swipe between categories or tap a tab to jump directly.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Changes save automatically. Swipe between categories or tap a tab to jump directly.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             OutlinedButton(
                 onClick = { showResetDialog = true },
@@ -529,10 +529,12 @@ private fun SettingsScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
                         if (settings.surpriseVisitorsEnabled) {
                             HorizontalDivider()
                             SettingSlider("Visitor size", settings.visitorSizeMultiplier, 0.5f..2f, { "${"%.1f".format(it)}× main" }, vm::setVisitorSizeMultiplier)
+                            Text("Relative to your active companion. 1.0× keeps both the same size.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             HorizontalDivider()
                             SettingSlider("Visitor frequency", settings.visitorIntervalSeconds, 15f..300f, {
                                 if (it < 60f) "${it.toInt()} sec" else "${(it / 60f).toInt()} min"
                             }, vm::setVisitorIntervalSeconds)
+                            Text("Average interval between appearances. Actual arrival time varies slightly.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                     5 -> {
