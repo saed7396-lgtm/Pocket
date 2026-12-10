@@ -1,74 +1,85 @@
-# Pocket Familiar: Autonomous Development Contract
+# Pocket Familiar: Stabilization and Maintenance Contract
 
-This document defines how to continue the existing Pocket Familiar Android project. The live implementation status is recorded in docs/ROADMAP_IMPLEMENTATION_STATUS.md.
+This document governs work on the existing Pocket Familiar Android project. It is not permission to rewrite the app, add characters, or start a feature sprint.
 
-## Mission
-
-Improve the existing native Android application in-place. Do not replace it with a demo, unrelated rewrite, or static mock-up. Implement real, persistent functionality and integrate it with the current app.
-
-## Repository constraints
+## Repository and release safety
 
 - Repository: https://github.com/saed7396-lgtm/Pocket
-- Active branch: pocket-development
-- Package: com.mikazuki.pocketfamiliar
-- Kotlin, Android, and Jetpack Compose.
-- Keep all development commits on pocket-development.
-- Never modify, reset, merge into, or publish from main.
-- Preserve the published v0.3.2 release.
-- Avoid unnecessary dependencies, paid APIs, mandatory accounts, and network requirements for core gameplay.
-- Do not claim tests or builds passed without checking their actual results.
-- Do not remove existing working functionality merely to make a build pass.
+- Active branch: \`pocket-development\`
+- Package: \`com.mikazuki.pocketfamiliar\`
+- Stack: Kotlin, Android, Jetpack Compose.
+- Keep every development commit on \`pocket-development\`.
+- Never merge, reset, force-push, or otherwise modify \`main\`.
+- Preserve the published v0.4.3 release and its tag.
+- Do not execute \`.github/workflows/import-pocket-familiar.yml\`. It is a destructive import workflow that can replace repository contents and push to \`main\`. Recommend disabling it through GitHub Actions settings.
+- Do not publish a new release automatically. Prepare and verify a candidate first.
+- Do not introduce paid APIs, accounts, unnecessary dependencies, or runtime network requirements.
+- Do not claim tests, builds, visual inspection, signing, or device checks passed without actual evidence.
 
-## Current roster
+## Non-negotiable asset and data rules
 
-The only built-in selectable characters are:
-- Pet
-- Pimon
-- Hsin
-- MonoPixelArt Test Warrior
-- Abby
-- Red Bouncer
+- Preserve working functionality.
+- Do not add new characters or major features during stabilization.
+- Preserve original character artwork, models, proportions, and animation identity.
+- Never stretch, distort, or arbitrarily crop character artwork.
+- Never delete original source archives or licensed source materials.
+- Stage and validate complete generated packs before replacing existing output.
+- Never destroy retained-character progress, achievements, memories, settings, or saved custom familiars during migration or restore.
+- Prefer small, reversible changes over rewrites and avoid overengineering.
 
-The custom familiar creator supports Pet, Pimon, and Hsin as foundations.
+## Actual built-in roster
 
-Do not reintroduce the retired characters or their associated content: Emi, Kaelani, Mira, their night forms, Seraphi's forms, The Wolf, Owl/Rabbit/Frog Spirits, Familiar, Moonwing, Shinobu Kocho, or Shinobu Oshino. Their story, unlock, and day/night form systems have been retired from this branch.
+Exactly nine built-in characters:
 
-## Shared systems to preserve
+- **Companions:** Pet, Pimon, Hsin, Blue-haired Girl.
+- **Special Companions:** Abby, Red Bouncer, Sonic.
+- **Experimental:** MonoPixelArt Test Warrior, Male Hero.
 
-The roster is separate from the common play engine. Preserve and improve:
-- Overlay lifecycle, permission handling, and foreground service.
-- Behavior state machine and autonomous behavior.
-- Physics, gravity, wall/floor collision, bouncing, throwing, catching, and dragging.
-- Animation frame/strip primitives and state-to-animation routing.
-- Character rendering, procedural motion, and overlay windows.
-- Touch interactions, rewards, achievements, steps, gifts, and per-character progression.
-- Discovery journal, settings, backup/restore, battery and music reactions.
-- Clean mode that hides the decorative theme overlay without hiding the active character.
-- Keyboard-aware climbing, gyroscope steering, visitors, and top-edge resting.
-- Custom familiar creation and its saved appearance/personality.
+Custom familiars remain supported. Their current foundations are Pet, Pimon, and Hsin.
 
-A character-specific asset or profile may be removed only after confirming it is not a shared dependency. If a removed character supplied a generic helper, replace that dependency with a retained asset/profile before deleting the original resource.
+Do not reintroduce retired character/story/day-night systems during this stabilization cycle.
 
-## Engineering requirements
+## Stabilization priorities
 
-- Keep model, persistence, animation, physics, overlay/service, and Compose UI concerns separated.
-- Avoid main-thread blocking, leaked jobs/receivers/windows, unsafe background work, and unnecessary polling.
-- Handle process death, permission revocation, upgrades, missing assets, invalid persisted IDs, and backup restore.
-- Use safe fallbacks for missing animation assets.
-- Keep user-created familiar data and retained-character progress intact during migrations.
-- Update README, changelog, roadmap, device checklist, and asset credits when behavior changes.
-- Add focused tests for progression, persistence, animation slicing/state routing, and edge cases.
+1. **Repository safety:** inspect workflows, branch settings, required checks, tags, and release source selection. Keep development and release workflow responsibilities separate.
+2. **Documentation:** reconcile README, changelog, roadmap, device checklist, autonomous completion contract, and asset credits with the actual code and nine-character roster.
+3. **Build reproducibility:** run importers before resource compilation; keep generated resources out of source control; provide clear Python/Pillow errors; make imports deterministic and safe to repeat; clean only known generated outputs.
+4. **Assets:** validate ZIP CRC, manifests, frame counts/dimensions, PNG decoding, transparency, visible content, alpha bounds, edge clearance, scale, baseline, avatars, routing, pacing, and loops. Generate contact sheets and inspect them.
+5. **Sonic:** audit all 30 categories and 240 frames. Verify both source-pack integrity and runtime routing, clipping, scale, loop/pacing, and character consistency.
+6. **Abby:** inspect the conversion workflow for shared scale/baseline and correct final manifest totals after all replacement animations are applied.
+7. **Runtime:** audit PetRegistry metadata, SpecialCharacterRepository, PetView, PetOverlayManager, PetOverlayService, state machine, physics, gallery/profile previews, and cleanup.
+8. **Progression/persistence:** audit Bond/Play XP, levels, Charms, achievements, memories, steps, custom familiars, migration, backup, and restore. Fix ignored XP or remove obsolete behavior cleanly.
+9. **Testing/CI:** add focused tests, Python importer validation, Android Lint, unit tests, debug/release APK assembly, and release signing-certificate verification.
+10. **Physical device:** use Xiaomi 13T Pro as primary and another Android configuration when possible. Record actual failures and observations.
 
-## Execution protocol
+## Runtime invariants
 
-1. Inspect the current branch, README, roadmap, relevant source, tests, assets, and CI configuration.
-2. Build a gap list from the actual implementation.
-3. Make focused changes on pocket-development, preserving shared systems.
-4. Run unit tests, static checks available in the project, and debug/release APK assembly.
-5. Fix actionable failures and rerun the checks.
-6. Inspect the actual GitHub Actions run and artifacts.
-7. Update documentation to match the code.
-8. Verify the branch head and confirm main and v0.3.2 remain untouched.
-9. Report exact commits, tests, build results, artifacts, and remaining device checks.
+- Repeated service start commands must not duplicate receiver/listener registration.
+- Stop/destroy must clean overlay windows, jobs, receivers, sensors, and callbacks.
+- Missing special-character assets must produce diagnostics and must not silently show unrelated character art.
+- Gallery portraits/previews must correspond to the selected character.
+- Touch and physics actions outrank ambient and music animations.
+- Shared behavior/physics/rendering systems remain separate from character-specific manifests and art.
+- Saved custom familiars and retained-character progress must survive migration.
 
-CI success proves only the configured tests and build steps. Physical-device visual and interaction testing must be recorded separately.
+## Required verification
+
+Run the configured Python importer tests, Android unit tests, Android Lint, debug APK assembly, release APK assembly, and release certificate verification. Inspect the actual GitHub Actions jobs and artifacts.
+
+A clean checkout must build using the documented procedure. A build that succeeds only because generated files already exist in a developer workspace is not reproducible.
+
+Physical-device verification must include installation/upgrade, permissions, overlay lifecycle, all retained characters, gallery/profile previews, Sonic's key animations, clipping/scale/directional flipping, touch/physics, music, battery/screen-off, settings, custom familiar creation, achievements, memories, progression, and backup/restore.
+
+## Final report
+
+Report:
+- exact development branch head and commit IDs;
+- confirmation that \`main\` and v0.4.3 remain untouched;
+- workflow and branch-protection findings;
+- completed fixes and files changed;
+- actual importer, unit-test, Lint, debug/release build, and signature results;
+- GitHub Actions run IDs and artifacts;
+- unresolved defects and license questions;
+- required physical-device checks.
+
+Do not publish another release without explicit approval after the candidate is verified.

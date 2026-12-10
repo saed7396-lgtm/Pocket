@@ -2,95 +2,123 @@
 
 A free, ad-free Android companion app where animated characters live in a floating overlay above other apps.
 
-Package: com.mikazuki.pocketfamiliar  
-Min SDK: 26 (Android 8.0)  
-Target SDK: 35 (Android 15)
+- **Package:** \`com.mikazuki.pocketfamiliar\`
+- **Platform:** Kotlin, Android, Jetpack Compose
+- **Minimum Android:** 8.0 (API 26)
+- **Target Android:** 15 (API 35)
+- **Latest published release:** [v0.4.3](https://github.com/saed7396-lgtm/Pocket/releases/tag/v0.4.3)
+- **Active development:** \`pocket-development\`
 
-## Current character roster
+The v0.4.3 release is preserved. Stabilization changes currently on \`pocket-development\` are development work and have not been published as another release.
 
+## Built-in character roster
+
+There are exactly nine built-in characters, grouped by their actual gallery categories:
+
+**Companions**
 - Pet
 - Pimon
 - Hsin
-- MonoPixelArt · Test Warrior
+- Blue-haired Girl
+
+**Special Companions**
 - Abby
 - Red Bouncer
-- Custom Familiar, created from Pet, Pimon, or Hsin as a foundation
+- Sonic
 
-The retired character set and its associated story, unlock, and day/night-form systems have been removed from the development branch. Existing installs migrate retired selections to Pet. Progress belonging to retained characters and saved custom familiars is preserved.
+**Experimental**
+- MonoPixelArt Test Warrior
+- Male Hero
+
+**Custom familiars** remain supported. A custom familiar can use Pet, Pimon, or Hsin as its foundation and stores its own name, personality, tint, and procedural accessory.
+
+The gallery category and special-runtime requirement are stored as character metadata rather than repeated ID lists in the UI and service.
 
 ## App navigation
 
-The redesigned interface has four main destinations:
+The app has four main destinations:
 
-- **Home:** active companion preview, current companion name, steps, best juggle, phone battery state, and overlay start/stop controls.
-- **Characters:** a categorized gallery of retained companions and custom familiars. Cards use the in-app animation renderer for live previews rather than static artwork. The category labels are **Companions**, **Special Companions**, **Experimental**, and **My Creation**.
-- **Collection:** an achievement-focused collection with icons, descriptions, completion/locked states, progress totals, and character filtering. Character profiles also surface individual progress, achievements, and discovery/memory history.
-- **Settings:** five swipeable categories for Access, Movement, Display, Behavior, and Visitors. Tap the category tabs or swipe horizontally to move between them. Includes direct Android permission shortcuts.
+- **Home:** active companion preview, steps, best juggle, battery state, and overlay controls.
+- **Characters:** categorized gallery with live animation previews and individual character profiles.
+- **Collection:** achievements, per-character progress, and discovery/memory history. Custom familiar creation and backup/restore controls are available from the collection/workshop area.
+- **Settings:** swipeable Access, Movement, Display, Behavior, and Visitors categories with Android permission shortcuts.
 
-The old visible Developer Tools, Gifts, and Theme Rewards sections are no longer part of the main UI. This is a UI cleanup, not a deletion of unrelated shared gameplay or persistence code. The custom familiar creator and backup/restore controls remain available in the Collection/workshop area.
+The old visible Developer Tools, Gifts, and Theme Rewards sections are not part of the current navigation. Their removal from the UI does not authorize deleting shared persistence or retained-character data.
 
-### Wallpaper glass interface
+## Gameplay and shared systems
 
-The app window is translucent and asks Android to show the device's current system wallpaper behind it. On Android 12 and newer, Pocket Familiar applies the platform's background-blur effect to that wallpaper; the full Compose content remains transparent, allowing the wallpaper and platform blur to extend across the entire activity below the status bar. Translucent Compose surfaces then add layered tint, fine edge highlights, and local backdrop treatment. This is the wallpaper-through-glass effect, not a generated gradient pretending to be wallpaper. If Android or the device disables cross-window blur, the wallpaper remains visible with translucent surfaces but the system blur may be unavailable. No wallpaper file is copied and no storage permission is requested.
-## Gameplay
-
-- Persistent overlay with walking, running, climbing, ceiling crawling, sleeping, falling, jumping, grabbing, throwing, bouncing, landing, and recovery.
-- Touch play: tap, pet, boop, tickle, catch, juggle, and trick throws.
-- Shared physics and behavior state machine, with per-character physics and preferences.
-- Per-character Bond/Play progression, steps, achievements, Charms, and discovery journal. Legacy reward data remains in persistence where needed, but the removed reward UI is not exposed in the redesigned navigation.
-- Music, battery, charging, keyboard, and gyroscope reactions.
-- Clean mode to hide the decorative theme overlay, plus size/speed controls, surprise visitors, and favorite resting places.
-- Custom companion creator with name, personality, tint, and procedural accessories.
+- Floating overlay with walking, running, climbing, ceiling crawling, jumping, falling, grabbing, throwing, bouncing, landing, and recovery.
+- Touch interactions including petting, booping, tickling, catching, and juggling.
+- Shared behavior state machine and physics engine with per-character preferences and physical profiles.
+- Bond/Play XP, levels, steps, Charms, achievements, and discovery journal.
+- Music playback reactions, battery/charging reactions, keyboard-aware behavior, and optional gyroscope steering.
+- Clean mode, size/speed controls, surprise visitors, and resting places.
 - Manual JSON backup/restore and optional scheduled backup to a user-selected folder.
 
-## Architecture
+Bond and Play levels are derived from persisted XP. Existing XP values are retained and continue to count; reward calculations update XP instead of silently discarding it.
 
-The character roster is separate from the shared play engine. Removing a character does not remove the common systems used by the remaining characters.
+## Character assets
 
-- model: character profiles, settings, progression rules, and rewards.
-- data: settings, progress, memories, gameplay counters, and backup persistence.
-- pet/behavior: shared behavior state machine.
-- pet/physics: shared movement and collision simulation.
-- pet/animation: animation frame and strip primitives.
-- overlay: character rendering and overlay windows.
-- service: overlay lifecycle, input, sensors, music, battery, and keyboard behavior.
-- ui: Compose navigation, character gallery/profiles, collection, and settings.
+- Pet, Pimon, Hsin, and Blue-haired Girl use bundled horizontal sprite strips.
+- Abby, Red Bouncer, Sonic, and Male Hero use the manifest-driven special-character runtime.
+- Red Bouncer and Sonic source ZIPs are retained in \`docs/art/source-packs/special/\` and imported during the Android build.
+- Abby's converted runtime pack and Male Hero's licensed runtime assets are bundled in the repository.
+- Gallery portraits are generated from a character's own idle frame where the pack specifies an animation portrait. Abby and Male Hero retain their supplied UI portraits.
 
-Abby and Red Bouncer use the manifest-driven special-character animation runtime. Other retained companions use their bundled animation strips. Gallery previews reuse the same renderer and animation assets as the overlay. Core gameplay remains offline-capable.
+A missing special-character manifest or strip is logged and does not silently substitute another character's artwork.
 
-## Build and test
+## Build from a fresh checkout
 
-Run the following Gradle tasks:
-- ./gradlew testDebugUnitTest
-- ./gradlew assembleDebug
-- ./gradlew assembleRelease
+Requirements:
+- JDK 17
+- Android SDK for API 35
+- Python 3
+- Pillow for PNG validation and sprite import
 
-GitHub Actions runs Android validation on changes to pocket-development. CI success verifies the configured tests and APK assembly; it does not replace physical-device visual and interaction checks.
+Install Pillow:
 
-**Current development version:** 0.4.2 (versionCode 4002). This is a development-branch build, not a published release.
+\`\`\`bash
+python3 -m pip install Pillow
+\`\`\`
 
-**Device smoke test:** v0.3.3 was installed and launched successfully on a Xiaomi 13T Pro running Android 16. The Red Bouncer floating companion was confirmed visible and animating on-screen. This verifies basic installation, launch, and overlay rendering only. The broader checks in `docs/FINAL_DEVICE_TEST_CHECKLIST.md`, including touch interactions, permissions, gallery/profile behavior, persistence, and backup/restore, remain open.
+On Windows, use:
 
-## Development policy
+\`\`\`powershell
+py -3 -m pip install Pillow
+\`\`\`
 
-- Active development: pocket-development
-- Stable release: https://github.com/saed7396-lgtm/Pocket/releases/tag/v0.3.2
-- Development release: https://github.com/saed7396-lgtm/Pocket/releases/tag/v0.3.3
-- main and the published stable release remain untouched by development-branch work.
+Build and validate:
 
-See the implementation roadmap, device checklist, and changelog in this repository.
+\`\`\`bash
+./gradlew lint testDebugUnitTest assembleDebug assembleRelease
+\`\`\`
 
+On Windows, use \`gradlew.bat\` instead of \`./gradlew\`.
 
-### Music playback detection
+The Android \`preBuild\` task runs both regular and special-character sprite importers before resources are compiled. The importers validate complete source packs, stage outputs, and replace generated files only after validation. Generated sprite PNGs are excluded from Git; the original source archives remain preserved in \`docs/art/source-packs/\`.
 
-Music detection prefers Android active media sessions when the user enables Notification Access in Settings. The permission is optional; AudioManager activity detection remains as a fallback. Playback transitions are debounced (shorter confirmation for start, longer for stop), and music animation only takes over calm states so movement, physics, and direct interactions remain in control. Pocket Familiar does not read or store notification text.
+If Python is not on PATH or a different interpreter is required, set the Gradle property:
 
+\`\`\`bash
+./gradlew -PpocketPython=/absolute/path/to/python lint testDebugUnitTest assembleDebug
+\`\`\`
 
-### Music animation behavior
+The Abby conversion workflow is an explicit maintenance action because its source parts are fetched separately. It is not required for an ordinary build of the checked-in Abby runtime pack.
 
-While media is playing, each familiar performs short phrases instead of cycling a fixed queue: groove actions lead, expressive or playful actions add accents, recent actions are avoided, and a brief idle pose creates a natural breath between phrases. Each character keeps its own performance state. New manifest-based characters inherit sensible defaults or can define `music_animation_order`, `music_performance_style` (`calm`, `playful`, or `energetic`), and optional `music_animation_roles`. Touch, dragging, and physics-driven movement take priority. This is animation choreography, not beat/BPM synchronization; no microphone permission, audio capture, or recording is used. Device-level playback detection still needs physical testing.
+A local release build is unsigned unless the four \`POCKET_RELEASE_*\` signing values are configured. The signed release workflow requires all four values and verifies the APK certificate against the published v0.4.3 signer fingerprint. See [release signing certificate](docs/RELEASE_SIGNING_CERTIFICATE.md).
 
+## Current verification status
 
-### Autonomous high-jump behavior
+- Published release: v0.4.3, versionCode 4003.
+- The v0.4.3 release tag points to the original release commit and remains unchanged.
+- The published v0.4.2 and v0.4.3 APKs have matching signer-certificate SHA-256 fingerprints.
+- Android validation run #571 passed on the original v0.4.3 commit. That historical workflow did not include the new Lint and importer unit-test steps.
+- A Xiaomi 13T Pro running Android 16 previously completed a limited v0.3.3 install/launch/overlay smoke test. This is not evidence that v0.4.3 or the current stabilization build has passed device testing.
+- Current stabilization CI and full physical-device verification remain pending. See \`docs/ROADMAP_IMPLEMENTATION_STATUS.md\` and \`docs/FINAL_DEVICE_TEST_CHECKLIST.md\`.
 
-Grounded companions can occasionally perform an automatic high jump while idle, walking, or running. The behavior uses the existing per-character jump animation and shared upward physics, then hands off to the existing falling and landing animations. It does not require new sprite assets and yields to touch, dragging, climbing, sleep, music, and other active interactions. Jump frequency and visual pacing still need physical-device validation.
+## Development safety
+
+- All active work stays on \`pocket-development\`.
+- Do not modify \`main\` or rewrite the published v0.4.3 release/tag.
+- Do not publish another release until the candidate build, signature, automated checks, and required device tests have been reviewed.
+- Keep changes small and reversible. Preserve original artwork, source archives, licenses, and retained user data.

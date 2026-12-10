@@ -1,116 +1,163 @@
-# Pocket Familiar: Device Test Checklist
+# Pocket Familiar device verification checklist
 
-Use the v0.3.3 release APK for the current physical-device smoke test. Test on a physical Android 8+ device.
+**Target build:** published v0.4.3 and the next stabilization candidate.  
+**Primary device:** Xiaomi 13T Pro.  
+**Secondary device:** one different Android manufacturer, screen size, or Android version where available.
 
-## Initial v0.3.3 smoke test result
+All unchecked items are outstanding. Do not mark a device test complete from a successful build or emulator run.
 
-**Completed on 2026-12-09:** Xiaomi 13T Pro, Android 16.
+## Previously recorded physical-device result
 
-- [x] Downloaded and installed v0.3.3 successfully after redownloading the APK.
-- [x] Launched the app successfully.
-- [x] Confirmed the Red Bouncer floating companion appears and animates on-screen.
+**2026-12-09, Xiaomi 13T Pro, Android 16, v0.3.3:**
+- [x] APK installed and app launched after downloading a fresh copy.
+- [x] Red Bouncer floating companion appeared and animated on-screen.
 
-The first downloaded copy was rejected as invalid by Android. A fresh download installed successfully. The successful second download is the one tested here.
+This was a limited smoke test. It does not verify v0.4.3, the current stabilization changes, all characters, touch behavior, permissions, persistence, or backup/restore.
 
-This confirms basic package installation, app launch, and visible overlay animation. It does not mean the full checklist below has passed.
+## Installation, upgrade, and migration
 
-## Install, upgrade, and migration
-- [x] Install the v0.3.3 APK and confirm first launch does not crash.
-- [ ] Upgrade over an older installation with a retired character selected. Confirm it falls back to Pet.
-- [ ] Confirm retained character progress and saved custom familiars remain available.
-- [ ] Confirm retired-character entries no longer appear in the selector or gallery.
-- [ ] Confirm the four bottom destinations appear: Home, Characters, Collection, and Settings.
-- [ ] Confirm the device's actual home-screen wallpaper is visible behind the app on Home, Characters, Collection, and Settings, rather than a generated gradient.
-- [ ] On Android 12+, confirm the wallpaper is blurred behind the translucent app window. If system cross-window blur is disabled, confirm the wallpaper remains visible and the app stays readable.
-- [ ] Confirm glass cards and bottom navigation remain translucent over the wallpaper, with readable text and icons.
-- [ ] Test both system light and dark themes. Confirm headings, body text, labels, buttons, selected states, and text on tinted glass cards switch to readable matching colours without white-on-light or dark-on-dark text.
-- [ ] Scroll each screen and watch for blur flicker, clipped rounded corners, blank regions, frame drops, or excessive battery/heat. Repeat with character previews animating.
+- [ ] Install v0.4.3 from a fresh APK and confirm package/version details.
+- [ ] Upgrade over v0.4.2 without uninstalling. Confirm Android accepts the update and app data remains.
+- [ ] Upgrade an installation with a retired character selected. Confirm the selection normalizes to Pet.
+- [ ] Confirm progress for retained characters and saved custom familiars remains intact.
+- [ ] Confirm settings, achievements, memories, and custom familiar appearance survive upgrade.
+- [ ] Confirm the current gallery contains exactly the nine built-in characters plus custom familiars when created.
+- [ ] Confirm the app launches offline after installation and core overlay/gameplay does not require a network connection.
 
-## Battery and thermal behavior
-- [ ] Leave the overlay idle for 10 minutes with the screen on. Confirm it remains animated without unnecessary rapid movement or visible stutter.
-- [ ] Test active walking, running, dragging, and throwing. Confirm movement remains responsive at the faster update cadence.
-- [ ] Enable Android Battery Saver. Confirm idle animation work is reduced while touch and movement remain usable.
-- [ ] Turn the display off for several minutes, then wake it. Confirm animation/physics work resumes promptly without a large jump or position glitch.
-- [ ] If gyroscope steering is enabled, confirm sensor-driven movement stops while the display is off and resumes when the display is interactive.
-- [ ] Compare battery drain and device temperature during idle overlay, active play, and overlay stopped. Record the test duration and battery percentage.
-- [ ] Scroll the glass UI with Battery Saver on and off. Check blur smoothness, frame drops, and heat.
+## Overlay service and lifecycle
 
-## Home and navigation
-- [ ] Confirm Home shows the active companion preview, companion name, steps, best juggle, battery state, and overlay controls.
-- [ ] Move between all four main tabs and confirm content is not clipped or hidden behind the navigation bar.
-- [ ] In Settings, tap each category tab (Access, Movement, Display, Behavior, Visitors) and confirm the matching options appear.
-- [ ] Swipe left and right between Settings categories. Confirm the selected tab indicator follows the page and the correct options remain visible.
-- [ ] Vertically scroll long Settings categories, then swipe horizontally. Confirm vertical scrolling does not block horizontal category navigation.
-- [ ] Use Android Back from a character profile and confirm it returns to the gallery rather than unexpectedly exiting.
-- [ ] Rotate/recreate the activity if supported by the device setup and confirm the selected tab/profile behaves sensibly.
+- [ ] Grant overlay permission and start the floating companion.
+- [ ] Send repeated start commands while the overlay is already running. Confirm only one overlay, receiver, sensor listener, and callback registration exists.
+- [ ] Stop the overlay and start it again several times. Confirm no duplicate windows, receivers, callbacks, or animations.
+- [ ] Revoke overlay permission while stopped and while running. Confirm the service exits safely and explains the missing permission.
+- [ ] Background the app while the overlay runs, then return. Confirm service state and UI controls agree.
+- [ ] Test process recreation and service restart. Confirm the selected character and saved state restore safely.
+- [ ] Confirm all windows, jobs, receivers, display listeners, battery observers, and sensors are cleaned up after stop/destroy.
+- [ ] Confirm gallery previews never start, stop, or duplicate the real overlay service.
 
-## Character gallery and profiles
-- [ ] Confirm the exact category labels appear: Companions, Special Companions, Experimental, and My Creation (when a custom familiar exists).
-- [ ] Confirm each gallery card displays the correct character and a live animation preview, not a static image.
-- [ ] Observe idle, walking, happy, jumping, and sleeping preview states. Check for blank frames, incorrect character art, flicker, or stuck states.
-- [ ] Scroll through the full gallery and check animation smoothness, touch response, and memory/battery impact.
-- [ ] Open every character profile and confirm the correct name, live preview, progress values, achievements, and memory/discovery history.
-- [ ] Earn progress or a discovery, return to the profile, and confirm the displayed information refreshes.
-- [ ] Check custom familiar profiles after creation and confirm they appear under My Creations.
+## Built-in roster, categories, and profiles
 
-## Collection and achievements
-- [ ] Confirm achievement cards show an icon, title, description, and locked/completed state.
-- [ ] Confirm overall collection progress is plausible and updates after earning an achievement.
-- [ ] Filter by character and confirm the correct achievements appear for each selection.
-- [ ] Confirm locked achievements do not appear completed and completed achievements remain completed after app restart.
-- [ ] Confirm the custom familiar creator and backup/restore controls remain accessible.
-- [ ] Confirm the removed Developer Tools, Gifts, and Theme Rewards sections are no longer exposed in the UI.
+Confirm these exact categories and membership:
 
-## Settings and Android permissions
-- [ ] Open the overlay-permission shortcut and confirm it opens this app's Android overlay settings.
-- [ ] Return to Pocket Familiar and confirm permission status refreshes correctly.
-- [ ] On Android Q or later, open the activity-recognition permission shortcut and confirm it opens the relevant app permission page.
-- [ ] Open the general app-permissions shortcut and confirm Android displays this app's system settings.
-- [ ] Deny or revoke permissions and confirm the app explains/handles the missing permission without crashing.
-- [ ] Confirm shortcuts do not claim permission is granted when Android reports it is denied.
+- [ ] **Companions:** Pet, Pimon, Hsin, Blue-haired Girl.
+- [ ] **Special Companions:** Abby, Red Bouncer, Sonic.
+- [ ] **Experimental:** MonoPixelArt Test Warrior, Male Hero.
+- [ ] **My Creation:** custom familiars only, when one exists.
 
-## Overlay and shared play engine
-- [ ] Grant overlay permission, start the companion, stop it, and start it again.
-- [x] Confirm the companion is visible and animating on-screen.
-- [ ] Drag, release, flick, tap, pet, boop, tickle, catch, and juggle.
-- [ ] Test walking, running, climbing, ceiling crawling, manual jumping, automatic high jumps, falling, bouncing, landing, recovery, sleep, and wake-up. Leave the companion idle/walking for at least one cooldown window and confirm the high jump starts naturally, rises clearly, and lands without clipping or interrupting touch.
-- [ ] Open and close the keyboard. Confirm keyboard-aware climbing stays above the IME.
-- [ ] Test gyroscope steering if the device has the required sensor.
-- [ ] Test surprise visitors and top-edge resting places.
-- [ ] Confirm gallery previews do not start or stop the actual floating overlay service.
+For every built-in character:
+- [ ] Confirm gallery portrait/avatar belongs to that character.
+- [ ] Confirm live gallery preview renders the correct sprite pack.
+- [ ] Open the character profile. Confirm name, preview, Bond/Play levels, steps, achievements, and memories belong to the selected character.
+- [ ] Confirm the profile preview and gallery preview stop updating when their composable/view is disposed.
+- [ ] Switch characters repeatedly. Confirm no stale sprite strip, portrait, animation, or profile data leaks from the previous character.
 
-## Music playback and character reactions
-- [ ] With Notification Access disabled, play music in a supported app and confirm AudioManager fallback behavior.
-- [ ] Enable this app's Notification Access shortcut, then confirm active media-session detection starts music reactions.
-- [ ] Test at least two different music apps, including one that continues playback in the background.
-- [ ] Turn the screen off and back on during playback; confirm detection remains stable.
-- [ ] Pause, resume, switch tracks, and stop playback. Confirm start/stop debounce avoids flicker and reactions stop after playback ends.
-- [ ] Revoke Notification Access during or between playback sessions. Confirm the app falls back safely without crashing.
-- [ ] Confirm music reactions wait for a calm state and never take over walking, climbing, falling, jumping, touch, dragging, throwing, or other physics-driven actions.
-- [ ] Confirm each character uses only its available music animation categories and returns to an idle pose between phrases.
-- [ ] Compare at least one calm, playful, and energetic profile if available. Check that phrase length and rest timing differ.
-- [ ] Confirm music reactions do not request microphone permission, record audio, or claim beat/BPM synchronization.
+## Sonic: 30 categories / 240 frames
 
-## Retained character roster
-- [ ] Test Pet, Pimon, Hsin, and MonoPixelArt Test Warrior.
-- [ ] Test Abby and Red Bouncer: portrait, idle, walk/run, jump/fall, climb/ceiling crawl, reactions, sleep, and directional flipping.
-- [ ] Observe special-character idle rotations and one-shot actions for awkward pacing or stuck animations.
-- [ ] Create a custom familiar using each available foundation and verify its name, personality, tint, and accessory.
-- [ ] Toggle Clean mode. Confirm the decorative theme overlay hides and the character remains visible.
+Inspect the original source pack and the packaged Android runtime separately.
 
-## Progress and persistence
-- [ ] Earn Bond/Play progress, steps, a reward, and an achievement.
-- [ ] Open the discovery journal, search, and change category filters.
-- [ ] Close and reopen the app. Confirm retained progress, memories, and settings remain.
+- [ ] Confirm all 30 manifest categories are present and map to the expected strip.
+- [ ] Confirm all 240 frames decode and the runtime frame count matches the manifest.
+- [ ] Test idle and idle variations.
+- [ ] Test walk and run.
+- [ ] Test jump, fall, and land.
+- [ ] Test climb, climb idle, ceiling crawl, and directional ceiling movement.
+- [ ] Test happy, sad, angry, surprise, curious, shy, laugh, confused, wave, dance, sit, sleep, wake, and other interaction reactions.
+- [ ] Test eat, drink, play, push, swing, interact, and special ability.
+- [ ] Confirm each loop category loops and each one-shot ends and returns to the correct state.
+- [ ] Confirm the manifest's FPS/frame pacing is respected and no animation stalls or skips unexpectedly.
+- [ ] Confirm touch and physics actions interrupt ambient/music animations with higher priority.
+- [ ] Confirm no missing category silently displays another character's art.
+
+## Sprite quality and rendering
+
+- [ ] Inspect contact sheets for every regular and special pack.
+- [ ] Check every frame for complete visible content, alpha/transparency, clipping, and accidental cut-off limbs.
+- [ ] Check per-frame alpha bounds and edge clearance.
+- [ ] Compare character scale and baseline across frames and across animations.
+- [ ] Confirm no frame is stretched, distorted, or arbitrarily cropped.
+- [ ] Check that character proportions and original artwork identity remain unchanged.
+- [ ] Confirm portraits use a recognizable frame from the same character pack or the documented supplied UI portrait.
+- [ ] Test left/right directional flipping for every character that supports it.
+- [ ] Align the character against all four screen edges. Confirm transparent padding does not cause the visible character to clip or drift off-screen.
+- [ ] Check screen rotation, different display densities, gesture navigation, and display cutouts where available.
+- [ ] Confirm invalid/missing special assets produce useful diagnostics and do not show unrelated artwork.
+
+## Touch, physics, and state priority
+
+- [ ] Test tap, double tap, pet, boop, tickle, drag, release, flick, throw, catch, and juggle.
+- [ ] Test soft catch, hard landing, wall bounce, repeated bounce, and screen-edge collision.
+- [ ] Test walking, running, climbing, ceiling crawl, jump, fall, land, recover, sleep, and wake.
+- [ ] Confirm physics-driven movement and direct touch always take priority over ambient, idle, and music animations.
+- [ ] Confirm no touch gesture is swallowed by an animation transition.
+- [ ] Test keyboard-aware movement with the keyboard open and closed.
+- [ ] Test optional gyroscope steering on a device with a supported sensor.
+- [ ] Test surprise visitors and resting places if enabled.
+- [ ] Check position, velocity, and animation after rapid repeated interactions.
+
+## Music playback
+
+- [ ] Test with Notification Access disabled and confirm AudioManager fallback behavior.
+- [ ] Enable Notification Access and test active media-session detection.
+- [ ] Test at least two music applications, including background playback.
+- [ ] Pause, resume, switch tracks, stop playback, and revoke Notification Access.
+- [ ] Turn the screen off and back on during playback.
+- [ ] Confirm debounce prevents rapid start/stop flicker.
+- [ ] Confirm touch, drag, jump, fall, throw, climb, and other physics actions interrupt music reactions.
+- [ ] Confirm unavailable animation categories are skipped safely.
+- [ ] Confirm the familiar returns to a calm idle pose between phrases.
+- [ ] Confirm no microphone permission, recording, or beat/BPM claim is introduced.
+
+## Battery, screen-off, and thermal behavior
+
+- [ ] Observe idle overlay for at least 10 minutes.
+- [ ] Compare active movement, ambient animation, and overlay-stopped battery use.
+- [ ] Enable Android Battery Saver and confirm ambient update frequency reduces without breaking interaction.
+- [ ] Turn the screen off for several minutes. Confirm animation/physics simulation pauses and resumes correctly.
+- [ ] Confirm gyroscope/display listeners are unregistered while the display is non-interactive.
+- [ ] Record device temperature and battery percentage before/after a repeatable test interval.
+- [ ] Check for memory growth, frame drops, overheating, or battery drain during long-running overlay use.
+
+## Settings and permission shortcuts
+
+- [ ] Navigate Access, Movement, Display, Behavior, and Visitors by tapping tabs.
+- [ ] Swipe horizontally between categories and confirm the selected tab follows the page.
+- [ ] Scroll vertically within long categories and confirm horizontal navigation still works.
+- [ ] Open overlay permission settings and return to the app.
+- [ ] Open activity-recognition permission settings where supported and return.
+- [ ] Open general app permission settings and return.
+- [ ] Deny/revoke permissions and confirm the UI reflects actual Android permission state.
+- [ ] Test Clean mode, size/speed settings, visitor controls, and resting-place controls.
+- [ ] Test light/dark system theme and wallpaper glass readability. Confirm the real wallpaper remains visible when system blur is unavailable.
+
+## Custom familiar, achievements, memories, and progression
+
+- [ ] Create a custom familiar from Pet, Pimon, and Hsin foundations.
+- [ ] Test name, personality, tint, and accessory choices.
+- [ ] Restart the app and confirm custom familiar configuration persists.
+- [ ] Earn Bond XP, Play XP, Charms, and steps. Confirm values increase.
+- [ ] Cross a Bond level threshold and a Play level threshold. Confirm levels update from persisted XP.
+- [ ] Earn and unlock an achievement. Restart and confirm it remains unlocked.
+- [ ] Discover a memory. Confirm timestamp, category, description, search, and filters.
+- [ ] Confirm profile and Collection values refresh after gameplay changes.
+- [ ] Confirm all retained-character progress remains separate and correctly associated after switching characters.
 
 ## Backup and restore
-- [ ] Export a JSON backup to a user-selected folder.
-- [ ] Restore the backup and confirm retained progress, settings, memories, and custom familiar data remain intact.
-- [ ] If scheduled backup is enabled, confirm its status and error messages are understandable.
 
-## Final checks
-- [ ] Revoke overlay permission and confirm the app handles it without crashing.
-- [ ] Background the app while the overlay is running, then return.
-- [ ] Record device model, Android version, and any crash/error text.
+- [ ] Export a manual JSON backup to a user-selected folder.
+- [ ] Inspect the exported backup for expected settings, retained-character progress, achievements, memories, and custom familiar data.
+- [ ] Restore a valid backup and confirm values are recovered.
+- [ ] Test invalid JSON, unsupported schema versions, missing fields, and malformed nested values.
+- [ ] Test restore when Storage Access Framework permission is missing or revoked.
+- [ ] Test a provider that fails during read/write and confirm errors are visible.
+- [ ] Test scheduled backup success, failure, and recovery.
+- [ ] Confirm a failed or invalid restore never clears existing retained user data.
+- [ ] Confirm a backup created on one installation restores correctly on another compatible installation.
 
-CI verifies configured tests and debug/release APK assembly. It does not replace these physical-device checks.
+## Secondary device and final report
+
+- [ ] Repeat install/upgrade, overlay lifecycle, gallery, touch, settings, and backup smoke tests on a second Android device/configuration.
+- [ ] Record device model, Android version, build commit, APK SHA-256, test date, and tester.
+- [ ] Attach screenshots/contact sheets for visual defects and logs for runtime failures.
+- [ ] List every failed, blocked, or untested item. Do not turn unknown results into passes.
+
+CI tests and successful APK assembly do not replace physical-device visual, interaction, lifecycle, battery, and persistence verification.

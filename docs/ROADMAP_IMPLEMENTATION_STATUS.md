@@ -1,104 +1,68 @@
 # Roadmap implementation status
 
-This document records the current implementation on `pocket-development`. Current development version: **0.4.2** (versionCode 4002; development branch only). The active roster is Pet, Pimon, Hsin, MonoPixelArt Test Warrior, Abby, Red Bouncer, and user-created custom familiars.
+This document describes the current code on \`pocket-development\`. The latest published release remains **v0.4.3** (versionCode 4003). The development branch contains un-released stabilization changes; do not infer that those changes are part of the published APK.
 
-## Current implementation
+## Built-in roster and categories
 
-| Area | Current implementation | Remaining gap |
+The actual built-in roster contains nine characters:
+
+| Gallery category | Characters |
+|---|---|
+| Companions | Pet, Pimon, Hsin, Blue-haired Girl |
+| Special Companions | Abby, Red Bouncer, Sonic |
+| Experimental | MonoPixelArt Test Warrior, Male Hero |
+
+Custom familiars remain supported and use Pet, Pimon, or Hsin as their base. Gallery category and special-runtime requirements are stored in profile metadata. This avoids maintaining separate ID lists in the gallery and service.
+
+## Implementation status
+
+| Area | Current implementation | Remaining verification / known gap |
 |---|---|---|
-| Shared play engine | One behavior state machine drives idle, walking, running, climbing, ceiling crawling, jumping, falling, held, thrown, landing, recovery, sleeping, music, charging, and low-battery states. | Continue regression testing as the roster and UI evolve. |
-| Physics and touch play | Shared physics engine supports gravity, wall/floor collision, bouncing, dragging, throwing, catches, juggling, keyboard-aware movement, optional gyroscope steering, and occasional autonomous high jumps from grounded locomotion states. High jumps reuse existing jump/fall/land animations. | Physical-device tuning of jump height/frequency across screen sizes and character profiles, plus keyboard and sensor behavior. |
-| Character profiles | Six built-in profiles: Pet, Pimon, Hsin, MonoPixelArt Test Warrior, Abby, and Red Bouncer. Each retains its own artwork, animation mapping, behavior preferences, and physical profile. | Validate every retained profile and profile-page data on-device. |
-| Animation runtime | Strip/atlas frame primitives are shared. Abby and Red Bouncer use the manifest-driven SpecialCharacter controller with state/action category routing and safe fallbacks. | Check pacing, directional flips, one-shot completion, and fallback appearance on-device. |
-| Character gallery | Dedicated Characters tab groups companions into **Companions**, **Special Companions**, **Experimental**, and **My Creation**. Gallery cards use the real PetView renderer and cycle through idle, walking, happy, jumping, and sleeping previews. | Verify preview smoothness, lifecycle cleanup, category membership, and scrolling performance on-device. |
-| Character profile pages | Selecting a character opens a profile with a live preview, progress summary, achievements, and memory/discovery history. | Profile progress, memories, and achievement counts refresh from local repositories every 1.5 seconds while the profile page is active. Verify refresh timing, lifecycle cancellation, and persistence after restart/backup restore on-device. |
-| Collection and achievements | Dedicated Collection tab presents icon-led achievement cards, descriptions, locked/completed states, overall progress, and per-character filtering. Custom familiar creation and backup/restore controls remain accessible in this area. | Verify achievement unlock state, filtering, accessibility/readability, and custom familiar refresh on-device. |
-| Progression and rewards | Per-character Bond/Play progression, steps, Charms, achievements, and reward calculations remain in the data/model layer. | The old Gifts and Theme Rewards UI is removed. Review any remaining legacy reward data/API only if it becomes unused or causes confusion; do not delete persistence blindly. |
-| Memories and discoveries | Local per-character discovery journal with timestamps, categories, descriptions, newest-first ordering, filtering, and text search. Profile pages expose the character's memory/discovery history. | Profile pages refresh repository-backed memories while active; verify that new entries appear promptly and remain correct after app restart and backup restore. |
-| Settings and permissions | Five swipeable categories (Access, Movement, Display, Behavior, Visitors) with a scrollable tab strip. Tapping a tab or swiping left/right navigates between categories. Access includes direct Android shortcuts for overlay, activity-recognition, and app permission settings. | Verify horizontal swipe/tab synchronization, vertical scrolling within each category, Android-version behavior, denied/revoked permissions, and return-to-app refresh on-device. |
-| Wallpaper glass interface | Translucent activity window displays the actual Android system wallpaper behind the app. The Compose root remains transparent so Android 12+ system background blur can extend across the full activity; translucent cards and navigation sit above it with theme-aware text. | Confirm full-screen wallpaper visibility, system blur availability, text contrast, scrolling frame pacing, and battery impact on-device. |
-| Custom familiar creator | Name, Pet/Pimon/Hsin foundation, Playful/Calm/Social/Balanced behavior, tint, and procedural accessory choices persist and apply to the live overlay. | Original sprite authoring and custom animation authoring are not implemented. |
-| Music reactions | Optional active media-session detection with AudioManager fallback and debounced transitions. Each familiar has an ordered music animation playlist with an independent cursor; available dance, expressive, play, and interaction animations are sequenced. Music-owned actions yield immediately to touch and physics. | Physical-device detection/pacing verification remains open. Track metadata and beat/BPM analysis are not implemented. |
-| Battery reactions | Battery monitor drives charging and low-battery behavior. Overlay frame pacing adapts to movement/state and Android Battery Saver; the animation/physics loop sleeps with the display off, and gyroscope listeners are disabled while the display is non-interactive. | Verify thresholds, visual transitions, screen-off/resume behavior, Battery Saver pacing, and actual battery/thermal impact on-device. |
-| Backup and restore | Manual JSON export/import plus optional scheduled backup to a user-selected Storage Access Framework folder. | Provider reliability and Android background scheduling vary by device and cloud provider. |
-| Surprise visitors and resting | Optional companion visitors, top-edge resting places, size multiplier, and frequency controls. | Verify multi-overlay stability and battery impact. |
-| Main navigation | Four destinations: Home, Characters, Collection, and Settings. Visible Developer Tools, Gifts, and Theme Rewards sections were removed from the UI. | Confirm navigation/back behavior and ensure no orphaned visible entry points remain. |
+| Shared behavior | One state machine handles idle, walk, run, climb, ceiling crawl, jump, fall, held, thrown, landing, recovery, sleep, music, charging, and low-battery states. | Add focused state-transition/fallback tests and verify touch/physics priority on-device. |
+| Physics and touch | Shared physics handles gravity, screen/floor collision, bounce, drag, throw, catch, juggle, keyboard-aware movement, optional gyroscope steering, and autonomous high jumps. | Verify edge cases, screen sizes, sensor availability, and animation/physics hand-offs on physical devices. |
+| Character profiles | Nine built-in profiles plus custom familiar support. Profiles contain gallery category and special-runtime metadata. | Verify every gallery card and profile page displays the correct character. |
+| Regular animation assets | Pet, Pimon, Hsin, and Blue-haired Girl use horizontal sprite strips generated from preserved source ZIPs. | Full contact-sheet and per-frame baseline review for every regular pack remains outstanding. |
+| Special animation assets | Abby, Red Bouncer, Sonic, and Male Hero use manifest-driven special-character animation loading. Missing special packs/strips log errors and do not substitute another character's artwork. | Verify every manifest, strip, animation category, frame pacing, directional flip, and fallback in the runtime. |
+| Sonic pack | Original ZIP passes CRC/entry reading. Manifest declares 30 categories and 240 frames. All 240 frames decoded; no empty frames; minimum measured edge clearance was 5 px. A contact sheet was generated and visually inspected. | Verify the 30 categories are routed to the intended runtime states and confirm actual pacing/loop behavior on-device. |
+| Abby conversion | Importer now uses a shared uniform scale and animation-relative baseline, stages all output, and calculates the final total after the replacement walk animation. | The revised converter has not yet been run against the full external source set. Regenerate, compare contact sheets, and verify the manifest totals before accepting its output. |
+| Gallery and portraits | Gallery previews use PetView. Profile metadata controls category membership and special-runtime loading. Portraits are sourced from the pack's own configured idle frame or supplied UI card. | Confirm portrait crop/position and preview lifecycle for every character. |
+| Overlay lifecycle | Foreground service and overlay manager own the floating window, listeners, and simulation lifecycle. Startup has an in-progress/running guard. | Explicitly test repeated start commands, receiver/listener registration counts, stop/restart, process death, permission revocation, and cleanup. |
+| Progression | Bond/Play rewards update persisted XP. Levels derive from the XP thresholds; old stored XP remains usable. Charms are added from rewards. | New unit tests cover thresholds and reward accumulation. Verify repository migration and UI refresh after CI passes. |
+| Achievements and memories | Local repositories persist achievement state, discovery entries, and timestamps per familiar. | Add focused persistence/migration tests and verify ordering, search/filter, and timestamps after restart/restore. |
+| Custom familiar | Name, base character, personality, tint, and accessory are stored locally. | Verify repeated creation/edit/restart and backup/restore without overwriting retained data. |
+| Backup/restore | Manual JSON export/import and optional scheduled backup use a user-selected Storage Access Framework folder. | Test malformed/outdated JSON, missing permissions, provider failures, partial-write recovery, and preservation of existing data. |
+| Settings | Five swipeable categories: Access, Movement, Display, Behavior, Visitors. Permission shortcuts open Android settings. | Test tab/swipe synchronization, normalization, migration, revoked permissions, and return-to-app state. |
+| Music | Optional active-media-session detection with AudioManager fallback; per-character phrase choreography and anti-repeat behavior. | Verify multiple media apps, background playback, notification-access revocation, screen-off, and interaction priority. |
+| Battery and screen state | Battery/charging reactions and adaptive overlay pacing; simulation pauses with the display off and gyroscope listeners are disabled while non-interactive. | Measure battery/thermal impact and test resume behavior on-device. |
+| Wallpaper glass UI | Translucent activity displays the actual system wallpaper; Android 12+ background blur is used when available. | Verify contrast, blur fallback, clipping, scrolling, and performance on device. |
 
-## Retired systems
+## Build and CI
 
-The following character-specific content has been removed from this branch: Emi, Kaelani, Mira and their night forms; Seraphi Base/Ascended/Restored forms; The Wolf; Owl, Rabbit, and Frog Spirits; Familiar; Moonwing; Shinobu Kocho; and Shinobu Oshino.
+- Gradle \`preBuild\` invokes the regular and special sprite importers before Android resources are compiled.
+- Python 3 and Pillow are required for those importers. Missing dependencies produce an explicit setup error.
+- Importers validate complete source packs before swapping staged output. Generated sprite PNGs are ignored by Git; source archives remain preserved.
+- Python unit tests cover malformed/empty strips, dimension mismatch, transparency, and archive path traversal.
+- Android CI includes importer tests, Android Lint, Kotlin unit tests, debug APK assembly, release APK assembly, and signing checks when signing secrets are present.
+- The signed release workflow requires all four signing secrets, only accepts source commits reachable from \`pocket-development\`, and pins the published certificate fingerprint.
+- The v0.4.2 and v0.4.3 APKs have matching signer-certificate SHA-256 fingerprints: \`8A10810EE57E065FF6D82B70665F5B1AA171FB3F023F3C25888D899D90A8A649\`.
+- Current stabilization CI results are pending. Do not mark Lint, importer tests, clean-checkout build, or release signing verification as passed until the corresponding run is inspected.
 
-Their character artwork, story content, unlock logic, and day/night switching were removed. Shared gameplay systems were retained and are still used by the remaining characters.
+## Data migration and retention
 
-## Data migration
+- Retained-character progress and custom familiar data must survive migrations.
+- Retired character selections normalize to Pet.
+- Existing custom familiar foundations that refer to retired IDs normalize to Pet.
+- Do not clear retained progress, achievements, memories, settings, or custom familiar data as part of cleanup.
+- Backup restore must validate the complete input before mutating stored data and must not silently discard existing data after a partial failure.
 
-- Old selected IDs for retired characters normalize to Pet.
-- Retired-character progress, gameplay counters, and memories are cleared on upgrade.
-- Progress for Pet, Pimon, Hsin, MonoPixelArt Test Warrior, Abby, Red Bouncer, and saved custom familiars is preserved.
-- Existing custom familiar foundations that referenced a retired character migrate to Pet.
-- Backup restore also normalizes retired character IDs.
-- Removing visible Gifts/Theme Rewards UI does not by itself delete legacy reward persistence or shared progression calculations.
+## Retired content
 
-## Latest UI and device validation
+The removed character/story systems remain retired on this branch. Do not reintroduce them during stabilization. Shared behavior, physics, progression, memory, achievements, and persistence remain independent of the retired character artwork.
 
-- UI implementation commit: `597f37813cdd7acb853ac70394927b3cdab25e60`.
-- Android validation run #405 passed on that commit, including configured unit tests and debug/release APK assembly.
-- Android validation run #421 passed after the release-workflow safeguards were updated.
-- Signed v0.3.3 release workflow completed successfully and published the v0.3.3 APK.
-- **Physical-device smoke test completed:** Xiaomi 13T Pro running Android 16 successfully installed and launched v0.3.3 after a fresh redownload. The Red Bouncer floating companion was visible and animating on-screen.
-- This is a limited smoke test, not full device validation. Touch/gesture behavior, start-stop lifecycle, gallery previews, character profiles, collection, permission shortcuts, persistence, migration, and backup/restore remain unverified on-device. Track them in `docs/FINAL_DEVICE_TEST_CHECKLIST.md`.
+## Release and device verification
 
-## Branch and verification policy
-
-- Development changes stay on pocket-development.
-- main and the published v0.3.2 release remain untouched.
-- Backup restore is user-initiated through Android's document picker.
-- CI validates configured unit tests and debug/release APK assembly.
-- CI success does not replace physical-device visual, interaction, lifecycle, and migration checks.
-
-
-## Music playback detection hardening
-
-- [x] Optional active-media-session detection through Android Notification Access.
-- [x] Keep AudioManager as a no-extra-permission fallback.
-- [x] Debounce playback start/stop signals to filter transient audio-focus gaps.
-- [x] Keep music animation from taking over walking, climbing, direct interactions, or physics states.
-- [ ] Verify playback detection on-device across multiple music apps and screen-off/background playback. This remains unverified; playlist implementation proceeded without that device test.
-- [x] Implement per-character phrase-based music choreography with independent performance state, animation-derived timing, expressive accents, anti-repeat selection, and idle-pose rests.
-
-
-## Glass interface
-
-- [x] Add a reusable glass surface and shared backdrop state.
-- [x] Make the activity window translucent and request the actual system wallpaper behind the app.
-- [x] Apply Android 12+ system background blur to the wallpaper behind the window, with a translucent fallback when cross-window blur is disabled.
-- [x] Reduce card fill opacity so the wallpaper remains visible through the glass.
-- [x] Add ambient background gradients, soft shadows, noise, and thin edge highlights.
-- [x] Keep the effect on the existing Android/Compose toolchain rather than requiring a major platform migration.
-- [x] Add adaptive overlay frame pacing, reduced ambient update frequency in Android Battery Saver, screen-off simulation pause, and screen-off gyroscope unregistration.
-- [ ] Check contrast, clipping, animation-preview readability, scroll smoothness, and battery/thermal impact on physical devices.
-
-
-## Autonomous high jumps
-
-- [x] Add occasional automatic high jumps from grounded idle, walking, and running states.
-- [x] Reuse the existing jump animation and shared physics; normal airborne movement then uses each character's fall animation and existing landing sequence.
-- [x] Keep the behavior out of sleep, music, climbing, keyboard, rest, visitor, and inverted-gravity situations.
-- [ ] Tune high-jump frequency, height, and visual transitions on a physical device for each character.
-
-
-## Future character music integration
-
-- [x] Manifest-driven special characters load their music profile from the selected character ID; unavailable animation categories are skipped.
-- [x] Packs can customize `music_animation_order`, `music_performance_style` (`calm`, `playful`, or `energetic`), and optional `music_animation_roles` (`groove`, `accent`, or `playful`).
-- [x] Built-in profiles use the same profile-driven settings. No music-specific character-ID registration or service edits are needed; a new character still needs normal roster/gallery onboarding.
-- [x] Phrase choreography adds anti-repeat selection, varied animation timing, and an idle-pose rest between phrases.
-- [x] No microphone permission, audio capture, or recording is used. Beat/BPM synchronization remains future work.
-
-## Incoming character requests
-
-- [x] **Sonic source pack** — 30 animation categories / 240 normalized frames, manifest and UI avatar generated; importer validation passed.
-- [ ] **Sonic runtime verification** — confirm roster, gallery category, profile page and on-screen animation behavior in the Android build.
-- [ ] **Horror-themed character** — planned incoming character; specific character/design to be decided.
-
-Both additions must receive the full character integration: in-app animation assets, a usable UI portrait/avatar, gallery category placement, profile page support, and appropriate animation/runtime configuration.
+- Published stable release: [v0.4.3](https://github.com/saed7396-lgtm/Pocket/releases/tag/v0.4.3).
+- The v0.4.3 tag points to its original commit and must remain unchanged.
+- The last recorded physical-device test is a limited v0.3.3 smoke test on Xiaomi 13T Pro / Android 16. It confirms install, launch, and a visible Red Bouncer overlay only.
+- v0.4.3 and the current stabilization candidate still require the full checklist in \`docs/FINAL_DEVICE_TEST_CHECKLIST.md\`.
+- No new release should be published until automated checks, signature identity, and required physical-device tests are reviewed.
