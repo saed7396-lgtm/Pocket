@@ -1,17 +1,12 @@
 Blue-haired Girl sprite pack
 ============================
 
-Original source preservation
-- The three original user-provided sprite sheets are retained unchanged in source-originals/.
-- Original sheets contain four directional rows. The base idle, walk and run strips are retained as provided in the existing pack.
-- All output cells remain 200x200 transparent RGBA. The original character artwork is proportionally scaled; no stretching or model redesign was applied.
+Polished Pocket-compatible SpecialCharacter pack. All runtime animation strips use 200x200 transparent RGBA cells.
 
-New motion-pose pass
-- jump.png: six frames selected from the original front-facing run cycle, arranged as an airborne arc with a subtle motion accent.
-- fall.png: four side-facing run-cycle poses progressively tilted to communicate a fall.
-- land.png: four distinct front-facing run/walk poses with impact accents and settling offsets.
-- dance.png: eight alternating front/side/back walk/run poses with small rhythm accents.
-- These are newly assembled motion sequences using genuine different limb/facing poses already present in the source walk/run sheets. They are not newly hand-redrawn anatomy. The original sprite model, palette, outfit and proportions are preserved.
+- Original idle, walk and run strips are retained unchanged.
+- Jump: 6 frames; Fall: 4; Land: 4; Dance: 8.
+- Original character model, hair, outfit, palette and proportions are preserved. Native 64x128 artwork was proportionally converted to centered 200x200 cells without stretching.
+- New action sequences reuse original upper-body poses and include newly drawn lower-limb poses, root motion and rebuilt floor shadows. This is a polished draft, not a full character redraw.
+- Original native 64x128 source sheets are included under source-originals/.
 
-Attribution
-The user confirmed the supplied artwork is free to use. Add formal creator/license attribution before public distribution if a source credit is identified.
+The user confirmed the supplied artwork is free to use. Add formal creator/license attribution if a source credit is identified.
