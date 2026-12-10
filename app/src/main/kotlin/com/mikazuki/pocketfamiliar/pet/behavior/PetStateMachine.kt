@@ -27,7 +27,14 @@ class PetStateMachine(
     /** Locks the sleep state while the service is running a deliberate resting sequence. */
     var holdSleep: Boolean = false
 
-    fun start() { transitionTo(PetState.Idle) }
+    fun start() {
+        if (currentState == PetState.Idle) {
+            transitionJob?.cancel()
+            transitionJob = scheduleFromIdle()
+        } else {
+            transitionTo(PetState.Idle)
+        }
+    }
 
     fun stop() {
         transitionJob?.cancel()
