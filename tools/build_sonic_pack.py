@@ -72,7 +72,7 @@ def normalize_sheet(image: Image.Image, category: str) -> Image.Image:
     bbox = image.getbbox()
     if bbox is None:
         raise ValueError(f"{category}: source sheet is fully transparent")
-    sheet = image.crop(bbox)
+    sheet = image.crop((0, bbox[1], image.width, bbox[3]))
     if sheet.width < FRAME_COUNT or sheet.height < 1:
         raise ValueError(f"{category}: invalid source dimensions {image.size}")
 
