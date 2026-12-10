@@ -338,6 +338,7 @@ private fun SettingsScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
                         vm.resetSettings()
                         showResetDialog = false
                     },
+                    modifier = Modifier.heightIn(min = 40.dp * settings.buttonScale),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.20f),
                         contentColor = MaterialTheme.colorScheme.onSurface,
@@ -345,7 +346,7 @@ private fun SettingsScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
                 ) { Text("Reset settings") }
             },
             dismissButton = {
-                OutlinedButton(onClick = { showResetDialog = false }) { Text("Cancel") }
+                OutlinedButton(onClick = { showResetDialog = false }, modifier = Modifier.heightIn(min = 40.dp * settings.buttonScale)) { Text("Cancel") }
             },
         )
     }
@@ -498,7 +499,7 @@ private fun SettingsScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
                             if (latestReleaseUrl != null && updateMessage?.startsWith("Update available") == true) {
                                 FilledTonalButton(
                                     onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(latestReleaseUrl))) },
-                                    modifier = Modifier.fillMaxWidth(),
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = 40.dp * settings.buttonScale),
                                     colors = ButtonDefaults.filledTonalButtonColors(
                                         containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f),
                                         contentColor = MaterialTheme.colorScheme.onSurface,
