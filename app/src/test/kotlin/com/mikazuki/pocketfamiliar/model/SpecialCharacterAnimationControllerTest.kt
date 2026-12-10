@@ -223,6 +223,28 @@ class SpecialCharacterAnimationControllerTest {
     }
 
     @Test
+    fun sonicAndRedBouncerPreferDedicatedHighJumpAndFallBackToJump() {
+        listOf("sonic", "red_bouncer").forEach { characterId ->
+            val withHighJump = SpecialCharacterAnimationController(
+                profile(
+                    animations = listOf("idle", "jump", "high_jump").associateWith { animation(it) },
+                    id = characterId,
+                ),
+            )
+            val withoutHighJump = SpecialCharacterAnimationController(
+                profile(
+                    animations = listOf("idle", "jump").associateWith { animation(it) },
+                    id = characterId,
+                ),
+            )
+
+            assertEquals("high_jump", withHighJump.highJumpCategory())
+            assertEquals("jump", withoutHighJump.highJumpCategory())
+            assertFalse(withHighJump.animationForPlayback(withHighJump.highJumpCategory(), loopOverride = false)!!.loop)
+        }
+    }
+
+    @Test
     fun sonicPhysicalStatesStayOnItsAuthoredMovementAndAbilityStrips() {
         val sonic = profile(
             animations = listOf(
