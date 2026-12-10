@@ -290,6 +290,7 @@ object PetRegistry {
             // Keep ordinary touch reactions neutral; dance belongs to music.
             happyAnim = idle,
             musicAnim = dance,
+            musicAnimationOrder = listOf("dance"),
             stepAnim = walk,
             chargingAnim = idle,
             lowBatteryAnim = idle,
