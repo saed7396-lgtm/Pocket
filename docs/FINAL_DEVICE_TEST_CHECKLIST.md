@@ -4,6 +4,16 @@
 **Primary device:** Xiaomi 13T Pro.  
 **Secondary device:** one different Android manufacturer, screen size, or Android version where available.
 
+## Current stabilization candidate evidence
+
+**Development candidate:** `bbaa999328dac8d9094a3d9e09ef9a583750a875` (2026-12-10).  
+**CI:** [Android validation run #609](https://github.com/saed7396-lgtm/Pocket/actions/runs/48537778211), completed successfully. Importer tests, Android unit tests, lint, debug/release builds, instrumentation-test compilation, signing continuity, and artifact upload passed.  
+**APK artifact:** [debug and release APKs](https://github.com/saed7396-lgtm/Pocket/actions/runs/48537778211), artifact ID `16402741898`, expires 2027-03-10.  
+**Source integrity:** the locally inspected Sonic source ZIP has the same Git blob SHA as `docs/art/source-packs/special/Sonic.zip` on `pocket-development`.  
+**Device connection:** no Android device was attached to the available desktop ADB bridge during this audit. No current-candidate physical-device test is claimed.  
+**Visual review:** manifest/archive inspection is underway; do not mark frame-level visual checks complete until the generated contact sheet has been inspected.
+
+
 All unchecked items are outstanding. Do not mark a device test complete from a successful build or emulator run.
 
 ## Previously recorded physical-device result
