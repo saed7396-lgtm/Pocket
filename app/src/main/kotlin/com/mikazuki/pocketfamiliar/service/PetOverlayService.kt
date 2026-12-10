@@ -779,7 +779,12 @@ class PetOverlayService : Service() {
             }
             1 -> {
                 // Cross the full screen width along the top edge.
-                setKeyboardLoopState(if (keyboardLoopStartsLeft) PetState.WalkRight else PetState.WalkLeft)
+                // At the top edge, extended packs must crawl rather than use
+                // their ordinary ground-walking animation. Seven-action packs
+                // safely fall back to their available walk strip.
+                setKeyboardLoopState(
+                    if (keyboardLoopStartsLeft) PetState.CeilingCrawlRight else PetState.CeilingCrawlLeft,
+                )
                 physics.y = screenTopY
                 physics.x += (if (keyboardLoopStartsLeft) 1f else -1f) * horizontalSpeed * delta
                 val reachedOppositeWall = if (keyboardLoopStartsLeft) physics.x >= rightX else physics.x <= leftX
