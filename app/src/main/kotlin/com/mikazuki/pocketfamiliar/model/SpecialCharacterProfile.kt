@@ -138,36 +138,70 @@ class SpecialCharacterAnimationController(
             if (loopOverride == null) animation else animation.copy(loop = loopOverride)
         }
 
+    // Male Hero is a manifest-backed seven-action pack. The extended packs
+    // expose additional context-only categories and use a separate state map.
+    private val extendedOnlyCategories = setOf(
+        "idle_variation", "climb_idle", "ceiling_crawl", "happy", "sad", "angry",
+        "surprise", "curious", "shy", "wake_up", "wave", "dance", "laugh",
+        "confused", "sit", "swing", "play", "eat", "drink", "push", "interact",
+    )
+    private val isExtendedPack = profile.animations.keys.any(extendedOnlyCategories::contains)
+
     fun animationForState(state: PetState): PetAnimation {
-        val category = when (state) {
-            is PetState.Idle -> chooseIdleCategory()
-            is PetState.WalkLeft, is PetState.WalkRight -> "walk"
-            is PetState.RunLeft, is PetState.RunRight -> "run"
-            is PetState.Sleep, is PetState.DeepSleep -> "sleep"
-            is PetState.Falling -> "fall"
-            is PetState.Held -> "interact"
-            is PetState.Thrown -> "special_ability"
-            is PetState.HardLanding -> "land"
-            is PetState.Recovering -> "idle"
-            is PetState.Eating -> chooseAvailableCategory(listOf("eat", "drink"))
-            is PetState.Grooming -> "idle_variation"
-            is PetState.Happy -> "happy"
-            is PetState.Music -> "dance"
-            is PetState.StepActivity -> "play"
-            // Phone charging is not evidence that the character has a seat.
-            is PetState.Charging -> "idle_variation"
-            is PetState.LowBattery -> "sad"
-            is PetState.ClimbLeft, is PetState.ClimbRight -> "climb"
-            is PetState.CeilingCrawlLeft, is PetState.CeilingCrawlRight -> "ceiling_crawl"
-            is PetState.Jumping -> "jump"
+        val category = if (isExtendedPack) extendedCategoryForState(state) else sevenActionCategoryForState(state)
+        val movementFallback = when (state) {
+            is PetState.ClimbLeft, is PetState.ClimbRight,
+            is PetState.CeilingCrawlLeft, is PetState.CeilingCrawlRight ->
+                profile.animations["climb"] ?: profile.animations["walk"]
+            else -> null
         }
-        val movementFallback = if (state is PetState.CeilingCrawlLeft || state is PetState.CeilingCrawlRight) {
-            profile.animations["climb"] ?: profile.animations["walk"]
-        } else null
         return profile.animations[category]
             ?: movementFallback
             ?: profile.animations["idle"]
             ?: profile.animations.values.first()
+    }
+
+    /** Seven-action packs only use authored actions with a direct physical meaning. */
+    private fun sevenActionCategoryForState(state: PetState): String = when (state) {
+        is PetState.Idle -> "idle"
+        is PetState.WalkLeft, is PetState.WalkRight -> "walk"
+        is PetState.RunLeft, is PetState.RunRight -> "run"
+        is PetState.Sleep, is PetState.DeepSleep -> "sleep"
+        is PetState.Falling -> "fall"
+        is PetState.Held -> "idle"
+        is PetState.Thrown -> "special_ability"
+        is PetState.HardLanding -> "land"
+        is PetState.Recovering -> "idle"
+        is PetState.Eating, is PetState.Grooming, is PetState.Happy -> "idle"
+        is PetState.Music, is PetState.StepActivity -> "idle"
+        is PetState.Charging, is PetState.LowBattery -> "idle"
+        is PetState.ClimbLeft, is PetState.ClimbRight,
+        is PetState.CeilingCrawlLeft, is PetState.CeilingCrawlRight -> "walk"
+        is PetState.Jumping -> "jump"
+    }
+
+    /** Thirty-category packs have explicit emotional, environmental, and activity actions. */
+    private fun extendedCategoryForState(state: PetState): String = when (state) {
+        is PetState.Idle -> chooseIdleCategory()
+        is PetState.WalkLeft, is PetState.WalkRight -> "walk"
+        is PetState.RunLeft, is PetState.RunRight -> "run"
+        is PetState.Sleep, is PetState.DeepSleep -> "sleep"
+        is PetState.Falling -> "fall"
+        is PetState.Held -> "interact"
+        is PetState.Thrown -> "special_ability"
+        is PetState.HardLanding -> "land"
+        is PetState.Recovering -> "idle"
+        is PetState.Eating -> chooseAvailableCategory(listOf("eat", "drink"))
+        is PetState.Grooming -> "idle_variation"
+        is PetState.Happy -> "happy"
+        is PetState.Music -> "dance"
+        is PetState.StepActivity -> "play"
+        // Battery charging is not proof that a chair or seat exists.
+        is PetState.Charging -> "idle_variation"
+        is PetState.LowBattery -> "sad"
+        is PetState.ClimbLeft, is PetState.ClimbRight -> "climb"
+        is PetState.CeilingCrawlLeft, is PetState.CeilingCrawlRight -> "ceiling_crawl"
+        is PetState.Jumping -> "jump"
     }
 
     private fun chooseAvailableCategory(categories: List<String>): String =
