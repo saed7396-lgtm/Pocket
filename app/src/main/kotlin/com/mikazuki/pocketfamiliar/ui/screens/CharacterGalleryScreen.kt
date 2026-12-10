@@ -88,13 +88,13 @@ fun CharacterGalleryScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text("Character Gallery", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                Text("Character Gallery", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                 Text("Watch each companion in motion. Open a profile to see its personal history.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             categories.forEach { category ->
                 Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(category.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        Text(category.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                         Text(category.subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Row(
@@ -139,12 +139,12 @@ private fun GalleryCharacterCard(profile: PetProfile, selected: Boolean, playbac
         ) {
             Box(
                 modifier = Modifier.fillMaxWidth().height(122.dp).clip(RoundedCornerShape(16.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                    .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.38f)),
                 contentAlignment = Alignment.Center,
             ) {
                 AnimatedFamiliarPreview(PetRegistry.getRuntimeProfile(profile.id), Modifier.size(112.dp), playbackSpeed)
             }
-            Text(profile.displayName, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            Text(profile.displayName, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
             Text(if (selected) "ACTIVE · VIEW PROFILE" else "VIEW PROFILE", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
         }
     }
@@ -218,7 +218,7 @@ private fun CharacterProfilePage(
         modifier = modifier.verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        OutlinedButton(onClick = onBack, modifier = Modifier.heightIn(min = 40.dp * buttonScale)) { Text("← Gallery") }
+        OutlinedButton(onClick = onBack, modifier = Modifier.heightIn(min = 40.dp * buttonScale), colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)) { Text("← Gallery") }
         GlassCard(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(26.dp),
@@ -233,7 +233,7 @@ private fun CharacterProfilePage(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Box(
-                    modifier = Modifier.size(190.dp).clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surface.copy(alpha = 0.72f)),
+                    modifier = Modifier.size(190.dp).clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surface.copy(alpha = 0.42f)),
                     contentAlignment = Alignment.Center,
                 ) {
                     AnimatedFamiliarPreview(PetRegistry.getRuntimeProfile(profile.id), Modifier.size(176.dp), playbackSpeed)
@@ -257,7 +257,7 @@ private fun CharacterProfilePage(
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text("Personal record", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text("Personal record", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
             Text("Progress belongs to this character and stays separate from the others.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
@@ -272,7 +272,7 @@ private fun CharacterProfilePage(
 
         GlassCard(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp)) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Memories & discoveries", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text("Memories & discoveries", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
                 if (memories.isEmpty()) {
                     Text("No memories yet. Play, explore, and spend time together to build this character's story.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
@@ -291,7 +291,7 @@ private fun CharacterProfilePage(
         }
         GlassCard(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp)) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("Achievement record", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text("Achievement record", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
                 Text("${achievements.size} achievements earned. Open Collection to view every achievement and its requirements.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
@@ -302,7 +302,7 @@ private fun CharacterProfilePage(
 private fun ProfileStat(label: String, value: String, modifier: Modifier = Modifier) {
     GlassCard(modifier = modifier, shape = RoundedCornerShape(16.dp)) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
             Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
