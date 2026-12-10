@@ -221,4 +221,6 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     fun setTopRestingEnabled(value: Boolean) = viewModelScope.launch { repository.setTopRestingEnabled(value) }
     fun setVisitorSizeMultiplier(value: Float) = viewModelScope.launch { repository.setVisitorSizeMultiplier(value) }
     fun setVisitorIntervalSeconds(value: Float) = viewModelScope.launch { repository.setVisitorIntervalSeconds(value) }
+    fun setGalleryPlaybackSpeed(value: Float) = viewModelScope.launch { repository.setGalleryPlaybackSpeed(value) }
+    fun setButtonScale(value: Float) = viewModelScope.launch { repository.setButtonScale(value) }
 }
