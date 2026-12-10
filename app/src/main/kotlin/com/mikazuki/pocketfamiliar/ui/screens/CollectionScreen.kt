@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -69,23 +70,23 @@ fun CollectionScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(22.dp),
             colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.62f),
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.30f),
+                contentColor = MaterialTheme.colorScheme.onSurface,
             ),
         ) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("ACHIEVEMENTS", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                Text("$totalEarned / $totalPossible", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                Text("Collected across ${selectedProfiles.size} companion${if (selectedProfiles.size == 1) "" else "s"}.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                Text("ACHIEVEMENTS", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("$totalEarned / $totalPossible", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                Text("Collected across ${selectedProfiles.size} companion${if (selectedProfiles.size == 1) "" else "s"}.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         Row(
             modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(7.dp),
         ) {
-            OutlinedButton(onClick = { selectedCharacter = "all" }) { Text(if (selectedCharacter == "all") "✓ All" else "All") }
+            OutlinedButton(onClick = { selectedCharacter = "all" }, modifier = Modifier.heightIn(min = 40.dp * settings.buttonScale)) { Text(if (selectedCharacter == "all") "✓ All" else "All") }
             characters.forEach { profile ->
-                OutlinedButton(onClick = { selectedCharacter = profile.id }) {
+                OutlinedButton(onClick = { selectedCharacter = profile.id }, modifier = Modifier.heightIn(min = 40.dp * settings.buttonScale)) {
                     Text(if (selectedCharacter == profile.id) "✓ ${profile.displayName}" else profile.displayName, maxLines = 1)
                 }
             }
