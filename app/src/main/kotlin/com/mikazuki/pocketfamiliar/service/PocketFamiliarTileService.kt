@@ -3,6 +3,7 @@ package com.mikazuki.pocketfamiliar.service
 import android.content.ComponentName
 import android.content.Intent
 import android.app.PendingIntent
+import android.annotation.SuppressLint
 import android.graphics.drawable.Icon
 import android.os.Build
 import android.provider.Settings
@@ -19,6 +20,7 @@ class PocketFamiliarTileService : TileService() {
         syncTile()
     }
 
+    @SuppressLint("StartActivityAndCollapseDeprecated")
     override fun onClick() {
         super.onClick()
         if (!Settings.canDrawOverlays(this)) {
