@@ -708,7 +708,7 @@ class PetOverlayService : Service() {
                     if (restUseSwing) {
                         overlayManager.playSpecialAnimation("swing", loop = true)
                     } else {
-                        overlayManager.playSpecialAnimation("climb_idle")
+                        overlayManager.playSpecialAnimation("climb_idle", loop = true)
                     }
                 }
             }
@@ -1135,7 +1135,9 @@ class PetOverlayService : Service() {
         when (t) {
             ForcedTransition.TurnLeft -> {
                 stateMachine.forceState(PetState.WalkLeft)
-                if (!overlayManager.playSpecialAnimation("push")) overlayManager.playSpecialAnimation("interact")
+                if (!overlayManager.playSpecialAnimation("push", loop = false)) {
+                    overlayManager.playSpecialAnimation("interact", loop = false)
+                }
             }
             ForcedTransition.TurnRight -> {
                 stateMachine.forceState(PetState.WalkRight)
