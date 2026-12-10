@@ -12,6 +12,7 @@ Both originals passed ZIP CRC validation. All inspected PNGs are RGBA with trans
 ## Generated app-ready pack
 
 - `sonic.zip`: validated manifest-driven pack used by Pocket Familiar's special-character importer.
+- The imported Sonic manifest, all 30 runtime animation strips, and `special_sonic_avatar.png` are committed in the Android source tree, not generated only during CI.
 - Character ID: `sonic`
 - Display name: `Sonic`
 - Category: `SpecialCharacter`
