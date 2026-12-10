@@ -85,7 +85,7 @@ fun CollectionScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
             modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(7.dp),
         ) {
-            OutlinedButton(onClick = { selectedCharacter = "all" }, modifier = Modifier.heightIn(min = 40.dp * settings.buttonScale), colors = ButtonDefaults.outlinedButtonColors(containerColor = if (selectedCharacter == "all") MaterialTheme.colorScheme.primary.copy(alpha = 0.16f) else MaterialTheme.colorScheme.surface.copy(alpha = 0.12f), contentColor = MaterialTheme.colorScheme.onSurface)) { Text(if (selectedCharacter == "all") "✓ All" else "All") }
+            OutlinedButton(onClick = { selectedCharacter = "all" }, modifier = Modifier.heightIn(min = 40.dp * settings.buttonScale), colors = ButtonDefaults.outlinedButtonColors(containerColor = if (selectedCharacter == "all") MaterialTheme.colorScheme.primary.copy(alpha = 0.14f) else MaterialTheme.colorScheme.surface.copy(alpha = 0.10f), contentColor = MaterialTheme.colorScheme.onSurface)) { Text(if (selectedCharacter == "all") "✓ All" else "All") }
             characters.forEach { profile ->
                 OutlinedButton(onClick = { selectedCharacter = profile.id }, modifier = Modifier.heightIn(min = 40.dp * settings.buttonScale), colors = ButtonDefaults.outlinedButtonColors(containerColor = if (selectedCharacter == profile.id) MaterialTheme.colorScheme.primary.copy(alpha = 0.16f) else MaterialTheme.colorScheme.surface.copy(alpha = 0.12f), contentColor = MaterialTheme.colorScheme.onSurface)) {
                     Text(if (selectedCharacter == profile.id) "✓ ${profile.displayName}" else profile.displayName, maxLines = 1)
@@ -137,7 +137,7 @@ private fun AchievementCard(achievement: FamiliarAchievement, unlocked: Boolean)
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(achievement.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                 Text(achievement.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(if (unlocked) "COMPLETED" else "NOT YET EARNED", style = MaterialTheme.typography.labelSmall, color = if (unlocked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline)
+                Text(if (unlocked) "COMPLETED" else "NOT YET EARNED", style = MaterialTheme.typography.labelSmall, color = if (unlocked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
