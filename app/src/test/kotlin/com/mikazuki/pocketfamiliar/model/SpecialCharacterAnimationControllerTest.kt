@@ -308,7 +308,9 @@ class SpecialCharacterAnimationControllerTest {
     @Test
     fun redBouncerTouchRoutingFallsBackToItsAvailableManifestCategories() {
         val redBouncer = profile(
-            animations = listOf("idle", "interact", "happy", "special_ability").associateWith { animation(it) },
+            animations = listOf(
+                "idle", "interact", "happy", "special_ability", "bounce", "surprise", "angry", "play",
+            ).associateWith { animation(it) },
             id = "red_bouncer",
         )
 
@@ -319,6 +321,14 @@ class SpecialCharacterAnimationControllerTest {
         assertEquals(
             listOf("interact"),
             SpecialCharacterInteractionCategories.candidatesForInteraction(TouchInteraction.TICKLE, redBouncer),
+        )
+        assertEquals(
+            listOf("bounce", "surprise", "angry", "interact"),
+            SpecialCharacterInteractionCategories.candidatesForInteraction(TouchInteraction.BOOP, redBouncer),
+        )
+        assertEquals(
+            listOf("special_ability", "bounce", "play", "interact"),
+            SpecialCharacterInteractionCategories.candidatesForInteraction(TouchInteraction.JUGGLE, redBouncer),
         )
         assertEquals(
             listOf("special_ability"),
