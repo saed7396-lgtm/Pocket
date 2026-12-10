@@ -248,7 +248,7 @@ object PetRegistry {
             musicAnim = idle,
             musicAnimationOrder = emptyList(),
             stepAnim = run,
-            chargingAnim = sleep,
+            chargingAnim = idle,
             lowBatteryAnim = sleep,
             deepSleepAnim = sleep,
             proceduralMotion = false,
