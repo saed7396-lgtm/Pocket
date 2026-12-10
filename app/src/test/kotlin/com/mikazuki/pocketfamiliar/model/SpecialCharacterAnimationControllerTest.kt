@@ -53,7 +53,7 @@ class SpecialCharacterAnimationControllerTest {
             PetState.Happy to "happy",
             PetState.Music to "dance",
             PetState.StepActivity to "play",
-            PetState.Charging to "sit",
+            PetState.Charging to "idle_variation",
             PetState.LowBattery to "sad",
             PetState.ClimbLeft to "climb",
             PetState.ClimbRight to "climb",
