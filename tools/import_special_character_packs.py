@@ -89,21 +89,59 @@ def build_pack(archive_path: Path, stage_root: Path, seen_ids: set[str]) -> dict
             raise ValueError(f"Duplicate special character ID: {character_id}")
         if manifest.get("category") != "SpecialCharacter":
             raise ValueError(f"{character_id}: category must be SpecialCharacter")
+        display_name = manifest.get("display_name", character_id)
+        if not isinstance(display_name, str) or not display_name.strip():
+            raise ValueError(f"{character_id}: display_name must be a non-empty string")
         frame_width = int(manifest.get("frame_width", 0))
         frame_height = int(manifest.get("frame_height", 0))
         if (frame_width, frame_height) != (200, 200):
             raise ValueError(f"{character_id}: expected 200x200 frames, got {frame_width}x{frame_height}")
         animations = manifest.get("animations")
         supported = manifest.get("supported_categories")
+        if not isinstance(animations, dict) or not animations or not isinstance(supported, list):
+            raise ValueError(f"{character_id}: animations and supported_categories must be valid")
+        if not all(isinstance(category, str) and re.fullmatch(r"[a-z0-9_]+", category) for category in animations):
+            raise ValueError(f"{character_id}: animation categories must use lowercase letters, digits, and underscores")
+        if not all(isinstance(category, str) for category in supported):
+            raise ValueError(f"{character_id}: supported_categories entries must be strings")
+        if len(supported) != len(animations) or set(supported) != set(animations) or "idle" not in animations:
+            raise ValueError(f"{character_id}: supported categories must match animations and include idle")
+
+        personality = manifest.get("personality", {})
+        if not isinstance(personality, dict):
+            raise ValueError(f"{character_id}: personality must be an object")
+        idle_weights = personality.get("idle_behavior_weights", {})
+        if not isinstance(idle_weights, dict):
+            raise ValueError(f"{character_id}: idle_behavior_weights must be an object")
+        for category, weight in idle_weights.items():
+            if category not in animations or isinstance(weight, bool) or not isinstance(weight, (int, float)) or not math.isfinite(weight) or weight <= 0:
+                raise ValueError(f"{character_id}: invalid idle behavior weight for {category!r}")
+
+        music_style = manifest.get("music_performance_style", "playful")
+        if not isinstance(music_style, str) or music_style.lower() not in {"calm", "playful", "energetic"}:
+            raise ValueError(f"{character_id}: unsupported music_performance_style {music_style!r}")
+        music_order = manifest.get("music_animation_order", [])
+        if not isinstance(music_order, list) or any(not isinstance(item, str) or not item.strip() or item not in animations for item in music_order):
+            raise ValueError(f"{character_id}: music_animation_order must contain existing animation categories")
+        music_roles = manifest.get("music_animation_roles", {})
+        if not isinstance(music_roles, dict):
+            raise ValueError(f"{character_id}: music_animation_roles must be an object")
+        for category, role in music_roles.items():
+            if category not in animations or not isinstance(role, str) or role.upper() not in {"GROOVE", "ACCENT", "PLAYFUL"}:
+                raise ValueError(f"{character_id}: invalid music animation role for {category!r}")
+
+        behaviors = manifest.get("behaviors", {})
+        if not isinstance(behaviors, dict):
+            raise ValueError(f"{character_id}: behaviors must be an object")
+        if "autonomous_high_jump" in behaviors and not isinstance(behaviors["autonomous_high_jump"], bool):
+            raise ValueError(f"{character_id}: autonomous_high_jump must be a boolean")
+
         # Sonic source pack has two mislabeled strips. Preserve the original ZIP,
         # but map the actual climbing sequence to climb and the startled sequence
         # to surprise in the generated runtime manifest.
         # These two packs have an authored autonomous high-jump behavior. It is
         # runtime behavior metadata, not an animation category or sprite strip.
         if normalized_id in {"sonic", "red_bouncer"}:
-            behaviors = manifest.setdefault("behaviors", {})
-            if not isinstance(behaviors, dict):
-                raise ValueError(f"{character_id}: behaviors must be an object")
             behaviors["autonomous_high_jump"] = True
         if normalized_id == "sonic":
             animations["climb"]["file"] = "angry.png"
@@ -111,10 +149,6 @@ def build_pack(archive_path: Path, stage_root: Path, seen_ids: set[str]) -> dict
             # Eight surprise frames at 6 FPS give a brisk 1.33s reaction,
             # instead of the sluggish 2s produced by the source pack's 4 FPS.
             animations["surprise"]["fps"] = 6
-        if not isinstance(animations, dict) or not animations or not isinstance(supported, list):
-            raise ValueError(f"{character_id}: animations and supported_categories must be valid")
-        if len(supported) != len(animations) or set(supported) != set(animations) or "idle" not in animations:
-            raise ValueError(f"{character_id}: supported categories must match animations and include idle")
 
         avatar_spec = manifest.get("avatar_source") or {}
         if not isinstance(avatar_spec, dict):
