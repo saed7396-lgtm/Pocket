@@ -542,7 +542,12 @@ class PetOverlayService : Service() {
                     physics.velocityY = -260f
                     stateMachine.forceState(PetState.Falling)
                 } else if (stateMachine.currentState.isClimbing) {
-                    stateMachine.forceState(PetState.Idle)
+                    // In non-loop mode the familiar can be partway up the
+                    // keyboard edge. When the IME disappears, release the
+                    // climb state into gravity instead of leaving it hovering.
+                    physics.velocityX = 0f
+                    physics.velocityY = 100f
+                    stateMachine.forceState(PetState.Falling)
                 }
                 keyboardLoopStage = 0
             }
