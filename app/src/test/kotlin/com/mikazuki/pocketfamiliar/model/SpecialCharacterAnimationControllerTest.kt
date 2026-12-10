@@ -65,7 +65,7 @@ class SpecialCharacterAnimationControllerTest {
         expected.forEach { (state, category) ->
             val selected = controller.animationForState(state)
             if (state == PetState.Eating) {
-                assertTrue("Eating should use eat or drink", selected == animations.getValue("eat") || selected == animations.getValue("drink"))
+                assertEquals("Prefer the authored eat category when both are available", animations.getValue("eat"), selected)
             } else {
                 assertEquals("Wrong animation category for $state", animations.getValue(category), selected)
             }
@@ -102,7 +102,7 @@ class SpecialCharacterAnimationControllerTest {
     }
 
     @Test
-    fun eatingStateCanUseDrinkWhenEatIsUnavailable() {
+    fun eatingStateUsesDrinkOnlyWhenEatIsUnavailable() {
         val drink = animation("drink")
         val controller = SpecialCharacterAnimationController(profile(mapOf("idle" to animation("idle"), "drink" to drink)))
 
@@ -135,9 +135,9 @@ class SpecialCharacterAnimationControllerTest {
     @Test
     fun existingTouchInteractionsResolveToAppropriateOptionalCategories() {
         assertEquals(listOf("happy"), SpecialCharacterInteractionCategories.forInteraction(TouchInteraction.PET))
-        assertEquals(listOf("curious", "shy", "confused"), SpecialCharacterInteractionCategories.forInteraction(TouchInteraction.TAP))
+        assertEquals(listOf("curious"), SpecialCharacterInteractionCategories.forInteraction(TouchInteraction.TAP))
         assertEquals(listOf("wave"), SpecialCharacterInteractionCategories.forInteraction(TouchInteraction.DOUBLE_TAP))
-        assertEquals(listOf("surprise", "angry"), SpecialCharacterInteractionCategories.forInteraction(TouchInteraction.BOOP))
+        assertEquals(listOf("surprise"), SpecialCharacterInteractionCategories.forInteraction(TouchInteraction.BOOP))
         assertEquals(listOf("laugh"), SpecialCharacterInteractionCategories.forInteraction(TouchInteraction.TICKLE))
         assertEquals(listOf("special_ability"), SpecialCharacterInteractionCategories.forInteraction(TouchInteraction.THROW))
         assertEquals(listOf("special_ability"), SpecialCharacterInteractionCategories.forInteraction(TouchInteraction.JUGGLE))
