@@ -37,6 +37,11 @@ class PetStateMachine(
     fun forceState(newState: PetState) { transitionTo(newState) }
 
     private fun transitionTo(newState: PetState) {
+        // Repeated forceState calls can arrive from overlapping service loops.
+        // Do not restart timed transitions or replay state-entry side effects
+        // (notably jump impulses and landing one-shots) for the same state.
+        if (newState == currentState) return
+
         transitionJob?.cancel()
         currentState = newState
         onStateChanged(newState)
