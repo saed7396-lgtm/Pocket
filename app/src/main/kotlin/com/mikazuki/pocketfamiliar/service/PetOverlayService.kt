@@ -331,6 +331,8 @@ class PetOverlayService : Service() {
         hangoutOverlay.remove()
         serviceScope.cancel()
         isOverlayRunning = false
+        characterRunning = false
+        requestQuickSettingsTileUpdate()
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
