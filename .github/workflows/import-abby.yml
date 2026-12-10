@@ -49,10 +49,6 @@ jobs:
           java-version: 17
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
-      - name: Import existing character sprite packs
-        run: python tools/import_character_sprite_packs.py
-      - name: Import special character packs and generate portraits
-        run: python tools/import_special_character_packs.py
       - name: Build Android app
         run: |
           chmod +x ./gradlew

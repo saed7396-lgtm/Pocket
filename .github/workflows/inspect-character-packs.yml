@@ -4,7 +4,7 @@ on:
   push:
     branches: [pocket-development]
     paths:
-      - "docs/art/source-packs/**/*.zip"
+      - "docs/art/source-packs/special/*.zip"
       - ".github/workflows/inspect-character-packs.yml"
   workflow_dispatch:
 
@@ -28,7 +28,7 @@ jobs:
           from io import BytesIO
           from PIL import Image
 
-          root = Path("docs/art/source-packs")
+          root = Path("docs/art/source-packs/special")
           for archive in sorted(root.rglob("*.zip")):
               print(f"\n===== {archive.name} =====")
               with ZipFile(archive) as z:

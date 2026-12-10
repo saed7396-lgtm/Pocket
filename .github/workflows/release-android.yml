@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       tag_name:
-        description: "New release tag to create, for example v0.4.2"
+        description: "New release tag to create, for example v0.4.3"
         required: true
         type: string
   push:
@@ -55,6 +55,21 @@ jobs:
         with:
           ref: ${{ github.event_name == 'workflow_dispatch' && github.sha || github.ref }}
 
+      - name: Require release source to be on pocket-development
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "$GITHUB_REF" != "refs/heads/pocket-development" ]; then
+            echo "::error::Manual releases must be dispatched from pocket-development."
+            exit 1
+          fi
+          git fetch origin pocket-development --no-tags
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/pocket-development; then
+            echo "::error::Release commit $GITHUB_SHA is not reachable from pocket-development."
+            exit 1
+          fi
+          echo "Release source commit: $(git rev-parse HEAD)"
+
       - name: Reject reused manual release tags
         if: ${{ github.event_name == 'workflow_dispatch' }}
         env:
@@ -68,13 +83,14 @@ jobs:
           fi
 
       - name: Set up Python image validation
-        run: python3 -m pip install --disable-pip-version-check Pillow
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
 
-      - name: Import original character sprite strips
-        run: python3 tools/import_character_sprite_packs.py
-
-      - name: Validate and import manifest-driven special character packs
-        run: python3 tools/import_special_character_packs.py
+      - name: Install Pillow and run importer tests
+        run: |
+          python -m pip install --disable-pip-version-check Pillow
+          python -m unittest discover -s tools/tests -v
 
       - name: Verify signing secrets are present
         shell: bash
@@ -110,7 +126,7 @@ jobs:
       - name: Run tests and build signed release APK
         env:
           POCKET_RELEASE_TAG: ${{ steps.release.outputs.tag }}
-        run: ./gradlew testDebugUnitTest assembleRelease --stacktrace
+        run: ./gradlew lint testDebugUnitTest assembleDebug assembleRelease --stacktrace
 
       - name: Verify APK signature
         shell: bash
@@ -120,8 +136,19 @@ jobs:
           test -s "$APK"
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
           test -n "$APKSIGNER"
-          "$APKSIGNER" verify --verbose "$APK"
-          echo "APK signature verified."
+          SIGNATURE_INFO="$("$APKSIGNER" verify --verbose --print-certs "$APK" 2>&1)" || {
+            printf '%s\n' "$SIGNATURE_INFO"
+            echo "::error::APK signature verification failed."
+            exit 1
+          }
+          printf '%s\n' "$SIGNATURE_INFO"
+          EXPECTED_CERT_SHA256="8A10810EE57E065FF6D82B70665F5B1AA171FB3F023F3C25888D899D90A8A649"
+          ACTUAL_CERT="$(printf '%s\n' "$SIGNATURE_INFO" | sed -nE 's/.*Signer #1 certificate SHA-256 digest: ([0-9a-fA-F:]+).*/\1/p' | head -n 1 | tr -d ':' | tr '[:lower:]' '[:upper:]')"
+          if [ "$ACTUAL_CERT" != "$EXPECTED_CERT_SHA256" ]; then
+            echo "::error::Release signing certificate mismatch. Expected $EXPECTED_CERT_SHA256, got ${ACTUAL_CERT:-missing}."
+            exit 1
+          fi
+          echo "APK signature and published certificate continuity verified."
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v3

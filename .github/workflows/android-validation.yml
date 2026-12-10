@@ -30,13 +30,14 @@ jobs:
         run: go run github.com/rhysd/actionlint/cmd/actionlint@latest
 
       - name: Set up Python image validation
-        run: python3 -m pip install --disable-pip-version-check Pillow
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
 
-      - name: Import original character sprite strips
-        run: python3 tools/import_character_sprite_packs.py
-
-      - name: Validate and import manifest-driven special character packs
-        run: python3 tools/import_special_character_packs.py
+      - name: Install Pillow and run importer tests
+        run: |
+          python -m pip install --disable-pip-version-check Pillow
+          python -m unittest discover -s tools/tests -v
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
@@ -55,31 +56,43 @@ jobs:
           echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/pocket-release.jks"
           echo "POCKET_RELEASE_STORE_FILE=$RUNNER_TEMP/pocket-release.jks" >> "$GITHUB_ENV"
 
-      - name: Run unit tests and assemble debug and release APKs
+      - name: Run unit tests, Android Lint, and assemble debug and release APKs
         env:
           POCKET_RELEASE_STORE_PASSWORD: ${{ secrets.POCKET_RELEASE_STORE_PASSWORD }}
           POCKET_RELEASE_KEY_ALIAS: ${{ secrets.POCKET_RELEASE_KEY_ALIAS }}
           POCKET_RELEASE_KEY_PASSWORD: ${{ secrets.POCKET_RELEASE_KEY_PASSWORD }}
-        run: ./gradlew testDebugUnitTest assembleDebug assembleRelease --stacktrace
+        run: ./gradlew lint testDebugUnitTest assembleDebug assembleRelease --stacktrace
 
-      - name: Identify release APK signing state
+      - name: Verify release APK signature and certificate continuity
         shell: bash
+        env:
+          EXPECTED_CERT_SHA256: 8A10810EE57E065FF6D82B70665F5B1AA171FB3F023F3C25888D899D90A8A649
         run: |
           set -euo pipefail
           APK="app/build/outputs/apk/release/app-release.apk"
+          test -s "$APK"
+          if [ -z "${POCKET_RELEASE_KEYSTORE_BASE64:-}" ]; then
+            echo "Signing secrets are not configured; this validation artifact is intentionally unsigned."
+            exit 0
+          fi
           SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           APKSIGNER="$(find "$SDK_ROOT/build-tools" -type f -name apksigner 2>/dev/null | sort -V | tail -n 1 || true)"
-          if [ ! -f "$APK" ]; then
-            echo "::error::Release APK was not produced."
+          if [ -z "$APKSIGNER" ]; then
+            echo "::error::Android apksigner was not found."
             exit 1
-          elif [ -z "$APKSIGNER" ]; then
-            echo "::error::Android apksigner was not found; cannot verify release APK signature."
-            exit 1
-          elif "$APKSIGNER" verify --verbose --print-certs "$APK"; then
-            echo "Release APK signature verification passed with apksigner."
-          else
-            echo "::warning::Release APK signature verification failed. Check all four POCKET_RELEASE_* GitHub Actions secrets."
           fi
+          SIGNATURE_INFO="$("$APKSIGNER" verify --verbose --print-certs "$APK" 2>&1)" || {
+            printf '%s\n' "$SIGNATURE_INFO"
+            echo "::error::Release APK signature verification failed."
+            exit 1
+          }
+          printf '%s\n' "$SIGNATURE_INFO"
+          ACTUAL_CERT="$(printf '%s\n' "$SIGNATURE_INFO" | sed -nE 's/.*Signer #1 certificate SHA-256 digest: ([0-9a-fA-F:]+).*/\1/p' | head -n 1 | tr -d ':' | tr '[:lower:]' '[:upper:]')"
+          if [ "$ACTUAL_CERT" != "$EXPECTED_CERT_SHA256" ]; then
+            echo "::error::Release certificate fingerprint mismatch. Expected $EXPECTED_CERT_SHA256, got ${ACTUAL_CERT:-missing}."
+            exit 1
+          fi
+          echo "APK signature and published release certificate continuity verified."
 
       - name: Upload debug and release APKs
         uses: actions/upload-artifact@v4
