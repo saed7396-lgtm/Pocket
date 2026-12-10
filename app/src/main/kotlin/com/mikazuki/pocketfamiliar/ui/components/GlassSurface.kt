@@ -40,16 +40,16 @@ fun rememberPocketGlassStyle(): HazeStyle {
     val accent = MaterialTheme.colorScheme.primary
     return remember(dark, surface, accent) {
         HazeStyle(
-            backgroundColor = surface.copy(alpha = if (dark) 0.26f else 0.20f),
+            backgroundColor = surface.copy(alpha = if (dark) 0.13f else 0.10f),
             tint = HazeTint(
-                if (dark) Color(0xFFCAD5FF).copy(alpha = 0.11f)
-                else Color.White.copy(alpha = 0.20f),
+                if (dark) Color(0xFFCAD5FF).copy(alpha = 0.055f)
+                else Color.White.copy(alpha = 0.085f),
             ),
-            blurRadius = 42.dp,
+            blurRadius = 36.dp,
             noiseFactor = 0.10f,
             fallbackTint = HazeTint(
-                if (dark) Color(0xFF171724).copy(alpha = 0.90f)
-                else Color(0xFFF8F7FF).copy(alpha = 0.90f),
+                if (dark) Color(0xFF171724).copy(alpha = 0.76f)
+                else Color(0xFFF8F7FF).copy(alpha = 0.72f),
             ),
         )
     }
@@ -131,21 +131,21 @@ fun GlassCard(
         Brush.linearGradient(
             if (dark) {
                 listOf(
-                    Color(0xFF343247).copy(alpha = 0.26f),
-                    Color(0xFF202333).copy(alpha = 0.18f),
-                    Color(0xFF25243A).copy(alpha = 0.23f),
+                    Color(0xFF343247).copy(alpha = 0.19f),
+                    Color(0xFF202333).copy(alpha = 0.12f),
+                    Color(0xFF25243A).copy(alpha = 0.15f),
                 )
             } else {
                 listOf(
-                    Color.White.copy(alpha = 0.34f),
-                    Color(0xFFF9F8FF).copy(alpha = 0.22f),
-                    Color(0xFFE9F0FF).copy(alpha = 0.25f),
+                    Color.White.copy(alpha = 0.22f),
+                    Color(0xFFF9F8FF).copy(alpha = 0.14f),
+                    Color(0xFFE9F0FF).copy(alpha = 0.16f),
                 )
             },
         )
     }
     val glassModifier = modifier
-        .shadow(12.dp, shape, clip = false)
+        .shadow(8.dp, shape, clip = false)
         .clip(shape)
         .then(
             if (hazeState != null && !LocalInspectionMode.current) {
