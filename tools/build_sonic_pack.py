@@ -66,34 +66,39 @@ def read_sources() -> dict[str, Image.Image]:
 
 
 def normalize_sheet(image: Image.Image, category: str) -> Image.Image:
-    if image.width < FRAME_COUNT or image.height < 1:
+    # Trim only the shared transparent border around the entire sheet. Never
+    # trim individual frames: doing so would recenter each pose and erase
+    # authored vertical/horizontal motion (especially jump and fall).
+    bbox = image.getbbox()
+    if bbox is None:
+        raise ValueError(f"{category}: source sheet is fully transparent")
+    sheet = image.crop(bbox)
+    if sheet.width < FRAME_COUNT or sheet.height < 1:
         raise ValueError(f"{category}: invalid source dimensions {image.size}")
 
-    crops = []
-    bounds = []
+    cells = []
     for i in range(FRAME_COUNT):
-        left = round(i * image.width / FRAME_COUNT)
-        right = round((i + 1) * image.width / FRAME_COUNT)
-        cell = image.crop((left, 0, right, image.height))
-        bbox = cell.getbbox()
-        if bbox is None:
+        left = round(i * sheet.width / FRAME_COUNT)
+        right = round((i + 1) * sheet.width / FRAME_COUNT)
+        cell = sheet.crop((left, 0, right, sheet.height))
+        if cell.getbbox() is None:
             raise ValueError(f"{category}: frame {i} is fully transparent")
-        crops.append(cell.crop(bbox))
-        bounds.append(bbox)
+        cells.append(cell)
 
-    # One scale for the whole animation prevents pose-to-pose size pumping.
-    max_w = max(frame.width for frame in crops)
-    max_h = max(frame.height for frame in crops)
-    scale = min(176 / max_w, 176 / max_h, 1.0)
+    # Use one scale and one placement for all eight equal source cells.
+    # Keeping the complete cell preserves the original pose position.
+    max_w = max(cell.width for cell in cells)
+    max_h = max(cell.height for cell in cells)
+    scale = min(176 / max_w, 176 / max_h)
     frames = []
-    for frame in crops:
-        w = max(1, round(frame.width * scale))
-        h = max(1, round(frame.height * scale))
-        resized = frame.resize((w, h), Image.Resampling.LANCZOS)
+    for cell in cells:
+        w = max(1, round(cell.width * scale))
+        h = max(1, round(cell.height * scale))
+        resized = cell.resize((w, h), Image.Resampling.LANCZOS)
         canvas = Image.new("RGBA", (FRAME, FRAME), (0, 0, 0, 0))
-        # Center each pose consistently; the shared scale keeps the character stable.
         canvas.alpha_composite(resized, ((FRAME - w) // 2, (FRAME - h) // 2))
         frames.append(canvas)
+
     strip = Image.new("RGBA", (FRAME_COUNT * FRAME, FRAME), (0, 0, 0, 0))
     for i, frame in enumerate(frames):
         strip.alpha_composite(frame, (i * FRAME, 0))
