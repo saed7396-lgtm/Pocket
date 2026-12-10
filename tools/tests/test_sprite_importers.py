@@ -150,8 +150,37 @@ class SpriteImporterValidationTest(unittest.TestCase):
             self.assertEqual("angry.png", generated["animations"]["climb"]["file"])
             self.assertEqual("climb.png", generated["animations"]["surprise"]["file"])
             self.assertEqual(6, generated["animations"]["surprise"]["fps"])
+            self.assertTrue(generated["behaviors"]["autonomous_high_jump"])
             self.assertEqual(4, manifest["animations"]["surprise"]["fps"])
             self.assertEqual("climb.png", manifest["animations"]["climb"]["file"])
+
+    def test_red_bouncer_manifest_receives_autonomous_high_jump_behavior(self):
+        from zipfile import ZipFile
+        import json
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            archive_path = root / "red_bouncer.zip"
+            stage_root = root / "stage"
+            stage_root.mkdir()
+            manifest = {
+                "character_name": "red_bouncer",
+                "display_name": "Red Bouncer",
+                "category": "SpecialCharacter",
+                "frame_width": 200,
+                "frame_height": 200,
+                "supported_categories": ["idle"],
+                "animations": {
+                    "idle": {"file": "idle.png", "frame_count": 2, "fps": 4, "loop": True},
+                },
+                "avatar_source": {"type": "animation", "animation": "idle", "frame": 0},
+            }
+            with ZipFile(archive_path, "w") as archive:
+                archive.writestr("manifest.json", json.dumps(manifest))
+                archive.writestr("idle.png", make_strip(400, 200, 2))
+            pack = special.build_pack(archive_path, stage_root, set())
+            generated = json.loads((pack["staged_dir"] / "manifest.json").read_text())
+            self.assertEqual({"autonomous_high_jump": True}, generated["behaviors"])
+            self.assertNotIn("high_jump", generated["animations"])
 
     def test_archive_path_rejects_traversal(self):
         with self.assertRaises(ValueError):
