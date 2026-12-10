@@ -232,7 +232,7 @@ private fun HomeDashboard(
                     Text(profileName, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                     Text("$lifetimeSteps steps together", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
                     Text("Best juggle ×$bestJuggle", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
-                    OutlinedButton(onClick = onOpenCharacters) { Text("Open gallery") }
+                    OutlinedButton(onClick = onOpenCharacters, modifier = Modifier.heightIn(min = 40.dp * buttonScale)) { Text("Open gallery") }
                 }
             }
         }
@@ -266,6 +266,7 @@ private fun HomeDashboard(
                     if (!hasOverlayPermission) {
                         FilledTonalButton(
                             onClick = { context.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}"))) },
+                            modifier = Modifier.heightIn(min = 40.dp * buttonScale),
                             colors = ButtonDefaults.filledTonalButtonColors(
                                 containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
                                 contentColor = MaterialTheme.colorScheme.onSurface,
@@ -386,6 +387,7 @@ private fun SettingsScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
                             description = if (hasOverlayPermission) "Allowed · the floating companion can appear above other apps."
                             else "Required to show the floating companion.",
                             allowed = hasOverlayPermission,
+                            buttonScale = settings.buttonScale,
                             actionLabel = if (hasOverlayPermission) "Manage" else "Allow",
                             onClick = {
                                 context.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}")))
@@ -399,6 +401,7 @@ private fun SettingsScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
                             else
                                 "Optional · improves detection for music apps. Audio fallback works without it.",
                             allowed = hasMusicSessionAccess,
+                            buttonScale = settings.buttonScale,
                             actionLabel = if (hasMusicSessionAccess) "Manage" else "Enable",
                             onClick = { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) },
                         )
@@ -408,6 +411,7 @@ private fun SettingsScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
                             description = if (hasActivityPermission) "Allowed · walking activity can be recorded."
                             else "Optional · enables step tracking and walking discoveries.",
                             allowed = hasActivityPermission,
+                            buttonScale = settings.buttonScale,
                             actionLabel = if (hasActivityPermission) "Manage" else "Allow",
                             onClick = {
                                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && !hasActivityPermission) {
@@ -422,7 +426,7 @@ private fun SettingsScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
                             onClick = {
                                 context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}")))
                             },
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 40.dp * settings.buttonScale),
                         ) { Text("Open Android app permissions") }
                     }
                     1 -> SettingsGroup("Movement", "Control how your companion explores.") {
@@ -477,15 +481,15 @@ private fun SettingsScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
                             Text("Version ${com.mikazuki.pocketfamiliar.BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                             OutlinedButton(
                                 onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/saed7396-lgtm/Pocket"))) },
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 40.dp * settings.buttonScale),
                             ) { Text("Project website · GitHub") }
                             OutlinedButton(
                                 onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/oozumoo"))) },
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 40.dp * settings.buttonScale),
                             ) { Text("Support the Developer · Telegram") }
                         }
                         SettingsGroup("Updates", "Check the latest stable version published on GitHub.") {
-                            OutlinedButton(onClick = vm::checkForUpdates, modifier = Modifier.fillMaxWidth()) {
+                            OutlinedButton(onClick = vm::checkForUpdates, modifier = Modifier.fillMaxWidth().heightIn(min = 40.dp * settings.buttonScale)) {
                                 Text("Check for updates")
                             }
                             if (updateMessage != null) {
@@ -505,7 +509,7 @@ private fun SettingsScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
                         SettingsGroup("Preferences", "Restore app settings without touching your familiar collection or progress.") {
                             OutlinedButton(
                                 onClick = { showResetDialog = true },
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 40.dp * settings.buttonScale),
                             ) { Text("Reset settings") }
                         }
                     }
@@ -521,6 +525,7 @@ private fun PermissionRow(
     title: String,
     description: String,
     allowed: Boolean,
+    buttonScale: Float,
     actionLabel: String,
     onClick: () -> Unit,
 ) {
@@ -534,7 +539,7 @@ private fun PermissionRow(
             Text(title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
             Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        OutlinedButton(onClick = onClick) { Text(actionLabel) }
+        OutlinedButton(onClick = onClick, modifier = Modifier.heightIn(min = 40.dp * buttonScale)) { Text(actionLabel) }
     }
 }
 
