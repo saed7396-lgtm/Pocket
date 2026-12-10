@@ -111,13 +111,13 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel, buttonScale: Float = 1f) {
                 Text("Appearance tint", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
                 Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf("Violet" to 0xFFB58BFF.toInt(), "Cyan" to 0xFF7FE8FF.toInt(), "Rose" to 0xFFFF9FCB.toInt(), "Gold" to 0xFFFFD98A.toInt()).forEach { (label, tint) ->
-                        OutlinedButton(onClick = { customTint = tint }, modifier = Modifier.heightIn(min = 40.dp * buttonScale), colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = if (customTint == tint) MaterialTheme.colorScheme.primary.copy(alpha = 0.16f) else MaterialTheme.colorScheme.surface.copy(alpha = 0.12f), contentColor = MaterialTheme.colorScheme.onSurface)) { Text(if (customTint == tint) "✓ $label" else label) }
+                        OutlinedButton(onClick = { customTint = tint }, modifier = Modifier.heightIn(min = 48.dp * buttonScale), colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = if (customTint == tint) MaterialTheme.colorScheme.primary.copy(alpha = 0.16f) else MaterialTheme.colorScheme.surface.copy(alpha = 0.12f), contentColor = MaterialTheme.colorScheme.onSurface)) { Text(if (customTint == tint) "✓ $label" else label) }
                     }
                 }
                 Text("Accessory", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
                 Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf("none" to "None", "halo" to "Halo", "crown" to "Crown", "star" to "Star", "bow" to "Bow").forEach { (id, label) ->
-                        OutlinedButton(onClick = { customAccessory = id }, modifier = Modifier.heightIn(min = 40.dp * buttonScale), colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = if (customAccessory == id) MaterialTheme.colorScheme.primary.copy(alpha = 0.16f) else MaterialTheme.colorScheme.surface.copy(alpha = 0.12f), contentColor = MaterialTheme.colorScheme.onSurface)) { Text(if (customAccessory == id) "✓ $label" else label) }
+                        OutlinedButton(onClick = { customAccessory = id }, modifier = Modifier.heightIn(min = 48.dp * buttonScale), colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = if (customAccessory == id) MaterialTheme.colorScheme.primary.copy(alpha = 0.16f) else MaterialTheme.colorScheme.surface.copy(alpha = 0.12f), contentColor = MaterialTheme.colorScheme.onSurface)) { Text(if (customAccessory == id) "✓ $label" else label) }
                     }
                 }
                 Button(
@@ -126,7 +126,7 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel, buttonScale: Float = 1f) {
                         vm.setSelectedPetId("custom_familiar")
                         Toast.makeText(context, "Custom familiar saved and selected.", Toast.LENGTH_SHORT).show()
                     },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp * buttonScale),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp * buttonScale),
                     colors = androidx.compose.material3.ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f),
                         contentColor = MaterialTheme.colorScheme.onSurface,
@@ -140,12 +140,12 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel, buttonScale: Float = 1f) {
                 Text("Backup & sync", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                 Text("Your collection is stored locally. Export a backup or choose a folder for optional scheduled sync.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { createBackup.launch("pocket-familiar-backup.json") }, modifier = Modifier.weight(1f).heightIn(min = 40.dp * buttonScale), colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.12f), contentColor = MaterialTheme.colorScheme.onSurface)) { Text("Save backup") }
-                    OutlinedButton(onClick = { importBackup.launch(arrayOf("application/json", "text/json")) }, modifier = Modifier.weight(1f).heightIn(min = 40.dp * buttonScale), colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.12f), contentColor = MaterialTheme.colorScheme.onSurface)) { Text("Restore backup") }
+                    OutlinedButton(onClick = { createBackup.launch("pocket-familiar-backup.json") }, modifier = Modifier.weight(1f).heightIn(min = 48.dp * buttonScale), colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.12f), contentColor = MaterialTheme.colorScheme.onSurface)) { Text("Save backup") }
+                    OutlinedButton(onClick = { importBackup.launch(arrayOf("application/json", "text/json")) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp * buttonScale), colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.12f), contentColor = MaterialTheme.colorScheme.onSurface)) { Text("Restore backup") }
                 }
                 Text(if (autoSyncEnabled) "Automatic backup is enabled." else "Automatic backup is off.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { chooseSyncDestination.launch(null) }, modifier = Modifier.weight(1f).heightIn(min = 40.dp * buttonScale), colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)) {
+                    OutlinedButton(onClick = { chooseSyncDestination.launch(null) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp * buttonScale), colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)) {
                         Text(if (autoSyncEnabled) "Change folder" else "Enable auto sync")
                     }
                     OutlinedButton(
@@ -155,7 +155,7 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel, buttonScale: Float = 1f) {
                             Toast.makeText(context, "Automatic backup disabled.", Toast.LENGTH_SHORT).show()
                         },
                         enabled = autoSyncEnabled,
-                        modifier = Modifier.weight(1f).heightIn(min = 40.dp * buttonScale),
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp * buttonScale),
                         colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
                     ) { Text("Disable sync") }
                 }
@@ -168,7 +168,7 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel, buttonScale: Float = 1f) {
 private fun ChoiceRow(options: List<String>, selected: String, buttonScale: Float, onSelect: (String) -> Unit) {
     Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         options.forEach { option ->
-            OutlinedButton(onClick = { onSelect(option) }, modifier = Modifier.heightIn(min = 40.dp * buttonScale).semantics { this.selected = selected == option }, colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = if (selected == option) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surface.copy(alpha = 0.08f), contentColor = MaterialTheme.colorScheme.onSurface)) {
+            OutlinedButton(onClick = { onSelect(option) }, modifier = Modifier.heightIn(min = 48.dp * buttonScale).semantics { this.selected = selected == option }, colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = if (selected == option) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surface.copy(alpha = 0.08f), contentColor = MaterialTheme.colorScheme.onSurface)) {
                 Text(if (selected == option) "✓ ${option.replaceFirstChar { it.uppercase() }}" else option.replaceFirstChar { it.uppercase() })
             }
         }
