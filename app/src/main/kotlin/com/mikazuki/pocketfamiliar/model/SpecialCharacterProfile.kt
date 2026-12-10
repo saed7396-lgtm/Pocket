@@ -163,6 +163,7 @@ class SpecialCharacterAnimationController(
         "idle", "walk", "run", "jump", "fall", "special_ability", "land",
     )
     private val isExtendedPack = profile.animations.keys.any { it !in sevenActionCategories }
+    private var lastIdleCategory: String? = null
 
     fun animationForState(state: PetState): PetAnimation {
         val category = if (isExtendedPack) extendedCategoryForState(state) else sevenActionCategoryForState(state)
@@ -236,14 +237,22 @@ class SpecialCharacterAnimationController(
                     profile.animations[entry.key]?.loop == true
             }
         if (available.isEmpty()) return "idle"
-        val total = available.sumOf { it.value.toDouble() }.toFloat()
+        // Avoid an immediate repeat when multiple neutral idle poses exist.
+        // This adds variety without allowing emotional/action categories into idle.
+        val candidates = if (available.size > 1) {
+            available.filterNot { it.key == lastIdleCategory }.ifEmpty { available }
+        } else available
+        val total = candidates.sumOf { it.value.toDouble() }.toFloat()
         if (total <= 0f) return "idle"
 
         var cursor = Random.nextFloat() * total
-        for ((category, weight) in available) {
+        for ((category, weight) in candidates) {
             cursor -= weight
-            if (cursor <= 0f) return category
+            if (cursor <= 0f) {
+                lastIdleCategory = category
+                return category
+            }
         }
-        return available.last().key
+        return candidates.last().key.also { lastIdleCategory = it }
     }
 }
