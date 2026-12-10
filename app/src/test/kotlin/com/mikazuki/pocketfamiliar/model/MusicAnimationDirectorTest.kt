@@ -153,8 +153,11 @@ class MusicAnimationDirectorTest {
             id = "red_bouncer", displayName = "Red Bouncer", frameWidth = 200, frameHeight = 200,
             animations = listOf("idle", "bounce", "play", "dance").associateWith { animation },
             idleBehaviorWeights = emptyMap(),
+            musicAnimationOrder = listOf("dance", "play"),
         )
-        val withoutBounce = redBouncer.copy(animations = mapOf("idle" to animation, "play" to animation, "dance" to animation))
+        val withoutBounce = redBouncer.copy(
+            animations = mapOf("idle" to animation, "play" to animation, "dance" to animation),
+        )
         val generic = redBouncer.copy(id = "another_character")
 
         assertEquals(
