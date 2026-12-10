@@ -149,6 +149,8 @@ class SpriteImporterValidationTest(unittest.TestCase):
             generated = json.loads((pack["staged_dir"] / "manifest.json").read_text())
             self.assertEqual("angry.png", generated["animations"]["climb"]["file"])
             self.assertEqual("climb.png", generated["animations"]["surprise"]["file"])
+            self.assertEqual(6, generated["animations"]["surprise"]["fps"])
+            self.assertEqual(4, manifest["animations"]["surprise"]["fps"])
             self.assertEqual("climb.png", manifest["animations"]["climb"]["file"])
 
     def test_archive_path_rejects_traversal(self):
