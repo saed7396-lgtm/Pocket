@@ -259,7 +259,13 @@ class SpecialCharacterAnimationController(
         is PetState.Held -> "interact"
         is PetState.Thrown -> "special_ability"
         is PetState.HardLanding -> "land"
-        is PetState.Recovering -> "idle"
+        is PetState.Recovering -> {
+            // These two characters have a confused recovery strip in their
+            // extended packs. Keep other characters' recovery neutral.
+            if (profile.id.lowercase() in setOf("sonic", "red_bouncer")) {
+                chooseAvailableCategory(listOf("confused", "idle"))
+            } else "idle"
+        }
         is PetState.Eating -> chooseAvailableCategory(listOf("eat", "drink"))
         is PetState.Grooming -> chooseAvailableCategory(listOf("groom", "idle_variation"))
         is PetState.Happy -> "happy"
