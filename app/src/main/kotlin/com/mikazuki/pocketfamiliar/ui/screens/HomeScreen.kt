@@ -35,6 +35,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
@@ -263,9 +264,13 @@ private fun HomeDashboard(
                         )
                     }
                     if (!hasOverlayPermission) {
-                        FilledTonalButton(onClick = {
-                            context.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}")))
-                        }) { Text("Allow") }
+                        FilledTonalButton(
+                            onClick = { context.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}"))) },
+                            colors = ButtonDefaults.filledTonalButtonColors(
+                                containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
+                                contentColor = MaterialTheme.colorScheme.onSurface,
+                            ),
+                        ) { Text("Allow") }
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
@@ -327,10 +332,16 @@ private fun SettingsScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
             title = { Text("Reset settings?") },
             text = { Text("All app preferences will return to their defaults. Character progress, memories, achievements, and custom characters will not be deleted.") },
             confirmButton = {
-                Button(onClick = {
-                    vm.resetSettings()
-                    showResetDialog = false
-                }) { Text("Reset settings") }
+                Button(
+                    onClick = {
+                        vm.resetSettings()
+                        showResetDialog = false
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.20f),
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                    ),
+                ) { Text("Reset settings") }
             },
             dismissButton = {
                 OutlinedButton(onClick = { showResetDialog = false }) { Text("Cancel") }
@@ -481,9 +492,13 @@ private fun SettingsScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
                                 Text(updateMessage.orEmpty(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             if (latestReleaseUrl != null && updateMessage?.startsWith("Update available") == true) {
-                                Button(
+                                FilledTonalButton(
                                     onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(latestReleaseUrl))) },
                                     modifier = Modifier.fillMaxWidth(),
+                                    colors = ButtonDefaults.filledTonalButtonColors(
+                                        containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f),
+                                        contentColor = MaterialTheme.colorScheme.onSurface,
+                                    ),
                                 ) { Text("Open latest release") }
                             }
                         }
