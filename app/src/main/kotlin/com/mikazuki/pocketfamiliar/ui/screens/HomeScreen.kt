@@ -510,14 +510,16 @@ private fun SettingsScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
                             OutlinedButton(
                                 onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/saed7396-lgtm/Pocket"))) },
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 40.dp * settings.buttonScale),
+                                colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.12f), contentColor = MaterialTheme.colorScheme.onSurface),
                             ) { Text("Project website · GitHub") }
                             OutlinedButton(
                                 onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/oozumoo"))) },
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 40.dp * settings.buttonScale),
+                                colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.12f), contentColor = MaterialTheme.colorScheme.onSurface),
                             ) { Text("Support the Developer · Telegram") }
                         }
                         SettingsGroup("Updates", "Check the latest stable version published on GitHub.") {
-                            OutlinedButton(onClick = vm::checkForUpdates, modifier = Modifier.fillMaxWidth().heightIn(min = 40.dp * settings.buttonScale)) {
+                            OutlinedButton(onClick = vm::checkForUpdates, modifier = Modifier.fillMaxWidth().heightIn(min = 40.dp * settings.buttonScale), colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.12f), contentColor = MaterialTheme.colorScheme.onSurface)) {
                                 Text("Check for updates")
                             }
                             if (updateMessage != null) {
@@ -538,6 +540,7 @@ private fun SettingsScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
                             OutlinedButton(
                                 onClick = { showResetDialog = true },
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 40.dp * settings.buttonScale),
+                                colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.12f), contentColor = MaterialTheme.colorScheme.onSurface),
                             ) { Text("Reset settings") }
                         }
                     }
