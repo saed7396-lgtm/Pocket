@@ -24,6 +24,8 @@ data class SpecialCharacterProfile(
     val musicAnimationOrder: List<String> = emptyList(),
     val musicPerformanceStyle: MusicPerformanceStyle = MusicPerformanceStyle.PLAYFUL,
     val musicAnimationRoles: Map<String, MusicAnimationRole> = emptyMap(),
+    /** Enables the occasional autonomous mid-screen jump behavior for authored characters. */
+    val autonomousHighJumpEnabled: Boolean = false,
 )
 
 object SpecialCharacterRepository {
@@ -92,6 +94,9 @@ object SpecialCharacterRepository {
                 musicOrderJson.optString(index).takeIf { it.isNotBlank() && animations.containsKey(it) }
             }.distinct()
 
+        val behaviorJson = root.optJSONObject("behaviors")
+        val autonomousHighJumpEnabled = behaviorJson?.optBoolean("autonomous_high_jump", false) == true
+
         val musicStyle = MusicPerformanceStyle.fromManifest(root.optString("music_performance_style", "playful"))
         val rolesJson = root.optJSONObject("music_animation_roles") ?: JSONObject()
         val roles = linkedMapOf<String, MusicAnimationRole>()
@@ -102,7 +107,7 @@ object SpecialCharacterRepository {
             if (role != null && animations.containsKey(key)) roles[key] = role
         }
 
-        SpecialCharacterProfile(id, displayName, frameWidth, frameHeight, animations, weights, musicOrder, musicStyle, roles)
+        SpecialCharacterProfile(id, displayName, frameWidth, frameHeight, animations, weights, musicOrder, musicStyle, roles, autonomousHighJumpEnabled)
     }.onFailure { error ->
         Log.e(TAG, "Failed to load special character '$characterId' manifest or animation metadata", error)
     }.getOrNull()
