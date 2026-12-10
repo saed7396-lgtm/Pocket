@@ -113,9 +113,9 @@ object SpecialCharacterRepository {
 object SpecialCharacterInteractionCategories {
     private val categories = mapOf(
         TouchInteraction.PET to listOf("happy"),
-        TouchInteraction.TAP to listOf("curious", "shy", "confused"),
+        TouchInteraction.TAP to listOf("curious"),
         TouchInteraction.DOUBLE_TAP to listOf("wave"),
-        TouchInteraction.BOOP to listOf("surprise", "angry"),
+        TouchInteraction.BOOP to listOf("surprise"),
         TouchInteraction.TICKLE to listOf("laugh"),
         TouchInteraction.THROW to listOf("special_ability"),
         TouchInteraction.JUGGLE to listOf("special_ability"),
@@ -169,10 +169,8 @@ class SpecialCharacterAnimationController(
             ?: profile.animations.values.first()
     }
 
-    private fun chooseAvailableCategory(categories: List<String>): String {
-        val available = categories.filter(profile.animations::containsKey)
-        return available.randomOrNull() ?: categories.first()
-    }
+    private fun chooseAvailableCategory(categories: List<String>): String =
+        categories.firstOrNull(profile.animations::containsKey) ?: categories.first()
 
     private fun chooseIdleCategory(): String {
         // Idle selection is not a generic reaction lottery. Only neutral
