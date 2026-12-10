@@ -77,10 +77,12 @@ class PetStateMachine(
         val sleep = if (isSleepEnabled()) behavior.sleepWeight.coerceAtLeast(0f) else 0f
         val eat = behavior.eatWeight.coerceAtLeast(0f)
         val groom = behavior.groomWeight.coerceAtLeast(0f)
-        val happy = behavior.happyWeight.coerceAtLeast(0f)
+        // Happiness is an event reaction, not an autonomous idle activity.
+        // It is entered by touch/gameplay triggers and must not be randomly
+        // inserted between unrelated behaviors.
         val walk = behavior.walkWeight.coerceAtLeast(0f)
         val run = behavior.runWeight.coerceAtLeast(0f)
-        val total = sleep + eat + groom + happy + walk + run
+        val total = sleep + eat + groom + walk + run
         if (total <= 0f) {
             transitionTo(PetState.Idle)
             return@launch
@@ -96,7 +98,6 @@ class PetStateMachine(
             take(sleep) -> PetState.Sleep
             take(eat) -> PetState.Eating
             take(groom) -> PetState.Grooming
-            take(happy) -> PetState.Happy
             take(walk) -> if (Random.nextBoolean()) PetState.WalkLeft else PetState.WalkRight
             else -> if (Random.nextBoolean()) PetState.RunLeft else PetState.RunRight
         }
