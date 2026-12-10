@@ -98,6 +98,13 @@ def build_pack(archive_path: Path, stage_root: Path, seen_ids: set[str]) -> dict
         # Sonic source pack has two mislabeled strips. Preserve the original ZIP,
         # but map the actual climbing sequence to climb and the startled sequence
         # to surprise in the generated runtime manifest.
+        # These two packs have an authored autonomous high-jump behavior. It is
+        # runtime behavior metadata, not an animation category or sprite strip.
+        if normalized_id in {"sonic", "red_bouncer"}:
+            behaviors = manifest.setdefault("behaviors", {})
+            if not isinstance(behaviors, dict):
+                raise ValueError(f"{character_id}: behaviors must be an object")
+            behaviors["autonomous_high_jump"] = True
         if normalized_id == "sonic":
             animations["climb"]["file"] = "angry.png"
             animations["surprise"]["file"] = "climb.png"
