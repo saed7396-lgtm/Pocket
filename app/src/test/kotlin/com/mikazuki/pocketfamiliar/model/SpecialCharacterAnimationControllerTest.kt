@@ -12,6 +12,34 @@ import org.junit.Test
 class SpecialCharacterAnimationControllerTest {
 
     @Test
+    fun sevenActionManifestUsesOnlyItsOwnPhysicalActionMap() {
+        val animations = listOf("idle", "walk", "run", "jump", "fall", "special_ability", "land")
+            .associateWith { animation(it) }
+        val controller = SpecialCharacterAnimationController(profile(animations))
+        val expected = listOf(
+            PetState.Idle to "idle",
+            PetState.WalkLeft to "walk",
+            PetState.RunRight to "run",
+            PetState.Jumping to "jump",
+            PetState.Falling to "fall",
+            PetState.HardLanding to "land",
+            PetState.Thrown to "special_ability",
+            PetState.Held to "idle",
+            PetState.Sleep to "idle",
+            PetState.Happy to "idle",
+            PetState.Music to "idle",
+            PetState.Charging to "idle",
+            PetState.LowBattery to "idle",
+            PetState.ClimbLeft to "walk",
+            PetState.CeilingCrawlRight to "walk",
+        )
+
+        expected.forEach { (state, category) ->
+            assertEquals("Seven-action mapping mismatch for $state", animations.getValue(category), controller.animationForState(state))
+        }
+    }
+
+    @Test
     fun weightedIdleNeverSelectsOneShotAnimation() {
         val idle = animation("idle")
         val surprise = animation("surprise", loop = false)
