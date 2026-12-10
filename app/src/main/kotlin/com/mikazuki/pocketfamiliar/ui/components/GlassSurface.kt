@@ -37,16 +37,15 @@ val LocalPocketHazeState = staticCompositionLocalOf<HazeState?> { null }
 fun rememberPocketGlassStyle(): HazeStyle {
     val dark = isSystemInDarkTheme()
     val surface = MaterialTheme.colorScheme.surface
-    val accent = MaterialTheme.colorScheme.primary
-    return remember(dark, surface, accent) {
+    return remember(dark, surface) {
         HazeStyle(
             backgroundColor = surface.copy(alpha = if (dark) 0.13f else 0.10f),
             tint = HazeTint(
                 if (dark) Color.White.copy(alpha = 0.055f)
                 else Color.White.copy(alpha = 0.085f),
             ),
-            blurRadius = 30.dp,
-            noiseFactor = 0.075f,
+            blurRadius = 24.dp,
+            noiseFactor = 0.045f,
             fallbackTint = HazeTint(
                 if (dark) Color(0xFF171719).copy(alpha = 0.58f)
                 else Color(0xFFF8F8F9).copy(alpha = 0.56f),
@@ -67,8 +66,7 @@ fun ProvidePocketGlass(
 fun Modifier.pocketGlassBackdrop(state: HazeState): Modifier {
     val dark = isSystemInDarkTheme()
     val veil = if (dark) Color(0xFF111113).copy(alpha = 0.12f) else Color(0xFFF8F8F9).copy(alpha = 0.10f)
-    val primary = MaterialTheme.colorScheme.primary
-    val secondary = MaterialTheme.colorScheme.secondary
+    val glow = if (dark) Color.White else Color(0xFFB8B8BC)
     return this
         .drawBehind {
             // Keep this layer genuinely transparent: the wallpaper is supplied by Android's window compositor.
@@ -76,12 +74,12 @@ fun Modifier.pocketGlassBackdrop(state: HazeState): Modifier {
             drawAmbientGlow(
                 center = Offset(size.width * 0.88f, size.height * 0.10f),
                 radius = size.maxDimension * 0.78f,
-                color = primary.copy(alpha = if (dark) 0.08f else 0.06f),
+                color = glow.copy(alpha = if (dark) 0.075f else 0.055f),
             )
             drawAmbientGlow(
                 center = Offset(size.width * 0.04f, size.height * 0.66f),
                 radius = size.maxDimension * 0.62f,
-                color = secondary.copy(alpha = if (dark) 0.06f else 0.05f),
+                color = glow.copy(alpha = if (dark) 0.05f else 0.04f),
             )
         }
         .hazeSource(state = state)
