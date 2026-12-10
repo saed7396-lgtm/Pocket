@@ -40,8 +40,9 @@ object SpecialCharacterRepository {
         val id = root.getString("character_name")
         require(id.matches(Regex("[A-Za-z0-9_]+"))) { "Invalid character_name '$id'" }
         require(id.equals(characterId, ignoreCase = true)) { "Manifest ID '$id' does not match requested character '$characterId'" }
-        val displayName = root.optString("display_name", id).trim()
-        require(displayName.isNotEmpty()) { "display_name must not be blank" }
+        val displayNameValue = root.opt("display_name") ?: id
+        require(displayNameValue is String && displayNameValue.isNotBlank()) { "display_name must be a non-empty string" }
+        val displayName = displayNameValue.trim()
         val frameWidth = root.optInt("frame_width", 200)
         val frameHeight = root.optInt("frame_height", 200)
         require(frameWidth > 0 && frameHeight > 0) { "Frame dimensions must be positive" }
@@ -96,10 +97,10 @@ object SpecialCharacterRepository {
         while (weightKeys.hasNext()) {
             val key = weightKeys.next()
             val rawWeight = weightsJson.opt(key)
-            require(key in animations && rawWeight is Number) { "Invalid idle behavior weight for '$key'" }
+            require(rawWeight is Number) { "Invalid idle behavior weight for '$key'" }
             val value = rawWeight.toFloat()
             require(value.isFinite() && value > 0f) { "Idle behavior weight for '$key' must be finite and positive" }
-            weights[key] = value
+            if (key in animations) weights[key] = value
         }
 
         val musicOrderValue = root.opt("music_animation_order")
@@ -108,11 +109,11 @@ object SpecialCharacterRepository {
         val musicOrder = if (musicOrderJson == null) emptyList() else
             (0 until musicOrderJson.length()).map { index ->
                 val item = musicOrderJson.opt(index)
-                require(item is String && item.isNotBlank() && item in animations) {
-                    "music_animation_order contains an invalid category at index $index"
+                require(item is String && item.isNotBlank()) {
+                    "music_animation_order contains an invalid entry at index $index"
                 }
-                item
-            }.distinct()
+                item.takeIf(animations::containsKey)
+            }.filterNotNull().distinct()
 
         val behaviorValue = root.opt("behaviors")
         require(behaviorValue == null || behaviorValue is JSONObject) { "behaviors must be an object" }
@@ -132,10 +133,10 @@ object SpecialCharacterRepository {
         while (roleKeys.hasNext()) {
             val key = roleKeys.next()
             val rawRole = rolesJson.opt(key)
-            require(key in animations && rawRole is String) { "Invalid music animation role for '$key'" }
+            require(rawRole is String) { "Invalid music animation role for '$key'" }
             val role = runCatching { MusicAnimationRole.valueOf(rawRole.uppercase()) }.getOrNull()
                 ?: error("Unknown music animation role '$rawRole' for '$key'")
-            roles[key] = role
+            if (key in animations) roles[key] = role
         }
 
         SpecialCharacterProfile(id, displayName, frameWidth, frameHeight, animations, weights, musicOrder, musicStyle, roles, autonomousHighJumpEnabled)
