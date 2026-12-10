@@ -47,6 +47,8 @@ class PetSettingsRepository(private val context: Context) {
         val TOP_RESTING_ENABLED = booleanPreferencesKey("top_resting_enabled")
         val VISITOR_SIZE_MULTIPLIER = floatPreferencesKey("visitor_size_multiplier")
         val VISITOR_INTERVAL_SECONDS = floatPreferencesKey("visitor_interval_seconds")
+        val GALLERY_PLAYBACK_SPEED = floatPreferencesKey("gallery_playback_speed")
+        val BUTTON_SCALE = floatPreferencesKey("button_scale")
     }
 
     val settingsFlow: Flow<PetSettings> = context.dataStore.data.map { prefs ->
@@ -66,6 +68,8 @@ class PetSettingsRepository(private val context: Context) {
             topRestingEnabled = prefs[Keys.TOP_RESTING_ENABLED] ?: true,
             visitorSizeMultiplier = (prefs[Keys.VISITOR_SIZE_MULTIPLIER] ?: 1.0f).coerceIn(0.5f, 2f),
             visitorIntervalSeconds = (prefs[Keys.VISITOR_INTERVAL_SECONDS] ?: 60f).coerceIn(15f, 300f),
+            galleryPlaybackSpeed = (prefs[Keys.GALLERY_PLAYBACK_SPEED] ?: 1.0f).coerceIn(0.5f, 2.0f),
+            buttonScale = (prefs[Keys.BUTTON_SCALE] ?: 1.0f).coerceIn(0.85f, 1.25f),
         )
     }
 
@@ -86,6 +90,8 @@ class PetSettingsRepository(private val context: Context) {
     suspend fun setTopRestingEnabled(value: Boolean) = context.dataStore.edit { it[Keys.TOP_RESTING_ENABLED] = value }
     suspend fun setVisitorSizeMultiplier(value: Float) = context.dataStore.edit { it[Keys.VISITOR_SIZE_MULTIPLIER] = value.coerceIn(0.5f, 2f) }
     suspend fun setVisitorIntervalSeconds(value: Float) = context.dataStore.edit { it[Keys.VISITOR_INTERVAL_SECONDS] = value.coerceIn(15f, 300f) }
+    suspend fun setGalleryPlaybackSpeed(value: Float) = context.dataStore.edit { it[Keys.GALLERY_PLAYBACK_SPEED] = value.coerceIn(0.5f, 2.0f) }
+    suspend fun setButtonScale(value: Float) = context.dataStore.edit { it[Keys.BUTTON_SCALE] = value.coerceIn(0.85f, 1.25f) }
 
     suspend fun setDebugThemeEnabled(themeId: String, enabled: Boolean) = context.dataStore.edit { prefs ->
         val current = prefs[Keys.DEBUG_THEME_IDS]?.toMutableSet() ?: mutableSetOf()
@@ -115,5 +121,7 @@ class PetSettingsRepository(private val context: Context) {
         prefs[Keys.TOP_RESTING_ENABLED] = value.topRestingEnabled
         prefs[Keys.VISITOR_SIZE_MULTIPLIER] = value.visitorSizeMultiplier.coerceIn(0.5f, 2f)
         prefs[Keys.VISITOR_INTERVAL_SECONDS] = value.visitorIntervalSeconds.coerceIn(15f, 300f)
+        prefs[Keys.GALLERY_PLAYBACK_SPEED] = value.galleryPlaybackSpeed.coerceIn(0.5f, 2.0f)
+        prefs[Keys.BUTTON_SCALE] = value.buttonScale.coerceIn(0.85f, 1.25f)
     }
 }
