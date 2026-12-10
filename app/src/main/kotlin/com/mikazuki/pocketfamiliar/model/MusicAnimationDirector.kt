@@ -94,17 +94,23 @@ class MusicAnimationDirector(private val random: Random = Random.Default) {
 
 /** Builds available cues from character data; future packs need no Kotlin registration. */
 object MusicAnimationPlaylistFactory {
-    private val defaultSpecialOrder = listOf(
-        "dance", "play", "swing", "wave", "laugh", "happy", "curious", "shy",
-        "surprise", "confused", "interact", "special_ability",
-    )
+    // Music is a deliberate performance context, not a reason to play every
+    // expressive action. Environmental actions (swing/climb), emotions, social
+    // reactions and abilities require their own triggers.
+    private val defaultSpecialOrder = listOf("dance", "play")
+    private val musicSafeCategories = setOf("dance", "play", "groove", "bounce", "sway")
 
     fun create(profile: PetProfile, special: SpecialCharacterProfile?): List<MusicAnimationCue> {
         if (special != null) {
             val order = special.musicAnimationOrder.ifEmpty { defaultSpecialOrder }
-            return order.distinct().mapNotNull { category ->
-                special.animations[category]?.let { cue(category, it, special.musicAnimationRoles[category]) }
-            }
+            return order.asSequence()
+                .map { it.lowercase() }
+                .filter { it in musicSafeCategories }
+                .distinct()
+                .mapNotNull { category ->
+                    special.animations[category]?.let { cue(category, it, special.musicAnimationRoles[category]) }
+                }
+                .toList()
         }
         val animations = mapOf(
             "dance" to profile.musicAnim,
@@ -114,11 +120,15 @@ object MusicAnimationPlaylistFactory {
             "special_ability" to profile.throwAnim,
         )
         val seen = mutableSetOf<PetAnimation>()
-        return profile.musicAnimationOrder.distinct().mapNotNull { category ->
+        return profile.musicAnimationOrder.asSequence()
+            .map { it.lowercase() }
+            .filter { it in musicSafeCategories }
+            .distinct()
+            .mapNotNull { category ->
             val animation = animations[category] ?: return@mapNotNull null
             if (!seen.add(animation)) return@mapNotNull null
             cue(category, animation, profile.musicAnimationRoles[category])
-        }
+        }.toList()
     }
 
     private fun cue(category: String, animation: PetAnimation, overrideRole: MusicAnimationRole? = null) =
