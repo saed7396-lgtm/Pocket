@@ -260,7 +260,7 @@ private fun HomeDashboard(
                     Icon(
                         if (hasOverlayPermission) Icons.Default.Home else Icons.Default.Error,
                         contentDescription = null,
-                        tint = if (hasOverlayPermission) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Column(modifier = Modifier.weight(1f)) {
                         Text(if (hasOverlayPermission) "Overlay permission ready" else "Permission required", fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
@@ -506,7 +506,7 @@ private fun SettingsScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
                     5 -> {
                         SettingsGroup("About Pocket Familiar", "A small companion that lives on your screen.") {
                             Text("Pocket Familiar brings animated companions, personal routines, discoveries, and playful interactions to Android. The project is built to stay lightweight and let each familiar feel a little different.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
-                            Text("Version ${com.mikazuki.pocketfamiliar.BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                            Text("Version ${com.mikazuki.pocketfamiliar.BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             OutlinedButton(
                                 onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/saed7396-lgtm/Pocket"))) },
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 40.dp * settings.buttonScale),
@@ -562,7 +562,7 @@ private fun PermissionRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Icon(if (allowed) Icons.Default.Home else Icons.Default.Error, contentDescription = null, tint = if (allowed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
+        Icon(if (allowed) Icons.Default.Home else Icons.Default.Error, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
             Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -642,12 +642,7 @@ private fun batteryMoodLabel(mood: BatteryMood) = when (mood) {
 }
 
 @Composable
-private fun batteryIconTint(mood: BatteryMood) = when (mood) {
-    BatteryMood.HAPPY -> MaterialTheme.colorScheme.primary
-    BatteryMood.CHARGING -> MaterialTheme.colorScheme.tertiary
-    BatteryMood.TIRED, BatteryMood.SLEEPY -> MaterialTheme.colorScheme.error
-    else -> MaterialTheme.colorScheme.onSurface
-}
+private fun batteryIconTint(mood: BatteryMood) = MaterialTheme.colorScheme.onSurfaceVariant
 
 
 private fun isMusicSessionAccessEnabled(context: android.content.Context): Boolean {
