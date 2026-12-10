@@ -146,10 +146,12 @@ object SpecialCharacterInteractionCategories {
         TouchInteraction.PET to listOf("happy", "shy", "interact"),
         TouchInteraction.TAP to listOf("curious", "confused", "interact"),
         TouchInteraction.DOUBLE_TAP to listOf("surprise", "wave", "interact"),
-        TouchInteraction.BOOP to listOf("surprise", "angry", "interact"),
+        // A boop should visibly compress/rebound the ball when that authored
+        // reaction exists; emotional alternatives remain available afterward.
+        TouchInteraction.BOOP to listOf("bounce", "surprise", "angry", "interact"),
         TouchInteraction.TICKLE to listOf("laugh", "happy", "interact"),
         TouchInteraction.THROW to listOf("special_ability", "interact"),
-        TouchInteraction.JUGGLE to listOf("special_ability", "play", "interact"),
+        TouchInteraction.JUGGLE to listOf("special_ability", "bounce", "play", "interact"),
         TouchInteraction.CATCH to listOf("interact", "happy"),
     )
 
