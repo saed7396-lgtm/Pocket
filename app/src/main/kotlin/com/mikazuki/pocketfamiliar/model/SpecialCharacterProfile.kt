@@ -49,7 +49,7 @@ object SpecialCharacterRepository {
             val category = keys.next()
             val definition = animationJson.getJSONObject(category)
             val filename = definition.getString("file")
-            require(filename.endsWith(".png", ignoreCase = true) && filename == filename.substringAfterLast('/') && '\\\\' !in filename && ".." !in filename) {
+            require(filename.endsWith(".png", ignoreCase = true) && filename == filename.substringAfterLast('/') && filename.indexOf(92.toChar()) < 0 && ".." !in filename) {
                 "Invalid animation asset filename '$filename' in category '$category'"
             }
             val frameCount = definition.getInt("frame_count")

@@ -197,7 +197,7 @@ class PetView(context: Context) : View(context) {
     fun playMusicRest(): Boolean {
         if (specialOverrideAnimation != null && !musicOverrideActive) return false
         val animation = specialAnimationController?.animation("idle")
-            ?: if (profile.usesSpecialCharacterRuntime) null else profile.idleAnim
+            ?: (if (profile.usesSpecialCharacterRuntime) null else profile.idleAnim)
             ?: return false
         specialOverrideCategory = "idle"
         specialOverrideAnimation = animation.copy(loop = true)
@@ -505,26 +505,28 @@ class PetView(context: Context) : View(context) {
             }
             is PetFrame.AssetStrip -> {
                 val decoded = runCatching {
-                    assetStripCache.getOrPut(frame.assetPath) {
+                    val bitmap = assetStripCache.getOrPut(frame.assetPath) {
                         context.assets.open(frame.assetPath).use { stream ->
                             BitmapFactory.decodeStream(stream)
                                 ?: throw IllegalArgumentException("Unable to decode ${frame.assetPath}")
                         }
                     }
+                    if (profile.usesSpecialCharacterRuntime) {
+                        val manifest = specialCharacterProfile
+                            ?: throw IllegalStateException("Missing special-character manifest for ${profile.id}")
+                        require(frame.frameCount > 0 && frame.frameIndex in 0 until frame.frameCount)
+                        require(bitmap.width == frame.frameCount * manifest.frameWidth && bitmap.height == manifest.frameHeight) {
+                            "Invalid strip dimensions for ${frame.assetPath}: ${bitmap.width}x${bitmap.height}; expected ${frame.frameCount * manifest.frameWidth}x${manifest.frameHeight}"
+                        }
+                    }
+                    bitmap
                 }.onFailure { error ->
-                    Log.e(TAG, "Special sprite strip decode failed: ${frame.assetPath}", error)
+                    Log.e(TAG, "Special sprite strip validation/decode failed for ${profile.id}: ${frame.assetPath}", error)
                 }.getOrNull()
 
                 if (decoded == null) {
                     usePreviewFallback(0)
                 } else {
-                    if (profile.usesSpecialCharacterRuntime) {
-                        val manifest = specialCharacterProfile ?: throw IllegalStateException("Missing special-character manifest for ${profile.id}")
-                        require(frame.frameCount > 0 && frame.frameIndex in 0 until frame.frameCount)
-                        require(decoded.width == frame.frameCount * manifest.frameWidth && decoded.height == manifest.frameHeight) {
-                            "Invalid strip dimensions for ${frame.assetPath}: ${decoded.width}x${decoded.height}; expected ${frame.frameCount * manifest.frameWidth}x${manifest.frameHeight}"
-                        }
-                    }
                     usingAtlasFallback = false
                     currentDrawable = null
                     currentAtlasFrame = PetFrame.Atlas(

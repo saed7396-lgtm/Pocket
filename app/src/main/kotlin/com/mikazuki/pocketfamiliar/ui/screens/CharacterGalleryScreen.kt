@@ -42,6 +42,7 @@ import com.mikazuki.pocketfamiliar.data.FamiliarGameplayRepository
 import com.mikazuki.pocketfamiliar.data.FamiliarMemoryRepository
 import com.mikazuki.pocketfamiliar.data.FamiliarProgressRepository
 import com.mikazuki.pocketfamiliar.model.FamiliarAchievements
+import com.mikazuki.pocketfamiliar.model.FamiliarGalleryCategory
 import com.mikazuki.pocketfamiliar.model.PetProfile
 import com.mikazuki.pocketfamiliar.model.PetRegistry
 import com.mikazuki.pocketfamiliar.model.SpecialCharacterRepository
