@@ -90,6 +90,29 @@ class SpecialCharacterAnimationControllerTest {
         assertEquals(controller.animation("idle"), controller.animationForState(PetState.Idle))
     }
 
+
+    @Test
+    fun existingTouchInteractionsResolveToAppropriateOptionalCategories() {
+        assertEquals(listOf("happy"), SpecialCharacterInteractionCategories.forInteraction(TouchInteraction.PET))
+        assertEquals(listOf("curious", "shy"), SpecialCharacterInteractionCategories.forInteraction(TouchInteraction.TAP))
+        assertEquals(listOf("wave"), SpecialCharacterInteractionCategories.forInteraction(TouchInteraction.DOUBLE_TAP))
+        assertEquals(listOf("surprise"), SpecialCharacterInteractionCategories.forInteraction(TouchInteraction.BOOP))
+        assertEquals(listOf("laugh"), SpecialCharacterInteractionCategories.forInteraction(TouchInteraction.TICKLE))
+        assertEquals(listOf("special_ability"), SpecialCharacterInteractionCategories.forInteraction(TouchInteraction.THROW))
+        assertEquals(listOf("special_ability"), SpecialCharacterInteractionCategories.forInteraction(TouchInteraction.JUGGLE))
+        assertEquals(listOf("interact"), SpecialCharacterInteractionCategories.forInteraction(TouchInteraction.CATCH))
+    }
+
+    @Test
+    fun wakeUpPlaybackIsExplicitlyOneShotEvenIfManifestDefaultsToLooping() {
+        val controller = SpecialCharacterAnimationController(
+            profile(mapOf("idle" to animation("idle"), "wake_up" to animation("wake_up", loop = true))),
+        )
+
+        assertTrue(controller.animationForPlayback("wake_up")!!.loop)
+        assertFalse(controller.animationForPlayback("wake_up", loopOverride = false)!!.loop)
+    }
+
     private fun animation(category: String, loop: Boolean = true) = PetAnimation(
         frames = listOf(PetFrame.AssetStrip("test/$category.png", 0, 1)),
         frameDurationMs = 250L,
