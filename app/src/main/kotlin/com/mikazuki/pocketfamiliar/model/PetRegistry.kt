@@ -347,7 +347,7 @@ object PetRegistry {
         galleryCategory = FamiliarGalleryCategory.SPECIAL_COMPANION,
         usesSpecialCharacterRuntime = true,
         displayName = "Sonic",
-        description = "A speedy blue hedgehog with expressive movement, reactions, and special-action animations.",
+        description = "A speedy red hedgehog with expressive movement, reactions, and special-action animations.",
         previewResId = R.drawable.special_sonic_avatar,
         physics = FamiliarPhysicsProfile(
             mass = 0.72f,
