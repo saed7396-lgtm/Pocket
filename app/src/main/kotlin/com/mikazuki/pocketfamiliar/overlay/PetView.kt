@@ -326,12 +326,23 @@ class PetView(context: Context) : View(context) {
             // animations skip through several frames after a delayed UI frame,
             // which looked like random bursts of playback speed.
             if (specialOverrideAnimation != null && !anim.loop && currentFrameIndex >= anim.frames.lastIndex) {
+                val completedCategory = specialOverrideCategory
                 specialOverrideAnimation = null
                 specialOverrideCategory = null
                 musicOverrideActive = false
                 currentAnimation = null
                 currentFrameIndex = 0
                 lastFrameTimeMs = now
+                // A natural sleep exit plays wake_up first, then settles into
+                // Abby's authored looping sit pose. The loop is released by
+                // the next real state transition or interaction.
+                val postWakeSit = if (completedCategory == "wake_up") {
+                    specialAnimationController?.animationForPlayback("sit", loopOverride = true)
+                } else null
+                if (postWakeSit != null) {
+                    specialOverrideCategory = "sit"
+                    specialOverrideAnimation = postWakeSit
+                }
                 loadAnimationForCurrentState()
             } else {
                 currentFrameIndex = if (anim.loop) {
