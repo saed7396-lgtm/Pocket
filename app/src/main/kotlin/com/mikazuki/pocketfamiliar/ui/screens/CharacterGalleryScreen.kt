@@ -124,7 +124,7 @@ fun CharacterGalleryScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
 @Composable
 private fun GalleryCharacterCard(profile: PetProfile, selected: Boolean, playbackSpeed: Float, buttonScale: Float, onClick: () -> Unit) {
     GlassCard(
-        modifier = Modifier.width(158.dp).semantics { this.selected = selected }.clickable(role = Role.Button, onClick = onClick),
+        modifier = Modifier.width(158.dp).heightIn(min = 210.dp * buttonScale).semantics { this.selected = selected }.clickable(role = Role.Button, onClick = onClick),
         shape = RoundedCornerShape(22.dp),
         border = androidx.compose.foundation.BorderStroke(
             if (selected) 2.dp else 1.dp,
