@@ -30,6 +30,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BatteryChargingFull
 import androidx.compose.material.icons.filled.BatteryFull
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.CollectionsBookmark
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.Home
@@ -372,9 +373,23 @@ private fun SettingsScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
     }
 
     Column(modifier = modifier.padding(top = 18.dp, bottom = 8.dp)) {
-        Column(modifier = Modifier.padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text("Settings", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-            Text("Swipe between categories or tap a tab to jump directly.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text("Settings", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                Text("Swipe between categories or tap a tab to jump directly.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            OutlinedButton(
+                onClick = { showResetDialog = true },
+                modifier = Modifier.heightIn(min = 44.dp * settings.buttonScale),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.12f),
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                ),
+            ) { Text("Reset") }
         }
         ScrollableTabRow(
             selectedTabIndex = pagerState.currentPage,
@@ -464,25 +479,33 @@ private fun SettingsScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
                     }
                     1 -> SettingsGroup("Movement", "Control how your companion explores.") {
                         SettingToggle("Keyboard climbing loop", settings.keyboardClimbingLoopEnabled, vm::setKeyboardClimbingLoopEnabled)
-                        Text(if (settings.keyboardClimbingLoopEnabled) "The companion loops around the keyboard while it is open." else "Uses the original keyboard climbing behavior.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            if (settings.keyboardClimbingLoopEnabled) "The companion completes a four-stage route above the keyboard."
+                            else "The companion climbs to the keyboard edge and stays there until the keyboard closes.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                         HorizontalDivider()
                         SettingSlider(stringResource(R.string.label_movement_speed), settings.movementSpeed, 30f..200f, { "${it.toInt()} px/s" }, vm::setMovementSpeed)
-                        Text("Controls walking, running, climbing and top-edge travel.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("Affects walking, running, climbing, keyboard routes and favorite-perch travel.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         HorizontalDivider()
                         SettingSlider("Animation speed", settings.animationSpeed, 0.1f..2.0f, { "${"%.1f".format(it)}×" }, vm::setAnimationSpeed)
+                        Text("Changes the floating companion's animation playback, not gallery previews.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         HorizontalDivider()
                         SettingToggle("Gyroscope steering", settings.gyroscopeEnabled, vm::setGyroscopeEnabled)
                         Text(
-                            if (settings.gyroscopeEnabled) "Tilt to steer. Turn the phone upside down to reverse gravity."
-                            else "Enable to steer the active companion by tilting the phone.",
+                            if (settings.gyroscopeEnabled) "Tilt to steer. Flipping the phone can reverse gravity."
+                            else "Use device tilt to steer the active companion and enable gravity inversion.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     2 -> SettingsGroup("Display", "Adjust the floating character.") {
-                        SettingSlider(stringResource(R.string.label_pet_size), settings.petSize, 0.35f..3f, { "${"%.1f".format(it)}×" }, vm::setPetSize)
+                        SettingSlider(stringResource(R.string.label_pet_size), settings.petSize, 0.5f..2.0f, { "${(it * 100).toInt()}%" }, vm::setPetSize)
+                        Text("Floating companion size, from 50% to 200%.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         HorizontalDivider()
-                        SettingToggle("Clean mode · character only", settings.cleanMode, vm::setCleanMode)
+                        SettingToggle("Hide decorative theme overlay", settings.cleanMode, vm::setCleanMode)
+                        Text("When enabled, the companion stays visible while decorative screen effects are hidden.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         HorizontalDivider()
                         SettingSlider("Gallery playback speed", settings.galleryPlaybackSpeed, 0.5f..2.0f, { "${"%.1f".format(it)}×" }, vm::setGalleryPlaybackSpeed)
                         Text("Controls how quickly animated character previews play in the gallery.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -491,14 +514,18 @@ private fun SettingsScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
                         Text("Adjusts button height across Home, Gallery, Collection, Settings and Workshop.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     3 -> SettingsGroup("Behavior", "Small preferences for your companion's routine.") {
-                        SettingToggle(stringResource(R.string.label_sleep_behavior), settings.sleepEnabled, vm::setSleepEnabled)
+                        SettingToggle("Spontaneous naps", settings.sleepEnabled, vm::setSleepEnabled)
+                        Text("Allows naps during normal idle behavior. It does not disable deliberate resting-place visits.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         HorizontalDivider()
-                        SettingToggle(stringResource(R.string.label_auto_start), settings.autoStartOnBoot, vm::setAutoStartOnBoot)
+                        SettingToggle("Start after device reboot", settings.autoStartOnBoot, vm::setAutoStartOnBoot)
+                        Text("Requests a restart after Android reports a reboot. Some phone manufacturers also require their own background-autostart permission.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     4 -> SettingsGroup("Visitors & hangouts", "Choose whether other companions appear and where yours rests.") {
                         SettingToggle("Favorite resting places", settings.topRestingEnabled, vm::setTopRestingEnabled)
+                        Text("Allows the active companion to climb to a preferred perch, pause, and return to normal movement.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         HorizontalDivider()
                         SettingToggle("Surprise visitors", settings.surpriseVisitorsEnabled, vm::setSurpriseVisitorsEnabled)
+                        Text("Occasionally brings another unlocked familiar across the screen.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         if (settings.surpriseVisitorsEnabled) {
                             HorizontalDivider()
                             SettingSlider("Visitor size", settings.visitorSizeMultiplier, 0.5f..2f, { "${"%.1f".format(it)}× main" }, vm::setVisitorSizeMultiplier)
@@ -517,11 +544,6 @@ private fun SettingsScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp * settings.buttonScale),
                                 colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.12f), contentColor = MaterialTheme.colorScheme.onSurface),
                             ) { Text("Project website · GitHub") }
-                            OutlinedButton(
-                                onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/oozumoo"))) },
-                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp * settings.buttonScale),
-                                colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.12f), contentColor = MaterialTheme.colorScheme.onSurface),
-                            ) { Text("Support the Developer · Telegram") }
                         }
                         SettingsGroup("Updates", "Check the latest stable version published on GitHub.") {
                             OutlinedButton(onClick = vm::checkForUpdates, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp * settings.buttonScale), colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.12f), contentColor = MaterialTheme.colorScheme.onSurface)) {
@@ -540,13 +562,6 @@ private fun SettingsScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
                                     ),
                                 ) { Text("Open latest release") }
                             }
-                        }
-                        SettingsGroup("Preferences", "Restore app settings without touching your familiar collection or progress.") {
-                            OutlinedButton(
-                                onClick = { showResetDialog = true },
-                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp * settings.buttonScale),
-                                colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.12f), contentColor = MaterialTheme.colorScheme.onSurface),
-                            ) { Text("Reset settings") }
                         }
                     }
                 }
@@ -570,7 +585,7 @@ private fun PermissionRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Icon(if (allowed) Icons.Default.Home else Icons.Default.Error, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(if (allowed) Icons.Default.CheckCircle else Icons.Default.Error, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
             Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
