@@ -34,6 +34,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/art/source-packs/special/sonic.zip
+          git add docs/art/source-packs/special/sonic.zip app/src/main/assets/special_characters/sonic app/src/main/res/drawable-nodpi/special_sonic_avatar.png
           git commit -m "Build normalized 30-animation Sonic character pack"
           git push origin HEAD:pocket-development
