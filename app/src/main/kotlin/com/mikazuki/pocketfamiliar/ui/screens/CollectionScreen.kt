@@ -107,7 +107,7 @@ fun CollectionScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
                 Text("Create a custom companion or protect your local collection.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        RoadmapFeaturesPanel(vm)
+        RoadmapFeaturesPanel(vm, settings.buttonScale)
     }
 }
 
