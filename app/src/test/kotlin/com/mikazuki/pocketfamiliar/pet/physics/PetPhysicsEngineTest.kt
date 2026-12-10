@@ -21,6 +21,26 @@ class PetPhysicsEngineTest {
     }
 
     @Test
+    fun thrownFamiliarFollowsAStableGravityArc() {
+        val engine = PetPhysicsEngine().apply {
+            screenWidth = 1_000
+            screenHeight = 2_000
+            petWidth = 100
+            petHeight = 100
+            x = 400f
+            y = 400f
+            profile = FamiliarPhysicsProfile(mass = 1f, gravityScale = 1f, airDrag = 0f)
+        }
+
+        engine.onThrown(500f, -200f)
+        engine.update(PetState.Thrown, 0.1f, 80f)
+
+        assertEquals(450f, engine.x, 0.001f)
+        assertEquals(394f, engine.y, 0.001f)
+        assertEquals(-60f, engine.velocityY, 0.001f)
+    }
+
+    @Test
     fun airborneFamiliarBouncesOffScreenEdge() {
         val engine = PetPhysicsEngine().apply {
             screenWidth = 1_080

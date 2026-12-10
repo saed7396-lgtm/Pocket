@@ -164,12 +164,22 @@ class PetOverlayManager(
         if (id > 0) context.resources.getDimensionPixelSize(id) else 0
     }
 
+    /** Track screen-space motion because the overlay window follows the finger during a drag. */
+    private fun addRawMovement(event: MotionEvent) {
+        val tracker = velocityTracker ?: return
+        val rawEvent = MotionEvent.obtain(event)
+        rawEvent.setLocation(event.rawX, event.rawY)
+        tracker.addMovement(rawEvent)
+        rawEvent.recycle()
+    }
+
     private fun handleTouch(event: MotionEvent): Boolean {
         val params = layoutParams ?: return false
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 velocityTracker?.recycle()
-                velocityTracker = VelocityTracker.obtain().also { it.addMovement(event) }
+                velocityTracker = VelocityTracker.obtain()
+                addRawMovement(event)
                 grabOffsetX = event.x
                 grabOffsetY = event.y
                 touchDownRawX = event.rawX
@@ -182,7 +192,7 @@ class PetOverlayManager(
                 return true
             }
             MotionEvent.ACTION_MOVE -> {
-                velocityTracker?.addMovement(event)
+                addRawMovement(event)
                 totalTouchTravel += hypot(event.rawX - lastRawX, event.rawY - lastRawY)
                 lastRawX = event.rawX
                 lastRawY = event.rawY
@@ -194,15 +204,20 @@ class PetOverlayManager(
                 return true
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                velocityTracker?.addMovement(event)
-                velocityTracker?.computeCurrentVelocity(1000)
-                val vx = velocityTracker?.xVelocity ?: 0f
-                val vy = velocityTracker?.yVelocity ?: 0f
+                val wasCancelled = event.actionMasked == MotionEvent.ACTION_CANCEL
+                if (wasCancelled) {
+                    velocityTracker?.clear()
+                } else {
+                    addRawMovement(event)
+                    velocityTracker?.computeCurrentVelocity(1000)
+                }
+                val vx = if (wasCancelled) 0f else velocityTracker?.xVelocity ?: 0f
+                val vy = if (wasCancelled) 0f else velocityTracker?.yVelocity ?: 0f
                 val releaseSpeed = hypot(vx, vy)
                 velocityTracker?.recycle()
                 velocityTracker = null
 
-                if (event.actionMasked == MotionEvent.ACTION_UP && releaseSpeed < FLICK_OVERRIDE_PX_S) {
+                if (!wasCancelled && releaseSpeed < FLICK_OVERRIDE_PX_S) {
                     classifyTouch(event.eventTime, event.x, event.y)?.let(onTouchInteraction)
                 }
                 onDragReleased(vx, vy)

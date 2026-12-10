@@ -349,11 +349,23 @@ object PetRegistry {
         displayName = "Sonic",
         description = "A speedy red hedgehog with expressive movement, reactions, and special-action animations.",
         previewResId = R.drawable.special_sonic_avatar,
+        // Keep Sonic lively, but avoid a constant sprint loop or overly explosive throws.
+        behavior = FamiliarBehaviorProfile(
+            sleepWeight = 0.08f,
+            eatWeight = 0.05f,
+            groomWeight = 0.10f,
+            happyWeight = 0.17f,
+            walkWeight = 0.46f,
+            runWeight = 0.14f,
+            idleDelayMs = 2_400L..4_500L,
+        ),
         physics = FamiliarPhysicsProfile(
-            mass = 0.72f,
-            gravityScale = 0.92f,
-            airDrag = 0.72f,
-            restitution = 0.40f,
+            mass = 0.82f,
+            gravityScale = 0.96f,
+            airDrag = 0.78f,
+            restitution = 0.34f,
+            floorFriction = 0.70f,
+            maxThrowSpeed = 1_900f,
         ),
         proceduralMotion = false,
     )
