@@ -1136,7 +1136,7 @@ class PetOverlayService : Service() {
             ForcedTransition.TurnLeft -> {
                 stateMachine.forceState(PetState.WalkLeft)
                 if (!overlayManager.playSpecialAnimation("push", loop = false, forceRestart = true)) {
-                    overlayManager.playSpecialAnimation("interact", loop = false)
+                    overlayManager.playSpecialAnimation("interact", loop = false, forceRestart = true)
                 }
             }
             ForcedTransition.TurnRight -> {
