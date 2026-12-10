@@ -79,6 +79,7 @@ private const val AIR_TIME_REWARD_SECONDS = 3f
 private const val ORBIT_ACHIEVEMENT_SECONDS = 5f
 
 const val ACTION_STOP_SERVICE = "com.mikazuki.pocketfamiliar.STOP"
+const val ACTION_TOGGLE_CHARACTER = "com.mikazuki.pocketfamiliar.TOGGLE_CHARACTER"
 const val ACTION_DEBUG_STATE = "com.mikazuki.pocketfamiliar.DEBUG_STATE"
 const val EXTRA_DEBUG_STATE = "debug_state"
 
@@ -245,6 +246,15 @@ class PetOverlayService : Service() {
             return START_NOT_STICKY
         }
 
+        if (intent?.action == ACTION_TOGGLE_CHARACTER) {
+            if (isOverlayRunning) {
+                pauseCharacter()
+            } else if (!startupInProgress) {
+                resumeCharacter()
+            }
+            return START_STICKY
+        }
+
         if (isOverlayRunning) {
             requestedDebugState?.let(::forceDebugState)
             return START_STICKY
@@ -266,6 +276,7 @@ class PetOverlayService : Service() {
                 startOverlay()
                 startupInProgress = false
                 startBatteryReactionWatcher()
+                updateForegroundNotification()
                 requestedDebugState?.let(::forceDebugState)
 
                 settingsRepository.settingsFlow.collect { newSettings ->
@@ -339,6 +350,55 @@ class PetOverlayService : Service() {
         startTickLoop()
         updateGyroscopeRegistration()
         startMusicPlaybackWatcher()
+    }
+
+    private fun pauseCharacter() {
+        if (!isOverlayRunning) return
+
+        tickJob?.cancel()
+        tickJob = null
+        musicWatchJob?.cancel()
+        musicWatchJob = null
+        musicAnimationJob?.cancel()
+        musicAnimationJob = null
+        batteryWatchJob?.cancel()
+        batteryWatchJob = null
+        musicPlaybackActive = false
+        stateBeforeMusic = null
+
+        stateMachine.forceState(PetState.Idle)
+        stateMachine.stop()
+        unregisterGyroscope()
+        batteryMonitor.unregister()
+        stepTracker.unregister()
+        overlayManager.remove()
+        hangoutOverlay.remove()
+
+        restActive = false
+        restStage = 0
+        restDurationMs = 0f
+        visitorActive = false
+        isOverlayRunning = false
+        updateForegroundNotification()
+    }
+
+    private fun resumeCharacter() {
+        if (isOverlayRunning || !Settings.canDrawOverlays(this)) return
+
+        batteryMonitor.register()
+        stepTracker.register()
+        startOverlay()
+        startBatteryReactionWatcher()
+        updateForegroundNotification()
+    }
+
+    private fun updateForegroundNotification() {
+        if (!isOverlayRunning && !startupInProgress) {
+            // The foreground service remains alive while paused so this action can
+            // start the familiar again without reopening the app.
+        }
+        getSystemService(NotificationManager::class.java)
+            .notify(NOTIFICATION_ID, buildNotification())
     }
 
     /**
@@ -1246,17 +1306,18 @@ class PetOverlayService : Service() {
 
     private fun buildNotification(): Notification {
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        val stop = PendingIntent.getService(
-            this, 1,
-            Intent(this, PetOverlayService::class.java).apply { action = ACTION_STOP_SERVICE },
+        val toggle = PendingIntent.getService(
+            this, 2,
+            Intent(this, PetOverlayService::class.java).apply { action = ACTION_TOGGLE_CHARACTER },
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
+        val active = isOverlayRunning
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(getString(R.string.notification_title))
-            .setContentText(getString(R.string.notification_text))
+            .setContentTitle(getString(if (active) R.string.notification_title else R.string.notification_title_paused))
+            .setContentText(getString(if (active) R.string.notification_text else R.string.notification_text_paused))
             .setContentIntent(open)
-            .addAction(0, getString(R.string.notification_action_stop), stop)
+            .addAction(0, getString(if (active) R.string.notification_action_stop else R.string.notification_action_start), toggle)
             .setOngoing(true)
             .setSilent(true)
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
