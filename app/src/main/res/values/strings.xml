@@ -23,7 +23,10 @@
     <string name="notification_channel_description">Shows while your Pocket Familiar is active on screen.</string>
     <string name="notification_title">Pocket Familiar is active</string>
     <string name="notification_text">Your familiar is roaming your screen.</string>
+    <string name="notification_title_paused">Pocket Familiar is paused</string>
+    <string name="notification_text_paused">Your familiar is resting off-screen.</string>
     <string name="notification_action_stop">Stop</string>
+    <string name="notification_action_start">Start</string>
 
     <!-- Error messages -->
     <string name="error_overlay_permission_required">Overlay permission is required to display the pet.</string>
