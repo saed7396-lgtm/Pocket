@@ -2,6 +2,7 @@ package com.mikazuki.pocketfamiliar.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -121,7 +122,7 @@ fun CharacterGalleryScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
 @Composable
 private fun GalleryCharacterCard(profile: PetProfile, selected: Boolean, playbackSpeed: Float, buttonScale: Float, onClick: () -> Unit) {
     GlassCard(
-        modifier = Modifier.width(158.dp).clickable(onClick = onClick),
+        modifier = Modifier.width(158.dp).clickable(role = Role.Button, onClick = onClick),
         shape = RoundedCornerShape(22.dp),
         border = androidx.compose.foundation.BorderStroke(
             if (selected) 2.dp else 1.dp,
@@ -218,7 +219,14 @@ private fun CharacterProfilePage(
         modifier = modifier.verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        OutlinedButton(onClick = onBack, modifier = Modifier.heightIn(min = 40.dp * buttonScale), colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)) { Text("← Gallery") }
+        OutlinedButton(
+            onClick = onBack,
+            modifier = Modifier.heightIn(min = 40.dp * buttonScale),
+            colors = ButtonDefaults.outlinedButtonColors(
+                containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.12f),
+                contentColor = MaterialTheme.colorScheme.onSurface,
+            ),
+        ) { Text("← Gallery") }
         GlassCard(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(26.dp),
@@ -278,10 +286,10 @@ private fun CharacterProfilePage(
                 } else {
                     memories.forEachIndexed { index, memory ->
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(memory.title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                            Text(memory.title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
                             Text(memory.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             if (memory.discoveredAt > 0L) {
-                                Text(java.text.DateFormat.getDateInstance().format(java.util.Date(memory.discoveredAt)), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline)
+                                Text(java.text.DateFormat.getDateInstance().format(java.util.Date(memory.discoveredAt)), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                         if (index < memories.lastIndex) HorizontalDivider()
