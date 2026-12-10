@@ -150,6 +150,8 @@ def build_pack(archive_path: Path, stage_root: Path, seen_ids: set[str]) -> dict
         # runtime behavior metadata, not an animation category or sprite strip.
         if normalized_id in {"sonic", "red_bouncer"}:
             behaviors["autonomous_high_jump"] = True
+        if behaviors:
+            manifest["behaviors"] = behaviors
         if normalized_id == "sonic":
             animations["climb"]["file"] = "angry.png"
             animations["surprise"]["file"] = "climb.png"
