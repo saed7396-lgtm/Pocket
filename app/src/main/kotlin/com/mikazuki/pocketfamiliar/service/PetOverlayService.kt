@@ -1108,8 +1108,14 @@ class PetOverlayService : Service() {
 
     private fun handleForcedTransition(t: ForcedTransition) {
         when (t) {
-            ForcedTransition.TurnLeft -> stateMachine.forceState(PetState.WalkLeft)
-            ForcedTransition.TurnRight -> stateMachine.forceState(PetState.WalkRight)
+            ForcedTransition.TurnLeft -> {
+                stateMachine.forceState(PetState.WalkLeft)
+                overlayManager.playSpecialAnimation("push")
+            }
+            ForcedTransition.TurnRight -> {
+                stateMachine.forceState(PetState.WalkRight)
+                overlayManager.playSpecialAnimation("push")
+            }
             ForcedTransition.ClimbLeft -> stateMachine.forceState(PetState.ClimbLeft)
             ForcedTransition.ClimbRight -> stateMachine.forceState(PetState.ClimbRight)
             ForcedTransition.CeilingCrawlLeft -> stateMachine.forceState(PetState.CeilingCrawlLeft)
