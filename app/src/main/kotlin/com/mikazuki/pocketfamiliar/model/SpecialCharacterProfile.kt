@@ -113,9 +113,9 @@ object SpecialCharacterRepository {
 object SpecialCharacterInteractionCategories {
     private val categories = mapOf(
         TouchInteraction.PET to listOf("happy"),
-        TouchInteraction.TAP to listOf("curious", "shy"),
+        TouchInteraction.TAP to listOf("curious", "shy", "confused"),
         TouchInteraction.DOUBLE_TAP to listOf("wave"),
-        TouchInteraction.BOOP to listOf("surprise"),
+        TouchInteraction.BOOP to listOf("surprise", "angry"),
         TouchInteraction.TICKLE to listOf("laugh"),
         TouchInteraction.THROW to listOf("special_ability"),
         TouchInteraction.JUGGLE to listOf("special_ability"),
@@ -147,8 +147,8 @@ class SpecialCharacterAnimationController(
             is PetState.Held -> "interact"
             is PetState.Thrown -> "special_ability"
             is PetState.HardLanding -> "land"
-            is PetState.Recovering -> "idle"
-            is PetState.Eating -> "eat"
+            is PetState.Recovering -> "confused"
+            is PetState.Eating -> chooseAvailableCategory(listOf("eat", "drink"))
             is PetState.Grooming -> "curious"
             is PetState.Happy -> "happy"
             is PetState.Music -> "dance"
@@ -166,6 +166,11 @@ class SpecialCharacterAnimationController(
             ?: movementFallback
             ?: profile.animations["idle"]
             ?: profile.animations.values.first()
+    }
+
+    private fun chooseAvailableCategory(categories: List<String>): String {
+        val available = categories.filter(profile.animations::containsKey)
+        return available.randomOrNull() ?: categories.first()
     }
 
     private fun chooseIdleCategory(): String {
