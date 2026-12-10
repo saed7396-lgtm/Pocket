@@ -160,7 +160,7 @@ class PetView(context: Context) : View(context) {
         loadAnimationForCurrentState()
     }
 
-    /** Plays a manifest category as a one-shot action, then returns to the current state. */
+    /** Plays a manifest category using its authored loop flag unless explicitly overridden. */
     fun playSpecialAnimation(
         category: String,
         loop: Boolean? = null,
