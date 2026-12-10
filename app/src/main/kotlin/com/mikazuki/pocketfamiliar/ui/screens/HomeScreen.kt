@@ -483,7 +483,7 @@ private fun SettingsScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
                         Text("Controls how quickly animated character previews play in the gallery.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         HorizontalDivider()
                         SettingSlider("Button size", settings.buttonScale, 0.85f..1.25f, { "${(it * 100).toInt()}%" }, vm::setButtonScale)
-                        Text("Adjusts button height across Home, Gallery and Collection.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("Adjusts button height across Home, Gallery, Collection, Settings and Workshop.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     3 -> SettingsGroup("Behavior", "Small preferences for your companion's routine.") {
                         SettingToggle(stringResource(R.string.label_sleep_behavior), settings.sleepEnabled, vm::setSleepEnabled)
