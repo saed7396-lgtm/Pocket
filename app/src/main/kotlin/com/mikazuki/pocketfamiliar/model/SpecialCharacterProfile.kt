@@ -180,7 +180,7 @@ object SpecialCharacterInteractionCategories {
     )
 
     private val redBouncerTouchCategories = mapOf(
-        TouchInteraction.PET to listOf("happy", "shy", "interact"),
+        TouchInteraction.PET to listOf("happy", "shy"),
         TouchInteraction.TAP to listOf("curious", "confused", "interact"),
         TouchInteraction.DOUBLE_TAP to listOf("surprise", "wave", "interact"),
         // A boop should visibly compress/rebound the ball when that authored
