@@ -119,6 +119,38 @@ class SpriteImporterValidationTest(unittest.TestCase):
             self.assertEqual("original pack", (destination / "original.txt").read_text())
             self.assertEqual("original avatar", avatar.read_text())
 
+    def test_sonic_manifest_maps_actual_climb_and_surprise_art(self):
+        from zipfile import ZipFile
+        import json
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            archive_path = root / "sonic.zip"
+            stage_root = root / "stage"
+            stage_root.mkdir()
+            manifest = {
+                "character_name": "sonic",
+                "display_name": "Sonic",
+                "category": "SpecialCharacter",
+                "frame_width": 200,
+                "frame_height": 200,
+                "supported_categories": ["idle", "climb", "surprise"],
+                "animations": {
+                    "idle": {"file": "idle.png", "frame_count": 2, "fps": 4, "loop": True},
+                    "climb": {"file": "climb.png", "frame_count": 2, "fps": 4, "loop": True},
+                    "surprise": {"file": "surprise.png", "frame_count": 2, "fps": 4, "loop": False},
+                },
+                "avatar_source": {"type": "animation", "animation": "idle", "frame": 0},
+            }
+            with ZipFile(archive_path, "w") as archive:
+                archive.writestr("manifest.json", json.dumps(manifest))
+                for name in ("idle.png", "climb.png", "surprise.png", "angry.png"):
+                    archive.writestr(name, make_strip(400, 200, 2))
+            pack = special.build_pack(archive_path, stage_root, set())
+            generated = json.loads((pack["staged_dir"] / "manifest.json").read_text())
+            self.assertEqual("angry.png", generated["animations"]["climb"]["file"])
+            self.assertEqual("climb.png", generated["animations"]["surprise"]["file"])
+            self.assertEqual("climb.png", manifest["animations"]["climb"]["file"])
+
     def test_archive_path_rejects_traversal(self):
         with self.assertRaises(ValueError):
             special.safe_member("pack", "../escape.png")
