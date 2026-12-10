@@ -130,6 +130,35 @@ class SpecialCharacterAnimationControllerTest {
     }
 
     @Test
+    fun anUnrecognizedManifestCategoryOptsIntoTheExtensibleStateMap() {
+        val animations = listOf(
+            "idle", "walk", "run", "jump", "fall", "special_ability", "land", "groom",
+        ).associateWith { animation(it) }
+        val controller = SpecialCharacterAnimationController(profile(animations))
+
+        assertEquals(
+            "A future category must not make the pack fall back to legacy seven-action behavior",
+            animations.getValue("groom"),
+            controller.animationForState(PetState.Grooming),
+        )
+    }
+
+    @Test
+    fun groomingPrefersDedicatedCategoryAndFallsBackToNeutralVariation() {
+        val groom = animation("groom")
+        val variation = animation("idle_variation")
+        val dedicated = SpecialCharacterAnimationController(
+            profile(mapOf("idle" to animation("idle"), "groom" to groom, "idle_variation" to variation)),
+        )
+        val fallback = SpecialCharacterAnimationController(
+            profile(mapOf("idle" to animation("idle"), "idle_variation" to variation)),
+        )
+
+        assertEquals(groom, dedicated.animationForState(PetState.Grooming))
+        assertEquals(variation, fallback.animationForState(PetState.Grooming))
+    }
+
+    @Test
     fun eatingStateUsesDrinkOnlyWhenEatIsUnavailable() {
         val drink = animation("drink")
         val controller = SpecialCharacterAnimationController(profile(mapOf("idle" to animation("idle"), "drink" to drink)))
