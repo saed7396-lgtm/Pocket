@@ -1158,7 +1158,14 @@ class PetOverlayService : Service() {
             ForcedTransition.ClimbRight -> stateMachine.forceState(PetState.ClimbRight)
             ForcedTransition.CeilingCrawlLeft -> stateMachine.forceState(PetState.CeilingCrawlLeft)
             ForcedTransition.CeilingCrawlRight -> stateMachine.forceState(PetState.CeilingCrawlRight)
-            ForcedTransition.JumpOff -> stateMachine.forceState(PetState.Jumping)
+            ForcedTransition.JumpOff -> {
+                // Leaving the ceiling must begin with an actual impulse. Merely
+                // switching to Jumping leaves zero velocity, so gravity turns
+                // the pose into a straight drop with no wall clearance.
+                val fromLeftWall = stateMachine.currentState is PetState.CeilingCrawlLeft
+                physics.launchFromEdge(fromLeftWall)
+                stateMachine.forceState(PetState.Jumping)
+            }
             ForcedTransition.BeginFalling -> stateMachine.forceState(PetState.Falling)
             ForcedTransition.Land -> {
                 currentJuggleCombo = 0
