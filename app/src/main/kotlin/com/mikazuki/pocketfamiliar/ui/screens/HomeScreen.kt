@@ -207,6 +207,7 @@ private fun HomeDashboard(
         Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text("Pocket Familiar", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
             Text("Your little companion, wherever you go.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Swipe left or right to explore the app.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         GlassCard(
             modifier = Modifier.fillMaxWidth(),
@@ -232,7 +233,7 @@ private fun HomeDashboard(
                     Text(profileName, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                     Text("$lifetimeSteps steps together", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
                     Text("Best juggle ×$bestJuggle", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
-                    OutlinedButton(onClick = onOpenCharacters, modifier = Modifier.heightIn(min = 40.dp * buttonScale)) { Text("Open gallery") }
+                    OutlinedButton(onClick = onOpenCharacters, modifier = Modifier.heightIn(min = 40.dp * buttonScale)) { Text("Change companion") }
                 }
             }
         }
