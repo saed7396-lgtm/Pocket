@@ -51,6 +51,7 @@ import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -63,6 +64,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContentColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -112,6 +114,7 @@ fun HomeScreen(vm: HomeViewModel = viewModel()) {
     val runtimeProfile = PetRegistry.getRuntimeProfile(settings.selectedPetId)
 
     ProvidePocketGlass(state = hazeState) {
+    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
     Box(Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize().pocketGlassBackdrop(hazeState))
     Scaffold(
@@ -171,6 +174,7 @@ fun HomeScreen(vm: HomeViewModel = viewModel()) {
                 PocketTab.SETTINGS -> SettingsScreen(vm, Modifier.fillMaxSize())
             }
         }
+    }
     }
     }
     }
@@ -265,7 +269,15 @@ private fun HomeDashboard(
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                    Button(onClick = onStart, enabled = hasOverlayPermission, modifier = Modifier.weight(1f).heightIn(min = 44.dp * buttonScale)) { Text("Start") }
+                    FilledTonalButton(
+                        onClick = onStart,
+                        enabled = hasOverlayPermission,
+                        modifier = Modifier.weight(1f).heightIn(min = 44.dp * buttonScale),
+                        colors = androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(
+                            containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f),
+                            contentColor = MaterialTheme.colorScheme.onSurface,
+                        ),
+                    ) { Text("Start") }
                     OutlinedButton(onClick = onStop, modifier = Modifier.weight(1f).heightIn(min = 44.dp * buttonScale)) { Text("Stop") }
                 }
             }
