@@ -35,9 +35,9 @@ class SpriteImporterValidationTest(unittest.TestCase):
         with BytesIO() as archive_bytes:
             with ZipFile(archive_bytes, "w") as archive:
                 for name, frames in (
-                    ("source-originals/64X128_Idle_Free.png", 2),
-                    ("source-originals/64X128_Walking_Free.png", 2),
-                    ("source-originals/64X128_Runing_Free.png", 2),
+                    ("source-originals/64X128_Idle_Free.png", 8),
+                    ("source-originals/64X128_Walking_Free.png", 10),
+                    ("source-originals/64X128_Runing_Free.png", 8),
                 ):
                     sheet = Image.new("RGBA", (frames * 64, 512), (0, 0, 0, 0))
                     draw = ImageDraw.Draw(sheet)
@@ -51,7 +51,7 @@ class SpriteImporterValidationTest(unittest.TestCase):
                 cycles = regular.build_blue_haired_cycles(source)
         self.assertEqual({"idle", "walk", "run"}, set(cycles))
         for action, (data, count) in cycles.items():
-            self.assertEqual(2, count)
+            self.assertEqual({"idle": 8, "walk": 10, "run": 8}[action], count)
             self.assertGreaterEqual(regular.validate_strip(data, action, count, count * 200, 200), 8)
 
     def test_regular_strip_rejects_empty_frame(self):
