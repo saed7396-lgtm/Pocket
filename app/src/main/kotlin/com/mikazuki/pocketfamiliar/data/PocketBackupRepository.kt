@@ -104,23 +104,20 @@ class PocketBackupRepository(private val context: Context) {
                 try {
                     replaceStore(name, oldStores[name].orEmpty())
                 } catch (failure: Exception) {
-                    rollbackError = rollbackError ?: failure
-                    rollbackError?.addSuppressed(failure)
+                    if (rollbackError == null) rollbackError = failure else rollbackError?.addSuppressed(failure)
                 }
             }
             if (settingsRestoreAttempted && oldSettings != null) {
                 try {
                     runBlocking(Dispatchers.IO) { PetSettingsRepository(context).restoreSettings(oldSettings) }
                 } catch (failure: Exception) {
-                    rollbackError = rollbackError ?: failure
-                    rollbackError?.addSuppressed(failure)
+                    if (rollbackError == null) rollbackError = failure else rollbackError?.addSuppressed(failure)
                 }
             }
             try {
                 PetRegistry.initializeCustomProfile(context)
             } catch (failure: Exception) {
-                rollbackError = rollbackError ?: failure
-                rollbackError?.addSuppressed(failure)
+                if (rollbackError == null) rollbackError = failure else rollbackError?.addSuppressed(failure)
             }
             if (rollbackError != null) {
                 Log.e(TAG, "Backup restore failed and rollback was incomplete", rollbackError)

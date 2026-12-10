@@ -9,6 +9,13 @@ jobs:
   convert-and-build:
     runs-on: ubuntu-latest
     steps:
+      - name: Require pocket-development
+        shell: bash
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/pocket-development" ]; then
+            echo "::error::Abby asset imports may only run from pocket-development."
+            exit 1
+          fi
       - uses: actions/checkout@v4
         with:
           ref: pocket-development
