@@ -290,12 +290,32 @@ class SpecialCharacterAnimationControllerTest {
             SpecialCharacterInteractionCategories.candidatesForInteraction(TouchInteraction.PET, sonic).toSet(),
         )
         assertEquals(
+            setOf("curious", "confused", "interact"),
+            SpecialCharacterInteractionCategories.candidatesForInteraction(TouchInteraction.TAP, sonic).toSet(),
+        )
+        assertEquals(
+            setOf("wave", "surprise", "interact"),
+            SpecialCharacterInteractionCategories.candidatesForInteraction(TouchInteraction.DOUBLE_TAP, sonic).toSet(),
+        )
+        assertEquals(
             setOf("surprise", "angry", "interact"),
             SpecialCharacterInteractionCategories.candidatesForInteraction(TouchInteraction.BOOP, sonic).toSet(),
         )
         assertEquals(
+            setOf("laugh", "angry", "interact"),
+            SpecialCharacterInteractionCategories.candidatesForInteraction(TouchInteraction.TICKLE, sonic).toSet(),
+        )
+        assertEquals(
+            setOf("special_ability", "interact"),
+            SpecialCharacterInteractionCategories.candidatesForInteraction(TouchInteraction.THROW, sonic).toSet(),
+        )
+        assertEquals(
             setOf("special_ability", "play", "interact"),
             SpecialCharacterInteractionCategories.candidatesForInteraction(TouchInteraction.JUGGLE, sonic).toSet(),
+        )
+        assertEquals(
+            setOf("interact", "happy"),
+            SpecialCharacterInteractionCategories.candidatesForInteraction(TouchInteraction.CATCH, sonic).toSet(),
         )
     }
 
