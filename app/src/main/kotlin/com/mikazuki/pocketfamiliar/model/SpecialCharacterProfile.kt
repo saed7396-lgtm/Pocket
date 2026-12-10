@@ -234,13 +234,7 @@ class SpecialCharacterAnimationController(
         is PetState.Held -> "idle"
         is PetState.Thrown -> "special_ability"
         is PetState.HardLanding -> "land"
-        is PetState.Recovering -> {
-            // Sonic and Red Bouncer can show a brief confused recovery reaction
-            // after a hard landing; packs without that authored strip stay neutral.
-            if (profile.id.lowercase() in setOf("sonic", "red_bouncer")) {
-                chooseAvailableCategory(listOf("confused", "idle"))
-            } else "idle"
-        }
+        is PetState.Recovering -> "idle"
         is PetState.Eating, is PetState.Grooming, is PetState.Happy -> "idle"
         is PetState.Music, is PetState.StepActivity -> "idle"
         is PetState.Charging, is PetState.LowBattery -> "idle"
