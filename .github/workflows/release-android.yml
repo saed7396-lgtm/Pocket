@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       tag_name:
-        description: "New release tag to create, for example v0.3.3"
+        description: "New release tag to create, for example v0.4.2"
         required: true
         type: string
   push:
@@ -45,7 +45,7 @@ jobs:
             exit 1
           fi
           if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error::Use a version tag such as v0.3.3"
+            echo "::error::Use a version tag such as v0.4.2"
             exit 1
           fi
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
@@ -124,7 +124,7 @@ jobs:
           echo "APK signature verified."
 
       - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ steps.release.outputs.tag }}
           target_commitish: ${{ github.sha }}
