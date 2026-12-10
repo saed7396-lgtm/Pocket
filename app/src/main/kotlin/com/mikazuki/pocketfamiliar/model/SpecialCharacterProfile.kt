@@ -174,7 +174,7 @@ object SpecialCharacterInteractionCategories {
         TouchInteraction.DOUBLE_TAP to listOf("wave", "surprise", "interact"),
         TouchInteraction.BOOP to listOf("surprise", "angry", "interact"),
         TouchInteraction.TICKLE to listOf("laugh", "angry", "interact"),
-        TouchInteraction.THROW to listOf("special_ability", "interact"),
+        TouchInteraction.THROW to listOf("special_ability"),
         TouchInteraction.JUGGLE to listOf("special_ability", "play", "interact"),
         TouchInteraction.CATCH to listOf("interact", "happy"),
     )
