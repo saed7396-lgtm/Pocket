@@ -29,7 +29,7 @@ class SpecialCharacterAnimationControllerTest {
     fun everyGameplayStateUsesItsDedicatedSpecialCharacterCategory() {
         val categories = listOf(
             "idle", "walk", "run", "sleep", "fall", "interact", "special_ability",
-            "land", "eat", "curious", "happy", "dance", "play", "sit", "sad",
+            "land", "eat", "drink", "confused", "curious", "happy", "dance", "play", "sit", "sad",
             "climb", "ceiling_crawl", "jump",
         )
         val animations = categories.associateWith { category -> animation(category) }
@@ -47,7 +47,7 @@ class SpecialCharacterAnimationControllerTest {
             PetState.Held to "interact",
             PetState.Thrown to "special_ability",
             PetState.HardLanding to "land",
-            PetState.Recovering to "idle",
+            PetState.Recovering to "confused",
             PetState.Eating to "eat",
             PetState.Grooming to "curious",
             PetState.Happy to "happy",
@@ -67,6 +67,15 @@ class SpecialCharacterAnimationControllerTest {
         }
     }
 
+
+
+    @Test
+    fun eatingStateCanUseDrinkWhenEatIsUnavailable() {
+        val drink = animation("drink")
+        val controller = SpecialCharacterAnimationController(profile(mapOf("idle" to animation("idle"), "drink" to drink)))
+
+        assertEquals(drink, controller.animationForState(PetState.Eating))
+    }
 
     @Test
     fun playbackPreservesAuthoredLoopFlagUnlessExplicitlyOverridden() {
@@ -94,9 +103,9 @@ class SpecialCharacterAnimationControllerTest {
     @Test
     fun existingTouchInteractionsResolveToAppropriateOptionalCategories() {
         assertEquals(listOf("happy"), SpecialCharacterInteractionCategories.forInteraction(TouchInteraction.PET))
-        assertEquals(listOf("curious", "shy"), SpecialCharacterInteractionCategories.forInteraction(TouchInteraction.TAP))
+        assertEquals(listOf("curious", "shy", "confused"), SpecialCharacterInteractionCategories.forInteraction(TouchInteraction.TAP))
         assertEquals(listOf("wave"), SpecialCharacterInteractionCategories.forInteraction(TouchInteraction.DOUBLE_TAP))
-        assertEquals(listOf("surprise"), SpecialCharacterInteractionCategories.forInteraction(TouchInteraction.BOOP))
+        assertEquals(listOf("surprise", "angry"), SpecialCharacterInteractionCategories.forInteraction(TouchInteraction.BOOP))
         assertEquals(listOf("laugh"), SpecialCharacterInteractionCategories.forInteraction(TouchInteraction.TICKLE))
         assertEquals(listOf("special_ability"), SpecialCharacterInteractionCategories.forInteraction(TouchInteraction.THROW))
         assertEquals(listOf("special_ability"), SpecialCharacterInteractionCategories.forInteraction(TouchInteraction.JUGGLE))
