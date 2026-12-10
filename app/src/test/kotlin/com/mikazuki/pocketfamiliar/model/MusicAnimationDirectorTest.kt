@@ -22,17 +22,20 @@ class MusicAnimationDirectorTest {
         val first = director.peek("abby", phrase)!!
         assertEquals(MusicAnimationRole.GROOVE, first.role)
         assertEquals(first, director.peek("abby", phrase))
-        assertEquals(0L, first.pauseAfterMs)
+        assertTrue(first.pauseAfterMs in 220L..360L)
+        assertEquals(false, first.endsPhrase)
         director.advance("abby", phrase)
 
         val second = director.peek("abby", phrase)!!
         assertEquals(MusicAnimationRole.GROOVE, second.role)
-        assertEquals(0L, second.pauseAfterMs)
+        assertTrue(second.pauseAfterMs in 220L..360L)
+        assertEquals(false, second.endsPhrase)
         director.advance("abby", phrase)
 
         val accent = director.peek("abby", phrase)!!
         assertNotEquals(MusicAnimationRole.GROOVE, accent.role)
         assertTrue(accent.pauseAfterMs in 550L..1_000L)
+        assertEquals(true, accent.endsPhrase)
         director.advance("abby", phrase)
 
         assertEquals(3, director.currentIndex("abby"))
@@ -101,6 +104,7 @@ class MusicAnimationDirectorTest {
         val accent = calm.peek("calm", phrase, MusicPerformanceStyle.CALM)!!
         assertNotEquals(MusicAnimationRole.GROOVE, accent.role)
         assertTrue(accent.pauseAfterMs in 900L..1_500L)
+        assertEquals(true, accent.endsPhrase)
     }
 
     @Test fun futureSpecialCharacterGetsDefaultRolesWithoutIdRegistration() {
