@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
@@ -152,6 +153,7 @@ fun HomeScreen(vm: HomeViewModel = viewModel()) {
                     modifier = Modifier.fillMaxSize(),
                     profileName = profile.displayName,
                     previewProfile = runtimeProfile,
+                    buttonScale = settings.buttonScale,
                     lifetimeSteps = progress.lifetimeSteps,
                     bestJuggle = progress.bestJuggleCombo,
                     batteryPercent = battery.levelPercent,
@@ -179,6 +181,7 @@ private fun HomeDashboard(
     modifier: Modifier,
     profileName: String,
     previewProfile: com.mikazuki.pocketfamiliar.model.PetProfile,
+    buttonScale: Float,
     lifetimeSteps: Int,
     bestJuggle: Int,
     batteryPercent: Int,
@@ -232,9 +235,9 @@ private fun HomeDashboard(
             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("Quick access", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    OutlinedButton(onClick = onOpenCharacters, modifier = Modifier.weight(1f)) { Text("Characters") }
-                    OutlinedButton(onClick = onOpenCollection, modifier = Modifier.weight(1f)) { Text("Collection") }
-                    OutlinedButton(onClick = onOpenSettings, modifier = Modifier.weight(1f)) { Text("Settings") }
+                    OutlinedButton(onClick = onOpenCharacters, modifier = Modifier.weight(1f).heightIn(min = 40.dp * buttonScale)) { Text("Characters") }
+                    OutlinedButton(onClick = onOpenCollection, modifier = Modifier.weight(1f).heightIn(min = 40.dp * buttonScale)) { Text("Collection") }
+                    OutlinedButton(onClick = onOpenSettings, modifier = Modifier.weight(1f).heightIn(min = 40.dp * buttonScale)) { Text("Settings") }
                 }
             }
         }
@@ -262,8 +265,8 @@ private fun HomeDashboard(
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                    Button(onClick = onStart, enabled = hasOverlayPermission, modifier = Modifier.weight(1f)) { Text("Start") }
-                    OutlinedButton(onClick = onStop, modifier = Modifier.weight(1f)) { Text("Stop") }
+                    Button(onClick = onStart, enabled = hasOverlayPermission, modifier = Modifier.weight(1f).heightIn(min = 44.dp * buttonScale)) { Text("Start") }
+                    OutlinedButton(onClick = onStop, modifier = Modifier.weight(1f).heightIn(min = 44.dp * buttonScale)) { Text("Stop") }
                 }
             }
         }
@@ -420,6 +423,12 @@ private fun SettingsScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
                         SettingSlider(stringResource(R.string.label_pet_size), settings.petSize, 0.35f..3f, { "${"%.1f".format(it)}×" }, vm::setPetSize)
                         HorizontalDivider()
                         SettingToggle("Clean mode · character only", settings.cleanMode, vm::setCleanMode)
+                        HorizontalDivider()
+                        SettingSlider("Gallery playback speed", settings.galleryPlaybackSpeed, 0.5f..2.0f, { "${"%.1f".format(it)}×" }, vm::setGalleryPlaybackSpeed)
+                        Text("Controls how quickly animated character previews play in the gallery.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        HorizontalDivider()
+                        SettingSlider("Button size", settings.buttonScale, 0.85f..1.25f, { "${(it * 100).toInt()}%" }, vm::setButtonScale)
+                        Text("Adjusts the main action and quick-access buttons on the home screen.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     3 -> SettingsGroup("Behavior", "Small preferences for your companion's routine.") {
                         SettingToggle(stringResource(R.string.label_sleep_behavior), settings.sleepEnabled, vm::setSleepEnabled)
