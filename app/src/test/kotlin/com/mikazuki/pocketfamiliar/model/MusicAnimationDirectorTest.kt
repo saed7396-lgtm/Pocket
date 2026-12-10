@@ -113,7 +113,6 @@ class MusicAnimationDirectorTest {
         val playlist = MusicAnimationPlaylistFactory.create(PetRegistry.getById("pet"), special)
         assertEquals(listOf("dance"), playlist.map { it.category })
         assertEquals(MusicAnimationRole.GROOVE, playlist.first().role)
-        assertEquals(MusicAnimationRole.ACCENT, playlist[1].role)
     }
 
     @Test fun manifestRolesOverrideAutomaticCategoryRoles() {
@@ -122,10 +121,11 @@ class MusicAnimationDirectorTest {
             id = "custom", displayName = "Custom", frameWidth = 200, frameHeight = 200,
             animations = mapOf("bounce" to animation, "play" to animation),
             idleBehaviorWeights = emptyMap(),
-            musicAnimationOrder = listOf("bounce", "laugh"),
+            musicAnimationOrder = listOf("bounce", "play"),
             musicAnimationRoles = mapOf("play" to MusicAnimationRole.GROOVE),
         )
         val playlist = MusicAnimationPlaylistFactory.create(PetRegistry.getById("pet"), special)
+        assertEquals(listOf("bounce", "play"), playlist.map { it.category })
         assertEquals(MusicAnimationRole.GROOVE, playlist[0].role)
         assertEquals(MusicAnimationRole.GROOVE, playlist[1].role)
     }
