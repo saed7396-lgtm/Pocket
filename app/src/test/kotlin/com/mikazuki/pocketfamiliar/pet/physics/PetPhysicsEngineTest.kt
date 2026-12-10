@@ -136,7 +136,10 @@ class PetPhysicsEngineTest {
         engine.launchHighJump(horizontalVelocity = -150f)
 
         assertEquals(-150f, engine.velocityX, 0.001f)
-        assertEquals(-1_450f, engine.velocityY, 0.001f)
+        val targetApexY = 2_000f * 0.5f - 128f * 0.5f
+        val expectedRise = 1_872f - targetApexY
+        val expectedLaunchSpeed = kotlin.math.sqrt(2f * 1_400f * expectedRise)
+        assertEquals(-expectedLaunchSpeed, engine.velocityY, 0.01f)
         assertEquals(0f, engine.currentAirTimeSeconds, 0.001f)
         assertEquals(0, engine.wallBouncesThisFlight)
 
@@ -145,8 +148,12 @@ class PetPhysicsEngineTest {
         assertTrue("High jump should move upward", engine.y < 1_872f)
         assertTrue("High jump should still be ascending", engine.velocityY < 0f)
 
-        val apexTransition = engine.update(PetState.Jumping, 1.2f, 80f)
+        var apexTransition: ForcedTransition? = null
+        repeat(40) {
+            if (apexTransition == null) apexTransition = engine.update(PetState.Jumping, 0.03f, 80f)
+        }
         assertEquals(ForcedTransition.BeginFalling, apexTransition)
+        assertTrue("High jump should peak around the middle of the screen", engine.y in 850f..1_050f)
     }
 
 }
