@@ -117,8 +117,8 @@ private fun AchievementCard(achievement: FamiliarAchievement, unlocked: Boolean)
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (unlocked) MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.62f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.48f),
-            contentColor = if (unlocked) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+            containerColor = if (unlocked) MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.32f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.48f),
+            contentColor = MaterialTheme.colorScheme.onSurface,
         ),
     ) {
         Row(
