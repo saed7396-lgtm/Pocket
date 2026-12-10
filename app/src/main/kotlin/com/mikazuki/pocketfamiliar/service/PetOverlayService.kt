@@ -110,6 +110,7 @@ class PetOverlayService : Service() {
     private var stateBeforeMusic: PetState? = null
     private var isOverlayRunning = false
     private var startupInProgress = false
+    private var settingsLoaded = false
     private var displayListenerRegistered = false
     private var currentJuggleCombo = 0
     private var touchGestureConsumed = false
@@ -227,8 +228,8 @@ class PetOverlayService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP_SERVICE) {
-            stopSelf()
-            return START_NOT_STICKY
+            if (isOverlayRunning) pauseCharacter()
+            return START_STICKY
         }
         val requestedDebugState = intent?.takeIf { it.action == ACTION_DEBUG_STATE }
             ?.getStringExtra(EXTRA_DEBUG_STATE)
@@ -259,6 +260,10 @@ class PetOverlayService : Service() {
             requestedDebugState?.let(::forceDebugState)
             return START_STICKY
         }
+        if (settingsLoaded && !startupInProgress) {
+            resumeCharacter()
+            return START_STICKY
+        }
         // Guard startup itself: repeated start commands may arrive while the first settings read is suspended.
         if (startupInProgress) return START_STICKY
         startupInProgress = true
@@ -273,6 +278,7 @@ class PetOverlayService : Service() {
         serviceScope.launch {
             try {
                 settings = settingsRepository.settingsFlow.first()
+                settingsLoaded = true
                 startOverlay()
                 startupInProgress = false
                 startBatteryReactionWatcher()
@@ -393,10 +399,8 @@ class PetOverlayService : Service() {
     }
 
     private fun updateForegroundNotification() {
-        if (!isOverlayRunning && !startupInProgress) {
-            // The foreground service remains alive while paused so this action can
-            // start the familiar again without reopening the app.
-        }
+        // Keep the foreground notification alive while paused so the familiar
+        // can be started again without reopening the app.
         getSystemService(NotificationManager::class.java)
             .notify(NOTIFICATION_ID, buildNotification())
     }
