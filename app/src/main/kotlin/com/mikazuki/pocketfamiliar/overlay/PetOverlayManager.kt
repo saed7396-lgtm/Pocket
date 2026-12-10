@@ -23,7 +23,7 @@ private const val DOUBLE_TAP_WINDOW_MS = 360L
 private const val TAP_MOVE_FRACTION = 0.24f
 private const val PET_MOVE_FRACTION = 0.65f
 private const val TICKLE_MAX_MS = 900L
-private const val FLICK_OVERRIDE_PX_S = 180f
+private const val FLICK_OVERRIDE_PX_S = 550f
 
 class PetOverlayManager(
     private val context: Context,
