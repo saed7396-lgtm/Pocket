@@ -865,9 +865,6 @@ class PetOverlayService : Service() {
             // Preserve the authored landing strip across the short Recovering state.
             overlayManager.playSpecialAnimation("land", loop = false, forceRestart = true)
         }
-        if (state is PetState.Recovering) {
-            overlayManager.playSpecialAnimation("confused", loop = false, forceRestart = true)
-        }
         if (state is PetState.Eating) {
             // Packs may provide either or both food/drink reactions. Prefer a random
             // available authored category and leave the base eating animation as fallback.
