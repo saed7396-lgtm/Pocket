@@ -1132,7 +1132,7 @@ class PetOverlayService : Service() {
                 when {
                     stateMachine.currentState.isClimbing -> {
                         physics.velocityX = 0f
-                        physics.velocityY = 100f
+                        physics.velocityY = 100f * physics.gravityDirection
                         stateMachine.forceState(PetState.Falling)
                     }
                     stateMachine.currentState is PetState.Sleep ||
