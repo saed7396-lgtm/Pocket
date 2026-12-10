@@ -4,8 +4,16 @@
   "category": "SpecialCharacter",
   "music_performance_style": "playful",
   "music_animation_order": [
-    "dance", "swing", "play", "wave", "laugh", "happy", "curious", "shy",
-    "interact", "special_ability"
+    "dance",
+    "swing",
+    "play",
+    "wave",
+    "laugh",
+    "happy",
+    "curious",
+    "shy",
+    "interact",
+    "special_ability"
   ],
   "music_animation_roles": {
     "dance": "groove",
@@ -238,12 +246,7 @@
   "personality": {
     "idle_behavior_weights": {
       "idle": 0.56,
-      "idle_variation": 0.18,
-      "curious": 0.08,
-      "sit": 0.06,
-      "shy": 0.04,
-      "happy": 0.04,
-      "wave": 0.04
+      "idle_variation": 0.18
     }
   },
   "avatar_source": {
