@@ -112,6 +112,7 @@ class PetOverlayService : Service() {
     private var displayListenerRegistered = false
     private var currentJuggleCombo = 0
     private var touchGestureConsumed = false
+    private var nextTouchReactionAllowedAtMs = 0L
     private var pendingRewardSteps = 0
     private lateinit var sensorManager: SensorManager
     private var rotationSensor: Sensor? = null
@@ -974,13 +975,18 @@ class PetOverlayService : Service() {
         // Keep the base state neutral; the selected authored reaction owns the
         // visual response and returns to idle when its one-shot finishes.
         stateMachine.forceState(PetState.Idle)
-        if (!wasSleeping) {
+        val now = SystemClock.uptimeMillis()
+        if (!wasSleeping && now >= nextTouchReactionAllowedAtMs) {
             val categories = SpecialCharacterInteractionCategories.forInteraction(interaction)
             val played = categories.any { category ->
                 overlayManager.playSpecialAnimation(category, loop = false)
             }
-            if (!played && "interact" !in categories) {
-                overlayManager.playSpecialAnimation("interact", loop = false)
+            val reactionPlayed = played || ("interact" !in categories &&
+                overlayManager.playSpecialAnimation("interact", loop = false))
+            if (reactionPlayed) {
+                // Leave a short neutral beat between reactions. The renderer also
+                // protects an active one-shot, so a long animation cannot be cut off.
+                nextTouchReactionAllowedAtMs = now + 900L
             }
         }
     }
