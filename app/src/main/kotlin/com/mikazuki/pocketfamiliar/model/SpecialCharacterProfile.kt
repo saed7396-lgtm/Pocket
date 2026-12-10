@@ -76,7 +76,7 @@ object SpecialCharacterRepository {
         while (weightKeys.hasNext()) {
             val key = weightKeys.next()
             val value = weightsJson.optDouble(key, 0.0).toFloat()
-            if (value > 0f && animations.containsKey(key)) weights[key] = value
+            if (value.isFinite() && value > 0f && animations.containsKey(key)) weights[key] = value
         }
 
         require(animations.containsKey("idle")) { "SpecialCharacter requires an idle animation" }
@@ -138,14 +138,13 @@ class SpecialCharacterAnimationController(
             if (loopOverride == null) animation else animation.copy(loop = loopOverride)
         }
 
-    // Male Hero is a manifest-backed seven-action pack. The extended packs
-    // expose additional context-only categories and use a separate state map.
-    private val extendedOnlyCategories = setOf(
-        "idle_variation", "climb_idle", "ceiling_crawl", "happy", "sad", "angry",
-        "surprise", "curious", "shy", "wake_up", "wave", "dance", "laugh",
-        "confused", "sit", "swing", "play", "eat", "drink", "push", "interact",
+    // The legacy format is exactly the seven authored action strips. Any
+    // additional manifest category opts into the extensible state map, including
+    // categories introduced by future packs that this app does not know by name.
+    private val sevenActionCategories = setOf(
+        "idle", "walk", "run", "jump", "fall", "special_ability", "land",
     )
-    private val isExtendedPack = profile.animations.keys.any(extendedOnlyCategories::contains)
+    private val isExtendedPack = profile.animations.keys.any { it !in sevenActionCategories }
 
     fun animationForState(state: PetState): PetAnimation {
         val category = if (isExtendedPack) extendedCategoryForState(state) else sevenActionCategoryForState(state)
@@ -192,7 +191,7 @@ class SpecialCharacterAnimationController(
         is PetState.HardLanding -> "land"
         is PetState.Recovering -> "idle"
         is PetState.Eating -> chooseAvailableCategory(listOf("eat", "drink"))
-        is PetState.Grooming -> "idle_variation"
+        is PetState.Grooming -> chooseAvailableCategory(listOf("groom", "idle_variation"))
         is PetState.Happy -> "happy"
         is PetState.Music -> "dance"
         is PetState.StepActivity -> "play"
