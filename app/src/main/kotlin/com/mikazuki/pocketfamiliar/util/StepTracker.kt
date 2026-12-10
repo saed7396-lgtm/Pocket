@@ -20,19 +20,24 @@ class StepTracker(
     private val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
     private val stepCounter = sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)
     private var lastTotal: Int? = null
+    private var registered = false
 
     fun register() {
+        if (registered) return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
             context.checkSelfPermission(Manifest.permission.ACTIVITY_RECOGNITION) != PackageManager.PERMISSION_GRANTED
         ) return
 
         stepCounter?.let {
-            sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_NORMAL)
+            registered = sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_NORMAL)
         }
     }
 
     fun unregister() {
-        sensorManager.unregisterListener(this)
+        if (registered) {
+            sensorManager.unregisterListener(this)
+            registered = false
+        }
         lastTotal = null
     }
 

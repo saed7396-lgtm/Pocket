@@ -108,6 +108,7 @@ class PetOverlayService : Service() {
     private var stateBeforeMusic: PetState? = null
     private var isOverlayRunning = false
     private var startupInProgress = false
+    private var displayListenerRegistered = false
     private var currentJuggleCombo = 0
     private var touchGestureConsumed = false
     private var pendingRewardSteps = 0
@@ -251,7 +252,10 @@ class PetOverlayService : Service() {
 
         batteryMonitor.register()
         stepTracker.register()
-        displayManager.registerDisplayListener(displayListener, Handler(Looper.getMainLooper()))
+        if (!displayListenerRegistered) {
+            displayManager.registerDisplayListener(displayListener, Handler(Looper.getMainLooper()))
+            displayListenerRegistered = true
+        }
 
         serviceScope.launch {
             try {
@@ -287,7 +291,10 @@ class PetOverlayService : Service() {
         stateMachine.stop()
         batteryMonitor.unregister()
         stepTracker.unregister()
-        displayManager.unregisterDisplayListener(displayListener)
+        if (displayListenerRegistered) {
+            displayManager.unregisterDisplayListener(displayListener)
+            displayListenerRegistered = false
+        }
         unregisterGyroscope()
         overlayManager.remove()
         hangoutOverlay.remove()
