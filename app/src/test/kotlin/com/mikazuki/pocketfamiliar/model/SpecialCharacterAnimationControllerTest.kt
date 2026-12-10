@@ -247,6 +247,34 @@ class SpecialCharacterAnimationControllerTest {
     }
 
     @Test
+    fun sonicAndRedBouncerUseConfusedRecoveryOnlyWhenTheirManifestProvidesIt() {
+        val sonic = profile(
+            animations = listOf("idle", "confused").associateWith { animation(it) },
+            id = "sonic",
+        )
+        val redBouncerWithoutConfused = profile(
+            animations = listOf("idle", "land").associateWith { animation(it) },
+            id = "red_bouncer",
+        )
+        val generic = profile(
+            animations = listOf("idle", "confused").associateWith { animation(it) },
+        )
+
+        assertEquals(
+            sonic.animations.getValue("confused"),
+            SpecialCharacterAnimationController(sonic).animationForState(PetState.Recovering),
+        )
+        assertEquals(
+            redBouncerWithoutConfused.animations.getValue("idle"),
+            SpecialCharacterAnimationController(redBouncerWithoutConfused).animationForState(PetState.Recovering),
+        )
+        assertEquals(
+            generic.animations.getValue("idle"),
+            SpecialCharacterAnimationController(generic).animationForState(PetState.Recovering),
+        )
+    }
+
+    @Test
     fun redBouncerTouchRoutingFallsBackToItsAvailableManifestCategories() {
         val redBouncer = profile(
             animations = listOf("idle", "interact", "happy", "special_ability").associateWith { animation(it) },
