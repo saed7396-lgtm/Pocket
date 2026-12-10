@@ -115,7 +115,7 @@ object SpecialCharacterInteractionCategories {
         TouchInteraction.PET to listOf("happy"),
         TouchInteraction.TAP to listOf("curious", "shy", "confused"),
         TouchInteraction.DOUBLE_TAP to listOf("wave"),
-        TouchInteraction.BOOP to listOf("surprise", "angry"),
+        TouchInteraction.BOOP to listOf("surprise"),
         TouchInteraction.TICKLE to listOf("laugh"),
         TouchInteraction.THROW to listOf("special_ability"),
         TouchInteraction.JUGGLE to listOf("special_ability"),
