@@ -17,6 +17,10 @@
     <string name="label_default_pet">Default Familiar</string>
     <string name="label_battery">Battery</string>
 
+    <string name="quick_settings_tile_label">Pocket Familiar</string>
+    <string name="quick_settings_tile_active">Running</string>
+    <string name="quick_settings_tile_inactive">Stopped</string>
+
     <!-- Service notification -->
     <string name="notification_channel_id">pocket_familiar_overlay</string>
     <string name="notification_channel_name">Pocket Familiar Overlay</string>
@@ -25,8 +29,6 @@
     <string name="notification_text">Your familiar is roaming your screen.</string>
     <string name="notification_title_paused">Pocket Familiar is paused</string>
     <string name="notification_text_paused">Your familiar is resting off-screen.</string>
-    <string name="notification_action_stop">Stop</string>
-    <string name="notification_action_start">Start</string>
 
     <!-- Error messages -->
     <string name="error_overlay_permission_required">Overlay permission is required to display the pet.</string>
