@@ -74,6 +74,7 @@ fun CharacterGalleryScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
             modifier = modifier,
             profile = opened,
             isSelected = settings.selectedPetId == opened.id,
+            playbackSpeed = settings.galleryPlaybackSpeed,
             onBack = { openedCharacterId = null },
             onSelect = { vm.setSelectedPetId(opened.id) },
         )
@@ -100,6 +101,7 @@ fun CharacterGalleryScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
                             GalleryCharacterCard(
                                 profile = profile,
                                 selected = settings.selectedPetId == profile.id,
+                                playbackSpeed = settings.galleryPlaybackSpeed,
                                 onClick = { openedCharacterId = profile.id },
                             )
                         }
@@ -112,7 +114,7 @@ fun CharacterGalleryScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun GalleryCharacterCard(profile: PetProfile, selected: Boolean, onClick: () -> Unit) {
+private fun GalleryCharacterCard(profile: PetProfile, selected: Boolean, playbackSpeed: Float, onClick: () -> Unit) {
     GlassCard(
         modifier = Modifier.width(158.dp).clickable(onClick = onClick),
         shape = RoundedCornerShape(22.dp),
@@ -135,7 +137,7 @@ private fun GalleryCharacterCard(profile: PetProfile, selected: Boolean, onClick
                     .background(MaterialTheme.colorScheme.surfaceVariant),
                 contentAlignment = Alignment.Center,
             ) {
-                AnimatedFamiliarPreview(PetRegistry.getRuntimeProfile(profile.id), Modifier.size(112.dp))
+                AnimatedFamiliarPreview(PetRegistry.getRuntimeProfile(profile.id), Modifier.size(112.dp), playbackSpeed)
             }
             Text(profile.displayName, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1)
             Text(if (selected) "ACTIVE · VIEW PROFILE" else "VIEW PROFILE", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
@@ -144,7 +146,7 @@ private fun GalleryCharacterCard(profile: PetProfile, selected: Boolean, onClick
 }
 
 @Composable
-fun AnimatedFamiliarPreview(profile: PetProfile, modifier: Modifier = Modifier) {
+fun AnimatedFamiliarPreview(profile: PetProfile, modifier: Modifier = Modifier, playbackSpeed: Float = 1f) {
     val context = LocalContext.current
     val runtimeProfile = remember(profile) { PetRegistry.getRuntimeProfile(profile.id) }
     val specialProfile = remember(profile.id) {
@@ -163,14 +165,14 @@ fun AnimatedFamiliarPreview(profile: PetProfile, modifier: Modifier = Modifier) 
         },
     )
 
-    LaunchedEffect(profile.id, petView) {
+    LaunchedEffect(profile.id, petView, playbackSpeed) {
         val view = petView ?: return@LaunchedEffect
         val states = listOf(PetState.Idle, PetState.WalkRight, PetState.Happy, PetState.Jumping, PetState.Sleep)
         var index = 0
         while (isActive) {
             view.applyState(states[index])
             repeat(82) {
-                delay(16)
+                delay((16f / playbackSpeed.coerceIn(0.5f, 2f)).toLong().coerceAtLeast(1L))
                 view.tick()
             }
             index = (index + 1) % states.size
@@ -183,6 +185,7 @@ private fun CharacterProfilePage(
     modifier: Modifier,
     profile: PetProfile,
     isSelected: Boolean,
+    playbackSpeed: Float,
     onBack: () -> Unit,
     onSelect: () -> Unit,
 ) {
@@ -227,7 +230,7 @@ private fun CharacterProfilePage(
                     modifier = Modifier.size(190.dp).clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surface.copy(alpha = 0.72f)),
                     contentAlignment = Alignment.Center,
                 ) {
-                    AnimatedFamiliarPreview(PetRegistry.getRuntimeProfile(profile.id), Modifier.size(176.dp))
+                    AnimatedFamiliarPreview(PetRegistry.getRuntimeProfile(profile.id), Modifier.size(176.dp), playbackSpeed)
                 }
                 Text(profile.displayName, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
                 Text(profile.description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
