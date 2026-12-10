@@ -6,6 +6,7 @@ import com.mikazuki.pocketfamiliar.pet.behavior.PetState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -222,6 +223,51 @@ class SpecialCharacterAnimationControllerTest {
     }
 
     @Test
+    fun sonicTouchRoutingUsesOnlyCategoriesPresentInItsManifest() {
+        val sonic = profile(
+            animations = listOf(
+                "idle", "interact", "happy", "curious", "confused", "wave",
+                "surprise", "angry", "laugh", "special_ability", "play",
+            ).associateWith { animation(it) },
+            id = "sonic",
+        )
+
+        assertEquals(
+            setOf("happy", "curious", "interact"),
+            SpecialCharacterInteractionCategories.candidatesForInteraction(TouchInteraction.PET, sonic).toSet(),
+        )
+        assertEquals(
+            setOf("surprise", "angry", "interact"),
+            SpecialCharacterInteractionCategories.candidatesForInteraction(TouchInteraction.BOOP, sonic).toSet(),
+        )
+        assertEquals(
+            setOf("special_ability", "play", "interact"),
+            SpecialCharacterInteractionCategories.candidatesForInteraction(TouchInteraction.JUGGLE, sonic).toSet(),
+        )
+    }
+
+    @Test
+    fun redBouncerTouchRoutingFallsBackToItsAvailableManifestCategories() {
+        val redBouncer = profile(
+            animations = listOf("idle", "interact", "happy", "special_ability").associateWith { animation(it) },
+            id = "red_bouncer",
+        )
+
+        assertEquals(
+            listOf("happy"),
+            SpecialCharacterInteractionCategories.candidatesForInteraction(TouchInteraction.PET, redBouncer),
+        )
+        assertEquals(
+            listOf("interact"),
+            SpecialCharacterInteractionCategories.candidatesForInteraction(TouchInteraction.TICKLE, redBouncer),
+        )
+        assertEquals(
+            listOf("special_ability"),
+            SpecialCharacterInteractionCategories.candidatesForInteraction(TouchInteraction.THROW, redBouncer),
+        )
+    }
+
+    @Test
     fun weightedIdleSelectionDoesNotRepeatTheSameNeutralPoseBackToBack() {
         val idle = animation("idle")
         val variation = animation("idle_variation")
@@ -259,8 +305,9 @@ class SpecialCharacterAnimationControllerTest {
     private fun profile(
         animations: Map<String, PetAnimation>,
         weights: Map<String, Float> = emptyMap(),
+        id: String = "test",
     ) = SpecialCharacterProfile(
-        id = "test",
+        id = id,
         displayName = "Test",
         frameWidth = 200,
         frameHeight = 200,
