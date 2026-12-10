@@ -966,8 +966,12 @@ class PetOverlayService : Service() {
         stateMachine.forceState(PetState.Happy)
         if (!wasSleeping) {
             val categories = SpecialCharacterInteractionCategories.forInteraction(interaction)
-            val category = categories[Random.nextInt(categories.size)]
-            overlayManager.playSpecialAnimation(category, forceRestart = true)
+            val played = categories.shuffled().any { category ->
+                overlayManager.playSpecialAnimation(category, forceRestart = true)
+            }
+            if (!played && "interact" !in categories) {
+                overlayManager.playSpecialAnimation("interact", forceRestart = true)
+            }
         }
     }
 
@@ -1110,7 +1114,7 @@ class PetOverlayService : Service() {
         when (t) {
             ForcedTransition.TurnLeft -> {
                 stateMachine.forceState(PetState.WalkLeft)
-                overlayManager.playSpecialAnimation("push")
+                if (!overlayManager.playSpecialAnimation("push")) overlayManager.playSpecialAnimation("interact")
             }
             ForcedTransition.TurnRight -> {
                 stateMachine.forceState(PetState.WalkRight)
