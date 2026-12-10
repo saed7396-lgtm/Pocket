@@ -20,7 +20,7 @@ object PetRegistry {
         get() = builtInProfiles() + listOfNotNull(customProfile)
 
     private fun builtInProfiles(): List<PetProfile> =
-        listOf(petCompanion(), monoPixelTest(), pimon(), hsin(), abby(), redBouncer())
+        listOf(petCompanion(), monoPixelTest(), maleHero(), pimon(), hsin(), abby(), redBouncer())
 
     fun initializeCustomProfile(context: Context) {
         val prefs = context.getSharedPreferences("custom_familiar", Context.MODE_PRIVATE)
@@ -180,6 +180,16 @@ object PetRegistry {
             physics = FamiliarPhysicsProfile(mass = 0.78f, gravityScale = 0.95f, airDrag = 0.70f, restitution = 0.35f),
         )
     }
+
+    /** Ozzbit Games free male hero. Full movement and action strips load from its manifest. */
+    private fun maleHero() = baseProfile().copy(
+        id = "male_hero",
+        displayName = "Male Hero",
+        description = "A pixel-art adventurer with animated idle, movement, jump, fall, and action sequences. Art by Ozzbit Games.",
+        previewResId = R.drawable.special_male_hero_avatar,
+        physics = FamiliarPhysicsProfile(mass = 0.82f, gravityScale = 0.96f, airDrag = 0.68f, restitution = 0.34f),
+        proceduralMotion = false,
+    )
 
     /**
      * Original imported horizontal-strip characters. Each action uses its own

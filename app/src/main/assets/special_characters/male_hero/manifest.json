@@ -1,0 +1,23 @@
+{
+  "character_name": "male_hero",
+  "display_name": "Male Hero",
+  "category": "SpecialCharacter",
+  "frame_width": 128,
+  "frame_height": 128,
+  "music_performance_style": "playful",
+  "music_animation_order": ["special_ability"],
+  "music_animation_roles": {"special_ability": "accent"},
+  "animations": {
+    "idle": {"file": "idle.png", "frame_count": 10, "fps": 6, "loop": true},
+    "walk": {"file": "walk.png", "frame_count": 10, "fps": 9, "loop": true},
+    "run": {"file": "run.png", "frame_count": 10, "fps": 12, "loop": true},
+    "jump": {"file": "jump.png", "frame_count": 6, "fps": 9, "loop": false},
+    "fall": {"file": "fall.png", "frame_count": 3, "fps": 6, "loop": true},
+    "special_ability": {"file": "special_ability.png", "frame_count": 3, "fps": 8, "loop": false},
+    "land": {"file": "land.png", "frame_count": 4, "fps": 8, "loop": false}
+  },
+  "personality": {"idle_behavior_weights": {"idle": 1.0}},
+  "avatar_source": {"type": "drawable", "file": "special_male_hero_avatar.png"},
+  "animations_count": 7,
+  "total_frames": 45
+}
