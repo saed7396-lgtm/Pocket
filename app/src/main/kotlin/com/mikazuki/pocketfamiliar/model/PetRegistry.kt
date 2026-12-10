@@ -119,7 +119,7 @@ object PetRegistry {
             holdAnim = jumpLand, throwAnim = jumpLand, hardLandAnim = jumpLand,
             recoverAnim = happy, eatAnim = happy, groomAnim = happy, happyAnim = happy,
             musicAnim = special, stepAnim = run, chargingAnim = idle,
-            lowBatteryAnim = sleep, deepSleepAnim = sleep,
+            lowBatteryAnim = idle, deepSleepAnim = sleep,
             preferences = FamiliarPreferences(
                 favoriteInterests = setOf(FamiliarInterest.PLAY, FamiliarInterest.WALKING),
                 favoriteTouch = setOf(TouchInteraction.PET, TouchInteraction.JUGGLE, TouchInteraction.CATCH),
@@ -169,7 +169,7 @@ object PetRegistry {
             musicAnimationOrder = emptyList(),
             stepAnim = run,
             chargingAnim = idle,
-            lowBatteryAnim = sleep,
+            lowBatteryAnim = idle,
             deepSleepAnim = sleep,
             // Keep the warrior's sword flourish for explicit special-action triggers,
             // not as an unrelated music or idle animation.
@@ -249,7 +249,7 @@ object PetRegistry {
             musicAnimationOrder = emptyList(),
             stepAnim = run,
             chargingAnim = idle,
-            lowBatteryAnim = sleep,
+            lowBatteryAnim = idle,
             deepSleepAnim = sleep,
             proceduralMotion = false,
         )
