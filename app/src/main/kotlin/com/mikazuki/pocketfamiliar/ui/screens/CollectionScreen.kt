@@ -36,6 +36,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -85,9 +87,9 @@ fun CollectionScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
             modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(7.dp),
         ) {
-            OutlinedButton(onClick = { selectedCharacter = "all" }, modifier = Modifier.heightIn(min = 40.dp * settings.buttonScale), colors = ButtonDefaults.outlinedButtonColors(containerColor = if (selectedCharacter == "all") MaterialTheme.colorScheme.primary.copy(alpha = 0.14f) else MaterialTheme.colorScheme.surface.copy(alpha = 0.10f), contentColor = MaterialTheme.colorScheme.onSurface)) { Text(if (selectedCharacter == "all") "✓ All" else "All") }
+            OutlinedButton(onClick = { selectedCharacter = "all" }, modifier = Modifier.heightIn(min = 40.dp * settings.buttonScale).semantics { selected = selectedCharacter == "all" }, colors = ButtonDefaults.outlinedButtonColors(containerColor = if (selectedCharacter == "all") MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surface.copy(alpha = 0.08f), contentColor = MaterialTheme.colorScheme.onSurface)) { Text(if (selectedCharacter == "all") "✓ All" else "All") }
             characters.forEach { profile ->
-                OutlinedButton(onClick = { selectedCharacter = profile.id }, modifier = Modifier.heightIn(min = 40.dp * settings.buttonScale), colors = ButtonDefaults.outlinedButtonColors(containerColor = if (selectedCharacter == profile.id) MaterialTheme.colorScheme.primary.copy(alpha = 0.16f) else MaterialTheme.colorScheme.surface.copy(alpha = 0.12f), contentColor = MaterialTheme.colorScheme.onSurface)) {
+                OutlinedButton(onClick = { selectedCharacter = profile.id }, modifier = Modifier.heightIn(min = 40.dp * settings.buttonScale).semantics { selected = selectedCharacter == profile.id }, colors = ButtonDefaults.outlinedButtonColors(containerColor = if (selectedCharacter == profile.id) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surface.copy(alpha = 0.08f), contentColor = MaterialTheme.colorScheme.onSurface)) {
                     Text(if (selectedCharacter == profile.id) "✓ ${profile.displayName}" else profile.displayName, maxLines = 1)
                 }
             }
