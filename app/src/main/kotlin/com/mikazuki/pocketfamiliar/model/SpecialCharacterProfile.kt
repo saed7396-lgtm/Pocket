@@ -108,6 +108,23 @@ object SpecialCharacterRepository {
     }.getOrNull()
 }
 
+
+/** Declarative mapping from existing touch events to optional manifest categories. */
+object SpecialCharacterInteractionCategories {
+    private val categories = mapOf(
+        TouchInteraction.PET to listOf("happy"),
+        TouchInteraction.TAP to listOf("curious", "shy"),
+        TouchInteraction.DOUBLE_TAP to listOf("wave"),
+        TouchInteraction.BOOP to listOf("surprise"),
+        TouchInteraction.TICKLE to listOf("laugh"),
+        TouchInteraction.THROW to listOf("special_ability"),
+        TouchInteraction.JUGGLE to listOf("special_ability"),
+    )
+
+    fun forInteraction(interaction: TouchInteraction): List<String> =
+        categories[interaction] ?: listOf("interact")
+}
+
 /** Selects arbitrary manifest categories without changing the legacy PetProfile model. */
 class SpecialCharacterAnimationController(
     private val profile: SpecialCharacterProfile,
