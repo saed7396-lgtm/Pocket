@@ -168,11 +168,13 @@ class PetView(context: Context) : View(context) {
     ): Boolean {
         // Explicit interactions may interrupt and replay the same action.
         if (specialOverrideAnimation != null && !forceRestart) return false
-        val animation = specialAnimationController?.animationForPlayback(category, loop)
-            ?: if (specialAnimationController == null) animationForCategory(category)?.let { candidate ->
+        val animation = if (specialAnimationController != null) {
+            specialAnimationController?.animationForPlayback(category, loop)
+        } else {
+            animationForCategory(category)?.let { candidate ->
                 if (loop == null) candidate else candidate.copy(loop = loop)
-            } else null
-            ?: return false
+            }
+        } ?: return false
         specialOverrideCategory = category
         specialOverrideAnimation = animation
         musicOverrideActive = false
