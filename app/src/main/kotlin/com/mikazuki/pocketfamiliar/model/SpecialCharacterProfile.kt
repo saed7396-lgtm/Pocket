@@ -175,7 +175,8 @@ class SpecialCharacterAnimationController(
     private fun chooseIdleCategory(): String {
         // Idle selection is not a generic reaction lottery. Only neutral
         // resting poses may be selected without an event or activity context.
-        val idleSafeCategories = setOf("idle", "idle_variation", "sit")
+        // Sitting needs a seat/position context; the idle scheduler has none.
+        val idleSafeCategories = setOf("idle", "idle_variation")
         val available = profile.idleBehaviorWeights.entries
             .filter { entry ->
                 entry.key in idleSafeCategories &&
