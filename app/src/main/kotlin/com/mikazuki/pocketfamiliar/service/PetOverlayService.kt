@@ -420,10 +420,17 @@ class PetOverlayService : Service() {
     }
 
     private fun updateForegroundNotification() {
-        // Keep the foreground notification alive while paused so the familiar
-        // can be started again without reopening the app.
-        getSystemService(NotificationManager::class.java)
-            .notify(NOTIFICATION_ID, buildNotification())
+        // Update the existing foreground-service notification through the service API.
+        // This avoids posting a separate notification that would require POST_NOTIFICATIONS.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            startForeground(
+                NOTIFICATION_ID,
+                buildNotification(),
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+            )
+        } else {
+            startForeground(NOTIFICATION_ID, buildNotification())
+        }
     }
 
     /**
