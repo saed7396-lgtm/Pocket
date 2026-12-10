@@ -11,7 +11,7 @@
 **APK artifact:** [debug and release APKs](https://github.com/saed7396-lgtm/Pocket/actions/runs/48537778211), artifact ID `16402741898`, expires 2027-03-10.  
 **Source integrity:** the locally inspected Sonic source ZIP has the same Git blob SHA as `docs/art/source-packs/special/Sonic.zip` on `pocket-development`.  
 **Device connection:** no Android device was attached to the available desktop ADB bridge during this audit. No current-candidate physical-device test is claimed.  
-**Visual source-pack review:** completed 2026-12-10. The original ZIP's Git blob SHA matches the repository. All 30 referenced strips decode at 1600x200, each containing eight 200x200 frames. A contact sheet of all 240 frames was visually inspected, with full-size checks of surprise, special ability, and portrait. No visibly empty or obviously clipped frames were found; portrait is recognizable and matches the pack. Alpha-edge clearance was not measured quantitatively, and runtime playback/device rendering remains unverified.
+**Visual source-pack review:** completed 2026-12-10. The original ZIP's Git blob SHA matches the repository. All 30 referenced strips decode at 1600x200, each containing eight 200x200 frames. A contact sheet of all 240 frames was visually inspected, with full-size checks of surprise, special ability, and portrait. No visibly empty or obviously clipped frames were found; portrait is recognizable and matches the pack. An alpha-channel bounds scan confirmed all 240 frames are non-empty, with a minimum 4-pixel clearance from every frame edge. Runtime playback/device rendering remains unverified.
 
 
 All unchecked items are outstanding. Do not mark a device test complete from a successful build or emulator run.
