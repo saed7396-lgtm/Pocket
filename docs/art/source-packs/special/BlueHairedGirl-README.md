@@ -1,21 +1,17 @@
-# Blue-haired Girl sprite pack
+Blue-haired Girl sprite pack
+============================
 
-Source archive: `BlueHairedGirl.zip`
+Original source preservation
+- The three original user-provided sprite sheets are retained unchanged in source-originals/.
+- Original sheets contain four directional rows. The base idle, walk and run strips are retained as provided in the existing pack.
+- All output cells remain 200x200 transparent RGBA. The original character artwork is proportionally scaled; no stretching or model redesign was applied.
 
-## Included runtime animations
-- idle: 8 frames
-- walk: 10 frames
-- run: 8 frames
-- jump: 6 frames
-- fall: 4 frames
-- land: 4 frames
-- dance: 8 frames
+New motion-pose pass
+- jump.png: six frames selected from the original front-facing run cycle, arranged as an airborne arc with a subtle motion accent.
+- fall.png: four side-facing run-cycle poses progressively tilted to communicate a fall.
+- land.png: four distinct front-facing run/walk poses with impact accents and settling offsets.
+- dance.png: eight alternating front/side/back walk/run poses with small rhythm accents.
+- These are newly assembled motion sequences using genuine different limb/facing poses already present in the source walk/run sheets. They are not newly hand-redrawn anatomy. The original sprite model, palette, outfit and proportions are preserved.
 
-All runtime strips use transparent RGBA 200x200 cells, matching the special-character pack importer. The original 64x128 sheets are preserved inside the archive under `source-originals/`.
-
-## Source and limitations
-The user supplied the original sheets and confirmed they are free to use. The archive preserves all four directional rows from the original sheets. The initial runtime strips use the front-facing row; directional playback is not added by this pack.
-
-Jump, fall, land and dance are conservative motion placeholders assembled from original idle frames using position offsets only. They do not add new limb poses or redraw the character. No non-proportional stretching or body deformation is used. Replace these placeholders with artist-authored poses when a matching source animation becomes available.
-
-Please add the original creator/license credit if a formal attribution source is identified before public distribution.
+Attribution
+The user confirmed the supplied artwork is free to use. Add formal creator/license attribution before public distribution if a source credit is identified.
