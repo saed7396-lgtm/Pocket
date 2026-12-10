@@ -4,6 +4,9 @@ import com.mikazuki.pocketfamiliar.pet.animation.PetAnimation
 import com.mikazuki.pocketfamiliar.pet.animation.PetFrame
 import com.mikazuki.pocketfamiliar.pet.behavior.PetState
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SpecialCharacterAnimationControllerTest {
@@ -62,6 +65,29 @@ class SpecialCharacterAnimationControllerTest {
         expected.forEach { (state, category) ->
             assertEquals("Wrong animation category for $state", animations.getValue(category), controller.animationForState(state))
         }
+    }
+
+
+    @Test
+    fun playbackPreservesAuthoredLoopFlagUnlessExplicitlyOverridden() {
+        val looping = animation("wave", loop = true)
+        val oneShot = animation("surprise", loop = false)
+        val controller = SpecialCharacterAnimationController(
+            profile(mapOf("idle" to animation("idle"), "wave" to looping, "surprise" to oneShot)),
+        )
+
+        assertTrue(controller.animationForPlayback("wave")!!.loop)
+        assertFalse(controller.animationForPlayback("surprise")!!.loop)
+        assertFalse(controller.animationForPlayback("wave", loopOverride = false)!!.loop)
+        assertTrue(controller.animationForPlayback("surprise", loopOverride = true)!!.loop)
+    }
+
+    @Test
+    fun missingOptionalCategoryReturnsNullForSafeCallerFallback() {
+        val controller = SpecialCharacterAnimationController(profile(mapOf("idle" to animation("idle"))))
+
+        assertNull(controller.animationForPlayback("drink"))
+        assertEquals(controller.animation("idle"), controller.animationForState(PetState.Idle))
     }
 
     private fun animation(category: String, loop: Boolean = true) = PetAnimation(
