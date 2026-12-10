@@ -107,6 +107,7 @@ class PetOverlayService : Service() {
     private var musicPlaybackActive = false
     private val musicPlaybackDebouncer = MusicPlaybackDebouncer()
     private var stateBeforeMusic: PetState? = null
+    private var previousPetState: PetState? = null
     private var isOverlayRunning = false
     private var startupInProgress = false
     private var displayListenerRegistered = false
