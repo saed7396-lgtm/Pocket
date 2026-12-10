@@ -102,17 +102,27 @@ def import_archive(archive_path: Path, seen_ids: set[str]) -> int:
 
             data = archive.read(member)
             with Image.open(BytesIO(data)) as image:
-                if image.format != "PNG" or image.mode != "RGBA":
-                    raise ValueError(f"{member}: expected an RGBA PNG")
+                if image.format != "PNG":
+                    raise ValueError(f"{member}: expected a PNG")
                 expected_size = (count * width, height)
                 if image.size != expected_size:
                     raise ValueError(f"{member}: expected {expected_size}, got {image.size}")
                 image.load()
+                # Some optimized source packs use indexed-color PNGs with a
+                # transparency table. Normalize them to RGBA at import time so
+                # Android receives the same transparent artwork in a consistent
+                # format without requiring larger source archives.
+                rgba_image = image.convert("RGBA")
+                if rgba_image.getchannel("A").getextrema()[0] != 0:
+                    raise ValueError(f"{member}: expected transparent sprite pixels")
+                normalized = BytesIO()
+                rgba_image.save(normalized, format="PNG", optimize=True)
+                data = normalized.getvalue()
                 if category == avatar_category:
                     if not 0 <= avatar_frame < count:
                         raise ValueError(f"{character_id}: avatar frame {avatar_frame} is outside {category}")
                     left = avatar_frame * width
-                    avatar_image = image.crop((left, 0, left + width, height)).copy()
+                    avatar_image = rgba_image.crop((left, 0, left + width, height)).copy()
 
             destination = output_dir / filename
             destination.parent.mkdir(parents=True, exist_ok=True)
