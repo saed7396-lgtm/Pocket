@@ -186,7 +186,7 @@ object SpecialCharacterInteractionCategories {
         // A boop should visibly compress/rebound the ball when that authored
         // reaction exists; emotional alternatives remain available afterward.
         TouchInteraction.BOOP to listOf("bounce", "surprise", "angry", "interact"),
-        TouchInteraction.TICKLE to listOf("laugh", "happy", "interact"),
+        TouchInteraction.TICKLE to listOf("laugh", "interact"),
         TouchInteraction.THROW to listOf("special_ability", "interact"),
         TouchInteraction.JUGGLE to listOf("special_ability", "bounce", "play", "interact"),
         TouchInteraction.CATCH to listOf("interact", "happy"),
