@@ -35,4 +35,8 @@ data class PetSettings(
     val visitorSizeMultiplier: Float = 1.0f,
     /** Average interval between surprise visitors, in seconds. */
     val visitorIntervalSeconds: Float = 60f,
+    /** Playback rate for animated character previews in the gallery. */
+    val galleryPlaybackSpeed: Float = 1.0f,
+    /** Scale for prominent app action buttons. */
+    val buttonScale: Float = 1.0f,
 )
