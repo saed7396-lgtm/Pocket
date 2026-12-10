@@ -174,7 +174,7 @@ object SpecialCharacterInteractionCategories {
         TouchInteraction.DOUBLE_TAP to listOf("wave", "surprise", "interact"),
         TouchInteraction.BOOP to listOf("surprise", "angry", "interact"),
         TouchInteraction.TICKLE to listOf("laugh", "angry", "interact"),
-        TouchInteraction.THROW to listOf("special_ability"),
+        TouchInteraction.THROW to listOf("special_ability", "interact"),
         TouchInteraction.JUGGLE to listOf("special_ability", "play", "interact"),
         TouchInteraction.CATCH to listOf("interact", "happy"),
     )
@@ -187,7 +187,7 @@ object SpecialCharacterInteractionCategories {
         // reaction exists; emotional alternatives remain available afterward.
         TouchInteraction.BOOP to listOf("bounce", "surprise", "angry", "interact"),
         TouchInteraction.TICKLE to listOf("laugh", "interact"),
-        TouchInteraction.THROW to listOf("special_ability", "interact"),
+        TouchInteraction.THROW to listOf("special_ability"),
         TouchInteraction.JUGGLE to listOf("special_ability", "bounce", "play", "interact"),
         TouchInteraction.CATCH to listOf("interact", "happy"),
     )
