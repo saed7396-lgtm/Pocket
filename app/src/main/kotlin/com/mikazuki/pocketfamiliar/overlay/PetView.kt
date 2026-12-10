@@ -262,20 +262,24 @@ class PetView(context: Context) : View(context) {
 
         // A one-shot touch/action animation must finish even if the behavior
         // state machine changes. The current state becomes its return target.
-        if (specialOverrideAnimation != null && specialOverrideAnimation?.loop == true) {
+        if (wakeAnimation != null) {
+            // Waking is a deliberate transition and must replace a looping
+            // ambient prop animation such as swing or ceiling crawl.
+            specialOverrideCategory = "wake_up"
+            specialOverrideAnimation = wakeAnimation.copy(loop = false)
+            musicOverrideActive = false
+        } else if (specialOverrideAnimation != null && specialOverrideAnimation?.loop == true) {
             // Looping locomotion/prop animations belong to their current phase only.
             // Leaving the state must release them, otherwise ceiling_crawl can
             // remain stuck over sleep, falling, and landing animations.
             specialOverrideAnimation = null
             specialOverrideCategory = null
-            } else if (specialOverrideAnimation != null) {
+        } else if (specialOverrideAnimation != null) {
             // Keep the action visible; the current state is restored automatically
             // when its final frame completes.
-        } else if (wakeAnimation != null) {
-            specialOverrideAnimation = wakeAnimation.copy(loop = false)
         } else {
             specialOverrideAnimation = null
-            }
+        }
         loadAnimationForCurrentState()
     }
 
