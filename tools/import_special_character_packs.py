@@ -101,6 +101,9 @@ def build_pack(archive_path: Path, stage_root: Path, seen_ids: set[str]) -> dict
         if normalized_id == "sonic":
             animations["climb"]["file"] = "angry.png"
             animations["surprise"]["file"] = "climb.png"
+            # Eight surprise frames at 6 FPS give a brisk 1.33s reaction,
+            # instead of the sluggish 2s produced by the source pack's 4 FPS.
+            animations["surprise"]["fps"] = 6
         if not isinstance(animations, dict) or not animations or not isinstance(supported, list):
             raise ValueError(f"{character_id}: animations and supported_categories must be valid")
         if len(supported) != len(animations) or set(supported) != set(animations) or "idle" not in animations:
