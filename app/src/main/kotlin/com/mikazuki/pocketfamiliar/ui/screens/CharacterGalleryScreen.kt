@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -77,6 +78,7 @@ fun CharacterGalleryScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
             profile = opened,
             isSelected = settings.selectedPetId == opened.id,
             playbackSpeed = settings.galleryPlaybackSpeed,
+            buttonScale = settings.buttonScale,
             onBack = { openedCharacterId = null },
             onSelect = { vm.setSelectedPetId(opened.id) },
         )
@@ -104,6 +106,7 @@ fun CharacterGalleryScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
                                 profile = profile,
                                 selected = settings.selectedPetId == profile.id,
                                 playbackSpeed = settings.galleryPlaybackSpeed,
+                                buttonScale = settings.buttonScale,
                                 onClick = { openedCharacterId = profile.id },
                             )
                         }
@@ -116,7 +119,7 @@ fun CharacterGalleryScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun GalleryCharacterCard(profile: PetProfile, selected: Boolean, playbackSpeed: Float, onClick: () -> Unit) {
+private fun GalleryCharacterCard(profile: PetProfile, selected: Boolean, playbackSpeed: Float, buttonScale: Float, onClick: () -> Unit) {
     GlassCard(
         modifier = Modifier.width(158.dp).clickable(onClick = onClick),
         shape = RoundedCornerShape(22.dp),
@@ -188,6 +191,7 @@ private fun CharacterProfilePage(
     profile: PetProfile,
     isSelected: Boolean,
     playbackSpeed: Float,
+    buttonScale: Float,
     onBack: () -> Unit,
     onSelect: () -> Unit,
 ) {
@@ -214,13 +218,13 @@ private fun CharacterProfilePage(
         modifier = modifier.verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        OutlinedButton(onClick = onBack) { Text("← Gallery") }
+        OutlinedButton(onClick = onBack, modifier = Modifier.heightIn(min = 40.dp * buttonScale)) { Text("← Gallery") }
         GlassCard(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(26.dp),
             colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.62f),
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.30f),
+                contentColor = MaterialTheme.colorScheme.onSurface,
             ),
         ) {
             Column(
@@ -234,11 +238,12 @@ private fun CharacterProfilePage(
                 ) {
                     AnimatedFamiliarPreview(PetRegistry.getRuntimeProfile(profile.id), Modifier.size(176.dp), playbackSpeed)
                 }
-                Text(profile.displayName, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                Text(profile.description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                Text(profile.displayName, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                Text(profile.description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 FilledTonalButton(
                     onClick = onSelect,
                     enabled = !isSelected,
+                    modifier = Modifier.heightIn(min = 44.dp * buttonScale),
                     colors = ButtonDefaults.filledTonalButtonColors(
                         containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f),
                         contentColor = MaterialTheme.colorScheme.onSurface,
