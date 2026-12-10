@@ -964,15 +964,8 @@ class PetOverlayService : Service() {
 
         stateMachine.forceState(PetState.Happy)
         if (!wasSleeping) {
-            val category = when (interaction) {
-                TouchInteraction.PET -> "happy"
-                TouchInteraction.TAP -> if (Random.nextBoolean()) "curious" else "shy"
-                TouchInteraction.DOUBLE_TAP -> "wave"
-                TouchInteraction.BOOP -> "surprise"
-                TouchInteraction.TICKLE -> "laugh"
-                TouchInteraction.THROW, TouchInteraction.JUGGLE -> "special_ability"
-                else -> "interact"
-            }
+            val categories = SpecialCharacterInteractionCategories.forInteraction(interaction)
+            val category = categories[Random.nextInt(categories.size)]
             overlayManager.playSpecialAnimation(category, forceRestart = true)
         }
     }
