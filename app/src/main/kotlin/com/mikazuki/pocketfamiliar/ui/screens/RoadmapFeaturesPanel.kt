@@ -36,7 +36,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
-fun RoadmapFeaturesPanel(vm: HomeViewModel) {
+fun RoadmapFeaturesPanel(vm: HomeViewModel, buttonScale: Float = 1f) {
     val context = LocalContext.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val backupRepository = remember(context) { PocketBackupRepository(context) }
@@ -102,9 +102,9 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel) {
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Text("Base character", style = MaterialTheme.typography.titleSmall)
-                ChoiceRow(listOf("pet", "pimon", "hsin"), customBase) { customBase = it }
+                ChoiceRow(listOf("pet", "pimon", "hsin"), customBase, buttonScale) { customBase = it }
                 Text("Personality", style = MaterialTheme.typography.titleSmall)
-                ChoiceRow(listOf("playful", "calm", "social", "balanced"), customPersonality) { customPersonality = it }
+                ChoiceRow(listOf("playful", "calm", "social", "balanced"), customPersonality, buttonScale) { customPersonality = it }
                 Text("Appearance tint", style = MaterialTheme.typography.titleSmall)
                 Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf("Violet" to 0xFFB58BFF.toInt(), "Cyan" to 0xFF7FE8FF.toInt(), "Rose" to 0xFFFF9FCB.toInt(), "Gold" to 0xFFFFD98A.toInt()).forEach { (label, tint) ->
@@ -123,7 +123,11 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel) {
                         vm.setSelectedPetId("custom_familiar")
                         Toast.makeText(context, "Custom familiar saved and selected.", Toast.LENGTH_SHORT).show()
                     },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp * buttonScale),
+                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f),
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                    ),
                 ) { Text("Create and use familiar") }
             }
         }
@@ -133,8 +137,8 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel) {
                 Text("Backup & sync", style = MaterialTheme.typography.titleMedium)
                 Text("Your collection is stored locally. Export a backup or choose a folder for optional scheduled sync.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { createBackup.launch("pocket-familiar-backup.json") }, modifier = Modifier.weight(1f)) { Text("Save backup") }
-                    OutlinedButton(onClick = { importBackup.launch(arrayOf("application/json", "text/json")) }, modifier = Modifier.weight(1f)) { Text("Restore backup") }
+                    OutlinedButton(onClick = { createBackup.launch("pocket-familiar-backup.json") }, modifier = Modifier.weight(1f).heightIn(min = 40.dp * buttonScale)) { Text("Save backup") }
+                    OutlinedButton(onClick = { importBackup.launch(arrayOf("application/json", "text/json")) }, modifier = Modifier.weight(1f).heightIn(min = 40.dp * buttonScale)) { Text("Restore backup") }
                 }
                 Text(if (autoSyncEnabled) "Automatic backup is enabled." else "Automatic backup is off.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -148,7 +152,7 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel) {
                             Toast.makeText(context, "Automatic backup disabled.", Toast.LENGTH_SHORT).show()
                         },
                         enabled = autoSyncEnabled,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).heightIn(min = 40.dp * buttonScale),
                     ) { Text("Disable sync") }
                 }
             }
@@ -157,10 +161,10 @@ fun RoadmapFeaturesPanel(vm: HomeViewModel) {
 }
 
 @Composable
-private fun ChoiceRow(options: List<String>, selected: String, onSelect: (String) -> Unit) {
+private fun ChoiceRow(options: List<String>, selected: String, buttonScale: Float, onSelect: (String) -> Unit) {
     Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         options.forEach { option ->
-            OutlinedButton(onClick = { onSelect(option) }) {
+            OutlinedButton(onClick = { onSelect(option) }, modifier = Modifier.heightIn(min = 40.dp * buttonScale)) {
                 Text(if (selected == option) "✓ ${option.replaceFirstChar { it.uppercase() }}" else option.replaceFirstChar { it.uppercase() })
             }
         }
