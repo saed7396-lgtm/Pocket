@@ -1,0 +1,288 @@
+{
+  "character_name": "sonic",
+  "display_name": "Sonic",
+  "description": "Red hedgehog character with 30 animation categories.",
+  "category": "SpecialCharacter",
+  "frame_width": 200,
+  "frame_height": 200,
+  "supported_categories": [
+    "idle",
+    "idle_variation",
+    "walk",
+    "run",
+    "jump",
+    "fall",
+    "land",
+    "climb",
+    "climb_idle",
+    "ceiling_crawl",
+    "happy",
+    "sad",
+    "angry",
+    "surprise",
+    "curious",
+    "shy",
+    "sleep",
+    "wake_up",
+    "wave",
+    "dance",
+    "laugh",
+    "confused",
+    "sit",
+    "swing",
+    "play",
+    "eat",
+    "drink",
+    "push",
+    "interact",
+    "special_ability"
+  ],
+  "avatar_source": {
+    "animation": "idle",
+    "frame": 0
+  },
+  "animations": {
+    "idle": {
+      "file": "idle.png",
+      "frame_count": 8,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 4,
+      "loop": true
+    },
+    "idle_variation": {
+      "file": "idle_variation.png",
+      "frame_count": 8,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 4,
+      "loop": true
+    },
+    "walk": {
+      "file": "walk.png",
+      "frame_count": 8,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 6,
+      "loop": true
+    },
+    "run": {
+      "file": "run.png",
+      "frame_count": 8,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 8,
+      "loop": true
+    },
+    "jump": {
+      "file": "jump.png",
+      "frame_count": 8,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 6,
+      "loop": false
+    },
+    "fall": {
+      "file": "fall.png",
+      "frame_count": 8,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 5,
+      "loop": true
+    },
+    "land": {
+      "file": "land.png",
+      "frame_count": 8,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 5,
+      "loop": false
+    },
+    "climb": {
+      "file": "climb.png",
+      "frame_count": 8,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 5,
+      "loop": true
+    },
+    "climb_idle": {
+      "file": "climb_idle.png",
+      "frame_count": 8,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 4,
+      "loop": true
+    },
+    "ceiling_crawl": {
+      "file": "ceiling_crawl.png",
+      "frame_count": 8,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 5,
+      "loop": true
+    },
+    "happy": {
+      "file": "happy.png",
+      "frame_count": 8,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 5,
+      "loop": true
+    },
+    "sad": {
+      "file": "sad.png",
+      "frame_count": 8,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 4,
+      "loop": true
+    },
+    "angry": {
+      "file": "angry.png",
+      "frame_count": 8,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 5,
+      "loop": true
+    },
+    "surprise": {
+      "file": "surprise.png",
+      "frame_count": 8,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 5,
+      "loop": true
+    },
+    "curious": {
+      "file": "curious.png",
+      "frame_count": 8,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 4,
+      "loop": true
+    },
+    "shy": {
+      "file": "shy.png",
+      "frame_count": 8,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 4,
+      "loop": true
+    },
+    "sleep": {
+      "file": "sleep.png",
+      "frame_count": 8,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 3,
+      "loop": true
+    },
+    "wake_up": {
+      "file": "wake_up.png",
+      "frame_count": 8,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 5,
+      "loop": false
+    },
+    "wave": {
+      "file": "wave.png",
+      "frame_count": 8,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 5,
+      "loop": true
+    },
+    "dance": {
+      "file": "dance.png",
+      "frame_count": 8,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 6,
+      "loop": true
+    },
+    "laugh": {
+      "file": "laugh.png",
+      "frame_count": 8,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 5,
+      "loop": true
+    },
+    "confused": {
+      "file": "confused.png",
+      "frame_count": 8,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 4,
+      "loop": true
+    },
+    "sit": {
+      "file": "sit.png",
+      "frame_count": 8,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 4,
+      "loop": true
+    },
+    "swing": {
+      "file": "swing.png",
+      "frame_count": 8,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 6,
+      "loop": true
+    },
+    "play": {
+      "file": "play.png",
+      "frame_count": 8,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 6,
+      "loop": true
+    },
+    "eat": {
+      "file": "eat.png",
+      "frame_count": 8,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 5,
+      "loop": true
+    },
+    "drink": {
+      "file": "drink.png",
+      "frame_count": 8,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 5,
+      "loop": true
+    },
+    "push": {
+      "file": "push.png",
+      "frame_count": 8,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 5,
+      "loop": true
+    },
+    "interact": {
+      "file": "interact.png",
+      "frame_count": 8,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 5,
+      "loop": true
+    },
+    "special_ability": {
+      "file": "special_ability.png",
+      "frame_count": 8,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 7,
+      "loop": false
+    }
+  },
+  "animations_count": 30,
+  "total_frames": 240
+}
