@@ -1,12 +1,7 @@
 name: Import and validate Abby
 on:
-  # Run the one-time Abby import when this workflow is deliberately updated.
-  # Ordinary app commits and the bot's generated-asset commit do not retrigger it.
-  push:
-    branches:
-      - pocket-development
-    paths:
-      - .github/workflows/import-abby.yml
+  # Importing the external source pack is an explicit maintenance action.
+  # Ordinary app commits must not rerun the importer and race to commit assets.
   workflow_dispatch:
 permissions:
   contents: write
