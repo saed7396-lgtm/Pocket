@@ -2,6 +2,7 @@ package com.mikazuki.pocketfamiliar.pet.physics
 
 import com.mikazuki.pocketfamiliar.pet.behavior.PetState
 import kotlin.math.hypot
+import kotlin.math.sqrt
 import kotlin.random.Random
 
 private const val BASE_GRAVITY = 1400f
@@ -165,12 +166,15 @@ class PetPhysicsEngine {
         velocityY = 600f
     }
 
-    /** Strong upward impulse for an autonomous ground jump. */
+    /** Launches an occasional autonomous jump high enough to peak around mid-screen. */
     fun launchHighJump(horizontalVelocity: Float = 0f) {
         beginFlight()
         autonomousHighJumpInProgress = true
         velocityX = horizontalVelocity.coerceIn(-220f, 220f)
-        velocityY = -1_450f
+        val targetApexY = (screenHeight * 0.5f - petHeight * 0.5f).coerceAtLeast(0f)
+        val rise = (maxY - targetApexY).coerceAtLeast(0f)
+        val effectiveGravity = BASE_GRAVITY * profile.gravityScale
+        velocityY = -sqrt(2f * effectiveGravity * rise)
     }
 
     fun onThrown(releaseVelocityX: Float, releaseVelocityY: Float) {
