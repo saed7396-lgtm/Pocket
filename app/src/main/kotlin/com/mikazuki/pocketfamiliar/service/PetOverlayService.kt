@@ -866,9 +866,9 @@ class PetOverlayService : Service() {
             overlayManager.playSpecialAnimation("land", loop = false, forceRestart = true)
         }
         if (state is PetState.Eating) {
-            // Packs may provide either or both food/drink reactions. Prefer a random
-            // available authored category and leave the base eating animation as fallback.
-            listOf("eat", "drink").shuffled().firstOrNull { category ->
+            // Eating has a clear semantic preference. Use drink only when the
+            // character has no authored eat category.
+            listOf("eat", "drink").firstOrNull { category ->
                 overlayManager.playSpecialAnimation(category, loop = false, forceRestart = true)
             }
         }
