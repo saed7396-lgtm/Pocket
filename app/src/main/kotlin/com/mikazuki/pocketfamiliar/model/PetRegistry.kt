@@ -20,7 +20,7 @@ object PetRegistry {
         get() = builtInProfiles() + listOfNotNull(customProfile)
 
     private fun builtInProfiles(): List<PetProfile> =
-        listOf(petCompanion(), monoPixelTest(), pimon(), hsin(), abby(), redBouncer(), sonic())
+        listOf(petCompanion(), monoPixelTest(), pimon(), hsin(), abby(), redBouncer())
 
     fun initializeCustomProfile(context: Context) {
         val prefs = context.getSharedPreferences("custom_familiar", Context.MODE_PRIVATE)
@@ -255,21 +255,6 @@ object PetRegistry {
         displayName = "Red Bouncer",
         description = "A vivid red, expressive companion with a complete set of animated actions.",
         previewResId = R.drawable.special_red_bouncer_avatar,
-        physics = FamiliarPhysicsProfile(
-            mass = 0.62f,
-            gravityScale = 0.86f,
-            airDrag = 0.76f,
-            restitution = 0.58f,
-        ),
-        proceduralMotion = false,
-    )
-
-    /** Manifest-driven Sonic character. Portrait is generated from its own idle animation. */
-    private fun sonic() = baseProfile().copy(
-        id = "sonic",
-        displayName = "Sonic",
-        description = "A fast, expressive red hedgehog with 30 dedicated animation categories.",
-        previewResId = R.drawable.special_sonic_avatar,
         physics = FamiliarPhysicsProfile(
             mass = 0.62f,
             gravityScale = 0.86f,

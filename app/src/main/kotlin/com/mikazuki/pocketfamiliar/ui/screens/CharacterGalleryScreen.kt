@@ -61,7 +61,7 @@ fun CharacterGalleryScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
     val categories = remember(profiles) {
         listOf(
             GalleryCategory("Companions", "The everyday companion roster.", profiles.filter { it.id in setOf("pet", "pimon", "hsin") }),
-            GalleryCategory("Special Companions", "Distinctive characters with dedicated animation packs.", profiles.filter { it.id in setOf("abby", "red_bouncer", "sonic") }),
+            GalleryCategory("Special Companions", "Distinctive characters with dedicated animation packs.", profiles.filter { it.id in setOf("abby", "red_bouncer") }),
             GalleryCategory("Experimental", "Prototype characters and animation tests.", profiles.filter { it.id == "mono_pixel_test" }),
             GalleryCategory("My Creation", "Your custom familiar.", profiles.filter { it.id == "custom_familiar" }),
         ).filter { it.profiles.isNotEmpty() }
@@ -147,7 +147,7 @@ fun AnimatedFamiliarPreview(profile: PetProfile, modifier: Modifier = Modifier) 
     val context = LocalContext.current
     val runtimeProfile = remember(profile) { PetRegistry.getRuntimeProfile(profile.id) }
     val specialProfile = remember(profile.id) {
-        if (profile.id in setOf("abby", "red_bouncer", "sonic")) SpecialCharacterRepository.load(context, profile.id) else null
+        if (profile.id == "abby" || profile.id == "red_bouncer") SpecialCharacterRepository.load(context, profile.id) else null
     }
     var petView by remember(profile.id) { mutableStateOf<PetView?>(null) }
 
