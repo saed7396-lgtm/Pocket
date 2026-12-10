@@ -75,6 +75,33 @@ class SpecialCharacterAnimationControllerTest {
 
 
     @Test
+    fun idleSelectionNeverUsesEmotionalOrSocialReactionsWithoutAnEvent() {
+        val idle = animation("idle")
+        val profile = profile(
+            animations = mapOf(
+                "idle" to idle,
+                "happy" to animation("happy"),
+                "sad" to animation("sad"),
+                "wave" to animation("wave"),
+                "curious" to animation("curious"),
+                "sit" to animation("sit"),
+            ),
+            weights = mapOf(
+                "happy" to 100f,
+                "sad" to 100f,
+                "wave" to 100f,
+                "curious" to 100f,
+                "sit" to 100f,
+            ),
+        )
+        val controller = SpecialCharacterAnimationController(profile)
+        repeat(100) {
+            val selected = controller.animationForState(PetState.Idle)
+            assertTrue(selected == idle || selected == profile.animations["sit"])
+        }
+    }
+
+    @Test
     fun eatingStateCanUseDrinkWhenEatIsUnavailable() {
         val drink = animation("drink")
         val controller = SpecialCharacterAnimationController(profile(mapOf("idle" to animation("idle"), "drink" to drink)))
