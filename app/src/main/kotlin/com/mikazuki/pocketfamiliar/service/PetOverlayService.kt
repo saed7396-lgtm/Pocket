@@ -987,7 +987,7 @@ class PetOverlayService : Service() {
                 overlayManager.playSpecialAnimation(category, loop = false)
             }
             val reactionPlayed = played || ("interact" !in categories &&
-                overlayManager.playSpecialAnimation("interact", loop = false))
+                overlayManager.playSpecialAnimation("interact", loop = false, forceRestart = true))
             if (reactionPlayed) {
                 // Leave a short neutral beat between reactions. The renderer also
                 // protects an active one-shot, so a long animation cannot be cut off.
@@ -1135,7 +1135,7 @@ class PetOverlayService : Service() {
         when (t) {
             ForcedTransition.TurnLeft -> {
                 stateMachine.forceState(PetState.WalkLeft)
-                if (!overlayManager.playSpecialAnimation("push", loop = false)) {
+                if (!overlayManager.playSpecialAnimation("push", loop = false, forceRestart = true)) {
                     overlayManager.playSpecialAnimation("interact", loop = false)
                 }
             }
