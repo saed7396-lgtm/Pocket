@@ -9,6 +9,10 @@ on:
       - .github/workflows/build-sonic-pack.yml
   workflow_dispatch:
 
+concurrency:
+  group: build-sonic-character-pack
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
