@@ -108,9 +108,11 @@ class SpriteImporterValidationTest(unittest.TestCase):
                 "staged_avatar": staged_avatar,
                 "avatar_name": avatar.name,
             }
-            with patch.object(special, "ASSET_ROOT", asset_root), \\
-                 patch.object(special, "DRAWABLE_ROOT", drawable_root), \\
-                 patch.object(special.os, "replace", side_effect=fail_second_backup):
+            with (
+                patch.object(special, "ASSET_ROOT", asset_root),
+                patch.object(special, "DRAWABLE_ROOT", drawable_root),
+                patch.object(special.os, "replace", side_effect=fail_second_backup),
+            ):
                 with self.assertRaisesRegex(OSError, "simulated avatar backup failure"):
                     special.install_packs([pack], backup_root)
 
