@@ -42,14 +42,14 @@ fun rememberPocketGlassStyle(): HazeStyle {
         HazeStyle(
             backgroundColor = surface.copy(alpha = if (dark) 0.13f else 0.10f),
             tint = HazeTint(
-                if (dark) Color(0xFFCAD5FF).copy(alpha = 0.055f)
+                if (dark) Color.White.copy(alpha = 0.055f)
                 else Color.White.copy(alpha = 0.085f),
             ),
             blurRadius = 30.dp,
             noiseFactor = 0.075f,
             fallbackTint = HazeTint(
-                if (dark) Color(0xFF171724).copy(alpha = 0.58f)
-                else Color(0xFFF8F7FF).copy(alpha = 0.56f),
+                if (dark) Color(0xFF171719).copy(alpha = 0.58f)
+                else Color(0xFFF8F8F9).copy(alpha = 0.56f),
             ),
         )
     }
@@ -66,7 +66,7 @@ fun ProvidePocketGlass(
 @Composable
 fun Modifier.pocketGlassBackdrop(state: HazeState): Modifier {
     val dark = isSystemInDarkTheme()
-    val veil = if (dark) Color(0xFF11121B).copy(alpha = 0.12f) else Color(0xFFF8F8FF).copy(alpha = 0.10f)
+    val veil = if (dark) Color(0xFF111113).copy(alpha = 0.12f) else Color(0xFFF8F8F9).copy(alpha = 0.10f)
     val primary = MaterialTheme.colorScheme.primary
     val secondary = MaterialTheme.colorScheme.secondary
     return this
@@ -116,13 +116,13 @@ fun GlassCard(
                 listOf(
                     Color.White.copy(alpha = 0.26f),
                     Color.White.copy(alpha = 0.055f),
-                    Color(0xFFB9C8FF).copy(alpha = 0.14f),
+                    Color.White.copy(alpha = 0.14f),
                 )
             } else {
                 listOf(
                     Color.White.copy(alpha = 0.58f),
                     Color.White.copy(alpha = 0.18f),
-                    Color(0xFF9B8BD0).copy(alpha = 0.12f),
+                    Color(0xFF77777D).copy(alpha = 0.12f),
                 )
             },
         )
@@ -131,15 +131,15 @@ fun GlassCard(
         Brush.linearGradient(
             if (dark) {
                 listOf(
-                    Color(0xFF343247).copy(alpha = 0.19f),
-                    Color(0xFF202333).copy(alpha = 0.12f),
-                    Color(0xFF25243A).copy(alpha = 0.15f),
+                    Color(0xFF343438).copy(alpha = 0.19f),
+                    Color(0xFF202024).copy(alpha = 0.12f),
+                    Color(0xFF252529).copy(alpha = 0.15f),
                 )
             } else {
                 listOf(
                     Color.White.copy(alpha = 0.22f),
-                    Color(0xFFF9F8FF).copy(alpha = 0.14f),
-                    Color(0xFFE9F0FF).copy(alpha = 0.16f),
+                    Color(0xFFF9F9FA).copy(alpha = 0.14f),
+                    Color(0xFFE9E9EB).copy(alpha = 0.16f),
                 )
             },
         )
