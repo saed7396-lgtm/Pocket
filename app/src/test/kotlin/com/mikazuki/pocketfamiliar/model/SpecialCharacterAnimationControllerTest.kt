@@ -223,6 +223,37 @@ class SpecialCharacterAnimationControllerTest {
     }
 
     @Test
+    fun sonicPhysicalStatesStayOnItsAuthoredMovementAndAbilityStrips() {
+        val sonic = profile(
+            animations = listOf(
+                "idle", "walk", "run", "jump", "fall", "land",
+                "special_ability", "climb", "ceiling_crawl", "confused",
+            ).associateWith { animation(it) },
+            id = "sonic",
+        )
+        val controller = SpecialCharacterAnimationController(sonic)
+
+        val expected = listOf(
+            PetState.WalkLeft to "walk",
+            PetState.RunRight to "run",
+            PetState.Jumping to "jump",
+            PetState.Falling to "fall",
+            PetState.Thrown to "special_ability",
+            PetState.HardLanding to "land",
+            PetState.ClimbRight to "climb",
+            PetState.CeilingCrawlLeft to "ceiling_crawl",
+            PetState.Recovering to "confused",
+        )
+        expected.forEach { (state, category) ->
+            assertEquals(
+                "Sonic must use its own $category strip for $state",
+                sonic.animations.getValue(category),
+                controller.animationForState(state),
+            )
+        }
+    }
+
+    @Test
     fun sonicTouchRoutingUsesOnlyCategoriesPresentInItsManifest() {
         val sonic = profile(
             animations = listOf(
