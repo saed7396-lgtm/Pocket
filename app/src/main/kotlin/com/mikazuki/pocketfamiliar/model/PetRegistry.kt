@@ -20,7 +20,7 @@ object PetRegistry {
         get() = builtInProfiles() + listOfNotNull(customProfile)
 
     private fun builtInProfiles(): List<PetProfile> =
-        listOf(petCompanion(), blueHairedGirl(), monoPixelTest(), maleHero(), pimon(), hsin(), abby(), redBouncer(), sonic())
+        listOf(petCompanion(), blueHairedGirl(), monoPixelTest(), maleHero(), pimon(), hsin(), abby(), redBouncer(), sonic(), forestFairy())
 
     fun initializeCustomProfile(context: Context) {
         val prefs = context.getSharedPreferences("custom_familiar", Context.MODE_PRIVATE)
@@ -327,6 +327,23 @@ object PetRegistry {
             gravityScale = 0.94f,
             airDrag = 0.72f,
             restitution = 0.32f,
+        ),
+        proceduralMotion = false,
+    )
+
+    /** Manifest-driven Forest Fairy. Portrait is generated from its own animation pack during import. */
+    private fun forestFairy() = baseProfile().copy(
+        id = "forest_fairy",
+        galleryCategory = FamiliarGalleryCategory.SPECIAL_COMPANION,
+        usesSpecialCharacterRuntime = true,
+        displayName = "Forest Fairy",
+        description = "A gentle woodland fairy with a full collection of expressive animations.",
+        previewResId = R.drawable.special_forest_fairy_avatar,
+        physics = FamiliarPhysicsProfile(
+            mass = 0.68f,
+            gravityScale = 0.88f,
+            airDrag = 0.78f,
+            restitution = 0.40f,
         ),
         proceduralMotion = false,
     )
