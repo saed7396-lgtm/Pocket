@@ -46,6 +46,7 @@ class PetView(context: Context) : View(context) {
     private var edgeOffsetX: Float = 0f
     private var edgeOffsetY: Float = 0f
     private val visibleBoundsCache = WeakHashMap<Bitmap, MutableMap<Long, Rect>>()
+    private val frameAlphaBoundsCache = WeakHashMap<Bitmap, MutableMap<Int, Rect>>()
     private var currentDrawable: Drawable? = null
     private var currentAtlasFrame: PetFrame.Atlas? = null
     private var currentAtlasBitmap: Bitmap? = null
@@ -401,11 +402,98 @@ class PetView(context: Context) : View(context) {
                     (column + 1) * cellWidth,
                     (row + 1) * cellHeight,
                 )
-                canvas.drawBitmap(bitmap, source, Rect(0, 0, w, h), pixelPaint)
+                if (profile.usesSpecialCharacterRuntime && specialCharacterProfile != null) {
+                    drawNormalizedSpecialFrame(canvas, bitmap, source, frame.frameIndex, frame.columns, w, h)
+                } else {
+                    canvas.drawBitmap(bitmap, source, Rect(0, 0, w, h), pixelPaint)
+                }
             }
         }
         drawCustomAccessory(canvas, w.toFloat(), h.toFloat())
         canvas.restore()
+    }
+
+    /**
+     * Normalize the opaque character silhouette to the idle pose's visual footprint.
+     * Sprite sheets often have inconsistent transparent margins between actions;
+     * rendering each complete cell stretched to the view makes the character
+     * appear to shrink/grow. Crop to opaque pixels and fit against an idle-derived
+     * target box, preserving aspect ratio and a shared horizontal/bottom anchor.
+     */
+    private fun drawNormalizedSpecialFrame(
+        canvas: Canvas,
+        bitmap: Bitmap,
+        cell: Rect,
+        frameIndex: Int,
+        frameCount: Int,
+        viewWidth: Int,
+        viewHeight: Int,
+    ) {
+        val profile = specialCharacterProfile ?: run {
+            canvas.drawBitmap(bitmap, cell, Rect(0, 0, viewWidth, viewHeight), pixelPaint)
+            return
+        }
+        val frameBounds = alphaBoundsForFrame(bitmap, frameIndex, frameCount)
+        val idleFrame = profile.animations["idle"]?.frames?.firstOrNull() as? PetFrame.AssetStrip
+        val idleBitmap = idleFrame?.let { strip ->
+            runCatching {
+                assetStripCache.getOrPut(strip.assetPath) {
+                    context.assets.open(strip.assetPath).use { stream ->
+                        BitmapFactory.decodeStream(stream)
+                            ?: throw IllegalArgumentException("Unable to decode ${strip.assetPath}")
+                    }
+                }
+            }.getOrNull()
+        }
+        val idleBounds = idleBitmap?.let { alphaBoundsForFrame(it, 0, idleFrame.frameCount) }
+            ?: Rect(0, 0, profile.frameWidth, profile.frameHeight)
+
+        val sourceWidth = frameBounds.width().coerceAtLeast(1)
+        val sourceHeight = frameBounds.height().coerceAtLeast(1)
+        val targetWidth = viewWidth * idleBounds.width().coerceAtLeast(1).toFloat() / profile.frameWidth
+        val targetHeight = viewHeight * idleBounds.height().coerceAtLeast(1).toFloat() / profile.frameHeight
+        val scale = minOf(targetWidth / sourceWidth, targetHeight / sourceHeight)
+            .takeIf { it.isFinite() && it > 0f } ?: 1f
+        val drawWidth = sourceWidth * scale
+        val drawHeight = sourceHeight * scale
+        val targetCenterX = viewWidth / 2f
+        val idleBottom = viewHeight * idleBounds.bottom.toFloat() / profile.frameHeight
+        val destination = RectF(
+            targetCenterX - drawWidth / 2f,
+            idleBottom - drawHeight,
+            targetCenterX + drawWidth / 2f,
+            idleBottom,
+        )
+        canvas.drawBitmap(bitmap, frameBounds, destination, pixelPaint)
+    }
+
+    /** Alpha bounds for one frame cell, cached per decoded strip bitmap. */
+    private fun alphaBoundsForFrame(bitmap: Bitmap, frameIndex: Int, frameCount: Int): Rect {
+        frameAlphaBoundsCache[bitmap]?.get(frameIndex)?.let { return it }
+        val cellWidth = (bitmap.width / frameCount).coerceAtLeast(1)
+        val cellHeight = bitmap.height.coerceAtLeast(1)
+        val originX = frameIndex * cellWidth
+        val pixels = IntArray(cellWidth * cellHeight)
+        bitmap.getPixels(pixels, 0, cellWidth, originX, 0, cellWidth, cellHeight)
+        var minX = cellWidth
+        var minY = cellHeight
+        var maxX = -1
+        var maxY = -1
+        for (y in 0 until cellHeight) {
+            val rowOffset = y * cellWidth
+            for (x in 0 until cellWidth) {
+                if ((pixels[rowOffset + x] ushr 24) > 16) {
+                    minX = minOf(minX, x)
+                    minY = minOf(minY, y)
+                    maxX = maxOf(maxX, x)
+                    maxY = maxOf(maxY, y)
+                }
+            }
+        }
+        val bounds = if (maxX < minX || maxY < minY) Rect(originX, 0, originX + cellWidth, cellHeight)
+            else Rect(originX + minX, minY, originX + maxX + 1, maxY + 1)
+        frameAlphaBoundsCache.getOrPut(bitmap) { mutableMapOf() }[frameIndex] = bounds
+        return bounds
     }
 
     private fun drawCustomAccessory(canvas: Canvas, w: Float, h: Float) {
