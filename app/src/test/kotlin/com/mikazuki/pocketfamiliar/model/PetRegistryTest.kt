@@ -8,20 +8,20 @@ import com.mikazuki.pocketfamiliar.pet.behavior.PetState
 
 class PetRegistryTest {
     @Test
-    fun builtInRosterAndGalleryCategoriesMatchTheRetainedNineCharacters() {
+    fun builtInRosterAndGalleryCategoriesIncludeForestFairy() {
         val profiles = PetRegistry.all.filter { it.id != "custom_familiar" }
 
         assertEquals(
-            setOf("pet", "pimon", "hsin", "blue_haired_girl", "abby", "red_bouncer", "sonic", "mono_pixel_test", "male_hero"),
+            setOf("pet", "pimon", "hsin", "blue_haired_girl", "abby", "red_bouncer", "sonic", "mono_pixel_test", "male_hero", "forest_fairy"),
             profiles.map { it.id }.toSet(),
         )
-        assertEquals(9, profiles.size)
+        assertEquals(10, profiles.size)
         assertEquals(
             setOf("pet", "pimon", "hsin", "blue_haired_girl"),
             profiles.filter { it.galleryCategory == FamiliarGalleryCategory.COMPANION }.map { it.id }.toSet(),
         )
         assertEquals(
-            setOf("abby", "red_bouncer", "sonic"),
+            setOf("abby", "red_bouncer", "sonic", "forest_fairy"),
             profiles.filter { it.galleryCategory == FamiliarGalleryCategory.SPECIAL_COMPANION }.map { it.id }.toSet(),
         )
         assertEquals(
@@ -46,7 +46,7 @@ class PetRegistryTest {
 
     @Test
     fun onlyManifestDrivenCharactersRequireSpecialRuntime() {
-        val specialIds = setOf("abby", "red_bouncer", "sonic", "male_hero")
+        val specialIds = setOf("abby", "red_bouncer", "sonic", "male_hero", "forest_fairy")
         PetRegistry.all.filter { it.id != "custom_familiar" }.forEach { profile ->
             assertEquals(profile.id, profile.id in specialIds, profile.usesSpecialCharacterRuntime)
         }
