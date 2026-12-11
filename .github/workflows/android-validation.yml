@@ -43,6 +43,30 @@ jobs:
         run: |
           mkdir -p docs/art/source-packs/special
           curl -fL "https://raw.githubusercontent.com/saed7396-lgtm/nothing-browser/main/ForestFairy.zip" -o docs/art/source-packs/special/ForestFairy.zip
+          python - <<'PY'
+          import json
+          import os
+          import tempfile
+          from zipfile import ZipFile
+          archive = "docs/art/source-packs/special/ForestFairy.zip"
+          temporary = archive + ".normalized"
+          with ZipFile(archive, "r") as source, ZipFile(temporary, "w") as target:
+              manifests = 0
+              for item in source.infolist():
+                  data = source.read(item.filename)
+                  if item.filename.lower().endswith("manifest.json"):
+                      manifest = json.loads(data.decode("utf-8"))
+                      if str(manifest.get("character_name", "")).strip().lower() != "forest fairy":
+                          raise SystemExit("Unexpected Forest Fairy manifest character_name")
+                      manifest["character_name"] = "forest_fairy"
+                      manifest["display_name"] = "Forest Fairy"
+                      data = (json.dumps(manifest, indent=2, ensure_ascii=False) + "\\n").encode("utf-8")
+                      manifests += 1
+                  target.writestr(item, data)
+          if manifests != 1:
+              raise SystemExit(f"Expected exactly one manifest, found {manifests}")
+          os.replace(temporary, archive)
+          PY
 
       - name: Import and validate manifest-driven special-character packs
         run: python tools/import_special_character_packs.py
