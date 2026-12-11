@@ -61,6 +61,7 @@ jobs:
                       manifest["display_name"] = "Forest Fairy"
                       manifest["frame_width"] = 200
                       manifest["frame_height"] = 200
+                      print("FOREST_FAIRY_MANIFEST", json.dumps(manifest, indent=2, ensure_ascii=False))
                       data = (json.dumps(manifest, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
                       manifests += 1
                   target.writestr(item, data)
