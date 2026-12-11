@@ -113,7 +113,25 @@ jobs:
                       manifest["display_name"] = "Forest Fairy"
                       manifest["frame_width"] = 200
                       manifest["frame_height"] = 200
-                      print("FOREST_FAIRY_MANIFEST", json.dumps(manifest, indent=2, ensure_ascii=False))
+                      raw_animations = manifest.get("animations")
+                      if not isinstance(raw_animations, list) or len(raw_animations) != 30:
+                          raise SystemExit("Forest Fairy must contain exactly 30 animation entries")
+                      one_shot = {"jump", "land", "surprise", "wake_up", "special_ability"}
+                      animations = {}
+                      for entry in raw_animations:
+                          name = entry["name"]
+                          animations[name] = {
+                              "file": entry["filename"],
+                              "frame_count": int(entry["frames"]),
+                              "fps": 8.0,
+                              "loop": name not in one_shot,
+                          }
+                      manifest["animations"] = animations
+                      manifest["supported_categories"] = list(animations)
+                      manifest["avatar_source"] = {
+                          "type": "ui_card",
+                          "file": manifest.get("portrait", {}).get("filename", "portrait.png"),
+                      }
                       data = (json.dumps(manifest, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
                       manifests += 1
                   target.writestr(item, data)
