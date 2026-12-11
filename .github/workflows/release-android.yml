@@ -111,7 +111,7 @@ jobs:
                           raise SystemExit("Unexpected Forest Fairy manifest character_name")
                       manifest["character_name"] = "forest_fairy"
                       manifest["display_name"] = "Forest Fairy"
-                      data = (json.dumps(manifest, indent=2, ensure_ascii=False) + "\\n").encode("utf-8")
+                      data = (json.dumps(manifest, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
                       manifests += 1
                   target.writestr(item, data)
           if manifests != 1:
