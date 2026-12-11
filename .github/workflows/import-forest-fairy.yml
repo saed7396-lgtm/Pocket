@@ -6,6 +6,8 @@ on:
       - pocket-development
     paths:
       - ".github/workflows/import-forest-fairy.yml"
+      - "app/src/main/kotlin/com/mikazuki/pocketfamiliar/model/PetRegistry.kt"
+  workflow_dispatch:
 
 permissions:
   contents: write
