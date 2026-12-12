@@ -32,6 +32,32 @@ class SpriteImporterValidationTest(unittest.TestCase):
         self.assertGreaterEqual(regular.validate_strip(make_strip(400, 200, 2), "valid.png", 2, 400, 200), 8)
 
 
+    def test_regular_import_cleanup_only_removes_owned_sprite_resources(self):
+        with TemporaryDirectory() as temporary:
+            destination = Path(temporary)
+            names = (
+                "pimon_anim_idle.png",
+                "pet_preview.png",
+                "blue_haired_girl_anim_walk.png",
+                "blue_haired_girl_preview.png",
+                "mono_test_preview.png",
+                "special_forest_fairy_avatar.png",
+                "unrelated_preview.png",
+            )
+            for name in names:
+                (destination / name).write_bytes(b"test")
+            with patch.object(regular, "DEST", destination):
+                removed = {path.name for path in regular.generated_files()}
+            self.assertEqual({
+                "pimon_anim_idle.png",
+                "pet_preview.png",
+                "blue_haired_girl_anim_walk.png",
+                "blue_haired_girl_preview.png",
+            }, removed)
+            self.assertTrue((destination / "mono_test_preview.png").exists())
+            self.assertTrue((destination / "special_forest_fairy_avatar.png").exists())
+            self.assertTrue((destination / "unrelated_preview.png").exists())
+
     def test_regular_strip_rejects_empty_frame(self):
         with self.assertRaisesRegex(ValueError, "frame 1 is empty"):
             regular.validate_strip(make_strip(400, 200, 2, empty_frame=1), "empty.png", 2, 400, 200)
