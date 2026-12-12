@@ -62,8 +62,8 @@ def validate_strip(data: bytes, label: str, frames: int, width: int, height: int
 
 
 def generated_files() -> list[Path]:
-    files = [path for character in CHARACTERS for path in DEST.glob(f"{character}_anim_*.png")]
-    return files
+    # Sweep obsolete generated strips/previews from removed packs as well as active ones.
+    return list(DEST.glob("*_anim_*.png")) + list(DEST.glob("*_preview.png"))
 
 
 def main() -> None:
