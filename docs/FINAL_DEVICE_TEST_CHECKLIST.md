@@ -1,19 +1,17 @@
 # Pocket Familiar device verification checklist
 
-**Target build:** published v0.4.3 and the next stabilization candidate.  
+**Target build:** published v5.1.0 (source commit `c9b6a718e534b5064d8e99b0f65160f69b93e4d2`).  
 **Primary device:** Xiaomi 13T Pro.  
 **Secondary device:** one different Android manufacturer, screen size, or Android version where available.
 
-## Current stabilization candidate evidence
+## v5.1.0 release evidence
 
-**Development candidate:** `bbaa999328dac8d9094a3d9e09ef9a583750a875` (2026-12-10).  
-**CI:** [Android validation run #609](https://github.com/saed7396-lgtm/Pocket/actions/runs/48537778211), completed successfully. Importer tests, Android unit tests, lint, debug/release builds, instrumentation-test compilation, signing continuity, and artifact upload passed.  
-**APK artifact:** [debug and release APKs](https://github.com/saed7396-lgtm/Pocket/actions/runs/48537778211), artifact ID `16402741898`, expires 2027-03-10.  
-**Source integrity:** the locally inspected Sonic source ZIP has the same Git blob SHA as `docs/art/source-packs/special/Sonic.zip` on `pocket-development`.  
-**Device connection:** no Android device was attached to the available desktop ADB bridge during this audit. No current-candidate physical-device test is claimed.  
-**Local audit outputs:** the 240-frame contact sheet and per-frame alpha-bounds JSON are saved in the desktop `Sonic_Repair_Work` folder for direct inspection.
-**Visual source-pack review:** completed 2026-12-10. The original ZIP's Git blob SHA matches the repository. All 30 referenced strips decode at 1600x200, each containing eight 200x200 frames. A contact sheet of all 240 frames was visually inspected, with full-size checks of surprise, special ability, and portrait. No visibly empty or obviously clipped frames were found; portrait is recognizable and matches the pack. An alpha-channel bounds scan confirmed all 240 frames are non-empty, with a minimum 4-pixel clearance from every frame edge. Runtime playback/device rendering remains unverified.
-
+**Release source:** `c9b6a718e534b5064d8e99b0f65160f69b93e4d2` on `pocket-development`.  
+**Android validation:** [run #842](https://github.com/saed7396-lgtm/Pocket/actions/runs/48809688398), completed successfully. It passed workflow syntax validation, Python importer tests, Forest Fairy import/validation, Android Lint, Kotlin unit tests, debug/release APK assembly, and Android instrumentation-test compilation.  
+**Signed release:** [run #211](https://github.com/saed7396-lgtm/Pocket/actions/runs/48812615607), completed successfully. It checked out the development branch at the same source commit, built the release APK, and verified its signature.  
+**Published APK:** [v5.1.0 app-release.apk](https://github.com/saed7396-lgtm/Pocket/releases/download/v5.1.0/app-release.apk). SHA-256: `0ffa5653ac6930e6eda3330d87a0b946487713dca0296e3bf406a5e4be471e89`.  
+**Forest Fairy:** 30 categories / 194 frames validated by the release importer. The importer warned that `jump.png`, `happy.png`, and `play.png` contain frames with zero edge clearance. Review these visually; the warning alone does not establish clipping.  
+**Device connection:** no v5.1.0 physical-device test is recorded here. Android instrumentation tests were compiled by CI, not run on a physical device.
 
 All unchecked items are outstanding. Do not mark a device test complete from a successful build or emulator run.
 
@@ -27,12 +25,12 @@ This was a limited smoke test. It does not verify v0.4.3, the current stabilizat
 
 ## Installation, upgrade, and migration
 
-- [ ] Install v0.4.3 from a fresh APK and confirm package/version details.
-- [ ] Upgrade over v0.4.2 without uninstalling. Confirm Android accepts the update and app data remains.
+- [ ] Install v5.1.0 from a fresh APK and confirm package/version details.
+- [ ] Upgrade over the previous installed release (v5.0.0 where applicable) without uninstalling. Confirm Android accepts the update and app data remains.
 - [ ] Upgrade an installation with a retired character selected. Confirm the selection normalizes to Pet.
 - [ ] Confirm progress for retained characters and saved custom familiars remains intact.
 - [ ] Confirm settings, achievements, memories, and custom familiar appearance survive upgrade.
-- [ ] Confirm the current gallery contains exactly the nine built-in characters plus custom familiars when created.
+- [ ] Confirm the current gallery contains exactly 10 built-in characters plus custom familiars when created.
 - [ ] Confirm the app launches offline after installation and core overlay/gameplay does not require a network connection.
 
 ## Overlay service and lifecycle
@@ -46,12 +44,18 @@ This was a limited smoke test. It does not verify v0.4.3, the current stabilizat
 - [ ] Confirm all windows, jobs, receivers, display listeners, battery observers, and sensors are cleaned up after stop/destroy.
 - [ ] Confirm gallery previews never start, stop, or duplicate the real overlay service.
 
+## Roster follow-up
+
+- [ ] Hide Blue-haired Girl from the selectable built-in roster as previously agreed.
+- [ ] Preserve its original source archive/assets and safely normalize any stored selection without deleting user progress or custom familiar data.
+- [ ] Update the roster count and category expectations only after the code change is merged and CI passes.
+
 ## Built-in roster, categories, and profiles
 
 Confirm these exact categories and membership:
 
 - [ ] **Companions:** Pet, Pimon, Hsin, Blue-haired Girl.
-- [ ] **Special Companions:** Abby, Red Bouncer, Sonic.
+- [ ] **Special Companions:** Abby, Red Bouncer, Sonic, Forest Fairy.
 - [ ] **Experimental:** MonoPixelArt Test Warrior, Male Hero.
 - [ ] **My Creation:** custom familiars only, when one exists.
 
@@ -61,6 +65,24 @@ For every built-in character:
 - [ ] Open the character profile. Confirm name, preview, Bond/Play levels, steps, achievements, and memories belong to the selected character.
 - [ ] Confirm the profile preview and gallery preview stop updating when their composable/view is disposed.
 - [ ] Switch characters repeatedly. Confirm no stale sprite strip, portrait, animation, or profile data leaks from the previous character.
+
+## Forest Fairy: 30 categories / 194 frames
+
+Inspect the original source pack and the packaged Android runtime separately.
+
+- [x] Confirm the source archive is retained at `docs/art/source-packs/special/ForestFairy.zip`.
+- [x] Confirm the runtime manifest declares 30 categories and the importer validates all 30 strips / 194 frames on the v5.1.0 release build.
+- [x] Confirm the character is registered as a Special Companion and its own portrait resource is bundled.
+- [ ] Inspect all 194 frames, especially zero-edge-clearance frames in jump, happy, and play.
+- [ ] Compare visible character scale and baseline across all 30 animation categories.
+- [ ] Test idle, idle variation, walk, and run.
+- [ ] Test jump, fall, land, climb, climb idle, and ceiling crawl.
+- [ ] Test happy, sad, angry, surprise, curious, shy, laugh, confused, and wave.
+- [ ] Test sleep, wake up, dance, sit, swing, play, eat, drink, push, interact, and special ability.
+- [ ] Confirm loops, one-shot transitions, frame pacing, and return-to-idle behavior.
+- [ ] Confirm touch and physics actions interrupt ambient/music animations with higher priority.
+- [ ] Confirm gallery portrait and live preview use Forest Fairy artwork only.
+- [ ] Confirm no animation frame is visibly clipped or changes apparent character size unexpectedly.
 
 ## Sonic: 30 categories / 240 frames
 
