@@ -20,7 +20,7 @@ object PetRegistry {
         get() = builtInProfiles() + listOfNotNull(customProfile)
 
     private fun builtInProfiles(): List<PetProfile> =
-        listOf(petCompanion(), blueHairedGirl(), monoPixelTest(), maleHero(), pimon(), hsin(), abby(), redBouncer(), sonic(), forestFairy())
+        listOf(petCompanion(), monoPixelTest(), maleHero(), pimon(), hsin(), abby(), redBouncer(), sonic(), forestFairy())
 
     fun initializeCustomProfile(context: Context) {
         val prefs = context.getSharedPreferences("custom_familiar", Context.MODE_PRIVATE)
