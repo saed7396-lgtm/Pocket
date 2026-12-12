@@ -58,9 +58,11 @@ Bond and Play levels are derived from persisted XP. Existing XP values are retai
 
 ## Character assets
 
+- A complete, frame-accurate manifest set is generated at `docs/art/manifests/` for all 11 built-in characters. It includes every animation's exact frame count, frame dimensions, playback timing, loop flag, and source/runtime image mapping. The exporter checks the PNG dimensions against the declared frame counts before writing; Red Bouncer and Sonic manifests are exported from their actual imported source-pack manifests.
+
 - Pet, Pimon, Hsin, and Split Golem use the standard sprite-strip runtime. Split Golem's seven runtime strips are generated from the retained 200×200 source sheets by `tools/generate_split_golem_pack.py`: 100 frames total (16 idle, 16 walk, 12 run, 12 jump/land, 20 special, 12 happy, 12 sleep), plus the supplied 200×200 portrait. The frame-by-frame source-cell and runtime-strip mapping is recorded in [the 100-frame manifest](docs/art/source-packs/special/SPLIT_GOLEM_100_FRAME_MANIFEST.json).
 - Abby, Red Bouncer, Sonic, Forest Fairy, ChatGPT Cloud, and Male Hero use the manifest-driven special-character runtime.
-- Forest Fairy and ChatGPT Cloud each include **30 animation categories and 194 frames**, with 200×200 frame cells and portraits generated from their own packs.
+- Forest Fairy and ChatGPT Cloud each include **30 animation categories and 194 frames**, with 200×200 frame cells and portraits generated from their own packs. Forest Fairy's stale 197-frame target is normalized to the verified 194-frame total; the three absent frames are not fabricated.
 - ChatGPT Cloud's source pack is generated reproducibly by `tools/generate_chatgpt_cloud_pack.py` before the special-character importer runs.
 - Forest Fairy's original source archive is retained at `docs/art/source-packs/special/ForestFairy.zip`.
 - Red Bouncer and Sonic source ZIPs are retained in `docs/art/source-packs/special/`; Abby's converted runtime pack and Male Hero's licensed runtime assets are bundled in the repository.
@@ -96,7 +98,7 @@ Build and validate:
 
 On Windows, use `gradlew.bat` instead of `./gradlew`.
 
-The Android `preBuild` task generates Split Golem's standard-runtime sprite strips and runs the regular and special-character sprite importers before resources are compiled. The importers validate complete source packs, stage outputs, and replace generated files only after validation. Generated sprite PNGs are excluded from Git where they are build outputs; active source archives remain preserved in `docs/art/source-packs/`.
+The Android `preBuild` task generates Split Golem's standard-runtime sprite strips and runs the regular and special-character sprite importers before resources are compiled. Android validation also exports and verifies the 11 canonical character manifests, then commits any refreshed manifest files to `pocket-development`. The importers validate complete source packs, stage outputs, and replace generated files only after validation. Generated sprite PNGs are excluded from Git where they are build outputs; active source archives remain preserved in `docs/art/source-packs/`.
 
 If Python is not on PATH or a different interpreter is required, set the Gradle property:
 
