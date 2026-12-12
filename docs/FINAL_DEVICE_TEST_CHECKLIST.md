@@ -30,7 +30,7 @@ This was a limited smoke test. It does not verify v0.4.3, the current stabilizat
 - [ ] Upgrade an installation with a retired character selected. Confirm the selection normalizes to Pet.
 - [ ] Confirm progress for retained characters and saved custom familiars remains intact.
 - [ ] Confirm settings, achievements, memories, and custom familiar appearance survive upgrade.
-- [ ] Confirm the current gallery contains exactly 10 built-in characters plus custom familiars when created.
+- [ ] Confirm the current gallery contains exactly 11 built-in characters plus custom familiars when created.
 - [ ] Confirm the app launches offline after installation and core overlay/gameplay does not require a network connection.
 
 ## Overlay service and lifecycle
@@ -46,21 +46,21 @@ This was a limited smoke test. It does not verify v0.4.3, the current stabilizat
 
 ## Development roster update (after v5.1.0)
 
-The published v5.1.0 APK still includes Blue-haired Girl. The current `pocket-development` branch hides her from the selectable roster.
+The published v5.1.0 APK is unchanged. The current `pocket-development` branch has 11 built-in characters; Blue-haired Girl is removed from the development roster and unknown legacy IDs fall back to Pet.
 
 - [x] Remove Blue-haired Girl from `PetRegistry.builtInProfiles()`.
-- [x] Preserve the original source archive and assets.
-- [x] Confirm legacy `blue_haired_girl` selections normalize to Pet without deleting per-character progress.
-- [ ] Confirm the new registry and migration tests pass in the current development CI run.
-- [ ] Confirm the published v5.1.0 APK remains unchanged; this roster change belongs to a future release.
+- [x] Preserve unrelated character assets and retained user progress.
+- [x] Confirm legacy/unknown IDs safely resolve to Pet in registry tests.
+- [ ] Confirm retained progress, achievements, memories, and custom familiar data survive upgrade on a physical device.
+- [ ] Confirm the published v5.1.0 APK remains unchanged; roster changes belong to a future release.
 
 ## Built-in roster, categories, and profiles
 
 Confirm these exact categories and membership:
 
-- [ ] **Companions:** Pet, Pimon, Hsin, Blue-haired Girl.
-- [ ] **Special Companions:** Abby, Red Bouncer, Sonic, Forest Fairy.
-- [ ] **Experimental:** MonoPixelArt Test Warrior, Male Hero.
+- [ ] **Companions:** Pet, Pimon, Hsin.
+- [ ] **Special Companions:** Abby, Red Bouncer, Sonic, Forest Fairy, ChatGPT Cloud.
+- [ ] **Experimental:** MonoPixelArt Test Warrior, Male Hero, Split Golem.
 - [ ] **My Creation:** custom familiars only, when one exists.
 
 For every built-in character:
@@ -69,6 +69,20 @@ For every built-in character:
 - [ ] Open the character profile. Confirm name, preview, Bond/Play levels, steps, achievements, and memories belong to the selected character.
 - [ ] Confirm the profile preview and gallery preview stop updating when their composable/view is disposed.
 - [ ] Switch characters repeatedly. Confirm no stale sprite strip, portrait, animation, or profile data leaks from the previous character.
+
+## Split Golem: 7 animations / 100 frames
+
+The source ZIP contains seven 200×200 RGBA sheets plus its supplied 200×200 portrait. CI validates the source grids, generates seven horizontal runtime strips, and exports the exact source-cell/runtime-frame map.
+
+- [x] Verify idle 16, walk 16, run 12, jump/land 12, special 20, happy 12, sleep 12: 100 frames total.
+- [x] Verify contiguous global indexes 1–100 and row-major source-cell mapping.
+- [x] Verify runtime frame counts, playback timings, and loop flags match `PetRegistry.splitGolem()`.
+- [x] Verify the supplied portrait is generated as `split_golem_preview.png` and registered as the character preview.
+- [ ] Inspect all 100 frames for clipping, scale/baseline drift, detached-arm continuity, and visual consistency.
+- [ ] Confirm the detached-arm special sequence reads clearly at normal phone overlay size.
+- [ ] Test idle, walk, run, jump/land, special, happy, and sleep playback on a physical device.
+- [ ] Test touch, drag, throw, catch, wall/ceiling bounce, and screen-edge collision without breaking the shared physics runtime.
+- [ ] Confirm the Experimental gallery card and profile preview use the supplied Split Golem portrait and correct sprite strips.
 
 ## Forest Fairy: 30 categories / 194 frames
 
