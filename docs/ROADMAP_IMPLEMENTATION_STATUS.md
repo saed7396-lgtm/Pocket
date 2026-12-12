@@ -1,6 +1,6 @@
 # Roadmap implementation status
 
-This document describes the current development state on `pocket-development` after the Blue-haired Girl removal and throw-physics update. Latest published release: **v5.1.0** (Android versionCode 5001000, published 2026-12-11). Next release target: **v5.2.0** (Android versionCode 5002000), pending release validation and publication.
+This document describes the current development state on `pocket-development` after the Blue-haired Girl removal and throw-physics update. Latest published release: **v5.1.0** (Android versionCode 5001000, published 2026-12-11). Next release target: **v5.2.0** (Android versionCode 5002000), pending release validation and publication. Next release target: **v5.2.0** (Android versionCode 5002000), pending release validation and publication.
 
 ## Built-in roster and categories
 
@@ -62,6 +62,10 @@ Custom familiars remain supported and use Pet, Pimon, or Hsin as their base. Gal
 - Backup restore must validate the complete input before mutating stored data and must not silently discard existing data after a partial failure.
 
 ## Release and device verification
+
+- Next release target: **v5.2.0**, Android versionCode **5002000**, from `pocket-development`. The development Gradle fallback version is set to 5.2.0; the signed release workflow derives the same version from tag `v5.2.0`.
+- v5.2.0 is a release candidate, not a published release. Keep v5.1.0 as the latest public release until the signed release workflow succeeds.
+- Physical-device verification remains incomplete. The current device checklist must be reviewed before publication; automated CI does not replace those checks.
 
 - Published release: [v5.1.0](https://github.com/saed7396-lgtm/Pocket/releases/tag/v5.1.0).
 - The v5.1.0 tag points to the release source commit and must remain unchanged. The published v5.1.0 APK is unchanged and still contains the older roster.
