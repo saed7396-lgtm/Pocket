@@ -4,13 +4,13 @@ This document describes the current development state on `pocket-development` af
 
 ## Built-in roster and categories
 
-The current development registry contains **10 selectable built-in characters**. The published v5.1.0 APK had 10; Blue-haired Girl has now been completely removed from the development branch:
+The current development registry contains **11 selectable built-in characters**. The published v5.1.0 APK had 10; Blue-haired Girl has now been completely removed from the development branch:
 
 | Gallery category | Characters |
 |---|---|
 | Companions | Pet, Pimon, Hsin |
 | Special Companions | Abby, Red Bouncer, Sonic, Forest Fairy, ChatGPT Cloud |
-| Experimental | MonoPixelArt Test Warrior, Male Hero |
+| Experimental | MonoPixelArt Test Warrior, Male Hero, Split Golem |
 
 Custom familiars remain supported and use Pet, Pimon, or Hsin as their base. Gallery category and special-runtime requirements are stored in profile metadata.
 
@@ -22,8 +22,8 @@ Custom familiars remain supported and use Pet, Pimon, or Hsin as their base. Gal
 |---|---|---|
 | Shared behavior | One state machine handles idle, walk, run, climb, ceiling crawl, jump, fall, held, thrown, landing, recovery, sleep, music, charging, and low-battery states. | Verify touch/physics priority and state transitions on physical devices. |
 | Physics and touch | Shared physics handles gravity, screen/floor/ceiling collision, bounce, drag, throw, catch, juggle, keyboard-aware movement, optional gyroscope steering, and autonomous high jumps. Default collision restitution is 0.52; upward throws rebound downward from the ceiling, and inverted gravity rebounds from the opposite lower edge. | Ceiling collision and inverted-gravity opposite-edge behavior have unit coverage; physical-device feel, edge cases, screen sizes, sensor availability, and animation/physics hand-offs remain unverified. |
-| Character profiles | Ten selectable built-in profiles plus custom familiar support. Profiles contain gallery category and special-runtime metadata. The removed character has no remaining profile or source-pack entry. | Verify unknown-ID fallback and confirm retained progress/custom familiar data remain untouched. |
-| Regular animation assets | Pet, Pimon, and Hsin use horizontal sprite strips. | Full contact-sheet and per-frame baseline review for every regular pack remains outstanding. |
+| Character profiles | Eleven selectable built-in profiles plus custom familiar support. Split Golem is a standard-runtime profile placed in the Experimental gallery category. Profiles contain gallery category and special-runtime metadata. The removed character has no remaining profile or source-pack entry. | Verify unknown-ID fallback and confirm retained progress/custom familiar data remain untouched. |
+| Regular animation assets | Pet, Pimon, Hsin, and Split Golem use horizontal sprite strips. Split Golem's seven strips and idle portrait are generated deterministically by `tools/generate_split_golem_pack.py`; its detachable arm is baked into the special-action frames, with no extra physics object. | Review the generated contact sheet, animation transitions, portrait crop, scale, and baseline on device. |
 | Special animation assets | Abby, Red Bouncer, Sonic, Forest Fairy, ChatGPT Cloud, and Male Hero use manifest-driven special-character loading. Missing special packs/strips log errors and do not substitute unrelated artwork. | Verify animation routing, frame pacing, directional flip, fallback behavior, and visible scale/baseline on device. |
 | Forest Fairy pack | Registered as a Special Companion. Source ZIP is retained at `docs/art/source-packs/special/ForestFairy.zip`. Runtime pack contains 30 categories, 194 frames, 200×200 frame cells, and a generated UI portrait. Release importer validated every category and frame. | Importer warned of zero edge clearance in jump, happy, and play. Inspect those frames and compare visible character scale/baseline across all animations. Add/retain manifest-load assertions in instrumentation tests and run them on a device. |
 | ChatGPT Cloud pack | Registered as a Special Companion. Its checked-in generator creates a 30-category, 194-frame pack with 200×200 transparent cells and an idle-derived portrait before import. | Verify expression quality, animation pacing, scale/baseline, and touch/state routing on a physical device. |
@@ -42,7 +42,7 @@ Custom familiars remain supported and use Pet, Pimon, or Hsin as their base. Gal
 
 ## Build and CI
 
-- Gradle `preBuild` invokes the regular and special sprite importers before Android resources are compiled.
+- Gradle `preBuild` generates Split Golem's standard sprite strips and invokes the regular and special sprite importers before Android resources are compiled.
 - Python 3 and Pillow are required for those importers. Missing dependencies produce an explicit setup error.
 - Importers validate complete active source packs before swapping staged output. The regular importer now builds only Pet, Pimon, and Hsin. Generated sprite PNGs are build outputs; active source archives remain preserved.
 - Android validation run [#866](https://github.com/saed7396-lgtm/Pocket/actions/runs/49009728967) passed on the throw-physics change before the complete character-removal cleanup. A fresh run is required after this removal and documentation update.
