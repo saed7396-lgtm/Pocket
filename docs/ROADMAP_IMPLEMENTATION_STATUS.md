@@ -4,17 +4,17 @@ This document describes the actual code on `pocket-development` at the v5.1.0 re
 
 ## Built-in roster and categories
 
-The current registry contains **10 built-in characters**:
+The current development registry contains **9 selectable built-in characters**. The published v5.1.0 APK had 10; Blue-haired Girl is now hidden on this branch:
 
 | Gallery category | Characters |
 |---|---|
-| Companions | Pet, Pimon, Hsin, Blue-haired Girl |
+| Companions | Pet, Pimon, Hsin |
 | Special Companions | Abby, Red Bouncer, Sonic, Forest Fairy |
 | Experimental | MonoPixelArt Test Warrior, Male Hero |
 
 Custom familiars remain supported and use Pet, Pimon, or Hsin as their base. Gallery category and special-runtime requirements are stored in profile metadata.
 
-**Known product mismatch:** Blue-haired Girl remains in `PetRegistry.builtInProfiles()` and is selectable in v5.1.0. The earlier decision to hide this character has not been implemented. The required follow-up is to remove it from the selectable built-in roster while preserving source artwork and safely handling any stored selection/progress. Do not delete the source archive or wipe user data.
+**Roster update on development:** Blue-haired Girl has been removed from `PetRegistry.builtInProfiles()` and no longer appears in the selectable gallery. Her source archive and assets remain preserved. Existing saved selections normalize to Pet because the selected ID is no longer in the registry; saved per-character progress is not deleted.
 
 ## Implementation status
 
@@ -22,8 +22,8 @@ Custom familiars remain supported and use Pet, Pimon, or Hsin as their base. Gal
 |---|---|---|
 | Shared behavior | One state machine handles idle, walk, run, climb, ceiling crawl, jump, fall, held, thrown, landing, recovery, sleep, music, charging, and low-battery states. | Verify touch/physics priority and state transitions on physical devices. |
 | Physics and touch | Shared physics handles gravity, screen/floor collision, bounce, drag, throw, catch, juggle, keyboard-aware movement, optional gyroscope steering, and autonomous high jumps. | Verify edge cases, screen sizes, sensor availability, and animation/physics hand-offs on physical devices. |
-| Character profiles | Ten built-in profiles plus custom familiar support. Profiles contain gallery category and special-runtime metadata. | Hide Blue-haired Girl from the selectable roster as previously agreed; preserve retained data and source assets. Verify every remaining gallery card/profile. |
-| Regular animation assets | Pet, Pimon, Hsin, and Blue-haired Girl use horizontal sprite strips generated from preserved source ZIPs. | Full contact-sheet and per-frame baseline review for every regular pack remains outstanding. |
+| Character profiles | Nine selectable built-in profiles plus custom familiar support. Profiles contain gallery category and special-runtime metadata. | Blue-haired Girl is hidden on this branch; verify legacy selected-ID normalization and confirm saved progress remains untouched. |
+| Regular animation assets | Pet, Pimon, and Hsin use horizontal sprite strips. Blue-haired Girl's archived strip/source remains preserved but is not registered in the current development roster. | Full contact-sheet and per-frame baseline review for every regular pack remains outstanding. |
 | Special animation assets | Abby, Red Bouncer, Sonic, Forest Fairy, and Male Hero use manifest-driven special-character loading. Missing special packs/strips log errors and do not substitute unrelated artwork. | Verify animation routing, frame pacing, directional flip, fallback behavior, and visible scale/baseline on device. |
 | Forest Fairy pack | Registered as a Special Companion. Source ZIP is retained at `docs/art/source-packs/special/ForestFairy.zip`. Runtime pack contains 30 categories, 194 frames, 200×200 frame cells, and a generated UI portrait. Release importer validated every category and frame. | Importer warned of zero edge clearance in jump, happy, and play. Inspect those frames and compare visible character scale/baseline across all animations. Add/retain manifest-load assertions in instrumentation tests and run them on a device. |
 | Sonic pack | Original ZIP is retained as the build source. Manifest declares 30 categories and 240 frames. Runtime routing covers idle variation, wake-up, touch reactions, eating/drinking, wall-turn push, recovery confusion, swing, climb idle, ceiling crawl, interaction, and special ability. | Exact playback pacing, loop/transition behavior, interaction priority, packaged-runtime rendering, and physical-device behavior remain outstanding. |
