@@ -16,7 +16,6 @@ A free, ad-free Android companion app where animated characters live in a floati
 - Pet
 - Pimon
 - Hsin
-- Blue-haired Girl
 
 **Special Companions**
 - Abby
@@ -28,7 +27,7 @@ A free, ad-free Android companion app where animated characters live in a floati
 - MonoPixelArt Test Warrior
 - Male Hero
 
-There are currently **10 built-in characters**. Custom familiars are also supported; they can use Pet, Pimon, or Hsin as their foundation and store an individual name, personality, tint, and accessory.
+The current development branch has **9 selectable built-in characters**. The published v5.1.0 APK still contains 10, including Blue-haired Girl. The Blue-haired Girl source archive and assets are retained, but the character is now hidden from the development roster; legacy selections normalize to Pet without deleting saved progress. Custom familiars are also supported; they can use Pet, Pimon, or Hsin as their foundation and store an individual name, personality, tint, and accessory.
 
 **Roster follow-up:** Blue-haired Girl is still registered and selectable in v5.1.0. The agreed change to hide her from the selectable roster has not yet been implemented. Her original source archive and assets should be retained; this is a visibility/registry change, not an instruction to delete source artwork or user data.
 
@@ -57,7 +56,7 @@ Bond and Play levels are derived from persisted XP. Existing XP values are retai
 
 ## Character assets
 
-- Pet, Pimon, Hsin, and Blue-haired Girl use bundled horizontal sprite strips.
+- Pet, Pimon, and Hsin use bundled horizontal sprite strips. Blue-haired Girl's original strip assets remain archived but are no longer registered as a selectable character on the development branch.
 - Abby, Red Bouncer, Sonic, Forest Fairy, and Male Hero use the manifest-driven special-character runtime.
 - Forest Fairy includes **30 animation categories and 194 frames**, with 200×200 frame cells and a portrait generated from its own pack.
 - Forest Fairy's original source archive is retained at `docs/art/source-packs/special/ForestFairy.zip`.
@@ -109,7 +108,7 @@ A local release build is unsigned unless all four `POCKET_RELEASE_*` signing val
 ## v5.1.0 release and verification
 
 - Published release: **v5.1.0**, Android versionCode **5001000**.
-- Release source: `pocket-development` commit `c9b6a718e534b5064d8e99b0f65160f69b93e4d2`.
+- Release source: `pocket-development` commit `c9b6a718e534b5064d8e99b0f65160f69b93e4d2`. That published build still included Blue-haired Girl; the current development branch hides her.
 - APK: [app-release.apk](https://github.com/saed7396-lgtm/Pocket/releases/download/v5.1.0/app-release.apk).
 - APK SHA-256: `0ffa5653ac6930e6eda3330d87a0b946487713dca0296e3bf406a5e4be471e89`.
 - Android validation run [#842](https://github.com/saed7396-lgtm/Pocket/actions/runs/48809688398) passed on the release source commit. It ran workflow syntax validation, Python importer tests, Forest Fairy import/validation, Android Lint, Kotlin unit tests, debug/release APK assembly, and Android instrumentation-test compilation.
