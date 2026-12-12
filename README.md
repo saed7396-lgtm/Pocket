@@ -2,18 +2,15 @@
 
 A free, ad-free Android companion app where animated characters live in a floating overlay above other apps.
 
-- **Package:** \`com.mikazuki.pocketfamiliar\`
+- **Package:** `com.mikazuki.pocketfamiliar`
 - **Platform:** Kotlin, Android, Jetpack Compose
 - **Minimum Android:** 8.0 (API 26)
 - **Target Android:** 15 (API 35)
-- **Latest published release:** [v0.4.3](https://github.com/saed7396-lgtm/Pocket/releases/tag/v0.4.3)
-- **Active development:** \`pocket-development\`
-
-The v0.4.3 release is preserved. Stabilization changes currently on \`pocket-development\` are development work and have not been published as another release.
+- **Latest published release:** [v5.1.0](https://github.com/saed7396-lgtm/Pocket/releases/tag/v5.1.0)
+- **Release date:** 2026-12-11
+- **Development branch:** `pocket-development`
 
 ## Built-in character roster
-
-There are exactly nine built-in characters, grouped by their actual gallery categories:
 
 **Companions**
 - Pet
@@ -25,14 +22,15 @@ There are exactly nine built-in characters, grouped by their actual gallery cate
 - Abby
 - Red Bouncer
 - Sonic
+- Forest Fairy
 
 **Experimental**
 - MonoPixelArt Test Warrior
 - Male Hero
 
-**Custom familiars** remain supported. A custom familiar can use Pet, Pimon, or Hsin as its foundation and stores its own name, personality, tint, and procedural accessory.
+There are currently **10 built-in characters**. Custom familiars are also supported; they can use Pet, Pimon, or Hsin as their foundation and store an individual name, personality, tint, and accessory.
 
-The gallery category and special-runtime requirement are stored as character metadata rather than repeated ID lists in the UI and service.
+**Roster follow-up:** Blue-haired Girl is still registered and selectable in v5.1.0. The agreed change to hide her from the selectable roster has not yet been implemented. Her original source archive and assets should be retained; this is a visibility/registry change, not an instruction to delete source artwork or user data.
 
 ## App navigation
 
@@ -60,9 +58,10 @@ Bond and Play levels are derived from persisted XP. Existing XP values are retai
 ## Character assets
 
 - Pet, Pimon, Hsin, and Blue-haired Girl use bundled horizontal sprite strips.
-- Abby, Red Bouncer, Sonic, and Male Hero use the manifest-driven special-character runtime.
-- Red Bouncer and Sonic source ZIPs are retained in \`docs/art/source-packs/special/\` and imported during the Android build.
-- Abby's converted runtime pack and Male Hero's licensed runtime assets are bundled in the repository.
+- Abby, Red Bouncer, Sonic, Forest Fairy, and Male Hero use the manifest-driven special-character runtime.
+- Forest Fairy includes **30 animation categories and 194 frames**, with 200×200 frame cells and a portrait generated from its own pack.
+- Forest Fairy's original source archive is retained at `docs/art/source-packs/special/ForestFairy.zip`.
+- Red Bouncer and Sonic source ZIPs are retained in `docs/art/source-packs/special/`; Abby's converted runtime pack and Male Hero's licensed runtime assets are bundled in the repository.
 - Gallery portraits are generated from a character's own idle frame where the pack specifies an animation portrait. Abby and Male Hero retain their supplied UI portraits.
 
 A missing special-character manifest or strip is logged and does not silently substitute another character's artwork.
@@ -77,48 +76,53 @@ Requirements:
 
 Install Pillow:
 
-\`\`\`bash
+```bash
 python3 -m pip install Pillow
-\`\`\`
+```
 
-On Windows, use:
+On Windows:
 
-\`\`\`powershell
+```powershell
 py -3 -m pip install Pillow
-\`\`\`
+```
 
 Build and validate:
 
-\`\`\`bash
+```bash
 ./gradlew lint testDebugUnitTest assembleDebug assembleRelease
-\`\`\`
+```
 
-On Windows, use \`gradlew.bat\` instead of \`./gradlew\`.
+On Windows, use `gradlew.bat` instead of `./gradlew`.
 
-The Android \`preBuild\` task runs both regular and special-character sprite importers before resources are compiled. The importers validate complete source packs, stage outputs, and replace generated files only after validation. Generated sprite PNGs are excluded from Git; the original source archives remain preserved in \`docs/art/source-packs/\`.
+The Android `preBuild` task runs both regular and special-character sprite importers before resources are compiled. The importers validate complete source packs, stage outputs, and replace generated files only after validation. Generated sprite PNGs are excluded from Git where they are build outputs; original source archives remain preserved in `docs/art/source-packs/`.
 
 If Python is not on PATH or a different interpreter is required, set the Gradle property:
 
-\`\`\`bash
+```bash
 ./gradlew -PpocketPython=/absolute/path/to/python lint testDebugUnitTest assembleDebug
-\`\`\`
+```
 
 The Abby conversion workflow is an explicit maintenance action because its source parts are fetched separately. It is not required for an ordinary build of the checked-in Abby runtime pack.
 
-A local release build is unsigned unless the four \`POCKET_RELEASE_*\` signing values are configured. The signed release workflow requires all four values and verifies the APK certificate against the published v0.4.3 signer fingerprint. See [release signing certificate](docs/RELEASE_SIGNING_CERTIFICATE.md).
+A local release build is unsigned unless all four `POCKET_RELEASE_*` signing values are configured. The signed release workflow requires all four values. See [release signing certificate](docs/RELEASE_SIGNING_CERTIFICATE.md).
 
-## Current verification status
+## v5.1.0 release and verification
 
-- Published release: v0.4.3, versionCode 4003.
-- The v0.4.3 release tag points to the original release commit and remains unchanged.
-- The published v0.4.2 and v0.4.3 APKs have matching signer-certificate SHA-256 fingerprints.
-- Android validation run #571 passed on the original v0.4.3 commit. That historical workflow did not include the new Lint and importer unit-test steps.
-- A Xiaomi 13T Pro running Android 16 previously completed a limited v0.3.3 install/launch/overlay smoke test. This is not evidence that v0.4.3 or the current stabilization build has passed device testing.
-- Current stabilization CI and full physical-device verification remain pending. See \`docs/ROADMAP_IMPLEMENTATION_STATUS.md\` and \`docs/FINAL_DEVICE_TEST_CHECKLIST.md\`.
+- Published release: **v5.1.0**, Android versionCode **5001000**.
+- Release source: `pocket-development` commit `c9b6a718e534b5064d8e99b0f65160f69b93e4d2`.
+- APK: [app-release.apk](https://github.com/saed7396-lgtm/Pocket/releases/download/v5.1.0/app-release.apk).
+- APK SHA-256: `0ffa5653ac6930e6eda3330d87a0b946487713dca0296e3bf406a5e4be471e89`.
+- Android validation run [#842](https://github.com/saed7396-lgtm/Pocket/actions/runs/48809688398) passed on the release source commit. It ran workflow syntax validation, Python importer tests, Forest Fairy import/validation, Android Lint, Kotlin unit tests, debug/release APK assembly, and Android instrumentation-test compilation.
+- Signed release run [#211](https://github.com/saed7396-lgtm/Pocket/actions/runs/48812615607) passed. It checked out the development branch at the same source commit, built the signed APK, and verified the APK signature.
+- Forest Fairy importer output reported 30 categories / 194 frames. It emitted zero-edge-clearance warnings for `jump.png`, `happy.png`, and `play.png`. These warnings require visual review; they are not proof of clipping.
+- **Physical-device verification for v5.1.0 is not recorded.** CI success and APK assembly do not prove on-device animation scale, baseline consistency, overlay lifecycle, touch behavior, battery use, or backup/restore.
+
+See [the device verification checklist](docs/FINAL_DEVICE_TEST_CHECKLIST.md) and [implementation status](docs/ROADMAP_IMPLEMENTATION_STATUS.md) for outstanding work.
 
 ## Development safety
 
-- All active work stays on \`pocket-development\`.
-- Do not modify \`main\` or rewrite the published v0.4.3 release/tag.
-- Do not publish another release until the candidate build, signature, automated checks, and required device tests have been reviewed.
-- Keep changes small and reversible. Preserve original artwork, source archives, licenses, and retained user data.
+- Keep active work on `pocket-development`.
+- Do not rewrite published release tags.
+- Preserve original artwork, source archives, licenses, and retained user data.
+- Do not describe CI compilation as a completed physical-device test.
+- Keep changes small and reversible.
