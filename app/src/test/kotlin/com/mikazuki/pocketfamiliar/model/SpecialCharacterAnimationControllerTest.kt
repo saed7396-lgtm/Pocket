@@ -309,6 +309,23 @@ class SpecialCharacterAnimationControllerTest {
     }
 
     @Test
+    fun chatgptCloudTouchRoutingUsesItsExpressiveCloudAnimations() {
+        val cloud = profile(
+            animations = listOf(
+                "idle", "pet", "happy", "curious", "confused", "wave", "shy",
+                "surprise", "bounce", "tickle", "laugh", "special_ability", "play", "interact",
+            ).associateWith { animation(it) },
+            id = "chatgpt_cloud",
+        )
+        assertEquals(setOf("pet", "happy"), SpecialCharacterInteractionCategories.candidatesForInteraction(TouchInteraction.PET, cloud).toSet())
+        assertEquals(setOf("curious", "confused"), SpecialCharacterInteractionCategories.candidatesForInteraction(TouchInteraction.TAP, cloud).toSet())
+        assertEquals(setOf("wave", "shy"), SpecialCharacterInteractionCategories.candidatesForInteraction(TouchInteraction.DOUBLE_TAP, cloud).toSet())
+        assertEquals(setOf("surprise", "bounce"), SpecialCharacterInteractionCategories.candidatesForInteraction(TouchInteraction.BOOP, cloud).toSet())
+        assertEquals(setOf("tickle", "laugh"), SpecialCharacterInteractionCategories.candidatesForInteraction(TouchInteraction.TICKLE, cloud).toSet())
+        assertEquals(setOf("bounce", "play"), SpecialCharacterInteractionCategories.candidatesForInteraction(TouchInteraction.JUGGLE, cloud).toSet())
+    }
+
+    @Test
     fun sonicAndRedBouncerUseConfusedRecoveryOnlyWhenTheirManifestProvidesIt() {
         val sonic = profile(
             animations = listOf("idle", "confused").associateWith { animation(it) },
