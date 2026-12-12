@@ -9,6 +9,8 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -59,6 +61,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberInfiniteTransition
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -70,6 +79,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
@@ -174,6 +184,8 @@ fun HomeScreen(vm: HomeViewModel = viewModel()) {
             when (PocketTab.values()[page]) {
                 PocketTab.HOME -> HomeDashboard(
                     modifier = Modifier.fillMaxSize(),
+                    hazeState = hazeState,
+                    glassStyle = glassStyle,
                     profileName = profile.displayName,
                     previewProfile = runtimeProfile,
                     buttonScale = settings.buttonScale,
@@ -203,6 +215,8 @@ fun HomeScreen(vm: HomeViewModel = viewModel()) {
 @Composable
 private fun HomeDashboard(
     modifier: Modifier,
+    hazeState: dev.chrisbanes.haze.HazeState,
+    glassStyle: dev.chrisbanes.haze.HazeStyle,
     profileName: String,
     previewProfile: com.mikazuki.pocketfamiliar.model.PetProfile,
     buttonScale: Float,
@@ -298,23 +312,16 @@ private fun HomeDashboard(
                 }
                 var companionRunning by rememberSaveable { mutableStateOf(false) }
                 Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    Box(
-                        modifier = Modifier.size(76.dp).clip(androidx.compose.foundation.shape.CircleShape)
-                            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.10f))
-                            .clickable(enabled = hasOverlayPermission) {
-                                if (companionRunning) onStop() else onStart()
-                                companionRunning = !companionRunning
-                            }
-                            .semantics { contentDescription = if (companionRunning) "Stop companion" else "Start companion" },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            imageVector = if (companionRunning) Icons.Default.Stop else Icons.Default.PlayArrow,
-                            contentDescription = null,
-                            modifier = Modifier.size(34.dp),
-                            tint = MaterialTheme.colorScheme.onSurface,
-                        )
-                    }
+                    GlassWaterToggle(
+                        isOn = companionRunning,
+                        enabled = hasOverlayPermission,
+                        hazeState = hazeState,
+                        glassStyle = glassStyle,
+                        onClick = {
+                            if (companionRunning) onStop() else onStart()
+                            companionRunning = !companionRunning
+                        },
+                    )
                 }
                 Text(
                     if (!hasOverlayPermission) "Allow overlay access to start"
@@ -336,6 +343,82 @@ private fun HomeDashboard(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun GlassWaterToggle(
+    isOn: Boolean,
+    enabled: Boolean,
+    hazeState: dev.chrisbanes.haze.HazeState,
+    glassStyle: dev.chrisbanes.haze.HazeStyle,
+    onClick: () -> Unit,
+) {
+    val transition = rememberInfiniteTransition(label = "glass-water-drops")
+    val dropOne by transition.animateFloat(
+        initialValue = 0f, targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(1550, easing = LinearEasing), RepeatMode.Restart),
+        label = "drop-one",
+    )
+    val dropTwo by transition.animateFloat(
+        initialValue = 0f, targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(1850, delayMillis = 520, easing = LinearEasing), RepeatMode.Restart),
+        label = "drop-two",
+    )
+    val dropThree by transition.animateFloat(
+        initialValue = 0f, targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(2100, delayMillis = 980, easing = LinearEasing), RepeatMode.Restart),
+        label = "drop-three",
+    )
+    Box(
+        modifier = Modifier.size(88.dp)
+            .clip(androidx.compose.foundation.shape.CircleShape)
+            .hazeEffect(state = hazeState, style = glassStyle)
+            .background(
+                Brush.linearGradient(
+                    listOf(
+                        Color.White.copy(alpha = 0.16f),
+                        Color.White.copy(alpha = 0.035f),
+                        Color.White.copy(alpha = 0.085f),
+                    )
+                )
+            )
+            .border(1.dp, Color.White.copy(alpha = 0.42f), androidx.compose.foundation.shape.CircleShape)
+            .clickable(enabled = enabled, onClick = onClick)
+            .semantics { contentDescription = if (isOn) "Stop companion" else "Start companion" },
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(Modifier.fillMaxSize()) {
+            val diameter = size.minDimension
+            val radius = diameter / 2f
+            // A soft specular crescent and rim make the surface read as clear glass.
+            drawCircle(Color.White.copy(alpha = 0.13f), radius = radius * 0.88f, center = center)
+            drawCircle(Color.White.copy(alpha = 0.20f), radius = radius * 0.91f, center = center, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.2.dp.toPx()))
+            fun drop(xFraction: Float, progress: Float, width: Float, height: Float, alpha: Float) {
+                val x = diameter * xFraction
+                val y = diameter * (0.12f + progress * 0.76f)
+                drawOval(
+                    brush = Brush.linearGradient(
+                        listOf(Color.White.copy(alpha = alpha), Color.White.copy(alpha = alpha * 0.22f)),
+                        start = androidx.compose.ui.geometry.Offset(x, y),
+                        end = androidx.compose.ui.geometry.Offset(x + width, y + height),
+                    ),
+                    topLeft = androidx.compose.ui.geometry.Offset(x, y),
+                    size = androidx.compose.ui.geometry.Size(width, height),
+                )
+                drawCircle(Color.White.copy(alpha = alpha * 0.72f), radius = width * 0.13f, center = androidx.compose.ui.geometry.Offset(x + width * 0.28f, y + height * 0.25f))
+            }
+            drop(0.25f, dropOne, diameter * 0.075f, diameter * 0.13f, 0.82f)
+            drop(0.66f, dropTwo, diameter * 0.055f, diameter * 0.10f, 0.68f)
+            drop(0.47f, dropThree, diameter * 0.045f, diameter * 0.085f, 0.58f)
+        }
+        // Keep the control legible while the water droplets pass behind it.
+        Icon(
+            imageVector = if (isOn) Icons.Default.Stop else Icons.Default.PlayArrow,
+            contentDescription = null,
+            modifier = Modifier.size(34.dp),
+            tint = MaterialTheme.colorScheme.onSurface,
+        )
     }
 }
 
