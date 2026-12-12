@@ -4,7 +4,9 @@ All notable Pocket Familiar changes are recorded here. See `docs/ROADMAP_IMPLEME
 
 ## [Unreleased] - pocket-development
 
-- Updated README, roadmap, and device checklist to reflect the v5.1.0 source and verification evidence.\n- Added Forest Fairy manifest-load coverage to the Android instrumentation test.\n- Tightened the development release workflow to restrict manual release dispatch to `pocket-development` and validate source ancestry.
+- Updated README, roadmap, and device checklist to reflect the v5.1.0 source and verification evidence.
+- Added Forest Fairy manifest-load coverage to the Android instrumentation test.
+- Tightened the development release workflow to restrict manual release dispatch to `pocket-development` and validate source ancestry.
 
 ## [5.1.0] - Published 2026-12-11
 
