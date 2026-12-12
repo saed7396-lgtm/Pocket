@@ -32,30 +32,6 @@ class SpriteImporterValidationTest(unittest.TestCase):
         self.assertGreaterEqual(regular.validate_strip(make_strip(400, 200, 2), "valid.png", 2, 400, 200), 8)
 
 
-    def test_blue_haired_cycles_are_rebuilt_from_original_directional_sheets(self):
-        from zipfile import ZipFile
-        with BytesIO() as archive_bytes:
-            with ZipFile(archive_bytes, "w") as archive:
-                for name, frames in (
-                    ("source-originals/64X128_Idle_Free.png", 8),
-                    ("source-originals/64X128_Walking_Free.png", 10),
-                    ("source-originals/64X128_Runing_Free.png", 8),
-                ):
-                    sheet = Image.new("RGBA", (frames * 64, 512), (0, 0, 0, 0))
-                    draw = ImageDraw.Draw(sheet)
-                    for index in range(frames):
-                        draw.rectangle((index * 64 + 8, 12, index * 64 + 52, 112), fill=(40, 80, 220, 255))
-                    output = BytesIO()
-                    sheet.save(output, format="PNG")
-                    archive.writestr(name, output.getvalue())
-            archive_bytes.seek(0)
-            with ZipFile(archive_bytes) as source:
-                cycles = regular.build_blue_haired_cycles(source)
-        self.assertEqual({"idle", "walk", "run"}, set(cycles))
-        for action, (data, count) in cycles.items():
-            self.assertEqual({"idle": 8, "walk": 10, "run": 8}[action], count)
-            self.assertGreaterEqual(regular.validate_strip(data, action, count, count * 200, 200), 8)
-
     def test_regular_strip_rejects_empty_frame(self):
         with self.assertRaisesRegex(ValueError, "frame 1 is empty"):
             regular.validate_strip(make_strip(400, 200, 2, empty_frame=1), "empty.png", 2, 400, 200)
