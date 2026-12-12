@@ -101,7 +101,7 @@ def main() -> None:
 
 
         if imported != 21:
-            raise ValueError(f"Expected 28 animation strips, validated {imported}")
+            raise ValueError(f"Expected 21 animation strips, validated {imported}")
         old_files = generated_files()
         try:
             for old in old_files:
