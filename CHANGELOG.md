@@ -25,11 +25,10 @@ All notable Pocket Familiar changes are recorded here. See `docs/ROADMAP_IMPLEME
 - Android Gradle `preBuild` runs regular and special sprite imports before resource compilation. Python/Pillow requirements now produce a direct error message.
 - Generated sprite outputs are excluded from source control while original source archives and retained bundled assets remain intact.
 - Android CI now includes importer unit tests and Android Lint. Signed APK verification is configured to fail on a certificate fingerprint mismatch.
-- Release workflow dispatch is restricted to `pocket-development` and verifies that the selected source commit is reachable from that branch.
 
 ### Verification
 - Android validation run [#842](https://github.com/saed7396-lgtm/Pocket/actions/runs/48809688398) passed on release source commit `c9b6a718e534b5064d8e99b0f65160f69b93e4d2`. It completed workflow syntax validation, Python importer tests, Forest Fairy import/validation, Android Lint, Kotlin unit tests, debug/release APK assembly, and Android instrumentation-test compilation.
-- Signed Android release run [#211](https://github.com/saed7396-lgtm/Pocket/actions/runs/48812615607) passed and published the v5.1.0 APK after APK signature verification.
+- Signed Android release run [#211](https://github.com/saed7396-lgtm/Pocket/actions/runs/48812615607) passed and published the v5.1.0 APK after APK signature verification. The run used the workflow definition on `main` but checked out the exact `pocket-development` source commit; the newer development-branch release guard was not the workflow used for this release.
 - Forest Fairy import validated 30 categories / 194 frames. The importer warned that jump, happy, and play contain frames with zero edge clearance; visual review remains required.
 - Android instrumentation tests were compiled by CI, not executed on a physical device. No v5.1.0 physical-device verification is recorded.
 - The registry still contains Blue-haired Girl. Hiding it from the selectable roster remains a follow-up and is not included in v5.1.0.
