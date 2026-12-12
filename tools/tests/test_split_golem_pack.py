@@ -1,4 +1,4 @@
-"""Regression tests for the generated Split Golem sprite pack."""
+"""Regression tests for the imported 100-frame Split Golem source pack."""
 from __future__ import annotations
 
 import importlib.util
@@ -17,11 +17,12 @@ SPEC.loader.exec_module(GENERATOR)
 
 
 class SplitGolemPackTests(unittest.TestCase):
-    def test_generates_complete_transparent_strips_and_idle_portrait(self):
+    def test_generates_all_100_source_frames_and_portrait(self):
         expected = {
-            "idle": 4, "walk": 4, "run": 4, "jump_land": 4,
-            "special": 4, "happy": 4, "sleep": 2,
+            "idle": 16, "walk": 16, "run": 12, "jump_land": 12,
+            "special": 20, "happy": 12, "sleep": 12,
         }
+        self.assertEqual(100, sum(expected.values()))
         with tempfile.TemporaryDirectory() as temporary:
             output = Path(temporary)
             GENERATOR.generate(output)
@@ -32,7 +33,8 @@ class SplitGolemPackTests(unittest.TestCase):
                 with Image.open(path) as source:
                     source.load()
                     self.assertEqual((200 * frame_count, 200), source.size)
-                    alpha = source.convert("RGBA").getchannel("A")
+                    self.assertEqual("RGBA", source.mode)
+                    alpha = source.getchannel("A")
                     self.assertEqual(0, alpha.getextrema()[0])
                     for index in range(frame_count):
                         cell = alpha.crop((index * 200, 0, (index + 1) * 200, 200))
