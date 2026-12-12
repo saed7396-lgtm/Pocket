@@ -3,6 +3,10 @@ from __future__ import annotations
 import importlib.util
 import unittest
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location("export_character_manifests", ROOT / "tools" / "export_character_manifests.py")
@@ -32,6 +36,23 @@ class CompleteCharacterManifestCoverageTest(unittest.TestCase):
         self.assertEqual(69, sum(spec[0] for spec in manifests.MONO.values()))
         self.assertEqual(11, manifests.MONO["idle"][0])
         self.assertEqual(11, manifests.MONO["special"][0])
+
+
+    def test_mono_pixel_test_accepts_actual_rectangular_96x64_frames(self):
+        with TemporaryDirectory() as temporary:
+            destination = Path(temporary)
+            for name, (count, filename, _duration, _loop) in manifests.MONO.items():
+                image = Image.new("RGBA", (count * 96, 64), (0, 0, 0, 0))
+                for index in range(count):
+                    for x in range(index * 96 + 8, index * 96 + 88):
+                        for y in range(8, 56):
+                            image.putpixel((x, y), (220, 40, 80, 255))
+                image.save(destination / filename)
+            with patch.object(manifests, "DRAWABLE", destination):
+                result = manifests.mono_manifest()
+        self.assertEqual({"width": 96, "height": 64}, result["frame_dimensions"])
+        self.assertEqual(69, result["total_frames"])
+        self.assertEqual(10, result["animation_count"])
 
     def test_all_exported_special_characters_have_runtime_manifest_sources(self):
         self.assertEqual(6, len(manifests.SPECIAL_IDS))
