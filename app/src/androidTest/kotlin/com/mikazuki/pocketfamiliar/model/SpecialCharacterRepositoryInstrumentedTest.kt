@@ -14,7 +14,7 @@ class SpecialCharacterRepositoryInstrumentedTest {
     @Test
     fun everyRetainedSpecialCharacterManifestLoadsItsIdleAnimation() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val ids = listOf("abby", "red_bouncer", "sonic", "male_hero")
+        val ids = listOf("abby", "red_bouncer", "sonic", "male_hero", "forest_fairy")
         ids.forEach { id ->
             val profile = SpecialCharacterRepository.load(context, id)
             assertNotNull("Manifest should load for $id", profile)
@@ -31,7 +31,7 @@ class SpecialCharacterRepositoryInstrumentedTest {
             assertEquals("$id high-jump opt-in must remain character-specific", id in setOf("sonic", "red_bouncer"), loaded.autonomousHighJumpEnabled)
         }
 
-        assertEquals(30, SpecialCharacterRepository.load(context, "sonic")!!.animations.size)
+        assertEquals(30, SpecialCharacterRepository.load(context, "sonic")!!.animations.size)\n        val forestFairy = SpecialCharacterRepository.load(context, "forest_fairy")!!\n        assertEquals(30, forestFairy.animations.size)\n        assertEquals(194, forestFairy.animations.values.sumOf { it.frames.size })
         assertEquals(30, SpecialCharacterRepository.load(context, "abby")!!.animations.size)
     }
 
