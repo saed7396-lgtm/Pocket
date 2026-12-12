@@ -40,7 +40,7 @@ class PetRegistryTest {
             assertEquals(profile.throwAnim, profile.animationForState(PetState.Thrown))
             assertTrue(MusicAnimationPlaylistFactory.create(profile, null).isEmpty())
         }
-        assertEquals("pet", PetRegistry.getById("blue_haired_girl").id)
+        assertEquals("pet", PetRegistry.getById("retired_character_id").id)
     }
 
     @Test
