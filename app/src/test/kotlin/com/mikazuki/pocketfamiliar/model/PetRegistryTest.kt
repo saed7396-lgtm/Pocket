@@ -8,20 +8,20 @@ import com.mikazuki.pocketfamiliar.pet.behavior.PetState
 
 class PetRegistryTest {
     @Test
-    fun builtInRosterAndGalleryCategoriesIncludeForestFairy() {
+    fun builtInRosterAndGalleryCategoriesIncludeChatGPTCloud() {
         val profiles = PetRegistry.all.filter { it.id != "custom_familiar" }
 
         assertEquals(
-            setOf("pet", "pimon", "hsin", "abby", "red_bouncer", "sonic", "mono_pixel_test", "male_hero", "forest_fairy"),
+            setOf("pet", "pimon", "hsin", "abby", "red_bouncer", "sonic", "mono_pixel_test", "male_hero", "forest_fairy", "chatgpt_cloud"),
             profiles.map { it.id }.toSet(),
         )
-        assertEquals(9, profiles.size)
+        assertEquals(10, profiles.size)
         assertEquals(
             setOf("pet", "pimon", "hsin"),
             profiles.filter { it.galleryCategory == FamiliarGalleryCategory.COMPANION }.map { it.id }.toSet(),
         )
         assertEquals(
-            setOf("abby", "red_bouncer", "sonic", "forest_fairy"),
+            setOf("abby", "red_bouncer", "sonic", "forest_fairy", "chatgpt_cloud"),
             profiles.filter { it.galleryCategory == FamiliarGalleryCategory.SPECIAL_COMPANION }.map { it.id }.toSet(),
         )
         assertEquals(
@@ -45,7 +45,7 @@ class PetRegistryTest {
 
     @Test
     fun onlyManifestDrivenCharactersRequireSpecialRuntime() {
-        val specialIds = setOf("abby", "red_bouncer", "sonic", "male_hero", "forest_fairy")
+        val specialIds = setOf("abby", "red_bouncer", "sonic", "male_hero", "forest_fairy", "chatgpt_cloud")
         PetRegistry.all.filter { it.id != "custom_familiar" }.forEach { profile ->
             assertEquals(profile.id, profile.id in specialIds, profile.usesSpecialCharacterRuntime)
         }
