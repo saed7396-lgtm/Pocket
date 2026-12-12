@@ -23,6 +23,8 @@ import android.os.Looper
 import android.os.PowerManager
 import android.provider.Settings
 import android.os.SystemClock
+import android.os.VibrationEffect
+import android.os.Vibrator
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.mikazuki.pocketfamiliar.MainActivity
@@ -120,6 +122,8 @@ class PetOverlayService : Service() {
     private var displayListenerRegistered = false
     private var currentJuggleCombo = 0
     private var touchGestureConsumed = false
+    private var lastHapticImpactCount = 0
+    private var lastHapticAtMs = 0L
     private var nextTouchReactionAllowedAtMs = 0L
     private var pendingRewardSteps = 0
     private lateinit var sensorManager: SensorManager
@@ -677,6 +681,7 @@ class PetOverlayService : Service() {
                     physics.velocityY = 0f
                 } else if (activeState !is PetState.Held) {
                     val transition = physics.update(activeState, delta, settings.movementSpeed)
+                    triggerImpactHapticIfNeeded()
                     transition?.let(::handleForcedTransition)
                 }
                 overlayManager.updatePosition(physics.x, physics.y)
@@ -1109,6 +1114,31 @@ class PetOverlayService : Service() {
         }
     }
 
+    private fun triggerImpactHapticIfNeeded() {
+        val count = physics.impactCount
+        if (count == lastHapticImpactCount) return
+        lastHapticImpactCount = count
+        val now = SystemClock.uptimeMillis()
+        if (now - lastHapticAtMs < 90L) return
+        lastHapticAtMs = now
+        val duration = when (physics.lastImpactSeverity) {
+            ImpactSeverity.SOFT -> 12L
+            ImpactSeverity.NORMAL -> 20L
+            ImpactSeverity.HARD -> 30L
+            ImpactSeverity.CATASTROPHIC -> 42L
+        }
+        vibrate(duration)
+    }
+
+    private fun vibrate(durationMs: Long) {
+        runCatching {
+            val vibrator = getSystemService(Vibrator::class.java) ?: return
+            if (vibrator.hasVibrator()) vibrator.vibrate(
+                VibrationEffect.createOneShot(durationMs, VibrationEffect.DEFAULT_AMPLITUDE),
+            )
+        }
+    }
+
     private fun onDragReleased(releaseVelocityX: Float, releaseVelocityY: Float) {
         physics.x = overlayManager.currentX().toFloat()
         physics.y = overlayManager.currentY().toFloat()
@@ -1124,6 +1154,7 @@ class PetOverlayService : Service() {
         }
 
         physics.onThrown(releaseVelocityX, releaseVelocityY)
+        vibrate(24L)
         val releaseSpeed = hypot(releaseVelocityX, releaseVelocityY)
         if (releaseSpeed >= THROW_THRESHOLD_PX_S) {
             rewardTouch(TouchInteraction.THROW, currentJuggleCombo.coerceAtLeast(1))
