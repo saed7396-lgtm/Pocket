@@ -6,7 +6,7 @@
 
 ## Build status
 
-The latest development-branch GitHub Actions run completed successfully. Unit tests passed, and both debug and release APKs were assembled and uploaded as workflow artifacts.
+The latest development-branch GitHub Actions validation run #955 completed successfully on commit `efd339e6e53b5a2e04176878ed7574d5ebfbcf21`. Unit tests and lint passed, debug and release APKs were assembled, release signature continuity was verified, and APK artifacts were uploaded. This is CI validation for the v5.3.0 release candidate (versionCode 5003000), not physical-device verification.
 
 This is an early-access candidate, not a claim of final production readiness. CI cannot verify overlay behavior, touch interactions, battery behavior, backup permissions, or visual rendering on a physical device.
 
