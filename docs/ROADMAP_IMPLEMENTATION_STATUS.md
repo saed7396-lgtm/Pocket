@@ -1,6 +1,6 @@
 # Roadmap implementation status
 
-This document describes the current development state on `pocket-development` after the Blue-haired Girl removal and throw-physics update. Latest published release: **v5.1.0** (Android versionCode 5001000, published 2026-12-11).
+This document describes the current development state on `pocket-development` after the Blue-haired Girl removal and throw-physics update. Latest published release: **v5.1.0** (Android versionCode 5001000, published 2026-12-11). Next release target: **v5.2.0** (Android versionCode 5002000), pending release validation and publication.
 
 ## Built-in roster and categories
 
