@@ -14,7 +14,7 @@ class SpecialCharacterRepositoryInstrumentedTest {
     @Test
     fun everyRetainedSpecialCharacterManifestLoadsItsIdleAnimation() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val ids = listOf("abby", "red_bouncer", "sonic", "male_hero", "forest_fairy")
+        val ids = listOf("abby", "red_bouncer", "sonic", "male_hero", "forest_fairy", "chatgpt_cloud")
         ids.forEach { id ->
             val profile = SpecialCharacterRepository.load(context, id)
             assertNotNull("Manifest should load for $id", profile)
@@ -36,6 +36,9 @@ class SpecialCharacterRepositoryInstrumentedTest {
         assertEquals(30, forestFairy.animations.size)
         assertEquals(194, forestFairy.animations.values.sumOf { it.frames.size })
         assertEquals(30, SpecialCharacterRepository.load(context, "abby")!!.animations.size)
+        val chatgptCloud = SpecialCharacterRepository.load(context, "chatgpt_cloud")!!
+        assertEquals(30, chatgptCloud.animations.size)
+        assertEquals(194, chatgptCloud.animations.values.sumOf { it.frames.size })
     }
 
 
