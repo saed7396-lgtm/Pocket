@@ -1,6 +1,6 @@
 # Roadmap implementation status
 
-This document describes the current development state on `pocket-development` after the Blue-haired Girl removal and throw-physics update. Latest published release: **v5.1.0** (Android versionCode 5001000, published 2026-12-11). Next release target: **v5.2.0** (Android versionCode 5002000), pending release validation and publication.
+This document describes the current development state on `pocket-development` after the Blue-haired Girl removal and throw-physics update. Latest published release: **v5.1.0** (Android versionCode 5001000, published 2026-12-11). Next release target: **v5.3.0** (Android versionCode 5003000), pending release validation and publication.
 
 ## Built-in roster and categories
 
@@ -48,7 +48,8 @@ Custom familiars remain supported and use Pet, Pimon, or Hsin as their base. Gal
 - Gradle `preBuild` generates Split Golem's standard sprite strips and invokes the regular and special sprite importers before Android resources are compiled.
 - Python 3 and Pillow are required for those importers. Missing dependencies produce an explicit setup error.
 - Importers validate complete active source packs before swapping staged output. The regular importer now builds only Pet, Pimon, and Hsin. Generated sprite PNGs are build outputs; active source archives remain preserved.
-- Android validation run [#934](https://github.com/saed7396-lgtm/Pocket/actions/runs/49029007298) passed on commit `703e95d539d850e326f72b48c239fd8f446f77b5` after the manifest/exporter fixes. It passed Python importer tests, all 11 manifest exports, Split Golem's 100-frame manifest completion, Kotlin unit tests, Android Lint, debug/release APK assembly, and Android instrumentation-test compilation. The release APK signature and continuity with the published certificate were verified; debug, release, and instrumentation-test APKs were uploaded as a workflow artifact. Instrumentation tests were compiled, not run on a physical device. The device checklist was then synchronized with the current 11-character roster and Split Golem's verification requirements; that documentation-only commit does not change application code.
+- Android validation run [#955](https://github.com/saed7396-lgtm/Pocket/actions/runs/49036046930) passed on commit `efd339e6e53b5a2e04176878ed7574d5ebfbcf21`. It validated the Compose import correction, Python importer tests, manifests, Split Golem resources, Kotlin unit tests, Android Lint, debug/release APK assembly, release signature continuity, and APK artifact uploads.
+- Earlier Android validation run [#934](https://github.com/saed7396-lgtm/Pocket/actions/runs/49029007298) passed on commit `703e95d539d850e326f72b48c239fd8f446f77b5` after the manifest/exporter fixes. It passed Python importer tests, all 11 manifest exports, Split Golem's 100-frame manifest completion, Kotlin unit tests, Android Lint, debug/release APK assembly, and Android instrumentation-test compilation. The release APK signature and continuity with the published certificate were verified; debug, release, and instrumentation-test APKs were uploaded as a workflow artifact. Instrumentation tests were compiled, not run on a physical device. The device checklist was then synchronized with the current 11-character roster and Split Golem's verification requirements; that documentation-only commit does not change application code.
 - Signed release run [#211](https://github.com/saed7396-lgtm/Pocket/actions/runs/48812615607) passed. Its workflow definition came from `main`, but the job checked out `pocket-development` at the same source commit, built the release APK, and verified the APK signature. The newer development-branch release guard was not exercised by this release run.
 - Published APK: [v5.1.0 app-release.apk](https://github.com/saed7396-lgtm/Pocket/releases/download/v5.1.0/app-release.apk). SHA-256: `0ffa5653ac6930e6eda3330d87a0b946487713dca0296e3bf406a5e4be471e89`.
 - Instrumentation tests were compiled, not executed on a physical device. Do not describe compile success as a device test.
@@ -63,8 +64,8 @@ Custom familiars remain supported and use Pet, Pimon, or Hsin as their base. Gal
 
 ## Release and device verification
 
-- Next release target: **v5.2.0**, Android versionCode **5002000**, from `pocket-development`. The development Gradle fallback version is set to 5.2.0; the signed release workflow derives the same version from tag `v5.2.0`.
-- v5.2.0 is a release candidate, not a published release. Keep v5.1.0 as the latest public release until the signed release workflow succeeds.
+- Next release target: **v5.3.0**, Android versionCode **5003000**, from `pocket-development`. The development Gradle fallback version is set to 5.3.0; the signed release workflow derives the same version from tag `v5.3.0`.
+- v5.3.0 is a release candidate, not a published release. Keep v5.1.0 as the latest public release until the signed release workflow succeeds.
 - Physical-device verification remains incomplete. The current device checklist must be reviewed before publication; automated CI does not replace those checks.
 
 - Published release: [v5.1.0](https://github.com/saed7396-lgtm/Pocket/releases/tag/v5.1.0).
