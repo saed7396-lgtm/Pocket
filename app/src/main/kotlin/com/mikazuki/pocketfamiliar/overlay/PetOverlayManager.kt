@@ -260,12 +260,23 @@ class PetOverlayManager(
         return (petScale.coerceIn(0.35f, 3f) * 64f * density).roundToInt().coerceIn((24f * density).roundToInt(), (192f * density).roundToInt())
     }
 
+    /** Allow both overlay layers to occupy the display cutout/status-bar region. */
+    private fun WindowManager.LayoutParams.allowDisplayCutout() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            @Suppress("DEPRECATION")
+            layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+        }
+    }
+
     private fun buildLayoutParams(sizePx: Int, x: Int, y: Int): WindowManager.LayoutParams = WindowManager.LayoutParams(
         sizePx, sizePx, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
         WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
         PixelFormat.TRANSLUCENT,
     ).apply {
         gravity = Gravity.TOP or Gravity.START
+        allowDisplayCutout()
         this.x = x
         this.y = y
     }
@@ -282,5 +293,6 @@ class PetOverlayManager(
         PixelFormat.TRANSLUCENT,
     ).apply {
         gravity = Gravity.TOP or Gravity.START
+        allowDisplayCutout()
     }
 }
