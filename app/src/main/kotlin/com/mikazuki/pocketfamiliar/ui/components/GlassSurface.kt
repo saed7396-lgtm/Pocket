@@ -44,11 +44,11 @@ fun rememberPocketGlassStyle(): HazeStyle {
                 if (dark) Color.White.copy(alpha = 0.055f)
                 else Color.White.copy(alpha = 0.085f),
             ),
-            blurRadius = 24.dp,
+            blurRadius = 30.dp,
             noiseFactor = 0.045f,
             fallbackTint = HazeTint(
-                if (dark) Color(0xFF171719).copy(alpha = 0.58f)
-                else Color(0xFFF8F8F9).copy(alpha = 0.56f),
+                if (dark) Color(0xFF171719).copy(alpha = 0.30f)
+                else Color(0xFFF8F8F9).copy(alpha = 0.28f),
             ),
         )
     }
@@ -129,15 +129,15 @@ fun GlassCard(
         Brush.linearGradient(
             if (dark) {
                 listOf(
-                    Color(0xFF343438).copy(alpha = 0.19f),
-                    Color(0xFF202024).copy(alpha = 0.12f),
-                    Color(0xFF252529).copy(alpha = 0.15f),
+                    Color(0xFF343438).copy(alpha = 0.10f),
+                    Color(0xFF202024).copy(alpha = 0.055f),
+                    Color(0xFF252529).copy(alpha = 0.075f),
                 )
             } else {
                 listOf(
-                    Color.White.copy(alpha = 0.22f),
-                    Color(0xFFF9F9FA).copy(alpha = 0.14f),
-                    Color(0xFFE9E9EB).copy(alpha = 0.16f),
+                    Color.White.copy(alpha = 0.12f),
+                    Color(0xFFF9F9FA).copy(alpha = 0.055f),
+                    Color(0xFFE9E9EB).copy(alpha = 0.075f),
                 )
             },
         )
@@ -159,9 +159,9 @@ fun GlassCard(
         modifier = glassModifier,
         shape = shape,
         border = border,
-        colors = colors ?: CardDefaults.cardColors(
+        colors = CardDefaults.cardColors(
             containerColor = Color.Transparent,
-            contentColor = MaterialTheme.colorScheme.onSurface,
+            contentColor = colors?.contentColor ?: MaterialTheme.colorScheme.onSurface,
         ),
         content = content,
     )
