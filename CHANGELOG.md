@@ -1,8 +1,8 @@
 # Changelog
 
-All notable Pocket Familiar changes are recorded here. The Unreleased section tracks development-branch changes not yet included in a published release. See \`docs/ROADMAP_IMPLEMENTATION_STATUS.md\` for current status and open verification work.
+All notable Pocket Familiar changes are recorded here. See \`docs/ROADMAP_IMPLEMENTATION_STATUS.md\` for current status and open verification work.
 
-## [Unreleased] - pocket-development stabilization
+## [Unreleased] - pocket-development\n\nNo unreleased changes recorded yet.\n\n## [5.1.0] - Published 2026-12-11
 
 ### Fixed
 - Centralized gallery category and special-character runtime metadata in each character profile, removing duplicated character-ID membership lists from gallery routing.
