@@ -1,6 +1,6 @@
 # Pocket Familiar device verification checklist
 
-**Target build:** published v5.1.0 (source commit `c9b6a718e534b5064d8e99b0f65160f69b93e4d2`).  
+**Target build:** v5.2.0 release candidate (Android versionCode 5002000, source branch `pocket-development`).\n**Latest published baseline:** v5.1.0 (source commit `c9b6a718e534b5064d8e99b0f65160f69b93e4d2`).  
 **Primary device:** Xiaomi 13T Pro.  
 **Secondary device:** one different Android manufacturer, screen size, or Android version where available.
 
@@ -25,8 +25,8 @@ This was a limited smoke test. It does not verify v0.4.3, the current stabilizat
 
 ## Installation, upgrade, and migration
 
-- [ ] Install v5.1.0 from a fresh APK and confirm package/version details.
-- [ ] Upgrade over the previous installed release (v5.0.0 where applicable) without uninstalling. Confirm Android accepts the update and app data remains.
+- [ ] Install v5.2.0 from a fresh APK and confirm package/version details.
+- [ ] Upgrade over the previous installed release (v5.1.0) without uninstalling. Confirm Android accepts the update and app data remains.
 - [ ] Upgrade an installation with a retired character selected. Confirm the selection normalizes to Pet.
 - [ ] Confirm progress for retained characters and saved custom familiars remains intact.
 - [ ] Confirm settings, achievements, memories, and custom familiar appearance survive upgrade.
@@ -52,7 +52,7 @@ The published v5.1.0 APK is unchanged. The current `pocket-development` branch h
 - [x] Preserve unrelated character assets and retained user progress.
 - [x] Confirm legacy/unknown IDs safely resolve to Pet in registry tests.
 - [ ] Confirm retained progress, achievements, memories, and custom familiar data survive upgrade on a physical device.
-- [ ] Confirm the published v5.1.0 APK remains unchanged; roster changes belong to a future release.
+- [ ] Confirm the published v5.1.0 APK remains unchanged while v5.2.0 is prepared for release.
 
 ## Built-in roster, categories, and profiles
 
