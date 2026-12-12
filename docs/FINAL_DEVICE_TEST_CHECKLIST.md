@@ -1,15 +1,16 @@
 # Pocket Familiar device verification checklist
 
-**Target build:** v5.2.0 release candidate (Android versionCode 5002000, source branch `pocket-development`).
+**Target build:** v5.3.0 release candidate (Android versionCode 5003000, source branch `pocket-development`).
 **Latest published baseline:** v5.1.0 (source commit `c9b6a718e534b5064d8e99b0f65160f69b93e4d2`).  
 **Primary device:** Xiaomi 13T Pro.  
 **Secondary device:** one different Android manufacturer, screen size, or Android version where available.
 
-## v5.2.0 release-candidate status
+## v5.3.0 release-candidate status
 
-- [ ] Run Android validation on the exact v5.2.0 release source.
-- [ ] Run the signed release workflow for tag `v5.2.0` and verify the APK signature/certificate continuity.
-- [ ] Install the resulting v5.2.0 APK and complete the physical-device checks below.
+- [x] Android validation run [#955](https://github.com/saed7396-lgtm/Pocket/actions/runs/49036046930) passed on commit `efd339e6e53b5a2e04176878ed7574d5ebfbcf21` (CI validation only).
+- [ ] Run Android validation on the exact v5.3.0 release source.
+- [ ] Run the signed release workflow for tag `v5.3.0` and verify the APK signature/certificate continuity.
+- [ ] Install the resulting v5.3.0 APK and complete the physical-device checks below.
 - [ ] Publish only after required automated and physical-device verification has been reviewed.
 
 ## v5.1.0 release evidence
@@ -33,7 +34,7 @@ This was a limited smoke test. It does not verify v0.4.3, the current stabilizat
 
 ## Installation, upgrade, and migration
 
-- [ ] Install v5.2.0 from a fresh APK and confirm package/version details.
+- [ ] Install v5.3.0 from a fresh APK and confirm package/version details.
 - [ ] Upgrade over the previous installed release (v5.1.0) without uninstalling. Confirm Android accepts the update and app data remains.
 - [ ] Upgrade an installation with a retired character selected. Confirm the selection normalizes to Pet.
 - [ ] Confirm progress for retained characters and saved custom familiars remains intact.
