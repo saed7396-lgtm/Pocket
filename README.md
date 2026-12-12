@@ -113,7 +113,7 @@ A local release build is unsigned unless all four `POCKET_RELEASE_*` signing val
 - APK: [app-release.apk](https://github.com/saed7396-lgtm/Pocket/releases/download/v5.1.0/app-release.apk).
 - APK SHA-256: `0ffa5653ac6930e6eda3330d87a0b946487713dca0296e3bf406a5e4be471e89`.
 - Android validation run [#842](https://github.com/saed7396-lgtm/Pocket/actions/runs/48809688398) passed on the release source commit. It ran workflow syntax validation, Python importer tests, Forest Fairy import/validation, Android Lint, Kotlin unit tests, debug/release APK assembly, and Android instrumentation-test compilation.
-- Signed release run [#211](https://github.com/saed7396-lgtm/Pocket/actions/runs/48812615607) passed. It checked out the development branch at the same source commit, built the signed APK, and verified the APK signature.
+- Signed release run [#211](https://github.com/saed7396-lgtm/Pocket/actions/runs/48812615607) passed. It used the workflow definition on `main`, checked out the development branch at the same source commit, built the signed APK, and verified the APK signature. The newer release guard on `pocket-development` was not the workflow definition used for this release.
 - Forest Fairy importer output reported 30 categories / 194 frames. It emitted zero-edge-clearance warnings for `jump.png`, `happy.png`, and `play.png`. These warnings require visual review; they are not proof of clipping.
 - **Physical-device verification for v5.1.0 is not recorded.** CI success and APK assembly do not prove on-device animation scale, baseline consistency, overlay lifecycle, touch behavior, battery use, or backup/restore.
 
