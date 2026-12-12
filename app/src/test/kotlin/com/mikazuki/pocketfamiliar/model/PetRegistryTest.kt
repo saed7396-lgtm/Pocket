@@ -12,12 +12,12 @@ class PetRegistryTest {
         val profiles = PetRegistry.all.filter { it.id != "custom_familiar" }
 
         assertEquals(
-            setOf("pet", "pimon", "hsin", "blue_haired_girl", "abby", "red_bouncer", "sonic", "mono_pixel_test", "male_hero", "forest_fairy"),
+            setOf("pet", "pimon", "hsin", "abby", "red_bouncer", "sonic", "mono_pixel_test", "male_hero", "forest_fairy"),
             profiles.map { it.id }.toSet(),
         )
-        assertEquals(10, profiles.size)
+        assertEquals(9, profiles.size)
         assertEquals(
-            setOf("pet", "pimon", "hsin", "blue_haired_girl"),
+            setOf("pet", "pimon", "hsin"),
             profiles.filter { it.galleryCategory == FamiliarGalleryCategory.COMPANION }.map { it.id }.toSet(),
         )
         assertEquals(
@@ -40,8 +40,7 @@ class PetRegistryTest {
             assertEquals(profile.throwAnim, profile.animationForState(PetState.Thrown))
             assertTrue(MusicAnimationPlaylistFactory.create(profile, null).isEmpty())
         }
-        val blueGirl = PetRegistry.getById("blue_haired_girl")
-        assertEquals(listOf("dance"), MusicAnimationPlaylistFactory.create(blueGirl, null).map { it.category })
+        assertEquals("pet", PetRegistry.getById("blue_haired_girl").id)
     }
 
     @Test
