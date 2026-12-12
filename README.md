@@ -27,9 +27,7 @@ A free, ad-free Android companion app where animated characters live in a floati
 - MonoPixelArt Test Warrior
 - Male Hero
 
-The current development branch has **9 selectable built-in characters**. The published v5.1.0 APK still contains 10, including Blue-haired Girl. The Blue-haired Girl source archive and assets are retained, but the character is now hidden from the development roster; legacy selections normalize to Pet without deleting saved progress. Custom familiars are also supported; they can use Pet, Pimon, or Hsin as their foundation and store an individual name, personality, tint, and accessory.
-
-**Roster follow-up:** Blue-haired Girl is still registered and selectable in v5.1.0. The agreed change to hide her from the selectable roster has not yet been implemented. Her original source archive and assets should be retained; this is a visibility/registry change, not an instruction to delete source artwork or user data.
+The current development branch has **9 selectable built-in characters**. Blue-haired Girl has been completely removed from the development code, sprite-import pipeline, generated-resource configuration, and source archive. Unknown or retired character IDs resolve to the default Pet profile. Existing unrelated progress and custom familiar data are not intentionally cleared. Custom familiars are also supported; they can use Pet, Pimon, or Hsin as their foundation and store an individual name, personality, tint, and accessory.
 
 ## App navigation
 
@@ -44,6 +42,8 @@ The old visible Developer Tools, Gifts, and Theme Rewards sections are not part 
 
 ## Gameplay and shared systems
 
+- Throw physics uses stronger default collision restitution (`0.52`) and now rebounds from the ceiling; inverted gravity treats the bottom edge as the opposite surface.
+
 - Floating overlay with walking, running, climbing, ceiling crawling, jumping, falling, grabbing, throwing, bouncing, landing, and recovery.
 - Touch interactions including petting, booping, tickling, catching, and juggling.
 - Shared behavior state machine and physics engine with per-character preferences and physical profiles.
@@ -56,7 +56,7 @@ Bond and Play levels are derived from persisted XP. Existing XP values are retai
 
 ## Character assets
 
-- Pet, Pimon, and Hsin use bundled horizontal sprite strips. Blue-haired Girl's original strip assets remain archived but are no longer registered as a selectable character on the development branch.
+- Pet, Pimon, and Hsin use bundled horizontal sprite strips.
 - Abby, Red Bouncer, Sonic, Forest Fairy, and Male Hero use the manifest-driven special-character runtime.
 - Forest Fairy includes **30 animation categories and 194 frames**, with 200×200 frame cells and a portrait generated from its own pack.
 - Forest Fairy's original source archive is retained at `docs/art/source-packs/special/ForestFairy.zip`.
@@ -93,7 +93,7 @@ Build and validate:
 
 On Windows, use `gradlew.bat` instead of `./gradlew`.
 
-The Android `preBuild` task runs both regular and special-character sprite importers before resources are compiled. The importers validate complete source packs, stage outputs, and replace generated files only after validation. Generated sprite PNGs are excluded from Git where they are build outputs; original source archives remain preserved in `docs/art/source-packs/`.
+The Android `preBuild` task runs both regular and special-character sprite importers before resources are compiled. The importers validate complete source packs, stage outputs, and replace generated files only after validation. Generated sprite PNGs are excluded from Git where they are build outputs; active source archives remain preserved in `docs/art/source-packs/`.
 
 If Python is not on PATH or a different interpreter is required, set the Gradle property:
 
@@ -108,7 +108,7 @@ A local release build is unsigned unless all four `POCKET_RELEASE_*` signing val
 ## v5.1.0 release and verification
 
 - Published release: **v5.1.0**, Android versionCode **5001000**.
-- Release source: `pocket-development` commit `c9b6a718e534b5064d8e99b0f65160f69b93e4d2`. That published build still included Blue-haired Girl; the current development branch hides her.
+- Release source: `pocket-development` commit `c9b6a718e534b5064d8e99b0f65160f69b93e4d2`. That published build predates the complete Blue-haired Girl removal now applied on `pocket-development`.
 - APK: [app-release.apk](https://github.com/saed7396-lgtm/Pocket/releases/download/v5.1.0/app-release.apk).
 - APK SHA-256: `0ffa5653ac6930e6eda3330d87a0b946487713dca0296e3bf406a5e4be471e89`.
 - Android validation run [#842](https://github.com/saed7396-lgtm/Pocket/actions/runs/48809688398) passed on the release source commit. It ran workflow syntax validation, Python importer tests, Forest Fairy import/validation, Android Lint, Kotlin unit tests, debug/release APK assembly, and Android instrumentation-test compilation.
@@ -122,6 +122,6 @@ See [the device verification checklist](docs/FINAL_DEVICE_TEST_CHECKLIST.md) and
 
 - Keep active work on `pocket-development`.
 - Do not rewrite published release tags.
-- Preserve original artwork, source archives, licenses, and retained user data.
+- Preserve active character artwork, source archives, licenses, and retained user data.
 - Do not describe CI compilation as a completed physical-device test.
 - Keep changes small and reversible.
