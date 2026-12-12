@@ -1,10 +1,10 @@
 # Roadmap implementation status
 
-This document describes the actual code on `pocket-development` at the v5.1.0 release source commit `c9b6a718e534b5064d8e99b0f65160f69b93e4d2`. Latest published release: **v5.1.0** (Android versionCode 5001000, published 2026-12-11).
+This document describes the current development state on `pocket-development` after the Blue-haired Girl removal and throw-physics update. Latest published release: **v5.1.0** (Android versionCode 5001000, published 2026-12-11).
 
 ## Built-in roster and categories
 
-The current development registry contains **9 selectable built-in characters**. The published v5.1.0 APK had 10; Blue-haired Girl is now hidden on this branch:
+The current development registry contains **9 selectable built-in characters**. The published v5.1.0 APK had 10; Blue-haired Girl has now been completely removed from the development branch:
 
 | Gallery category | Characters |
 |---|---|
@@ -14,16 +14,16 @@ The current development registry contains **9 selectable built-in characters**. 
 
 Custom familiars remain supported and use Pet, Pimon, or Hsin as their base. Gallery category and special-runtime requirements are stored in profile metadata.
 
-**Roster update on development:** Blue-haired Girl has been removed from `PetRegistry.builtInProfiles()` and no longer appears in the selectable gallery. Her source archive and assets remain preserved. Existing saved selections normalize to Pet because the selected ID is no longer in the registry; saved per-character progress is not deleted.
+**Complete removal on development:** The character profile factory, source ZIP, source-pack README, importer configuration/conversion code, importer-specific test, and generated-resource ignore entries have been removed. Unknown/retired character IDs continue to resolve through the normal default-Pet fallback. This removal does not intentionally delete unrelated saved progress, achievements, memories, settings, or custom familiar data.
 
 ## Implementation status
 
 | Area | Current implementation | Remaining verification / known gap |
 |---|---|---|
 | Shared behavior | One state machine handles idle, walk, run, climb, ceiling crawl, jump, fall, held, thrown, landing, recovery, sleep, music, charging, and low-battery states. | Verify touch/physics priority and state transitions on physical devices. |
-| Physics and touch | Shared physics handles gravity, screen/floor collision, bounce, drag, throw, catch, juggle, keyboard-aware movement, optional gyroscope steering, and autonomous high jumps. | Verify edge cases, screen sizes, sensor availability, and animation/physics hand-offs on physical devices. |
-| Character profiles | Nine selectable built-in profiles plus custom familiar support. Profiles contain gallery category and special-runtime metadata. | Blue-haired Girl is hidden on this branch; verify legacy selected-ID normalization and confirm saved progress remains untouched. |
-| Regular animation assets | Pet, Pimon, and Hsin use horizontal sprite strips. Blue-haired Girl's archived strip/source remains preserved but is not registered in the current development roster. | Full contact-sheet and per-frame baseline review for every regular pack remains outstanding. |
+| Physics and touch | Shared physics handles gravity, screen/floor/ceiling collision, bounce, drag, throw, catch, juggle, keyboard-aware movement, optional gyroscope steering, and autonomous high jumps. Default collision restitution is 0.52; upward throws rebound downward from the ceiling, and inverted gravity rebounds from the opposite lower edge. | Ceiling collision and inverted-gravity opposite-edge behavior have unit coverage; physical-device feel, edge cases, screen sizes, sensor availability, and animation/physics hand-offs remain unverified. |
+| Character profiles | Nine selectable built-in profiles plus custom familiar support. Profiles contain gallery category and special-runtime metadata. The removed character has no remaining profile or source-pack entry. | Blue-haired Girl is hidden on this branch; verify legacy selected-ID normalization and confirm saved progress remains untouched. |
+| Regular animation assets | Pet, Pimon, and Hsin use horizontal sprite strips. | Full contact-sheet and per-frame baseline review for every regular pack remains outstanding. |
 | Special animation assets | Abby, Red Bouncer, Sonic, Forest Fairy, and Male Hero use manifest-driven special-character loading. Missing special packs/strips log errors and do not substitute unrelated artwork. | Verify animation routing, frame pacing, directional flip, fallback behavior, and visible scale/baseline on device. |
 | Forest Fairy pack | Registered as a Special Companion. Source ZIP is retained at `docs/art/source-packs/special/ForestFairy.zip`. Runtime pack contains 30 categories, 194 frames, 200×200 frame cells, and a generated UI portrait. Release importer validated every category and frame. | Importer warned of zero edge clearance in jump, happy, and play. Inspect those frames and compare visible character scale/baseline across all animations. Add/retain manifest-load assertions in instrumentation tests and run them on a device. |
 | Sonic pack | Original ZIP is retained as the build source. Manifest declares 30 categories and 240 frames. Runtime routing covers idle variation, wake-up, touch reactions, eating/drinking, wall-turn push, recovery confusion, swing, climb idle, ceiling crawl, interaction, and special ability. | Exact playback pacing, loop/transition behavior, interaction priority, packaged-runtime rendering, and physical-device behavior remain outstanding. |
@@ -43,8 +43,8 @@ Custom familiars remain supported and use Pet, Pimon, or Hsin as their base. Gal
 
 - Gradle `preBuild` invokes the regular and special sprite importers before Android resources are compiled.
 - Python 3 and Pillow are required for those importers. Missing dependencies produce an explicit setup error.
-- Importers validate complete source packs before swapping staged output. Generated sprite PNGs are build outputs; original source archives remain preserved.
-- Android validation run [#842](https://github.com/saed7396-lgtm/Pocket/actions/runs/48809688398) passed on commit `c9b6a718e534b5064d8e99b0f65160f69b93e4d2`. It included workflow syntax validation, Python importer tests, Forest Fairy import/validation, Android Lint, Kotlin unit tests, debug/release APK assembly, and Android instrumentation-test compilation.
+- Importers validate complete active source packs before swapping staged output. The regular importer now builds only Pet, Pimon, and Hsin. Generated sprite PNGs are build outputs; active source archives remain preserved.
+- Android validation run [#866](https://github.com/saed7396-lgtm/Pocket/actions/runs/49009728967) passed on the throw-physics change before the complete character-removal cleanup. A fresh run is required after this removal and documentation update.
 - Signed release run [#211](https://github.com/saed7396-lgtm/Pocket/actions/runs/48812615607) passed. Its workflow definition came from `main`, but the job checked out `pocket-development` at the same source commit, built the release APK, and verified the APK signature. The newer development-branch release guard was not exercised by this release run.
 - Published APK: [v5.1.0 app-release.apk](https://github.com/saed7396-lgtm/Pocket/releases/download/v5.1.0/app-release.apk). SHA-256: `0ffa5653ac6930e6eda3330d87a0b946487713dca0296e3bf406a5e4be471e89`.
 - Instrumentation tests were compiled, not executed on a physical device. Do not describe compile success as a device test.
@@ -53,14 +53,14 @@ Custom familiars remain supported and use Pet, Pimon, or Hsin as their base. Gal
 ## Data migration and retention
 
 - Retained-character progress and custom familiar data must survive migrations.
-- Retired character selections normalize safely; hiding Blue-haired Girl must not clear retained progress, achievements, memories, settings, or custom familiar data.
+- Unknown or retired character selections resolve safely to the default Pet profile; removal must not clear retained progress, achievements, memories, settings, or custom familiar data.
 - Existing custom familiar foundations that refer to retired IDs must normalize safely.
 - Backup restore must validate the complete input before mutating stored data and must not silently discard existing data after a partial failure.
 
 ## Release and device verification
 
 - Published release: [v5.1.0](https://github.com/saed7396-lgtm/Pocket/releases/tag/v5.1.0).
-- The v5.1.0 tag points to the release source commit and must remain unchanged.
+- The v5.1.0 tag points to the release source commit and must remain unchanged. The published v5.1.0 APK is unchanged and still contains the older roster.
 - No v5.1.0 physical-device test is recorded in this repository. The previously recorded Xiaomi 13T Pro / Android 16 result was a limited v0.3.3 smoke test only.
 - The next device pass must cover Forest Fairy scale/baseline across all animations, the zero-edge-clearance frames, gallery portrait, touch/physics transitions, overlay lifecycle, backup/restore, and battery/thermal behavior.
 - Do not publish another release until automated checks, signing identity, and required physical-device tests have been reviewed.
