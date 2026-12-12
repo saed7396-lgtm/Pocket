@@ -20,7 +20,7 @@ object PetRegistry {
         get() = builtInProfiles() + listOfNotNull(customProfile)
 
     private fun builtInProfiles(): List<PetProfile> =
-        listOf(petCompanion(), monoPixelTest(), maleHero(), pimon(), hsin(), abby(), redBouncer(), sonic(), forestFairy(), chatgptCloud())
+        listOf(petCompanion(), monoPixelTest(), maleHero(), splitGolem(), pimon(), hsin(), abby(), redBouncer(), sonic(), forestFairy(), chatgptCloud())
 
     fun initializeCustomProfile(context: Context) {
         val prefs = context.getSharedPreferences("custom_familiar", Context.MODE_PRIVATE)
@@ -198,6 +198,64 @@ object PetRegistry {
         physics = FamiliarPhysicsProfile(mass = 0.82f, gravityScale = 0.96f, airDrag = 0.68f, restitution = 0.34f),
         proceduralMotion = false,
     )
+
+    /** Standard-runtime stone familiar with a baked detachable-arm signature animation. */
+    private fun splitGolem(): PetProfile {
+        fun animation(resId: Int, frames: Int, frameMs: Long, loop: Boolean = true) =
+            PetAnimation(stripFrames(resId, frames), frameMs, loop)
+
+        val idle = animation(R.drawable.split_golem_anim_idle, 4, 300)
+        val walk = animation(R.drawable.split_golem_anim_walk, 4, 145)
+        val run = animation(R.drawable.split_golem_anim_run, 4, 110)
+        val jumpLand = animation(R.drawable.split_golem_anim_jump_land, 4, 135, loop = false)
+        val special = animation(R.drawable.split_golem_anim_special, 4, 180, loop = false)
+        val happy = animation(R.drawable.split_golem_anim_happy, 4, 220, loop = false)
+        val sleep = animation(R.drawable.split_golem_anim_sleep, 2, 850)
+
+        return baseProfile().copy(
+            id = "split_golem",
+            displayName = "Split Golem",
+            description = "A little stone guardian whose right arm can detach, orbit, and snap neatly back into place.",
+            previewResId = R.drawable.split_golem_preview,
+            idleAnim = idle,
+            walkAnim = walk,
+            runAnim = run,
+            sleepAnim = sleep,
+            fallAnim = jumpLand,
+            climbAnim = walk,
+            jumpAnim = jumpLand,
+            holdAnim = idle,
+            throwAnim = special,
+            hardLandAnim = jumpLand,
+            recoverAnim = idle,
+            eatAnim = idle,
+            groomAnim = idle,
+            happyAnim = happy,
+            musicAnim = idle,
+            stepAnim = walk,
+            chargingAnim = idle,
+            lowBatteryAnim = sleep,
+            deepSleepAnim = sleep,
+            galleryCategory = FamiliarGalleryCategory.EXPERIMENTAL,
+            behavior = FamiliarBehaviorProfile(
+                sleepWeight = 0.12f,
+                eatWeight = 0.02f,
+                groomWeight = 0.03f,
+                happyWeight = 0.12f,
+                walkWeight = 0.42f,
+                runWeight = 0.12f,
+                idleDelayMs = 2_800L..5_000L,
+            ),
+            physics = FamiliarPhysicsProfile(
+                mass = 1.12f,
+                gravityScale = 1.02f,
+                airDrag = 0.62f,
+                restitution = 0.38f,
+            ),
+            proceduralMotion = false,
+            usesSpecialCharacterRuntime = false,
+        )
+    }
 
     /**
      * Original imported horizontal-strip characters. Each action uses its own
