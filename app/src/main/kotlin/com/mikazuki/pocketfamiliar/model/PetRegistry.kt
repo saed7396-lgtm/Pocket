@@ -204,13 +204,13 @@ object PetRegistry {
         fun animation(resId: Int, frames: Int, frameMs: Long, loop: Boolean = true) =
             PetAnimation(stripFrames(resId, frames), frameMs, loop)
 
-        val idle = animation(R.drawable.split_golem_anim_idle, 4, 300)
-        val walk = animation(R.drawable.split_golem_anim_walk, 4, 145)
-        val run = animation(R.drawable.split_golem_anim_run, 4, 110)
-        val jumpLand = animation(R.drawable.split_golem_anim_jump_land, 4, 135, loop = false)
-        val special = animation(R.drawable.split_golem_anim_special, 4, 180, loop = false)
-        val happy = animation(R.drawable.split_golem_anim_happy, 4, 220, loop = false)
-        val sleep = animation(R.drawable.split_golem_anim_sleep, 2, 850)
+        val idle = animation(R.drawable.split_golem_anim_idle, 16, 110)
+        val walk = animation(R.drawable.split_golem_anim_walk, 16, 90)
+        val run = animation(R.drawable.split_golem_anim_run, 12, 75)
+        val jumpLand = animation(R.drawable.split_golem_anim_jump_land, 12, 90, loop = false)
+        val special = animation(R.drawable.split_golem_anim_special, 20, 85, loop = false)
+        val happy = animation(R.drawable.split_golem_anim_happy, 12, 110, loop = false)
+        val sleep = animation(R.drawable.split_golem_anim_sleep, 12, 180)
 
         return baseProfile().copy(
             id = "split_golem",
