@@ -79,6 +79,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.Stroke
+import kotlin.math.sin
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.ui.platform.LocalContext
@@ -140,6 +144,7 @@ fun HomeScreen(vm: HomeViewModel = viewModel()) {
     CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
     Box(Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize().pocketGlassBackdrop(hazeState))
+        AmbientCondensation(Modifier.fillMaxSize())
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         containerColor = Color.Transparent,
@@ -343,6 +348,57 @@ private fun HomeDashboard(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun AmbientCondensation(modifier: Modifier) {
+    val motion = rememberInfiniteTransition(label = "ambient-condensation")
+    val phaseA by motion.animateFloat(0f, 1f, infiniteRepeatable(tween(11800, easing = LinearEasing), RepeatMode.Restart), label = "condensation-a")
+    val phaseB by motion.animateFloat(0f, 1f, infiniteRepeatable(tween(15300, delayMillis = 1700, easing = LinearEasing), RepeatMode.Restart), label = "condensation-b")
+    val phaseC by motion.animateFloat(0f, 1f, infiniteRepeatable(tween(13200, delayMillis = 3900, easing = LinearEasing), RepeatMode.Restart), label = "condensation-c")
+    Canvas(modifier) {
+        val w = size.width
+        val h = size.height
+        fun waterDrop(xBase: Float, phase: Float, scale: Float, drift: Float) {
+            val x = w * (xBase + sin(phase * (Math.PI * 2.0).toFloat()) * drift)
+            val y = h * (-0.12f + phase * 1.24f)
+            val rw = w * 0.009f * scale
+            val rh = rw * 1.85f
+            val center = Offset(x, y)
+            drawCircle(
+                brush = Brush.radialGradient(
+                    listOf(Color.White.copy(alpha = 0.035f), Color.Transparent),
+                    center = center,
+                    radius = rw * 5.5f,
+                ),
+                radius = rw * 5.5f,
+                center = center,
+            )
+            drawOval(
+                brush = Brush.linearGradient(
+                    listOf(Color.White.copy(alpha = 0.018f), Color.Transparent, Color.White.copy(alpha = 0.025f)),
+                    start = Offset(x - rw, y - rh),
+                    end = Offset(x + rw, y + rh),
+                ),
+                topLeft = Offset(x - rw, y - rh),
+                size = Size(rw * 2f, rh * 2f),
+            )
+            drawOval(
+                color = Color.White.copy(alpha = 0.15f),
+                topLeft = Offset(x - rw, y - rh),
+                size = Size(rw * 2f, rh * 2f),
+                style = Stroke(width = 0.7.dp.toPx()),
+            )
+            drawCircle(
+                Color.White.copy(alpha = 0.19f),
+                radius = rw * 0.16f,
+                center = Offset(x - rw * 0.30f, y - rh * 0.48f),
+            )
+        }
+        waterDrop(0.17f, phaseA, 1.0f, 0.010f)
+        waterDrop(0.73f, phaseB, 0.72f, 0.008f)
+        waterDrop(0.48f, phaseC, 0.58f, 0.006f)
     }
 }
 
