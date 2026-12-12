@@ -27,8 +27,9 @@ A free, ad-free Android companion app where animated characters live in a floati
 **Experimental**
 - MonoPixelArt Test Warrior
 - Male Hero
+- Split Golem
 
-The current development branch has **10 selectable built-in characters**. Blue-haired Girl has been completely removed from the development code, sprite-import pipeline, generated-resource configuration, and source archive. Unknown or retired character IDs resolve to the default Pet profile. Existing unrelated progress and custom familiar data are not intentionally cleared. Custom familiars are also supported; they can use Pet, Pimon, or Hsin as their foundation and store an individual name, personality, tint, and accessory.
+The current development branch has **11 selectable built-in characters**. Split Golem is classified as a Standard Companion at runtime and appears in the Experimental gallery section. Its detachable-arm sequence is baked into ordinary sprite frames, so it does not add a second physics object or alter shared collision behavior. Blue-haired Girl has been completely removed from the development code, sprite-import pipeline, generated-resource configuration, and source archive. Unknown or retired character IDs resolve to the default Pet profile. Existing unrelated progress and custom familiar data are not intentionally cleared. Custom familiars are also supported; they can use Pet, Pimon, or Hsin as their foundation and store an individual name, personality, tint, and accessory.
 
 ## App navigation
 
@@ -57,7 +58,7 @@ Bond and Play levels are derived from persisted XP. Existing XP values are retai
 
 ## Character assets
 
-- Pet, Pimon, and Hsin use bundled horizontal sprite strips.
+- Pet, Pimon, Hsin, and Split Golem use the standard sprite-strip runtime. Split Golem's seven strips and idle portrait are generated reproducibly by `tools/generate_split_golem_pack.py`.
 - Abby, Red Bouncer, Sonic, Forest Fairy, ChatGPT Cloud, and Male Hero use the manifest-driven special-character runtime.
 - Forest Fairy and ChatGPT Cloud each include **30 animation categories and 194 frames**, with 200×200 frame cells and portraits generated from their own packs.
 - ChatGPT Cloud's source pack is generated reproducibly by `tools/generate_chatgpt_cloud_pack.py` before the special-character importer runs.
@@ -95,7 +96,7 @@ Build and validate:
 
 On Windows, use `gradlew.bat` instead of `./gradlew`.
 
-The Android `preBuild` task runs both regular and special-character sprite importers before resources are compiled. The importers validate complete source packs, stage outputs, and replace generated files only after validation. Generated sprite PNGs are excluded from Git where they are build outputs; active source archives remain preserved in `docs/art/source-packs/`.
+The Android `preBuild` task generates Split Golem's standard-runtime sprite strips and runs the regular and special-character sprite importers before resources are compiled. The importers validate complete source packs, stage outputs, and replace generated files only after validation. Generated sprite PNGs are excluded from Git where they are build outputs; active source archives remain preserved in `docs/art/source-packs/`.
 
 If Python is not on PATH or a different interpreter is required, set the Gradle property:
 
