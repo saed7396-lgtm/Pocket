@@ -22,12 +22,13 @@ A free, ad-free Android companion app where animated characters live in a floati
 - Red Bouncer
 - Sonic
 - Forest Fairy
+- ChatGPT Cloud
 
 **Experimental**
 - MonoPixelArt Test Warrior
 - Male Hero
 
-The current development branch has **9 selectable built-in characters**. Blue-haired Girl has been completely removed from the development code, sprite-import pipeline, generated-resource configuration, and source archive. Unknown or retired character IDs resolve to the default Pet profile. Existing unrelated progress and custom familiar data are not intentionally cleared. Custom familiars are also supported; they can use Pet, Pimon, or Hsin as their foundation and store an individual name, personality, tint, and accessory.
+The current development branch has **10 selectable built-in characters**. Blue-haired Girl has been completely removed from the development code, sprite-import pipeline, generated-resource configuration, and source archive. Unknown or retired character IDs resolve to the default Pet profile. Existing unrelated progress and custom familiar data are not intentionally cleared. Custom familiars are also supported; they can use Pet, Pimon, or Hsin as their foundation and store an individual name, personality, tint, and accessory.
 
 ## App navigation
 
@@ -57,8 +58,9 @@ Bond and Play levels are derived from persisted XP. Existing XP values are retai
 ## Character assets
 
 - Pet, Pimon, and Hsin use bundled horizontal sprite strips.
-- Abby, Red Bouncer, Sonic, Forest Fairy, and Male Hero use the manifest-driven special-character runtime.
-- Forest Fairy includes **30 animation categories and 194 frames**, with 200×200 frame cells and a portrait generated from its own pack.
+- Abby, Red Bouncer, Sonic, Forest Fairy, ChatGPT Cloud, and Male Hero use the manifest-driven special-character runtime.
+- Forest Fairy and ChatGPT Cloud each include **30 animation categories and 194 frames**, with 200×200 frame cells and portraits generated from their own packs.
+- ChatGPT Cloud's source pack is generated reproducibly by `tools/generate_chatgpt_cloud_pack.py` before the special-character importer runs.
 - Forest Fairy's original source archive is retained at `docs/art/source-packs/special/ForestFairy.zip`.
 - Red Bouncer and Sonic source ZIPs are retained in `docs/art/source-packs/special/`; Abby's converted runtime pack and Male Hero's licensed runtime assets are bundled in the repository.
 - Gallery portraits are generated from a character's own idle frame where the pack specifies an animation portrait. Abby and Male Hero retain their supplied UI portraits.

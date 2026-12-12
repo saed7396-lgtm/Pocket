@@ -20,7 +20,7 @@ object PetRegistry {
         get() = builtInProfiles() + listOfNotNull(customProfile)
 
     private fun builtInProfiles(): List<PetProfile> =
-        listOf(petCompanion(), monoPixelTest(), maleHero(), pimon(), hsin(), abby(), redBouncer(), sonic(), forestFairy())
+        listOf(petCompanion(), monoPixelTest(), maleHero(), pimon(), hsin(), abby(), redBouncer(), sonic(), forestFairy(), chatgptCloud())
 
     fun initializeCustomProfile(context: Context) {
         val prefs = context.getSharedPreferences("custom_familiar", Context.MODE_PRIVATE)
@@ -285,6 +285,32 @@ object PetRegistry {
             gravityScale = 0.88f,
             airDrag = 0.78f,
             restitution = 0.40f,
+        ),
+        proceduralMotion = false,
+    )
+
+    /** Manifest-driven ChatGPT Cloud mascot. Its portrait is cropped from its own idle animation. */
+    private fun chatgptCloud() = baseProfile().copy(
+        id = "chatgpt_cloud",
+        galleryCategory = FamiliarGalleryCategory.SPECIAL_COMPANION,
+        usesSpecialCharacterRuntime = true,
+        displayName = "ChatGPT Cloud",
+        description = "A curious, affectionate cloud familiar with expressive reactions and soft floating movement.",
+        previewResId = R.drawable.special_chatgpt_cloud_avatar,
+        behavior = FamiliarBehaviorProfile(
+            sleepWeight = 0.10f,
+            eatWeight = 0.04f,
+            groomWeight = 0.08f,
+            happyWeight = 0.24f,
+            walkWeight = 0.38f,
+            runWeight = 0.10f,
+            idleDelayMs = 3_000L..5_500L,
+        ),
+        physics = FamiliarPhysicsProfile(
+            mass = 0.72f,
+            gravityScale = 0.88f,
+            airDrag = 0.78f,
+            restitution = 0.50f,
         ),
         proceduralMotion = false,
     )

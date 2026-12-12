@@ -7,6 +7,7 @@ import math
 import os
 import re
 import shutil
+import sys
 import tempfile
 from io import BytesIO
 from pathlib import Path, PurePosixPath
@@ -22,6 +23,8 @@ SOURCE_ROOT = ROOT / "docs" / "art" / "source-packs" / "special"
 ASSET_ROOT = ROOT / "app" / "src" / "main" / "assets" / "special_characters"
 DRAWABLE_ROOT = ROOT / "app" / "src" / "main" / "res" / "drawable-nodpi"
 ID_PATTERN = re.compile(r"^[a-z0-9_]+$")
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from generate_chatgpt_cloud_pack import generate_pack as generate_chatgpt_cloud_pack
 
 
 def safe_member(prefix: str, filename: str) -> str:
@@ -273,6 +276,8 @@ def install_packs(packs: list[dict], backup_root: Path) -> None:
 
 
 def main() -> None:
+    # The mascot source archive is reproducibly generated from its checked-in art script.
+    generate_chatgpt_cloud_pack()
     archives = sorted(SOURCE_ROOT.glob("*.zip"))
     if not archives:
         raise FileNotFoundError(f"No special character source packs found in {SOURCE_ROOT}")

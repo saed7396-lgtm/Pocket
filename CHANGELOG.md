@@ -4,6 +4,8 @@ All notable Pocket Familiar changes are recorded here. See `docs/ROADMAP_IMPLEME
 
 ## [Unreleased] - pocket-development
 
+- Added ChatGPT Cloud as a manifest-driven Special Companion with 30 authored animation categories, 194 transparent frames, an idle-derived portrait, and a reproducible source-pack generator.
+
 - Updated README, roadmap, and device checklist to reflect the v5.1.0 source and verification evidence.
 - Added Forest Fairy manifest-load coverage to the Android instrumentation test.
 - Completely removed Blue-haired Girl from the development code, source archive, sprite importer, importer tests, and generated-resource configuration. Unknown legacy IDs continue to fall back to Pet.
