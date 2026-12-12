@@ -111,8 +111,8 @@ def mono_manifest() -> dict:
         if width % count:
             raise ValueError(f"mono_pixel_test/{name}: strip width {width} is not divisible by {count}")
         frame_width = width // count
-        if frame_width != height:
-            raise ValueError(f"mono_pixel_test/{name}: expected square cells, got {frame_width}x{height}")
+        if frame_width <= 0 or height <= 0:
+            raise ValueError(f"mono_pixel_test/{name}: invalid frame dimensions {frame_width}x{height}")
         entries[name] = {
             "file": filename,
             "frame_count": count,
