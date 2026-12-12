@@ -14,10 +14,12 @@
 .cxx
 local.properties
 
-# Generated sprite resources are rebuilt from the preserved source archives before Android resource compilation.
+# Generated sprite resources are rebuilt from the preserved source archives or checked-in generators before Android resource compilation.
 /app/src/main/res/drawable-nodpi/pet_anim_*.png
 /app/src/main/res/drawable-nodpi/pimon_anim_*.png
 /app/src/main/res/drawable-nodpi/hsin_anim_*.png
+/app/src/main/res/drawable-nodpi/split_golem_anim_*.png
+/app/src/main/res/drawable-nodpi/split_golem_preview.png
 /app/src/main/res/drawable-nodpi/special_red_bouncer_avatar.png
 /app/src/main/res/drawable-nodpi/special_sonic_avatar.png
 /app/src/main/assets/special_characters/red_bouncer/
