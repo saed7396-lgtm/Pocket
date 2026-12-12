@@ -58,7 +58,7 @@ Bond and Play levels are derived from persisted XP. Existing XP values are retai
 
 ## Character assets
 
-- Pet, Pimon, Hsin, and Split Golem use the standard sprite-strip runtime. Split Golem's seven runtime strips are generated from the retained 200×200 source sheets by `tools/generate_split_golem_pack.py`: 100 frames total (16 idle, 16 walk, 12 run, 12 jump/land, 20 special, 12 happy, 12 sleep), plus the supplied 200×200 portrait.
+- Pet, Pimon, Hsin, and Split Golem use the standard sprite-strip runtime. Split Golem's seven runtime strips are generated from the retained 200×200 source sheets by `tools/generate_split_golem_pack.py`: 100 frames total (16 idle, 16 walk, 12 run, 12 jump/land, 20 special, 12 happy, 12 sleep), plus the supplied 200×200 portrait. The frame-by-frame source-cell and runtime-strip mapping is recorded in [the 100-frame manifest](docs/art/source-packs/special/SPLIT_GOLEM_100_FRAME_MANIFEST.json).
 - Abby, Red Bouncer, Sonic, Forest Fairy, ChatGPT Cloud, and Male Hero use the manifest-driven special-character runtime.
 - Forest Fairy and ChatGPT Cloud each include **30 animation categories and 194 frames**, with 200×200 frame cells and portraits generated from their own packs.
 - ChatGPT Cloud's source pack is generated reproducibly by `tools/generate_chatgpt_cloud_pack.py` before the special-character importer runs.
