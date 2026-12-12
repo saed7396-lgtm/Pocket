@@ -26,6 +26,8 @@ class PetPhysicsEngine {
         private set
     var wallBouncesThisFlight: Int = 0
         private set
+    var impactCount: Int = 0
+        private set
     private var autonomousHighJumpInProgress = false
 
     var screenWidth: Int = 1080
@@ -134,6 +136,8 @@ class PetPhysicsEngine {
             x = 0f
             velocityX = -velocityX * profile.restitution
             wallBouncesThisFlight += 1
+            impactCount += 1
+            impactCount += 1
         } else if (x > maxX) {
             x = maxX
             velocityX = -velocityX * profile.restitution
@@ -148,6 +152,7 @@ class PetPhysicsEngine {
             y = if (gravityDirection >= 0f) 0f else maxY
             val impactSpeed = kotlin.math.abs(velocityY)
             lastImpactSeverity = severityForImpact(impactSpeed)
+            impactCount += 1
             velocityY = gravityDirection * impactSpeed * profile.restitution
             return null
         }
@@ -157,6 +162,7 @@ class PetPhysicsEngine {
             y = if (gravityDirection >= 0f) maxY else 0f
             val impactSpeed = kotlin.math.abs(velocityY)
             lastImpactSeverity = severityForImpact(impactSpeed)
+            impactCount += 1
 
             if (impactSpeed > SETTLE_VERTICAL_SPEED) {
                 velocityY = -gravityDirection * impactSpeed * profile.restitution
