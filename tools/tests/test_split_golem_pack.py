@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -17,6 +18,29 @@ SPEC.loader.exec_module(GENERATOR)
 
 
 class SplitGolemPackTests(unittest.TestCase):
+    def test_manifest_accounts_for_exactly_100_contiguous_frames(self):
+        manifest_path = ROOT / "docs" / "art" / "source-packs" / "special" / "SPLIT_GOLEM_100_FRAME_MANIFEST.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        self.assertEqual("split_golem", manifest["character_id"])
+        self.assertEqual(100, manifest["total_frames"])
+        self.assertEqual(200, manifest["frame_size"]["width"])
+        self.assertEqual(200, manifest["frame_size"]["height"])
+        animations = manifest["animations"]
+        self.assertEqual(7, len(animations))
+        self.assertEqual(100, sum(item["frame_count"] for item in animations))
+        expected_start = 1
+        for item in animations:
+            self.assertEqual(expected_start, item["global_frame_start"])
+            self.assertEqual(expected_start + item["frame_count"] - 1, item["global_frame_end"])
+            self.assertEqual(item["frame_count"], len(item["frame_sequence"]))
+            for local_index, frame in enumerate(item["frame_sequence"]):
+                self.assertEqual(local_index, frame["local_index"])
+                self.assertEqual(expected_start + local_index, frame["global_index"])
+                self.assertEqual(local_index % item["source_grid"]["columns"], frame["source_cell"]["column"])
+                self.assertEqual(local_index // item["source_grid"]["columns"], frame["source_cell"]["row"])
+            expected_start += item["frame_count"]
+        self.assertEqual(101, expected_start)
+
     def test_generates_all_100_source_frames_and_portrait(self):
         expected = {
             "idle": 16, "walk": 16, "run": 12, "jump_land": 12,
