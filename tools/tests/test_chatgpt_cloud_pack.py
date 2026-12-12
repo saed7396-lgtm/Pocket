@@ -35,7 +35,7 @@ class ChatGPTCloudPackTests(unittest.TestCase):
                 self.assertLessEqual(max(widths)-min(widths), 25)
                 self.assertLessEqual(max(heights)-min(heights), 35)
                 walk = Image.open(BytesIO(archive.read("walk.png"))).convert("RGBA")
-                self.assertNotEqual(walk.crop((0,0,200,200)).tobytes(), walk.crop((800,0,1000,200)).tobytes())
+                self.assertNotEqual(walk.crop((0,0,200,200)).tobytes(), walk.crop((400,0,600,200)).tobytes())
         finally:
             path.unlink(missing_ok=True)
 
