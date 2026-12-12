@@ -82,13 +82,20 @@ jobs:
               print(f"IMAGE: {name} | {width}x{height}")
           PY
 
+      - name: Generate and test 100-frame runtime assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          python tools/generate_split_golem_pack.py
+          python -m unittest tools/tests/test_split_golem_pack.py -v
+
       - name: Commit retained source archive and audit
         shell: bash
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/art/source-packs/special/split_golem_sheets_200x200.zip docs/art/source-packs/special/SPLIT_GOLEM_200X200_AUDIT.txt
+          git add docs/art/source-packs/special/split_golem_sheets_200x200.zip docs/art/source-packs/special/SPLIT_GOLEM_200X200_AUDIT.txt app/src/main/res/drawable-nodpi/split_golem_anim_*.png app/src/main/res/drawable-nodpi/split_golem_preview.png
           if git diff --cached --quiet; then
             echo "Source archive is already current."
           else
