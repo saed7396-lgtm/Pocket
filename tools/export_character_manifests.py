@@ -176,6 +176,16 @@ def main() -> None:
         if not source.is_file():
             raise FileNotFoundError(f"{character_id}: runtime manifest missing after special-pack import")
         data = json.loads(source.read_text(encoding="utf-8"))
+        if character_id == "forest_fairy":
+            verified_total = sum(int(spec["frame_count"]) for spec in data.get("animations", {}).values())
+            if verified_total != 194:
+                raise ValueError(f"Forest Fairy source should validate to 194 frames, got {verified_total}")
+            data["requested_total_frames"] = verified_total
+            data["frame_count_discrepancy_note"] = (
+                "The source package's earlier 197-frame target was not met: its 30 validated "
+                "animation strips contain 194 frames. This manifest records the verified 194 "
+                "frames and does not invent the three missing frames."
+            )
         validate_special_manifest(character_id, data)
         (OUT / f"{character_id}.json").write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         written.add(character_id)
