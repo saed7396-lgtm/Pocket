@@ -60,6 +60,45 @@ class PetPhysicsEngineTest {
     }
 
     @Test
+    fun thrownFamiliarBouncesDownwardWhenItHitsTheCeiling() {
+        val engine = PetPhysicsEngine().apply {
+            screenWidth = 500
+            screenHeight = 800
+            petWidth = 100
+            petHeight = 100
+            x = 200f
+            y = 20f
+            profile = FamiliarPhysicsProfile(airDrag = 0f, gravityScale = 0f, restitution = 0.5f)
+        }
+        engine.velocityY = -500f
+
+        engine.update(PetState.Thrown, 0.1f, 80f)
+
+        assertEquals(0f, engine.y, 0.001f)
+        assertEquals(250f, engine.velocityY, 0.001f)
+    }
+
+    @Test
+    fun ceilingBounceWorksWhenGravityIsInverted() {
+        val engine = PetPhysicsEngine().apply {
+            screenWidth = 500
+            screenHeight = 800
+            petWidth = 100
+            petHeight = 100
+            x = 200f
+            y = 680f
+            gravityDirection = -1f
+            profile = FamiliarPhysicsProfile(airDrag = 0f, gravityScale = 0f, restitution = 0.5f)
+        }
+        engine.velocityY = 500f
+
+        engine.update(PetState.Thrown, 0.1f, 80f)
+
+        assertEquals(700f, engine.y, 0.001f)
+        assertEquals(-250f, engine.velocityY, 0.001f)
+    }
+
+    @Test
     fun screenResizeKeepsFamiliarInsideVisibleBounds() {
         val engine = PetPhysicsEngine().apply {
             x = 900f
