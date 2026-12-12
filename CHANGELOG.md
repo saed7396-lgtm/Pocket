@@ -6,7 +6,8 @@ All notable Pocket Familiar changes are recorded here. See `docs/ROADMAP_IMPLEME
 
 - Updated README, roadmap, and device checklist to reflect the v5.1.0 source and verification evidence.
 - Added Forest Fairy manifest-load coverage to the Android instrumentation test.
-- Removed Blue-haired Girl from the selectable development roster while retaining her source assets; legacy selected-character IDs now normalize to Pet without deleting saved progress.
+- Completely removed Blue-haired Girl from the development code, source archive, sprite importer, importer tests, and generated-resource configuration. Unknown legacy IDs continue to fall back to Pet.
+- Added ceiling collision rebound for thrown familiars, raised default collision restitution from 0.34 to 0.52, and added normal/inverted-gravity regression tests.
 - Tightened the development release workflow to restrict manual release dispatch to `pocket-development` and validate source ancestry.
 
 ## [5.1.0] - Published 2026-12-11
