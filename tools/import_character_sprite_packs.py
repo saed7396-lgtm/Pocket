@@ -61,9 +61,22 @@ def validate_strip(data: bytes, label: str, frames: int, width: int, height: int
         return clearance
 
 
+# Only these regular-pack IDs own resources in drawable-nodpi. Keep retired IDs
+# here until their generated files have been swept from existing workspaces.
+RETIRED_CHARACTERS = {"blue_haired_girl"}
+
+
 def generated_files() -> list[Path]:
-    # Sweep obsolete generated strips/previews from removed packs as well as active ones.
-    return list(DEST.glob("*_anim_*.png")) + list(DEST.glob("*_preview.png"))
+    # Never use a global *_preview.png glob: unrelated previews (for example
+    # mono_test_preview.png) are app resources, not importer output.
+    owned_ids = (*CHARACTERS.keys(), *RETIRED_CHARACTERS)
+    return sorted({
+        path
+        for character in owned_ids
+        for pattern in (f"{character}_anim_*.png", f"{character}_preview.png")
+        for path in DEST.glob(pattern)
+        if path.is_file()
+    })
 
 
 def main() -> None:
