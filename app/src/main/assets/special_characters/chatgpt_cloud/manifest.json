@@ -1,0 +1,313 @@
+{
+  "category": "SpecialCharacter",
+  "character_name": "chatgpt_cloud",
+  "display_name": "ChatGPT Cloud",
+  "description": "A curious, affectionate cloud familiar with playful expressions and soft floating movement.",
+  "frame_width": 200,
+  "frame_height": 200,
+  "animations": {
+    "idle": {
+      "file": "idle.png",
+      "frame_count": 8,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 7,
+      "loop": true
+    },
+    "idle_variation": {
+      "file": "idle_variation.png",
+      "frame_count": 4,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 5,
+      "loop": true
+    },
+    "walk": {
+      "file": "walk.png",
+      "frame_count": 8,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 10,
+      "loop": true
+    },
+    "run": {
+      "file": "run.png",
+      "frame_count": 8,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 13,
+      "loop": true
+    },
+    "jump": {
+      "file": "jump.png",
+      "frame_count": 6,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 9,
+      "loop": false
+    },
+    "fall": {
+      "file": "fall.png",
+      "frame_count": 4,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 8,
+      "loop": true
+    },
+    "land": {
+      "file": "land.png",
+      "frame_count": 4,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 10,
+      "loop": false
+    },
+    "sleep": {
+      "file": "sleep.png",
+      "frame_count": 8,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 3,
+      "loop": true
+    },
+    "wake_up": {
+      "file": "wake_up.png",
+      "frame_count": 6,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 7,
+      "loop": false
+    },
+    "happy": {
+      "file": "happy.png",
+      "frame_count": 8,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 9,
+      "loop": false
+    },
+    "shy": {
+      "file": "shy.png",
+      "frame_count": 6,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 6,
+      "loop": false
+    },
+    "curious": {
+      "file": "curious.png",
+      "frame_count": 6,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 6,
+      "loop": true
+    },
+    "confused": {
+      "file": "confused.png",
+      "frame_count": 6,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 6,
+      "loop": false
+    },
+    "surprise": {
+      "file": "surprise.png",
+      "frame_count": 6,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 10,
+      "loop": false
+    },
+    "laugh": {
+      "file": "laugh.png",
+      "frame_count": 8,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 10,
+      "loop": false
+    },
+    "angry": {
+      "file": "angry.png",
+      "frame_count": 6,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 8,
+      "loop": false
+    },
+    "wave": {
+      "file": "wave.png",
+      "frame_count": 8,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 8,
+      "loop": false
+    },
+    "interact": {
+      "file": "interact.png",
+      "frame_count": 6,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 8,
+      "loop": false
+    },
+    "special_ability": {
+      "file": "special_ability.png",
+      "frame_count": 8,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 9,
+      "loop": false
+    },
+    "dance": {
+      "file": "dance.png",
+      "frame_count": 8,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 9,
+      "loop": true
+    },
+    "play": {
+      "file": "play.png",
+      "frame_count": 8,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 10,
+      "loop": true
+    },
+    "eat": {
+      "file": "eat.png",
+      "frame_count": 6,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 5,
+      "loop": false
+    },
+    "groom": {
+      "file": "groom.png",
+      "frame_count": 6,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 6,
+      "loop": false
+    },
+    "sad": {
+      "file": "sad.png",
+      "frame_count": 6,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 5,
+      "loop": true
+    },
+    "climb": {
+      "file": "climb.png",
+      "frame_count": 6,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 8,
+      "loop": true
+    },
+    "ceiling_crawl": {
+      "file": "ceiling_crawl.png",
+      "frame_count": 6,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 8,
+      "loop": true
+    },
+    "bounce": {
+      "file": "bounce.png",
+      "frame_count": 6,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 10,
+      "loop": false
+    },
+    "pet": {
+      "file": "pet.png",
+      "frame_count": 6,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 7,
+      "loop": false
+    },
+    "tickle": {
+      "file": "tickle.png",
+      "frame_count": 6,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 11,
+      "loop": false
+    },
+    "music_groove": {
+      "file": "music_groove.png",
+      "frame_count": 6,
+      "frame_width": 200,
+      "frame_height": 200,
+      "fps": 8,
+      "loop": true
+    }
+  },
+  "supported_categories": [
+    "idle",
+    "idle_variation",
+    "walk",
+    "run",
+    "jump",
+    "fall",
+    "land",
+    "sleep",
+    "wake_up",
+    "happy",
+    "shy",
+    "curious",
+    "confused",
+    "surprise",
+    "laugh",
+    "angry",
+    "wave",
+    "interact",
+    "special_ability",
+    "dance",
+    "play",
+    "eat",
+    "groom",
+    "sad",
+    "climb",
+    "ceiling_crawl",
+    "bounce",
+    "pet",
+    "tickle",
+    "music_groove"
+  ],
+  "avatar_source": {
+    "type": "animation",
+    "animation": "idle",
+    "frame": 0
+  },
+  "personality": {
+    "idle_behavior_weights": {
+      "idle": 5,
+      "idle_variation": 2
+    }
+  },
+  "music_performance_style": "playful",
+  "music_animation_order": [
+    "dance",
+    "music_groove",
+    "happy",
+    "wave",
+    "play"
+  ],
+  "music_animation_roles": {
+    "dance": "GROOVE",
+    "music_groove": "GROOVE",
+    "happy": "ACCENT",
+    "wave": "PLAYFUL",
+    "play": "PLAYFUL"
+  },
+  "behaviors": {
+    "autonomous_high_jump": false
+  },
+  "animations_count": 30,
+  "total_frames": 194
+}
