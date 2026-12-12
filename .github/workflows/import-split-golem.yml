@@ -1,0 +1,99 @@
+name: Import Split Golem 200x200 source pack
+
+on:
+  push:
+    branches:
+      - pocket-development
+    paths:
+      - ".github/workflows/import-split-golem.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: split-golem-source-import
+  cancel-in-progress: false
+
+jobs:
+  import-source-pack:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require development branch
+        shell: bash
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/pocket-development" ]; then
+            echo "::error::Split Golem source imports may only run from pocket-development."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+        with:
+          ref: pocket-development
+          persist-credentials: true
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download and validate source archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p docs/art/source-packs/special
+          curl -fL --retry 3 "https://raw.githubusercontent.com/saed7396-lgtm/nothing-browser/main/split_golem_sheets_200x200.zip" -o docs/art/source-packs/special/split_golem_sheets_200x200.zip
+          python -m pip install --disable-pip-version-check Pillow
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          from io import BytesIO
+          from PIL import Image
+
+          archive = Path("docs/art/source-packs/special/split_golem_sheets_200x200.zip")
+          report = []
+          with ZipFile(archive) as z:
+              bad = z.testzip()
+              if bad:
+                  raise SystemExit(f"ZIP CRC failure: {bad}")
+              files = [x for x in z.infolist() if not x.is_dir()]
+              if not files:
+                  raise SystemExit("Archive contains no files")
+              images = []
+              for item in files:
+                  line = f"{item.filename} | {item.file_size} bytes"
+                  if item.filename.lower().endswith((".png", ".webp", ".jpg", ".jpeg")):
+                      with Image.open(BytesIO(z.read(item))) as im:
+                          im.verify()
+                      with Image.open(BytesIO(z.read(item))) as im:
+                          line += f" | {im.width}x{im.height} | {im.mode}"
+                          images.append((item.filename, im.width, im.height))
+                  report.append(line)
+              if not images:
+                  raise SystemExit("Archive contains no supported images")
+          Path("docs/art/source-packs/special/SPLIT_GOLEM_200X200_AUDIT.txt").write_text(
+              "Split Golem 200x200 source archive audit\n"
+              f"Archive: {archive.name}\n"
+              f"Files: {len(files)}\n"
+              f"Images: {len(images)}\n\n" + "\n".join(report) + "\n",
+              encoding="utf-8"
+          )
+          print(f"ZIP OK: {len(files)} files, {len(images)} valid images")
+          for name, width, height in images:
+              print(f"IMAGE: {name} | {width}x{height}")
+          PY
+
+      - name: Commit retained source archive and audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/art/source-packs/special/split_golem_sheets_200x200.zip docs/art/source-packs/special/SPLIT_GOLEM_200X200_AUDIT.txt
+          if git diff --cached --quiet; then
+            echo "Source archive is already current."
+          else
+            git commit -m "Add 200x200 Split Golem source sprite sheets"
+            git fetch origin pocket-development
+            git rebase origin/pocket-development
+            git push origin HEAD:pocket-development
+          fi
