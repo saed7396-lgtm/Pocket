@@ -1,113 +1,126 @@
 #!/usr/bin/env python3
-"""Generate the deterministic Split Golem sprite strips used by the regular runtime."""
+"""Generate the illustrated Split Golem sprite strips for Pocket Familiar."""
 from __future__ import annotations
-
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter
 import math
 
 ROOT = Path(__file__).resolve().parents[1]
 DEST = ROOT / "app" / "src" / "main" / "res" / "drawable-nodpi"
-SIZE = 200
-SCALE = 3
+SIZE, SCALE = 200, 3
+INK = (28, 37, 43, 255)
+STONE = (83, 103, 111, 255)
+MID = (119, 145, 151, 255)
+LIT = (174, 195, 192, 255)
+PALE = (213, 222, 209, 255)
+DARK = (42, 57, 65, 255)
+GLOW = (78, 246, 211, 255)
+GOLD = (190, 151, 83, 255)
 
-def rounded(draw, box, radius, fill, outline=(48, 57, 66, 255), width=3):
-    draw.rounded_rectangle(tuple(int(v) for v in box), radius=radius, fill=fill, outline=outline, width=width)
+def poly(d, pts, fill, outline=INK, w=3):
+    pts = [(int(x*SCALE), int(y*SCALE)) for x,y in pts]
+    d.polygon(pts, fill=fill)
+    if outline:
+        d.line(pts+[pts[0]], fill=outline, width=w*SCALE, joint="curve")
 
-def polygon(draw, points, fill, outline=(48, 57, 66, 255), width=3):
-    pts = [(int(x), int(y)) for x, y in points]
-    draw.polygon(pts, fill=fill)
-    draw.line(pts + [pts[0]], fill=outline, width=width, joint="curve")
+def line(d, pts, fill, w=1):
+    d.line([(int(x*SCALE),int(y*SCALE)) for x,y in pts], fill=fill, width=max(1,w*SCALE), joint="curve")
 
-def draw_golem(frame: int, action: str) -> Image.Image:
-    im = Image.new("RGBA", (SIZE*SCALE, SIZE*SCALE), (0,0,0,0))
-    d = ImageDraw.Draw(im)
-    phase = frame / 3 * math.tau
-    bob = int(round(math.sin(phase) * (2 if action in ("idle", "happy") else 1)))
-    stride = math.sin(phase) if action in ("walk", "run") else 0
-    jump = int(round(math.sin(frame/3*math.pi) * 8)) if action == "jump" else 0
-    fall = 5 if action == "fall" else 0
-    dy = bob - jump + fall
-    stone = (117, 132, 139, 255)
-    light = (166, 180, 181, 255)
-    shade = (75, 91, 101, 255)
-    teal = (65, 235, 210, 255)
-    dark = (34, 47, 55, 255)
-    # Ground shadow is deliberately soft and stays inside every cell.
-    d.ellipse((48*SCALE, 174*SCALE, 152*SCALE, 186*SCALE), fill=(25,35,40,48))
-    # Legs with simple jointed stone plates.
-    leg_shift = int(stride * (8 if action == "run" else 5))
-    for x, shift in ((78, leg_shift), (116, -leg_shift)):
-        rounded(d, ((x-10)*SCALE, (139+dy+shift)*SCALE, (x+10)*SCALE, (170+dy+shift)*SCALE), 7*SCALE, shade)
-        rounded(d, ((x-13)*SCALE, (163+dy+shift)*SCALE, (x+13)*SCALE, (174+dy+shift)*SCALE), 5*SCALE, stone)
-        d.line(((x-4)*SCALE,(145+dy+shift)*SCALE,(x+2)*SCALE,(155+dy+shift)*SCALE), fill=light, width=2*SCALE)
-    # Left arm remains attached; shoulder and elbow seams sell the stone construction.
-    rounded(d, (48*SCALE,(91+dy)*SCALE,69*SCALE,(132+dy)*SCALE), 8*SCALE, shade)
-    rounded(d, (43*SCALE,(122+dy)*SCALE,66*SCALE,(143+dy)*SCALE), 7*SCALE, stone)
-    # Main torso, layered stone plates and teal rune.
-    rounded(d, (62*SCALE,(82+dy)*SCALE,138*SCALE,(148+dy)*SCALE), 17*SCALE, stone, width=4*SCALE)
-    polygon(d, [(70*SCALE,(91+dy)*SCALE),(100*SCALE,(84+dy)*SCALE),(130*SCALE,(94+dy)*SCALE),(126*SCALE,(111+dy)*SCALE),(75*SCALE,(112+dy)*SCALE)], light, width=2*SCALE)
-    d.line(((100*SCALE,(111+dy)*SCALE),(92*SCALE,(124+dy)*SCALE),(101*SCALE,(132+dy)*SCALE),(111*SCALE,(123+dy)*SCALE)), fill=teal, width=3*SCALE)
-    # Right shoulder/arm detaches only in the signature animation.
-    detached = action == "special"
-    if detached:
-        orbit = frame * math.pi/2
-        ax = 150 + int(math.cos(orbit)*5)
-        ay = 101 + int(math.sin(orbit)*7) + dy
-        d.ellipse(((ax-12)*SCALE,(ay-12)*SCALE,(ax+12)*SCALE,(ay+12)*SCALE), fill=(65,235,210,45))
-        rounded(d, ((ax-9)*SCALE,(ay-9)*SCALE,(ax+9)*SCALE,(ay+9)*SCALE), 6*SCALE, light)
-        rounded(d, ((ax-7)*SCALE,(ay+5)*SCALE,(ax+8)*SCALE,(ay+29)*SCALE), 6*SCALE, stone)
-        d.arc((124*SCALE,76*SCALE,177*SCALE,145*SCALE), 205, 330, fill=teal, width=2*SCALE)
-        d.ellipse((132*SCALE,101*SCALE,137*SCALE,106*SCALE), fill=teal)
+def ellipse(d, box, fill, outline=None, w=1):
+    b=tuple(int(v*SCALE) for v in box)
+    d.ellipse(b, fill=fill, outline=outline, width=w*SCALE if outline else 1)
+
+def rounded(d, box, r, fill, outline=INK, w=3):
+    d.rounded_rectangle(tuple(int(v*SCALE) for v in box), radius=r*SCALE,
+                        fill=fill, outline=outline, width=w*SCALE if outline else 1)
+
+def draw(frame: int, action: str) -> Image.Image:
+    im=Image.new("RGBA",(SIZE*SCALE,SIZE*SCALE),(0,0,0,0))
+    d=ImageDraw.Draw(im)
+    phase=frame*math.tau/4
+    bob=round(math.sin(phase)*(2 if action in ("idle","happy") else 1))
+    stride=math.sin(phase) if action in ("walk","run") else 0
+    jump=round(math.sin(frame*math.pi/3)*8) if action=="jump" else 0
+    dy=bob-jump+(4 if action=="fall" else 0)
+    # Grounding shadow and a few drifting motes.
+    ellipse(d,(43,174,157,187),(14,24,30,65))
+    for x,y,r in ((43,77,1.5),(157,64,1),(151,143,1.2)):
+        ellipse(d,(x-r,y-r,x+r,y+r),(78,246,211,95))
+    # Legs: broad, articulated greaves with angular feet.
+    for x,sgn in ((78,1),(119,-1)):
+        sh=round(stride*(8 if action=="run" else 5))*sgn
+        poly(d,[(x-10,137+dy+sh),(x+8,137+dy+sh),(x+12,164+dy+sh),(x+7,171+dy+sh),(x-12,168+dy+sh),(x-14,159+dy+sh)],DARK)
+        poly(d,[(x-8,141+dy+sh),(x+6,141+dy+sh),(x+8,161+dy+sh),(x-9,162+dy+sh)],MID)
+        line(d,[(x-5,145+dy+sh),(x-2,155+dy+sh),(x+3,158+dy+sh)],LIT,2)
+        poly(d,[(x-14,163+dy+sh),(x+10,163+dy+sh),(x+17,173+dy+sh),(x+12,178+dy+sh),(x-15,177+dy+sh),(x-19,171+dy+sh)],STONE)
+        line(d,[(x-10,169+dy+sh),(x+8,169+dy+sh)],LIT,1)
+        ellipse(d,(x-3,151+dy+sh,x+2,156+dy+sh),GLOW)
+    # Left arm, shoulder layered like a carved pauldron.
+    poly(d,[(51,91+dy),(67,85+dy),(77,100+dy),(70,128+dy),(57,137+dy),(46,124+dy)],DARK)
+    poly(d,[(53,94+dy),(67,91+dy),(72,104+dy),(65,124+dy),(55,128+dy),(49,117+dy)],MID)
+    line(d,[(54,101+dy),(64,107+dy),(59,119+dy)],LIT,2)
+    # Torso silhouette and overlapping breastplate.
+    poly(d,[(70,83+dy),(88,75+dy),(119,77+dy),(137,91+dy),(133,137+dy),(119,151+dy),(79,148+dy),(64,132+dy)],DARK,w=4)
+    poly(d,[(72,86+dy),(91,81+dy),(116,82+dy),(131,94+dy),(127,131+dy),(115,143+dy),(82,141+dy),(70,128+dy)],STONE)
+    poly(d,[(76,91+dy),(94,84+dy),(116,87+dy),(126,98+dy),(118,112+dy),(83,111+dy)],LIT,w=2)
+    poly(d,[(81,112+dy),(119,112+dy),(124,132+dy),(112,140+dy),(84,137+dy),(74,127+dy)],MID,w=2)
+    # Central ancient rune, set into a dark inset.
+    poly(d,[(100,105+dy),(116,119+dy),(100,136+dy),(84,119+dy)],DARK,w=2)
+    line(d,[(100,110+dy),(100,130+dy)],GLOW,2)
+    line(d,[(91,119+dy),(100,112+dy),(109,119+dy),(100,127+dy),(91,119+dy)],GLOW,2)
+    ellipse(d,(96,115+dy,104,123+dy),(78,246,211,85))
+    # Right shoulder is the detachable component in the signature move.
+    if action=="special":
+        a=frame*math.pi/2
+        ax=151+math.cos(a)*7
+        ay=98+math.sin(a)*9+dy
+        ellipse(d,(ax-19,ay-19,ax+19,ay+19),(78,246,211,38))
+        poly(d,[(ax-9,ay-13),(ax+8,ay-11),(ax+13,ay+4),(ax+5,ay+14),(ax-11,ay+10),(ax-15,ay-2)],LIT)
+        poly(d,[(ax-6,ay+9),(ax+8,ay+7),(ax+12,ay+27),(ax-5,ay+31),(ax-12,ay+21)],MID)
+        line(d,[(135,92+dy),(128,99+dy),(137,105+dy)],GLOW,2)
+        ellipse(d,(125,91+dy,132,98+dy),GLOW)
     else:
-        shoulder_y = 89 + dy + (2 if action == "happy" and frame % 2 else 0)
-        rounded(d, (131*SCALE,shoulder_y*SCALE,153*SCALE,(shoulder_y+24)*SCALE), 9*SCALE, light)
-        rounded(d, (137*SCALE,(shoulder_y+19)*SCALE,155*SCALE,(shoulder_y+49)*SCALE), 7*SCALE, stone)
-        rounded(d, (134*SCALE,(shoulder_y+42)*SCALE,158*SCALE,(shoulder_y+57)*SCALE), 6*SCALE, shade)
-        d.line((143*SCALE,(shoulder_y+7)*SCALE,150*SCALE,(shoulder_y+15)*SCALE), fill=dark, width=2*SCALE)
-    # Head: squat carved boulder with glowing eyes and expressive brow.
-    head_y = 39 + dy
-    rounded(d, (66*SCALE,head_y*SCALE,134*SCALE,(head_y+55)*SCALE), 17*SCALE, light, width=4*SCALE)
-    polygon(d, [(72*SCALE,(head_y+12)*SCALE),(86*SCALE,(head_y+2)*SCALE),(119*SCALE,(head_y+7)*SCALE),(130*SCALE,(head_y+21)*SCALE),(125*SCALE,(head_y+27)*SCALE),(76*SCALE,(head_y+26)*SCALE)], stone, width=2*SCALE)
-    eye_y = head_y + 31
-    blink = action == "sleep" or (action == "idle" and frame == 3)
-    for ex in (86, 113):
-        if blink:
-            d.line(((ex-5)*SCALE,eye_y*SCALE,(ex+5)*SCALE,eye_y*SCALE), fill=dark, width=3*SCALE)
-        else:
-            d.ellipse(((ex-5)*SCALE,(eye_y-6)*SCALE,(ex+5)*SCALE,(eye_y+6)*SCALE), fill=dark)
-            d.ellipse(((ex-2)*SCALE,(eye_y-4)*SCALE,(ex+2)*SCALE,(eye_y+1)*SCALE), fill=teal)
-    mouth_y = head_y + 43
-    d.arc((93*SCALE,(mouth_y-3)*SCALE,108*SCALE,(mouth_y+5)*SCALE), 5, 175, fill=dark, width=2*SCALE)
-    # Small stone chips and cheek plates make the silhouette readable at phone scale.
-    d.ellipse((70*SCALE,(head_y+30)*SCALE,76*SCALE,(head_y+36)*SCALE), fill=shade)
-    d.ellipse((124*SCALE,(head_y+36)*SCALE,129*SCALE,(head_y+41)*SCALE), fill=shade)
-    # Detachment seam glows briefly in the special action.
-    if detached:
-        d.line((137*SCALE,92*SCALE,130*SCALE,100*SCALE), fill=teal, width=3*SCALE)
-    im = im.resize((SIZE,SIZE), Image.Resampling.LANCZOS)
-    return im
+        poly(d,[(126,87+dy),(145,88+dy),(155,103+dy),(150,126+dy),(137,137+dy),(126,124+dy)],DARK)
+        poly(d,[(130,91+dy),(144,93+dy),(150,105+dy),(145,122+dy),(136,128+dy),(129,118+dy)],MID)
+        poly(d,[(134,96+dy),(146,101+dy),(143,113+dy),(133,110+dy)],LIT,w=2)
+        line(d,[(139,114+dy),(145,121+dy)],GOLD,2)
+    # Head: crowned basalt helm with broken, asymmetrical crest.
+    hy=35+dy
+    poly(d,[(67,55+hy-35),(78,39+hy-35),(91,43+hy-35),(101,30+hy-35),(111,42+hy-35),(127,39+hy-35),(137,57+hy-35),(132,82+hy-35),(118,94+hy-35),(82,92+hy-35),(66,76+hy-35)],DARK,w=4)
+    # Above expression simplifies to a 68x65 helm anchored at y=35.
+    poly(d,[(68,53+dy),(78,38+dy),(91,43+dy),(101,29+dy),(111,42+dy),(126,39+dy),(137,56+dy),(132,78+dy),(118,91+dy),(82,90+dy),(66,75+dy)],MID,w=3)
+    poly(d,[(73,55+dy),(83,45+dy),(97,48+dy),(103,39+dy),(112,49+dy),(126,47+dy),(132,60+dy),(126,69+dy),(79,69+dy)],LIT,w=2)
+    # Brow ridge and glowing eyes.
+    poly(d,[(77,63+dy),(94,59+dy),(100,65+dy),(107,59+dy),(127,64+dy),(122,72+dy),(106,70+dy),(100,75+dy),(93,70+dy),(80,73+dy)],STONE,w=2)
+    for ex in (88,113):
+        rounded(d,(ex-5,67+dy,ex+5,77+dy),4,DARK,outline=None)
+        ellipse(d,(ex-2,69+dy,ex+2,75+dy),GLOW)
+        ellipse(d,(ex-1,69+dy,ex+0.5,71+dy),PALE)
+    # Mouth vent and cheek runes.
+    line(d,[(96,82+dy),(100,85+dy),(104,82+dy)],INK,2)
+    line(d,[(75,76+dy),(81,81+dy),(78,85+dy)],GOLD,1)
+    line(d,[(125,77+dy),(119,82+dy),(122,86+dy)],GOLD,1)
+    # Crown rune and fine fracture lines.
+    line(d,[(101,34+dy),(101,45+dy),(96,50+dy)],GLOW,2)
+    line(d,[(70,59+dy),(77,64+dy),(74,71+dy)],DARK,1)
+    line(d,[(129,54+dy),(123,59+dy),(127,65+dy)],DARK,1)
+    # Shoulder and torso engraved trim.
+    line(d,[(71,119+dy),(77,126+dy),(75,133+dy)],GOLD,1)
+    line(d,[(128,117+dy),(122,126+dy),(125,133+dy)],GOLD,1)
+    # Upscale antialiasing, retaining crisp transparent edges.
+    return im.resize((SIZE,SIZE),Image.Resampling.LANCZOS)
 
-def generate(destination: Path = DEST):
-    destination.mkdir(parents=True, exist_ok=True)
-    specs = {
-        "idle": (4, 300), "walk": (4, 145), "run": (4, 110),
-        "jump_land": (4, 135), "special": (4, 180), "happy": (4, 220), "sleep": (2, 850),
-    }
-    for name, (count, _) in specs.items():
-        frames = []
-        action = "jump" if name == "jump_land" else name
-        for i in range(count):
-            frames.append(draw_golem(i if count > 1 else 0, action))
-        strip = Image.new("RGBA", (SIZE*count, SIZE), (0,0,0,0))
-        for i, frame in enumerate(frames):
-            strip.alpha_composite(frame, (i*SIZE, 0))
-        strip.save(destination / f"split_golem_anim_{name}.png", optimize=True)
-    draw_golem(0, "idle").save(destination / "split_golem_preview.png", optimize=True)
-    print("SUCCESS: generated 7 Split Golem animation strips and its idle portrait.")
+def generate(destination: Path=DEST):
+    destination.mkdir(parents=True,exist_ok=True)
+    specs={"idle":(4,300),"walk":(4,145),"run":(4,110),"jump_land":(4,135),
+           "special":(4,180),"happy":(4,220),"sleep":(2,850)}
+    for name,(count,_) in specs.items():
+        action="jump" if name=="jump_land" else name
+        frames=[draw(i,action) for i in range(count)]
+        strip=Image.new("RGBA",(SIZE*count,SIZE),(0,0,0,0))
+        for i,frame in enumerate(frames): strip.alpha_composite(frame,(i*SIZE,0))
+        strip.save(destination/f"split_golem_anim_{name}.png",optimize=True)
+    draw(0,"idle").save(destination/"split_golem_preview.png",optimize=True)
+    print("SUCCESS: generated 7 illustrated Split Golem animation strips and idle portrait.")
 
-def main():
-    generate()
-
-if __name__ == "__main__":
-    main()
+if __name__=="__main__": generate()
