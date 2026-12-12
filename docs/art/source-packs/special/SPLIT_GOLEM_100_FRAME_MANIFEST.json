@@ -1,0 +1,1046 @@
+{
+  "schema_version": 1,
+  "character_id": "split_golem",
+  "display_name": "Split Golem",
+  "status": "experimental",
+  "frame_size": {
+    "width": 200,
+    "height": 200,
+    "format": "PNG",
+    "color_mode": "RGBA"
+  },
+  "total_frames": 100,
+  "frame_indexing": {
+    "local": "zero-based within each animation",
+    "global": "one-based continuous sequence across animations in the order listed",
+    "sheet_order": "row-major, left-to-right then top-to-bottom",
+    "runtime_layout": "one horizontal strip per animation; frame N occupies x=[N*200,(N+1)*200), y=[0,200)"
+  },
+  "animations": [
+    {
+      "id": "idle",
+      "source_sheet": "idle_sheet.png",
+      "runtime_strip": "split_golem_anim_idle.png",
+      "frame_count": 16,
+      "global_frame_start": 1,
+      "global_frame_end": 16,
+      "local_frame_start": 0,
+      "local_frame_end": 15,
+      "source_grid": {
+        "columns": 4,
+        "rows": 4
+      },
+      "frame_sequence": [
+        {
+          "local_index": 0,
+          "global_index": 1,
+          "source_cell": {
+            "column": 0,
+            "row": 0
+          },
+          "runtime_x": 0
+        },
+        {
+          "local_index": 1,
+          "global_index": 2,
+          "source_cell": {
+            "column": 1,
+            "row": 0
+          },
+          "runtime_x": 200
+        },
+        {
+          "local_index": 2,
+          "global_index": 3,
+          "source_cell": {
+            "column": 2,
+            "row": 0
+          },
+          "runtime_x": 400
+        },
+        {
+          "local_index": 3,
+          "global_index": 4,
+          "source_cell": {
+            "column": 3,
+            "row": 0
+          },
+          "runtime_x": 600
+        },
+        {
+          "local_index": 4,
+          "global_index": 5,
+          "source_cell": {
+            "column": 0,
+            "row": 1
+          },
+          "runtime_x": 800
+        },
+        {
+          "local_index": 5,
+          "global_index": 6,
+          "source_cell": {
+            "column": 1,
+            "row": 1
+          },
+          "runtime_x": 1000
+        },
+        {
+          "local_index": 6,
+          "global_index": 7,
+          "source_cell": {
+            "column": 2,
+            "row": 1
+          },
+          "runtime_x": 1200
+        },
+        {
+          "local_index": 7,
+          "global_index": 8,
+          "source_cell": {
+            "column": 3,
+            "row": 1
+          },
+          "runtime_x": 1400
+        },
+        {
+          "local_index": 8,
+          "global_index": 9,
+          "source_cell": {
+            "column": 0,
+            "row": 2
+          },
+          "runtime_x": 1600
+        },
+        {
+          "local_index": 9,
+          "global_index": 10,
+          "source_cell": {
+            "column": 1,
+            "row": 2
+          },
+          "runtime_x": 1800
+        },
+        {
+          "local_index": 10,
+          "global_index": 11,
+          "source_cell": {
+            "column": 2,
+            "row": 2
+          },
+          "runtime_x": 2000
+        },
+        {
+          "local_index": 11,
+          "global_index": 12,
+          "source_cell": {
+            "column": 3,
+            "row": 2
+          },
+          "runtime_x": 2200
+        },
+        {
+          "local_index": 12,
+          "global_index": 13,
+          "source_cell": {
+            "column": 0,
+            "row": 3
+          },
+          "runtime_x": 2400
+        },
+        {
+          "local_index": 13,
+          "global_index": 14,
+          "source_cell": {
+            "column": 1,
+            "row": 3
+          },
+          "runtime_x": 2600
+        },
+        {
+          "local_index": 14,
+          "global_index": 15,
+          "source_cell": {
+            "column": 2,
+            "row": 3
+          },
+          "runtime_x": 2800
+        },
+        {
+          "local_index": 15,
+          "global_index": 16,
+          "source_cell": {
+            "column": 3,
+            "row": 3
+          },
+          "runtime_x": 3000
+        }
+      ]
+    },
+    {
+      "id": "walk",
+      "source_sheet": "walk_sheet.png",
+      "runtime_strip": "split_golem_anim_walk.png",
+      "frame_count": 16,
+      "global_frame_start": 17,
+      "global_frame_end": 32,
+      "local_frame_start": 0,
+      "local_frame_end": 15,
+      "source_grid": {
+        "columns": 4,
+        "rows": 4
+      },
+      "frame_sequence": [
+        {
+          "local_index": 0,
+          "global_index": 17,
+          "source_cell": {
+            "column": 0,
+            "row": 0
+          },
+          "runtime_x": 0
+        },
+        {
+          "local_index": 1,
+          "global_index": 18,
+          "source_cell": {
+            "column": 1,
+            "row": 0
+          },
+          "runtime_x": 200
+        },
+        {
+          "local_index": 2,
+          "global_index": 19,
+          "source_cell": {
+            "column": 2,
+            "row": 0
+          },
+          "runtime_x": 400
+        },
+        {
+          "local_index": 3,
+          "global_index": 20,
+          "source_cell": {
+            "column": 3,
+            "row": 0
+          },
+          "runtime_x": 600
+        },
+        {
+          "local_index": 4,
+          "global_index": 21,
+          "source_cell": {
+            "column": 0,
+            "row": 1
+          },
+          "runtime_x": 800
+        },
+        {
+          "local_index": 5,
+          "global_index": 22,
+          "source_cell": {
+            "column": 1,
+            "row": 1
+          },
+          "runtime_x": 1000
+        },
+        {
+          "local_index": 6,
+          "global_index": 23,
+          "source_cell": {
+            "column": 2,
+            "row": 1
+          },
+          "runtime_x": 1200
+        },
+        {
+          "local_index": 7,
+          "global_index": 24,
+          "source_cell": {
+            "column": 3,
+            "row": 1
+          },
+          "runtime_x": 1400
+        },
+        {
+          "local_index": 8,
+          "global_index": 25,
+          "source_cell": {
+            "column": 0,
+            "row": 2
+          },
+          "runtime_x": 1600
+        },
+        {
+          "local_index": 9,
+          "global_index": 26,
+          "source_cell": {
+            "column": 1,
+            "row": 2
+          },
+          "runtime_x": 1800
+        },
+        {
+          "local_index": 10,
+          "global_index": 27,
+          "source_cell": {
+            "column": 2,
+            "row": 2
+          },
+          "runtime_x": 2000
+        },
+        {
+          "local_index": 11,
+          "global_index": 28,
+          "source_cell": {
+            "column": 3,
+            "row": 2
+          },
+          "runtime_x": 2200
+        },
+        {
+          "local_index": 12,
+          "global_index": 29,
+          "source_cell": {
+            "column": 0,
+            "row": 3
+          },
+          "runtime_x": 2400
+        },
+        {
+          "local_index": 13,
+          "global_index": 30,
+          "source_cell": {
+            "column": 1,
+            "row": 3
+          },
+          "runtime_x": 2600
+        },
+        {
+          "local_index": 14,
+          "global_index": 31,
+          "source_cell": {
+            "column": 2,
+            "row": 3
+          },
+          "runtime_x": 2800
+        },
+        {
+          "local_index": 15,
+          "global_index": 32,
+          "source_cell": {
+            "column": 3,
+            "row": 3
+          },
+          "runtime_x": 3000
+        }
+      ]
+    },
+    {
+      "id": "run",
+      "source_sheet": "run_sheet.png",
+      "runtime_strip": "split_golem_anim_run.png",
+      "frame_count": 12,
+      "global_frame_start": 33,
+      "global_frame_end": 44,
+      "local_frame_start": 0,
+      "local_frame_end": 11,
+      "source_grid": {
+        "columns": 4,
+        "rows": 3
+      },
+      "frame_sequence": [
+        {
+          "local_index": 0,
+          "global_index": 33,
+          "source_cell": {
+            "column": 0,
+            "row": 0
+          },
+          "runtime_x": 0
+        },
+        {
+          "local_index": 1,
+          "global_index": 34,
+          "source_cell": {
+            "column": 1,
+            "row": 0
+          },
+          "runtime_x": 200
+        },
+        {
+          "local_index": 2,
+          "global_index": 35,
+          "source_cell": {
+            "column": 2,
+            "row": 0
+          },
+          "runtime_x": 400
+        },
+        {
+          "local_index": 3,
+          "global_index": 36,
+          "source_cell": {
+            "column": 3,
+            "row": 0
+          },
+          "runtime_x": 600
+        },
+        {
+          "local_index": 4,
+          "global_index": 37,
+          "source_cell": {
+            "column": 0,
+            "row": 1
+          },
+          "runtime_x": 800
+        },
+        {
+          "local_index": 5,
+          "global_index": 38,
+          "source_cell": {
+            "column": 1,
+            "row": 1
+          },
+          "runtime_x": 1000
+        },
+        {
+          "local_index": 6,
+          "global_index": 39,
+          "source_cell": {
+            "column": 2,
+            "row": 1
+          },
+          "runtime_x": 1200
+        },
+        {
+          "local_index": 7,
+          "global_index": 40,
+          "source_cell": {
+            "column": 3,
+            "row": 1
+          },
+          "runtime_x": 1400
+        },
+        {
+          "local_index": 8,
+          "global_index": 41,
+          "source_cell": {
+            "column": 0,
+            "row": 2
+          },
+          "runtime_x": 1600
+        },
+        {
+          "local_index": 9,
+          "global_index": 42,
+          "source_cell": {
+            "column": 1,
+            "row": 2
+          },
+          "runtime_x": 1800
+        },
+        {
+          "local_index": 10,
+          "global_index": 43,
+          "source_cell": {
+            "column": 2,
+            "row": 2
+          },
+          "runtime_x": 2000
+        },
+        {
+          "local_index": 11,
+          "global_index": 44,
+          "source_cell": {
+            "column": 3,
+            "row": 2
+          },
+          "runtime_x": 2200
+        }
+      ]
+    },
+    {
+      "id": "jump_land",
+      "source_sheet": "jump_sheet.png",
+      "runtime_strip": "split_golem_anim_jump_land.png",
+      "frame_count": 12,
+      "global_frame_start": 45,
+      "global_frame_end": 56,
+      "local_frame_start": 0,
+      "local_frame_end": 11,
+      "source_grid": {
+        "columns": 4,
+        "rows": 3
+      },
+      "frame_sequence": [
+        {
+          "local_index": 0,
+          "global_index": 45,
+          "source_cell": {
+            "column": 0,
+            "row": 0
+          },
+          "runtime_x": 0
+        },
+        {
+          "local_index": 1,
+          "global_index": 46,
+          "source_cell": {
+            "column": 1,
+            "row": 0
+          },
+          "runtime_x": 200
+        },
+        {
+          "local_index": 2,
+          "global_index": 47,
+          "source_cell": {
+            "column": 2,
+            "row": 0
+          },
+          "runtime_x": 400
+        },
+        {
+          "local_index": 3,
+          "global_index": 48,
+          "source_cell": {
+            "column": 3,
+            "row": 0
+          },
+          "runtime_x": 600
+        },
+        {
+          "local_index": 4,
+          "global_index": 49,
+          "source_cell": {
+            "column": 0,
+            "row": 1
+          },
+          "runtime_x": 800
+        },
+        {
+          "local_index": 5,
+          "global_index": 50,
+          "source_cell": {
+            "column": 1,
+            "row": 1
+          },
+          "runtime_x": 1000
+        },
+        {
+          "local_index": 6,
+          "global_index": 51,
+          "source_cell": {
+            "column": 2,
+            "row": 1
+          },
+          "runtime_x": 1200
+        },
+        {
+          "local_index": 7,
+          "global_index": 52,
+          "source_cell": {
+            "column": 3,
+            "row": 1
+          },
+          "runtime_x": 1400
+        },
+        {
+          "local_index": 8,
+          "global_index": 53,
+          "source_cell": {
+            "column": 0,
+            "row": 2
+          },
+          "runtime_x": 1600
+        },
+        {
+          "local_index": 9,
+          "global_index": 54,
+          "source_cell": {
+            "column": 1,
+            "row": 2
+          },
+          "runtime_x": 1800
+        },
+        {
+          "local_index": 10,
+          "global_index": 55,
+          "source_cell": {
+            "column": 2,
+            "row": 2
+          },
+          "runtime_x": 2000
+        },
+        {
+          "local_index": 11,
+          "global_index": 56,
+          "source_cell": {
+            "column": 3,
+            "row": 2
+          },
+          "runtime_x": 2200
+        }
+      ]
+    },
+    {
+      "id": "special",
+      "source_sheet": "special_sheet.png",
+      "runtime_strip": "split_golem_anim_special.png",
+      "frame_count": 20,
+      "global_frame_start": 57,
+      "global_frame_end": 76,
+      "local_frame_start": 0,
+      "local_frame_end": 19,
+      "source_grid": {
+        "columns": 5,
+        "rows": 4
+      },
+      "frame_sequence": [
+        {
+          "local_index": 0,
+          "global_index": 57,
+          "source_cell": {
+            "column": 0,
+            "row": 0
+          },
+          "runtime_x": 0
+        },
+        {
+          "local_index": 1,
+          "global_index": 58,
+          "source_cell": {
+            "column": 1,
+            "row": 0
+          },
+          "runtime_x": 200
+        },
+        {
+          "local_index": 2,
+          "global_index": 59,
+          "source_cell": {
+            "column": 2,
+            "row": 0
+          },
+          "runtime_x": 400
+        },
+        {
+          "local_index": 3,
+          "global_index": 60,
+          "source_cell": {
+            "column": 3,
+            "row": 0
+          },
+          "runtime_x": 600
+        },
+        {
+          "local_index": 4,
+          "global_index": 61,
+          "source_cell": {
+            "column": 4,
+            "row": 0
+          },
+          "runtime_x": 800
+        },
+        {
+          "local_index": 5,
+          "global_index": 62,
+          "source_cell": {
+            "column": 0,
+            "row": 1
+          },
+          "runtime_x": 1000
+        },
+        {
+          "local_index": 6,
+          "global_index": 63,
+          "source_cell": {
+            "column": 1,
+            "row": 1
+          },
+          "runtime_x": 1200
+        },
+        {
+          "local_index": 7,
+          "global_index": 64,
+          "source_cell": {
+            "column": 2,
+            "row": 1
+          },
+          "runtime_x": 1400
+        },
+        {
+          "local_index": 8,
+          "global_index": 65,
+          "source_cell": {
+            "column": 3,
+            "row": 1
+          },
+          "runtime_x": 1600
+        },
+        {
+          "local_index": 9,
+          "global_index": 66,
+          "source_cell": {
+            "column": 4,
+            "row": 1
+          },
+          "runtime_x": 1800
+        },
+        {
+          "local_index": 10,
+          "global_index": 67,
+          "source_cell": {
+            "column": 0,
+            "row": 2
+          },
+          "runtime_x": 2000
+        },
+        {
+          "local_index": 11,
+          "global_index": 68,
+          "source_cell": {
+            "column": 1,
+            "row": 2
+          },
+          "runtime_x": 2200
+        },
+        {
+          "local_index": 12,
+          "global_index": 69,
+          "source_cell": {
+            "column": 2,
+            "row": 2
+          },
+          "runtime_x": 2400
+        },
+        {
+          "local_index": 13,
+          "global_index": 70,
+          "source_cell": {
+            "column": 3,
+            "row": 2
+          },
+          "runtime_x": 2600
+        },
+        {
+          "local_index": 14,
+          "global_index": 71,
+          "source_cell": {
+            "column": 4,
+            "row": 2
+          },
+          "runtime_x": 2800
+        },
+        {
+          "local_index": 15,
+          "global_index": 72,
+          "source_cell": {
+            "column": 0,
+            "row": 3
+          },
+          "runtime_x": 3000
+        },
+        {
+          "local_index": 16,
+          "global_index": 73,
+          "source_cell": {
+            "column": 1,
+            "row": 3
+          },
+          "runtime_x": 3200
+        },
+        {
+          "local_index": 17,
+          "global_index": 74,
+          "source_cell": {
+            "column": 2,
+            "row": 3
+          },
+          "runtime_x": 3400
+        },
+        {
+          "local_index": 18,
+          "global_index": 75,
+          "source_cell": {
+            "column": 3,
+            "row": 3
+          },
+          "runtime_x": 3600
+        },
+        {
+          "local_index": 19,
+          "global_index": 76,
+          "source_cell": {
+            "column": 4,
+            "row": 3
+          },
+          "runtime_x": 3800
+        }
+      ]
+    },
+    {
+      "id": "happy",
+      "source_sheet": "happy_sheet.png",
+      "runtime_strip": "split_golem_anim_happy.png",
+      "frame_count": 12,
+      "global_frame_start": 77,
+      "global_frame_end": 88,
+      "local_frame_start": 0,
+      "local_frame_end": 11,
+      "source_grid": {
+        "columns": 4,
+        "rows": 3
+      },
+      "frame_sequence": [
+        {
+          "local_index": 0,
+          "global_index": 77,
+          "source_cell": {
+            "column": 0,
+            "row": 0
+          },
+          "runtime_x": 0
+        },
+        {
+          "local_index": 1,
+          "global_index": 78,
+          "source_cell": {
+            "column": 1,
+            "row": 0
+          },
+          "runtime_x": 200
+        },
+        {
+          "local_index": 2,
+          "global_index": 79,
+          "source_cell": {
+            "column": 2,
+            "row": 0
+          },
+          "runtime_x": 400
+        },
+        {
+          "local_index": 3,
+          "global_index": 80,
+          "source_cell": {
+            "column": 3,
+            "row": 0
+          },
+          "runtime_x": 600
+        },
+        {
+          "local_index": 4,
+          "global_index": 81,
+          "source_cell": {
+            "column": 0,
+            "row": 1
+          },
+          "runtime_x": 800
+        },
+        {
+          "local_index": 5,
+          "global_index": 82,
+          "source_cell": {
+            "column": 1,
+            "row": 1
+          },
+          "runtime_x": 1000
+        },
+        {
+          "local_index": 6,
+          "global_index": 83,
+          "source_cell": {
+            "column": 2,
+            "row": 1
+          },
+          "runtime_x": 1200
+        },
+        {
+          "local_index": 7,
+          "global_index": 84,
+          "source_cell": {
+            "column": 3,
+            "row": 1
+          },
+          "runtime_x": 1400
+        },
+        {
+          "local_index": 8,
+          "global_index": 85,
+          "source_cell": {
+            "column": 0,
+            "row": 2
+          },
+          "runtime_x": 1600
+        },
+        {
+          "local_index": 9,
+          "global_index": 86,
+          "source_cell": {
+            "column": 1,
+            "row": 2
+          },
+          "runtime_x": 1800
+        },
+        {
+          "local_index": 10,
+          "global_index": 87,
+          "source_cell": {
+            "column": 2,
+            "row": 2
+          },
+          "runtime_x": 2000
+        },
+        {
+          "local_index": 11,
+          "global_index": 88,
+          "source_cell": {
+            "column": 3,
+            "row": 2
+          },
+          "runtime_x": 2200
+        }
+      ]
+    },
+    {
+      "id": "sleep",
+      "source_sheet": "sleep_sheet.png",
+      "runtime_strip": "split_golem_anim_sleep.png",
+      "frame_count": 12,
+      "global_frame_start": 89,
+      "global_frame_end": 100,
+      "local_frame_start": 0,
+      "local_frame_end": 11,
+      "source_grid": {
+        "columns": 4,
+        "rows": 3
+      },
+      "frame_sequence": [
+        {
+          "local_index": 0,
+          "global_index": 89,
+          "source_cell": {
+            "column": 0,
+            "row": 0
+          },
+          "runtime_x": 0
+        },
+        {
+          "local_index": 1,
+          "global_index": 90,
+          "source_cell": {
+            "column": 1,
+            "row": 0
+          },
+          "runtime_x": 200
+        },
+        {
+          "local_index": 2,
+          "global_index": 91,
+          "source_cell": {
+            "column": 2,
+            "row": 0
+          },
+          "runtime_x": 400
+        },
+        {
+          "local_index": 3,
+          "global_index": 92,
+          "source_cell": {
+            "column": 3,
+            "row": 0
+          },
+          "runtime_x": 600
+        },
+        {
+          "local_index": 4,
+          "global_index": 93,
+          "source_cell": {
+            "column": 0,
+            "row": 1
+          },
+          "runtime_x": 800
+        },
+        {
+          "local_index": 5,
+          "global_index": 94,
+          "source_cell": {
+            "column": 1,
+            "row": 1
+          },
+          "runtime_x": 1000
+        },
+        {
+          "local_index": 6,
+          "global_index": 95,
+          "source_cell": {
+            "column": 2,
+            "row": 1
+          },
+          "runtime_x": 1200
+        },
+        {
+          "local_index": 7,
+          "global_index": 96,
+          "source_cell": {
+            "column": 3,
+            "row": 1
+          },
+          "runtime_x": 1400
+        },
+        {
+          "local_index": 8,
+          "global_index": 97,
+          "source_cell": {
+            "column": 0,
+            "row": 2
+          },
+          "runtime_x": 1600
+        },
+        {
+          "local_index": 9,
+          "global_index": 98,
+          "source_cell": {
+            "column": 1,
+            "row": 2
+          },
+          "runtime_x": 1800
+        },
+        {
+          "local_index": 10,
+          "global_index": 99,
+          "source_cell": {
+            "column": 2,
+            "row": 2
+          },
+          "runtime_x": 2000
+        },
+        {
+          "local_index": 11,
+          "global_index": 100,
+          "source_cell": {
+            "column": 3,
+            "row": 2
+          },
+          "runtime_x": 2200
+        }
+      ]
+    }
+  ],
+  "portrait": {
+    "source_file": "portrait.png",
+    "runtime_file": "split_golem_preview.png",
+    "width": 200,
+    "height": 200,
+    "format": "PNG",
+    "color_mode": "RGBA"
+  },
+  "behavior_notes": [
+    "The detachable-arm action is part of the special animation artwork.",
+    "No separate detachable-arm physics object is introduced.",
+    "The manifest records frame order and source layout; it does not claim semantic timing or per-frame action labels."
+  ]
+}
