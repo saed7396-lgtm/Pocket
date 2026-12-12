@@ -7,7 +7,7 @@ A free, ad-free Android companion app where animated characters live in a floati
 - **Minimum Android:** 8.0 (API 26)
 - **Target Android:** 15 (API 35)
 - **Latest published release:** [v5.1.0](https://github.com/saed7396-lgtm/Pocket/releases/tag/v5.1.0)
-- **Next release target:** v5.2.0 (Android versionCode 5002000), pending release validation and publication.
+- **Next release target:** v5.3.0 (Android versionCode 5003000), pending release validation and publication.
 - **Release date:** 2026-12-11
 - **Development branch:** `pocket-development`
 
@@ -111,11 +111,12 @@ The Abby conversion workflow is an explicit maintenance action because its sourc
 
 A local release build is unsigned unless all four `POCKET_RELEASE_*` signing values are configured. The signed release workflow requires all four values. See [release signing certificate](docs/RELEASE_SIGNING_CERTIFICATE.md).
 
-## v5.2.0 release candidate
+## v5.3.0 release candidate
 
-- Release target: **v5.2.0**, Android versionCode **5002000**.
+- Release target: **v5.3.0**, Android versionCode **5003000**.
 - Source branch: `pocket-development`; the signed release workflow must run tests and verify continuity with the existing signing certificate before publication.
-- The release is not published yet. v5.1.0 remains the latest public release until the signed v5.2.0 workflow completes.
+- Android validation run [#955](https://github.com/saed7396-lgtm/Pocket/actions/runs/49036046930) passed on commit `efd339e6e53b5a2e04176878ed7574d5ebfbcf21`, including tests, lint, APK assembly, and release signature continuity. This is CI validation, not physical-device verification.
+- The release is not published yet. v5.1.0 remains the latest public release until a signed release workflow completes.
 - Physical-device checks remain outstanding. See [the device verification checklist](docs/FINAL_DEVICE_TEST_CHECKLIST.md); CI success alone does not close those checks.
 
 ## v5.1.0 release and verification
