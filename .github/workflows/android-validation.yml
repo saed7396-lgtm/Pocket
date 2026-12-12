@@ -92,6 +92,9 @@ jobs:
       - name: Import and validate manifest-driven special-character packs
         run: python tools/import_special_character_packs.py
 
+      - name: Generate Split Golem runtime sprite resources
+        run: python tools/generate_split_golem_pack.py
+
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
