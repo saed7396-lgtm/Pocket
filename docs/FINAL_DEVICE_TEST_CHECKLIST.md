@@ -44,11 +44,15 @@ This was a limited smoke test. It does not verify v0.4.3, the current stabilizat
 - [ ] Confirm all windows, jobs, receivers, display listeners, battery observers, and sensors are cleaned up after stop/destroy.
 - [ ] Confirm gallery previews never start, stop, or duplicate the real overlay service.
 
-## Roster follow-up
+## Development roster update (after v5.1.0)
 
-- [ ] Hide Blue-haired Girl from the selectable built-in roster as previously agreed.
-- [ ] Preserve its original source archive/assets and safely normalize any stored selection without deleting user progress or custom familiar data.
-- [ ] Update the roster count and category expectations only after the code change is merged and CI passes.
+The published v5.1.0 APK still includes Blue-haired Girl. The current `pocket-development` branch hides her from the selectable roster.
+
+- [x] Remove Blue-haired Girl from `PetRegistry.builtInProfiles()`.
+- [x] Preserve the original source archive and assets.
+- [x] Confirm legacy `blue_haired_girl` selections normalize to Pet without deleting per-character progress.
+- [ ] Confirm the new registry and migration tests pass in the current development CI run.
+- [ ] Confirm the published v5.1.0 APK remains unchanged; this roster change belongs to a future release.
 
 ## Built-in roster, categories, and profiles
 
