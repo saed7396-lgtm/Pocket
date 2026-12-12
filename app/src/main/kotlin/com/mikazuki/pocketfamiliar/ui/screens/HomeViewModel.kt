@@ -96,7 +96,12 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         Build.VERSION.SDK_INT < Build.VERSION_CODES.Q ||
             getApplication<Application>().checkSelfPermission(Manifest.permission.ACTIVITY_RECOGNITION) == PackageManager.PERMISSION_GRANTED
 
-    fun startPet() = sendServiceIntent(Intent(getApplication(), PetOverlayService::class.java))
+    fun startPet(characterId: String? = null) = viewModelScope.launch {
+        // Gallery Start must launch the card's character, not whichever profile
+        // happened to be selected before opening the gallery.
+        if (characterId != null) repository.setSelectedPetId(characterId)
+        sendServiceIntent(Intent(getApplication(), PetOverlayService::class.java))
+    }
 
     fun stopPet() {
         getApplication<Application>().stopService(Intent(getApplication(), PetOverlayService::class.java))
