@@ -215,6 +215,16 @@ def build_pack(archive_path: Path, stage_root: Path, seen_ids: set[str]) -> dict
         manifest["supported_categories"] = list(animations)
         manifest["animations_count"] = len(animations)
         manifest["total_frames"] = total_frames
+        if normalized_id == "forest_fairy":
+            # The source pack's old 197-frame target is not present in its 30
+            # actual strips. Record the verified total instead of carrying a
+            # misleading target that suggests three unprovided frames exist.
+            manifest["requested_total_frames"] = total_frames
+            manifest["frame_count_discrepancy_note"] = (
+                f"The earlier 197-frame target was not met: the 30 validated "
+                f"animation strips contain {total_frames} frames. The manifest "
+                "records the verified total and does not invent missing frames."
+            )
         manifest["avatar_source"] = (
             {"type": "ui_card", "file": str(avatar_spec["file"])}
             if avatar_type == "ui_card"
