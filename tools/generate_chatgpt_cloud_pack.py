@@ -90,7 +90,8 @@ def frame(action,t,index,count):
 
     # Tiny puff arms and feet sit behind the cloud body.
     for side in (-1,1):
-        ax=100+side*82; ay=132+y*.65
+        arm=al if side==-1 else ar
+        ax=100+side*82; ay=132+y*.65+arm*.45
         if side==1 and action=="wave": ay-=22
         if action=="interact": ax=100+side*45; ay-=5
         d.ellipse(oval(ax,ay,10,8),fill=(224,237,255,255),outline=(117,157,226,210),width=2*z)
