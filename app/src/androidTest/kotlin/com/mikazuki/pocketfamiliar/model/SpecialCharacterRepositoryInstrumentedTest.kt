@@ -31,7 +31,10 @@ class SpecialCharacterRepositoryInstrumentedTest {
             assertEquals("$id high-jump opt-in must remain character-specific", id in setOf("sonic", "red_bouncer"), loaded.autonomousHighJumpEnabled)
         }
 
-        assertEquals(30, SpecialCharacterRepository.load(context, "sonic")!!.animations.size)\n        val forestFairy = SpecialCharacterRepository.load(context, "forest_fairy")!!\n        assertEquals(30, forestFairy.animations.size)\n        assertEquals(194, forestFairy.animations.values.sumOf { it.frames.size })
+        assertEquals(30, SpecialCharacterRepository.load(context, "sonic")!!.animations.size)
+        val forestFairy = SpecialCharacterRepository.load(context, "forest_fairy")!!
+        assertEquals(30, forestFairy.animations.size)
+        assertEquals(194, forestFairy.animations.values.sumOf { it.frames.size })
         assertEquals(30, SpecialCharacterRepository.load(context, "abby")!!.animations.size)
     }
 
