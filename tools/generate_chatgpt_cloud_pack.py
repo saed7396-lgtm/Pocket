@@ -109,7 +109,7 @@ def frame(action,t,index,count):
         nw,nh=max(1,int(crop.width*sx)),max(1,int(crop.height*sy))
         crop=crop.resize((nw,nh),Image.Resampling.LANCZOS)
         moved=Image.new("L",size,0)
-        moved.paste(crop,(int((size[0]-nw)/2),max(0,min(size[1]-nh,int(105*z+(b[1]-105*z)*sy))))
+        moved.paste(crop,(int((size[0]-nw)/2),max(0,min(size[1]-nh,int(105*z+(b[1]-105*z)*sy)))))
         mask=moved
 
     shadow=Image.new("RGBA",size,(69,104,180,0))
