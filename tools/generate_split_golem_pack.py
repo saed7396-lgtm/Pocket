@@ -88,8 +88,8 @@ def draw_golem(frame: int, action: str) -> Image.Image:
     im = im.resize((SIZE,SIZE), Image.Resampling.LANCZOS)
     return im
 
-def main():
-    DEST.mkdir(parents=True, exist_ok=True)
+def generate(destination: Path = DEST):
+    destination.mkdir(parents=True, exist_ok=True)
     specs = {
         "idle": (4, 300), "walk": (4, 145), "run": (4, 110),
         "jump_land": (4, 135), "special": (4, 180), "happy": (4, 220), "sleep": (2, 850),
@@ -102,9 +102,12 @@ def main():
         strip = Image.new("RGBA", (SIZE*count, SIZE), (0,0,0,0))
         for i, frame in enumerate(frames):
             strip.alpha_composite(frame, (i*SIZE, 0))
-        strip.save(DEST / f"split_golem_anim_{name}.png", optimize=True)
-    draw_golem(0, "idle").save(DEST / "split_golem_preview.png", optimize=True)
+        strip.save(destination / f"split_golem_anim_{name}.png", optimize=True)
+    draw_golem(0, "idle").save(destination / "split_golem_preview.png", optimize=True)
     print("SUCCESS: generated 7 Split Golem animation strips and its idle portrait.")
+
+def main():
+    generate()
 
 if __name__ == "__main__":
     main()
