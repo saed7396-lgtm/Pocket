@@ -15,6 +15,7 @@ class SettingsNormalizationTest {
     @Test
     fun retiredAndUnknownIdsNormalizeToPet() {
         assertEquals("pet", normalizeSelectedPetId("emi", knownIds))
+        assertEquals("pet", normalizeSelectedPetId("blue_haired_girl", knownIds))
         assertEquals("pet", normalizeSelectedPetId("not_a_character", knownIds))
         assertEquals("pet", normalizeSelectedPetId("default", knownIds))
     }
