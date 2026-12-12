@@ -30,11 +30,12 @@ fun registerSpriteImporter(taskName: String, script: String) = tasks.register<Ex
     }
 }
 
+val generateSplitGolemPack = registerSpriteImporter("generateSplitGolemPack", "tools/generate_split_golem_pack.py")
 val importRegularSpritePacks = registerSpriteImporter("importRegularSpritePacks", "tools/import_character_sprite_packs.py")
 val importSpecialCharacterPacks = registerSpriteImporter("importSpecialCharacterPacks", "tools/import_special_character_packs.py")
 
 tasks.named("preBuild").configure {
-    dependsOn(importRegularSpritePacks, importSpecialCharacterPacks)
+    dependsOn(generateSplitGolemPack, importRegularSpritePacks, importSpecialCharacterPacks)
 }
 val releaseStoreFile = System.getenv("POCKET_RELEASE_STORE_FILE")
 val releaseStorePassword = System.getenv("POCKET_RELEASE_STORE_PASSWORD")
