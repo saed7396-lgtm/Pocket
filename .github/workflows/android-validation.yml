@@ -101,14 +101,17 @@ jobs:
       - name: Export and validate manifests for all built-in characters
         run: python tools/export_character_manifests.py
 
+      - name: Complete Split Golem frame-accurate runtime manifest
+        run: python tools/complete_split_golem_manifest.py
+
       - name: Commit refreshed character manifests
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/art/manifests/*.json
+          git add -f docs/art/manifests/*.json
           if ! git diff --cached --quiet; then
             git commit -m "Add exact frame manifests for all built-in characters"
-            git push
+            git push origin HEAD:pocket-development
           fi
 
       - name: Set up Java 17
