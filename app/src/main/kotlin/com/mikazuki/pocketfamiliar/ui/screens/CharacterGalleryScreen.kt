@@ -1,5 +1,6 @@
 package com.mikazuki.pocketfamiliar.ui.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.semantics.Role
@@ -75,6 +76,7 @@ fun CharacterGalleryScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
     }
 
     val opened = profiles.firstOrNull { it.id == openedCharacterId }
+    BackHandler(enabled = opened != null) { openedCharacterId = null }
     if (opened != null) {
         CharacterProfilePage(
             modifier = modifier,
@@ -84,6 +86,8 @@ fun CharacterGalleryScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
             buttonScale = settings.buttonScale,
             onBack = { openedCharacterId = null },
             onSelect = { vm.setSelectedPetId(opened.id) },
+            onStart = vm::startPet,
+            onStop = vm::stopPet,
         )
     } else {
         Column(
@@ -198,6 +202,8 @@ private fun CharacterProfilePage(
     buttonScale: Float,
     onBack: () -> Unit,
     onSelect: () -> Unit,
+    onStart: () -> Unit,
+    onStop: () -> Unit,
 ) {
     val context = LocalContext.current
     val progressRepository = remember(context) { FamiliarProgressRepository(context) }
@@ -256,13 +262,19 @@ private fun CharacterProfilePage(
                     enabled = !isSelected,
                     modifier = Modifier.heightIn(min = 48.dp * buttonScale),
                     colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f),
+                        containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.14f),
                         contentColor = MaterialTheme.colorScheme.onSurface,
-                        disabledContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.16f),
+                        disabledContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.10f),
                         disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     ),
-                ) {
-                    Text(if (isSelected) "Currently active" else "Make active companion")
+                ) { Text(if (isSelected) "Currently active" else "Make active companion") }
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedButton(onClick = onStart, modifier = Modifier.weight(1f).heightIn(min = 48.dp * buttonScale),
+                        colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.10f), contentColor = MaterialTheme.colorScheme.onSurface),
+                    ) { Text("Start") }
+                    OutlinedButton(onClick = onStop, modifier = Modifier.weight(1f).heightIn(min = 48.dp * buttonScale),
+                        colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.10f), contentColor = MaterialTheme.colorScheme.onSurface),
+                    ) { Text("Stop") }
                 }
             }
         }
