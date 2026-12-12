@@ -1,0 +1,300 @@
+{
+  "character_name": "red_bouncer",
+  "display_name": "Red Bouncer",
+  "category": "SpecialCharacter",
+  "frame_width": 200,
+  "frame_height": 200,
+  "animations_count": 30,
+  "total_frames": 197,
+  "avatar_source": {
+    "type": "animation",
+    "animation": "idle",
+    "frame": 0
+  },
+  "personality": {
+    "idle_behavior_weights": {
+      "idle": 0.45,
+      "idle_variation": 0.25,
+      "curious": 0.15,
+      "happy": 0.1,
+      "sit": 0.05
+    }
+  },
+  "animations": {
+    "idle": {
+      "file": "idle.png",
+      "fps": 4,
+      "loop": true,
+      "frame_count": 6,
+      "frame_width": 200,
+      "frame_height": 200
+    },
+    "idle_variation": {
+      "file": "idle_variation.png",
+      "fps": 4,
+      "loop": true,
+      "frame_count": 8,
+      "frame_width": 200,
+      "frame_height": 200
+    },
+    "walk": {
+      "file": "walk.png",
+      "fps": 4,
+      "loop": true,
+      "frame_count": 6,
+      "frame_width": 200,
+      "frame_height": 200
+    },
+    "run": {
+      "file": "run.png",
+      "fps": 6,
+      "loop": true,
+      "frame_count": 8,
+      "frame_width": 200,
+      "frame_height": 200
+    },
+    "jump": {
+      "file": "jump.png",
+      "fps": 5,
+      "loop": false,
+      "frame_count": 8,
+      "frame_width": 200,
+      "frame_height": 200
+    },
+    "fall": {
+      "file": "fall.png",
+      "fps": 4,
+      "loop": true,
+      "frame_count": 4,
+      "frame_width": 200,
+      "frame_height": 200
+    },
+    "land": {
+      "file": "land.png",
+      "fps": 4,
+      "loop": false,
+      "frame_count": 8,
+      "frame_width": 200,
+      "frame_height": 200
+    },
+    "climb": {
+      "file": "climb.png",
+      "fps": 4,
+      "loop": true,
+      "frame_count": 6,
+      "frame_width": 200,
+      "frame_height": 200
+    },
+    "climb_idle": {
+      "file": "climb_idle.png",
+      "fps": 4,
+      "loop": true,
+      "frame_count": 4,
+      "frame_width": 200,
+      "frame_height": 200
+    },
+    "ceiling_crawl": {
+      "file": "ceiling_crawl.png",
+      "fps": 4,
+      "loop": true,
+      "frame_count": 6,
+      "frame_width": 200,
+      "frame_height": 200
+    },
+    "happy": {
+      "file": "happy.png",
+      "fps": 4,
+      "loop": true,
+      "frame_count": 6,
+      "frame_width": 200,
+      "frame_height": 200
+    },
+    "sad": {
+      "file": "sad.png",
+      "fps": 3,
+      "loop": true,
+      "frame_count": 6,
+      "frame_width": 200,
+      "frame_height": 200
+    },
+    "angry": {
+      "file": "angry.png",
+      "fps": 4,
+      "loop": true,
+      "frame_count": 6,
+      "frame_width": 200,
+      "frame_height": 200
+    },
+    "surprise": {
+      "file": "surprise.png",
+      "fps": 4,
+      "loop": false,
+      "frame_count": 5,
+      "frame_width": 200,
+      "frame_height": 200
+    },
+    "curious": {
+      "file": "curious.png",
+      "fps": 4,
+      "loop": true,
+      "frame_count": 6,
+      "frame_width": 200,
+      "frame_height": 200
+    },
+    "shy": {
+      "file": "shy.png",
+      "fps": 3,
+      "loop": true,
+      "frame_count": 6,
+      "frame_width": 200,
+      "frame_height": 200
+    },
+    "sleep": {
+      "file": "sleep.png",
+      "fps": 3,
+      "loop": true,
+      "frame_count": 6,
+      "frame_width": 200,
+      "frame_height": 200
+    },
+    "wake_up": {
+      "file": "wake_up.png",
+      "fps": 4,
+      "loop": false,
+      "frame_count": 6,
+      "frame_width": 200,
+      "frame_height": 200
+    },
+    "wave": {
+      "file": "wave.png",
+      "fps": 4,
+      "loop": true,
+      "frame_count": 6,
+      "frame_width": 200,
+      "frame_height": 200
+    },
+    "dance": {
+      "file": "dance.png",
+      "fps": 5,
+      "loop": true,
+      "frame_count": 10,
+      "frame_width": 200,
+      "frame_height": 200
+    },
+    "laugh": {
+      "file": "laugh.png",
+      "fps": 5,
+      "loop": true,
+      "frame_count": 6,
+      "frame_width": 200,
+      "frame_height": 200
+    },
+    "confused": {
+      "file": "confused.png",
+      "fps": 3,
+      "loop": true,
+      "frame_count": 6,
+      "frame_width": 200,
+      "frame_height": 200
+    },
+    "sit": {
+      "file": "sit.png",
+      "fps": 3,
+      "loop": true,
+      "frame_count": 6,
+      "frame_width": 200,
+      "frame_height": 200
+    },
+    "swing": {
+      "file": "swing.png",
+      "fps": 4,
+      "loop": true,
+      "frame_count": 8,
+      "frame_width": 200,
+      "frame_height": 200
+    },
+    "play": {
+      "file": "play.png",
+      "fps": 5,
+      "loop": true,
+      "frame_count": 8,
+      "frame_width": 200,
+      "frame_height": 200
+    },
+    "eat": {
+      "file": "eat.png",
+      "fps": 4,
+      "loop": true,
+      "frame_count": 6,
+      "frame_width": 200,
+      "frame_height": 200
+    },
+    "drink": {
+      "file": "drink.png",
+      "fps": 4,
+      "loop": true,
+      "frame_count": 6,
+      "frame_width": 200,
+      "frame_height": 200
+    },
+    "push": {
+      "file": "push.png",
+      "fps": 4,
+      "loop": true,
+      "frame_count": 6,
+      "frame_width": 200,
+      "frame_height": 200
+    },
+    "interact": {
+      "file": "interact.png",
+      "fps": 4,
+      "loop": true,
+      "frame_count": 6,
+      "frame_width": 200,
+      "frame_height": 200
+    },
+    "special_ability": {
+      "file": "special_ability.png",
+      "fps": 5,
+      "loop": false,
+      "frame_count": 12,
+      "frame_width": 200,
+      "frame_height": 200
+    }
+  },
+  "supported_categories": [
+    "idle",
+    "idle_variation",
+    "walk",
+    "run",
+    "jump",
+    "fall",
+    "land",
+    "climb",
+    "climb_idle",
+    "ceiling_crawl",
+    "happy",
+    "sad",
+    "angry",
+    "surprise",
+    "curious",
+    "shy",
+    "sleep",
+    "wake_up",
+    "wave",
+    "dance",
+    "laugh",
+    "confused",
+    "sit",
+    "swing",
+    "play",
+    "eat",
+    "drink",
+    "push",
+    "interact",
+    "special_ability"
+  ],
+  "behaviors": {
+    "autonomous_high_jump": true
+  }
+}
