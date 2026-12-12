@@ -1,8 +1,16 @@
 # Pocket Familiar device verification checklist
 
-**Target build:** v5.2.0 release candidate (Android versionCode 5002000, source branch `pocket-development`).\n**Latest published baseline:** v5.1.0 (source commit `c9b6a718e534b5064d8e99b0f65160f69b93e4d2`).  
+**Target build:** v5.2.0 release candidate (Android versionCode 5002000, source branch `pocket-development`).
+**Latest published baseline:** v5.1.0 (source commit `c9b6a718e534b5064d8e99b0f65160f69b93e4d2`).  
 **Primary device:** Xiaomi 13T Pro.  
 **Secondary device:** one different Android manufacturer, screen size, or Android version where available.
+
+## v5.2.0 release-candidate status
+
+- [ ] Run Android validation on the exact v5.2.0 release source.
+- [ ] Run the signed release workflow for tag `v5.2.0` and verify the APK signature/certificate continuity.
+- [ ] Install the resulting v5.2.0 APK and complete the physical-device checks below.
+- [ ] Publish only after required automated and physical-device verification has been reviewed.
 
 ## v5.1.0 release evidence
 
