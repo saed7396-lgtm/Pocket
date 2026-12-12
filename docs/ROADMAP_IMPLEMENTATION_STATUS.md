@@ -1,6 +1,6 @@
 # Roadmap implementation status
 
-This document describes the actual code on \`pocket-development\` at the v5.1.0 release source commit \`c9b6a718e534b5064d8e99b0f65160f69b93e4d2\`. Latest published release: **v5.1.0** (Android versionCode 5001000, published 2026-12-11).
+This document describes the actual code on `pocket-development` at the v5.1.0 release source commit `c9b6a718e534b5064d8e99b0f65160f69b93e4d2`. Latest published release: **v5.1.0** (Android versionCode 5001000, published 2026-12-11).
 
 ## Built-in roster and categories
 
@@ -14,7 +14,7 @@ The current registry contains **10 built-in characters**:
 
 Custom familiars remain supported and use Pet, Pimon, or Hsin as their base. Gallery category and special-runtime requirements are stored in profile metadata.
 
-**Known product mismatch:** Blue-haired Girl remains in \`PetRegistry.builtInProfiles()\` and is selectable in v5.1.0. The earlier decision to hide this character has not been implemented. The required follow-up is to remove it from the selectable built-in roster while preserving source artwork and safely handling any stored selection/progress. Do not delete the source archive or wipe user data.
+**Known product mismatch:** Blue-haired Girl remains in `PetRegistry.builtInProfiles()` and is selectable in v5.1.0. The earlier decision to hide this character has not been implemented. The required follow-up is to remove it from the selectable built-in roster while preserving source artwork and safely handling any stored selection/progress. Do not delete the source archive or wipe user data.
 
 ## Implementation status
 
@@ -25,7 +25,7 @@ Custom familiars remain supported and use Pet, Pimon, or Hsin as their base. Gal
 | Character profiles | Ten built-in profiles plus custom familiar support. Profiles contain gallery category and special-runtime metadata. | Hide Blue-haired Girl from the selectable roster as previously agreed; preserve retained data and source assets. Verify every remaining gallery card/profile. |
 | Regular animation assets | Pet, Pimon, Hsin, and Blue-haired Girl use horizontal sprite strips generated from preserved source ZIPs. | Full contact-sheet and per-frame baseline review for every regular pack remains outstanding. |
 | Special animation assets | Abby, Red Bouncer, Sonic, Forest Fairy, and Male Hero use manifest-driven special-character loading. Missing special packs/strips log errors and do not substitute unrelated artwork. | Verify animation routing, frame pacing, directional flip, fallback behavior, and visible scale/baseline on device. |
-| Forest Fairy pack | Registered as a Special Companion. Source ZIP is retained at \`docs/art/source-packs/special/ForestFairy.zip\`. Runtime pack contains 30 categories, 194 frames, 200×200 frame cells, and a generated UI portrait. Release importer validated every category and frame. | Importer warned of zero edge clearance in jump, happy, and play. Inspect those frames and compare visible character scale/baseline across all animations. Add/retain manifest-load assertions in instrumentation tests and run them on a device. |
+| Forest Fairy pack | Registered as a Special Companion. Source ZIP is retained at `docs/art/source-packs/special/ForestFairy.zip`. Runtime pack contains 30 categories, 194 frames, 200×200 frame cells, and a generated UI portrait. Release importer validated every category and frame. | Importer warned of zero edge clearance in jump, happy, and play. Inspect those frames and compare visible character scale/baseline across all animations. Add/retain manifest-load assertions in instrumentation tests and run them on a device. |
 | Sonic pack | Original ZIP is retained as the build source. Manifest declares 30 categories and 240 frames. Runtime routing covers idle variation, wake-up, touch reactions, eating/drinking, wall-turn push, recovery confusion, swing, climb idle, ceiling crawl, interaction, and special ability. | Exact playback pacing, loop/transition behavior, interaction priority, packaged-runtime rendering, and physical-device behavior remain outstanding. |
 | Abby conversion | Checked-in converted runtime pack is bundled. The converter uses a shared uniform scale and animation-relative baseline, stages output, and calculates totals after the final walk strip is installed. | Re-run the full external-source conversion when source parts are available; compare contact sheets and verify manifest totals before accepting regenerated output. |
 | Gallery and portraits | Gallery previews use PetView. Profile metadata controls category membership and special-runtime loading. Forest Fairy's avatar is bundled from its own pack. | Confirm portrait crop/position and preview lifecycle for every character. |
@@ -41,14 +41,14 @@ Custom familiars remain supported and use Pet, Pimon, or Hsin as their base. Gal
 
 ## Build and CI
 
-- Gradle \`preBuild\` invokes the regular and special sprite importers before Android resources are compiled.
+- Gradle `preBuild` invokes the regular and special sprite importers before Android resources are compiled.
 - Python 3 and Pillow are required for those importers. Missing dependencies produce an explicit setup error.
 - Importers validate complete source packs before swapping staged output. Generated sprite PNGs are build outputs; original source archives remain preserved.
-- Android validation run [#842](https://github.com/saed7396-lgtm/Pocket/actions/runs/48809688398) passed on commit \`c9b6a718e534b5064d8e99b0f65160f69b93e4d2\`. It included workflow syntax validation, Python importer tests, Forest Fairy import/validation, Android Lint, Kotlin unit tests, debug/release APK assembly, and Android instrumentation-test compilation.
-- Signed release run [#211](https://github.com/saed7396-lgtm/Pocket/actions/runs/48812615607) passed. Its job checked out \`pocket-development\` at the same source commit, built the release APK, and verified the APK signature.
-- Published APK: [v5.1.0 app-release.apk](https://github.com/saed7396-lgtm/Pocket/releases/download/v5.1.0/app-release.apk). SHA-256: \`0ffa5653ac6930e6eda3330d87a0b946487713dca0296e3bf406a5e4be471e89\`.
+- Android validation run [#842](https://github.com/saed7396-lgtm/Pocket/actions/runs/48809688398) passed on commit `c9b6a718e534b5064d8e99b0f65160f69b93e4d2`. It included workflow syntax validation, Python importer tests, Forest Fairy import/validation, Android Lint, Kotlin unit tests, debug/release APK assembly, and Android instrumentation-test compilation.
+- Signed release run [#211](https://github.com/saed7396-lgtm/Pocket/actions/runs/48812615607) passed. Its job checked out `pocket-development` at the same source commit, built the release APK, and verified the APK signature.
+- Published APK: [v5.1.0 app-release.apk](https://github.com/saed7396-lgtm/Pocket/releases/download/v5.1.0/app-release.apk). SHA-256: `0ffa5653ac6930e6eda3330d87a0b946487713dca0296e3bf406a5e4be471e89`.
 - Instrumentation tests were compiled, not executed on a physical device. Do not describe compile success as a device test.
-- Forest Fairy import reported 30 categories / 194 frames. \`jump.png\`, \`happy.png\`, and \`play.png\` produced zero-edge-clearance warnings and need visual review.
+- Forest Fairy import reported 30 categories / 194 frames. `jump.png`, `happy.png`, and `play.png` produced zero-edge-clearance warnings and need visual review.
 
 ## Data migration and retention
 
