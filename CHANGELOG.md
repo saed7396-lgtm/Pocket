@@ -4,7 +4,7 @@ All notable Pocket Familiar changes are recorded here. See `docs/ROADMAP_IMPLEME
 
 ## [Unreleased] - pocket-development
 
-No unreleased changes recorded yet.
+- Updated README, roadmap, and device checklist to reflect the v5.1.0 source and verification evidence.\n- Added Forest Fairy manifest-load coverage to the Android instrumentation test.\n- Tightened the development release workflow to restrict manual release dispatch to `pocket-development` and validate source ancestry.
 
 ## [5.1.0] - Published 2026-12-11
 
@@ -15,7 +15,7 @@ No unreleased changes recorded yet.
 - Centralized gallery category and special-character runtime metadata in each character profile, removing duplicated character-ID membership lists from gallery routing.
 - Special-character manifest loading now reports diagnostic errors. Missing special-character packs or strips no longer fall back to unrelated character artwork.
 - Restored Bond/Play XP accumulation and level calculation from persisted XP. Existing XP values remain valid; rewards no longer calculate XP that the progress repository discards.
-- Added regression tests for the retained nine-character roster, gallery categories, special-runtime membership, and progression thresholds.
+- Added regression tests for the 10-character built-in roster, gallery categories, special-runtime membership, and progression thresholds.
 
 ### Changed
 - Regular and manifest-driven sprite importers validate complete packs before replacing generated output. PNGs are fully decoded, frame cells must contain visible pixels, and transparency/dimensions are checked.
