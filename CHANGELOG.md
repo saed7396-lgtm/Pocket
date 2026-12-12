@@ -1,8 +1,15 @@
 # Changelog
 
-All notable Pocket Familiar changes are recorded here. See \`docs/ROADMAP_IMPLEMENTATION_STATUS.md\` for current status and open verification work.
+All notable Pocket Familiar changes are recorded here. See `docs/ROADMAP_IMPLEMENTATION_STATUS.md` for current status and open verification work.
 
-## [Unreleased] - pocket-development\n\nNo unreleased changes recorded yet.\n\n## [5.1.0] - Published 2026-12-11
+## [Unreleased] - pocket-development
+
+No unreleased changes recorded yet.
+
+## [5.1.0] - Published 2026-12-11
+
+### Added
+- Added Forest Fairy as a manifest-driven Special Companion with 30 animation categories and 194 frames. Its portrait is generated from its own pack, and the original archive is retained at `docs/art/source-packs/special/ForestFairy.zip`.
 
 ### Fixed
 - Centralized gallery category and special-character runtime metadata in each character profile, removing duplicated character-ID membership lists from gallery routing.
@@ -13,15 +20,17 @@ All notable Pocket Familiar changes are recorded here. See \`docs/ROADMAP_IMPLEM
 ### Changed
 - Regular and manifest-driven sprite importers validate complete packs before replacing generated output. PNGs are fully decoded, frame cells must contain visible pixels, and transparency/dimensions are checked.
 - Abby conversion uses a shared uniform scale and animation-relative baseline instead of independently resizing every frame. The manifest total is calculated after the final walk strip is installed.
-- Android Gradle \`preBuild\` runs regular and special sprite imports before resource compilation. Python/Pillow requirements now produce a direct error message.
+- Android Gradle `preBuild` runs regular and special sprite imports before resource compilation. Python/Pillow requirements now produce a direct error message.
 - Generated sprite outputs are excluded from source control while original source archives and retained bundled assets remain intact.
 - Android CI now includes importer unit tests and Android Lint. Signed APK verification is configured to fail on a certificate fingerprint mismatch.
-- Release workflow dispatch is restricted to \`pocket-development\` and verifies that the selected source commit is reachable from that branch.
+- Release workflow dispatch is restricted to `pocket-development` and verifies that the selected source commit is reachable from that branch.
 
-### Verification status
-- Automated checks for this stabilization work are pending the current GitHub Actions runs.
-- Successful compilation will not be treated as proof of sprite appearance, animation routing, overlay lifecycle, backup/restore, or physical-device behavior.
-- No new release has been created.
+### Verification
+- Android validation run [#842](https://github.com/saed7396-lgtm/Pocket/actions/runs/48809688398) passed on release source commit `c9b6a718e534b5064d8e99b0f65160f69b93e4d2`. It completed workflow syntax validation, Python importer tests, Forest Fairy import/validation, Android Lint, Kotlin unit tests, debug/release APK assembly, and Android instrumentation-test compilation.
+- Signed Android release run [#211](https://github.com/saed7396-lgtm/Pocket/actions/runs/48812615607) passed and published the v5.1.0 APK after APK signature verification.
+- Forest Fairy import validated 30 categories / 194 frames. The importer warned that jump, happy, and play contain frames with zero edge clearance; visual review remains required.
+- Android instrumentation tests were compiled by CI, not executed on a physical device. No v5.1.0 physical-device verification is recorded.
+- The registry still contains Blue-haired Girl. Hiding it from the selectable roster remains a follow-up and is not included in v5.1.0.
 
 ## [0.4.3] - Published 2026-12-10
 
@@ -30,8 +39,8 @@ All notable Pocket Familiar changes are recorded here. See \`docs/ROADMAP_IMPLEM
 - Preserved the existing v0.4.3 Git tag and GitHub Release.
 
 ### Verification
-- Android validation run #571 passed on commit \`c004c74b52c01c715712c64033c43f41bcb03bf2\`.
-- The v0.4.2 and v0.4.3 APK signer certificate SHA-256 fingerprints match. See \`docs/RELEASE_SIGNING_CERTIFICATE.md\`.
+- Android validation run #571 passed on commit `c004c74b52c01c715712c64033c43f41bcb03bf2`.
+- The v0.4.2 and v0.4.3 APK signer certificate SHA-256 fingerprints match. See `docs/RELEASE_SIGNING_CERTIFICATE.md`.
 - Full v0.4.3 physical-device verification was not recorded. The earlier Xiaomi 13T Pro smoke test was for v0.3.3 only.
 
 ## [0.4.2] - Development history
@@ -41,7 +50,7 @@ All notable Pocket Familiar changes are recorded here. See \`docs/ROADMAP_IMPLEM
 - Added a scrollable category tab strip. Tapping a tab jumps to its page; swiping left or right updates the selected tab.
 
 ### Verification
-- The settings interaction still requires physical-device verification. See \`docs/FINAL_DEVICE_TEST_CHECKLIST.md\`.
+- The settings interaction still requires physical-device verification. See `docs/FINAL_DEVICE_TEST_CHECKLIST.md`.
 
 ## [0.4.1] - Development history
 
