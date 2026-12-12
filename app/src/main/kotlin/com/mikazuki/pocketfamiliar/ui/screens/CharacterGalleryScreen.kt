@@ -86,7 +86,7 @@ fun CharacterGalleryScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
             buttonScale = settings.buttonScale,
             onBack = { openedCharacterId = null },
             onSelect = { vm.setSelectedPetId(opened.id) },
-            onStart = vm::startPet,
+            onStart = { characterId -> vm.startPet(characterId) },
             onStop = vm::stopPet,
         )
     } else {
@@ -135,7 +135,7 @@ private fun GalleryCharacterCard(profile: PetProfile, selected: Boolean, playbac
             if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
         ),
         colors = CardDefaults.cardColors(
-            containerColor = if (selected) MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.28f) else MaterialTheme.colorScheme.surface.copy(alpha = 0.38f),
+            containerColor = if (selected) MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.16f) else MaterialTheme.colorScheme.surface.copy(alpha = 0.18f),
             contentColor = MaterialTheme.colorScheme.onSurface,
         ),
     ) {
@@ -146,7 +146,7 @@ private fun GalleryCharacterCard(profile: PetProfile, selected: Boolean, playbac
         ) {
             Box(
                 modifier = Modifier.fillMaxWidth().height(122.dp).clip(RoundedCornerShape(16.dp))
-                    .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.38f)),
+                    .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.14f)), 
                 contentAlignment = Alignment.Center,
             ) {
                 AnimatedFamiliarPreview(PetRegistry.getRuntimeProfile(profile.id), Modifier.size(112.dp), playbackSpeed)
@@ -202,7 +202,7 @@ private fun CharacterProfilePage(
     buttonScale: Float,
     onBack: () -> Unit,
     onSelect: () -> Unit,
-    onStart: () -> Unit,
+    onStart: (String) -> Unit,
     onStop: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -240,7 +240,7 @@ private fun CharacterProfilePage(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(26.dp),
             colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.30f),
+                containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.18f),
                 contentColor = MaterialTheme.colorScheme.onSurface,
             ),
         ) {
@@ -250,7 +250,7 @@ private fun CharacterProfilePage(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Box(
-                    modifier = Modifier.size(190.dp).clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surface.copy(alpha = 0.42f)),
+                    modifier = Modifier.size(190.dp).clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surface.copy(alpha = 0.20f)), 
                     contentAlignment = Alignment.Center,
                 ) {
                     AnimatedFamiliarPreview(PetRegistry.getRuntimeProfile(profile.id), Modifier.size(176.dp), playbackSpeed)
@@ -262,18 +262,18 @@ private fun CharacterProfilePage(
                     enabled = !isSelected,
                     modifier = Modifier.heightIn(min = 48.dp * buttonScale),
                     colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.14f),
+                        containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.07f),
                         contentColor = MaterialTheme.colorScheme.onSurface,
-                        disabledContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.10f),
+                        disabledContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.06f),
                         disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     ),
                 ) { Text(if (isSelected) "Currently active" else "Make active companion") }
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    OutlinedButton(onClick = onStart, modifier = Modifier.weight(1f).heightIn(min = 48.dp * buttonScale),
-                        colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.10f), contentColor = MaterialTheme.colorScheme.onSurface),
+                    OutlinedButton(onClick = { onStart(profile.id) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp * buttonScale),
+                        colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.06f), contentColor = MaterialTheme.colorScheme.onSurface),
                     ) { Text("Start") }
                     OutlinedButton(onClick = onStop, modifier = Modifier.weight(1f).heightIn(min = 48.dp * buttonScale),
-                        colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.10f), contentColor = MaterialTheme.colorScheme.onSurface),
+                        colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.06f), contentColor = MaterialTheme.colorScheme.onSurface),
                     ) { Text("Stop") }
                 }
             }
