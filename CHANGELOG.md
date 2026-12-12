@@ -4,7 +4,7 @@ All notable Pocket Familiar changes are recorded here. See `docs/ROADMAP_IMPLEME
 
 ## [Unreleased] - pocket-development
 
-- Added Split Golem as an Experimental-gallery Standard Companion. Its seven deterministic sprite strips include a detachable-arm signature action and an idle-derived portrait; it uses the existing standard animation and physics runtime.
+- Added Split Golem as an Experimental-gallery Standard Companion, then replaced its first-pass geometric artwork with an illustrated ancient rune-bound guardian: layered stone armor, crowned helm, glowing eyes and chest sigil, engraved trim, and a magical detached-arm signature action. Seven deterministic sprite strips and the idle-derived portrait remain on the existing standard animation and physics runtime. Physical-device visual review remains pending.
 - Added ChatGPT Cloud as a manifest-driven Special Companion with 30 authored animation categories, 194 transparent frames, an idle-derived portrait, and a reproducible source-pack generator.
 
 - Updated README, roadmap, and device checklist to reflect the v5.1.0 source and verification evidence.
