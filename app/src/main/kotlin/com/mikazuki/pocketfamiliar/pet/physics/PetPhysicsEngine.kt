@@ -140,6 +140,18 @@ class PetPhysicsEngine {
             wallBouncesThisFlight += 1
         }
 
+        // The surface opposite gravity is a real screen boundary too.
+        // A thrown familiar hitting the ceiling must rebound into the play area
+        // instead of escaping above the overlay.
+        val hitOppositeSurface = if (gravityDirection >= 0f) y <= 0f else y >= maxY
+        if (hitOppositeSurface) {
+            y = if (gravityDirection >= 0f) 0f else maxY
+            val impactSpeed = kotlin.math.abs(velocityY)
+            lastImpactSeverity = severityForImpact(impactSpeed)
+            velocityY = gravityDirection * impactSpeed * profile.restitution
+            return null
+        }
+
         val hitGravitySurface = if (gravityDirection >= 0f) y >= maxY else y <= 0f
         if (hitGravitySurface) {
             y = if (gravityDirection >= 0f) maxY else 0f
