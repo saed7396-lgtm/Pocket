@@ -192,6 +192,17 @@ object SpecialCharacterInteractionCategories {
         TouchInteraction.CATCH to listOf("interact", "happy"),
     )
 
+    private val chatgptCloudTouchCategories = mapOf(
+        TouchInteraction.PET to listOf("pet", "happy"),
+        TouchInteraction.TAP to listOf("curious", "confused"),
+        TouchInteraction.DOUBLE_TAP to listOf("wave", "shy"),
+        TouchInteraction.BOOP to listOf("surprise", "bounce"),
+        TouchInteraction.TICKLE to listOf("tickle", "laugh"),
+        TouchInteraction.THROW to listOf("special_ability"),
+        TouchInteraction.JUGGLE to listOf("bounce", "play"),
+        TouchInteraction.CATCH to listOf("interact", "happy"),
+    )
+
     /** Rotate authored alternatives so repeated gestures can reach every available reaction. */
     fun candidatesForInteraction(interaction: TouchInteraction): List<String> {
         val options = abbyTouchCategories[interaction] ?: forInteraction(interaction)
@@ -211,6 +222,7 @@ object SpecialCharacterInteractionCategories {
             "abby" -> abbyTouchCategories[interaction] ?: forInteraction(interaction)
             "sonic" -> sonicTouchCategories[interaction] ?: forInteraction(interaction)
             "red_bouncer" -> redBouncerTouchCategories[interaction] ?: forInteraction(interaction)
+            "chatgpt_cloud" -> chatgptCloudTouchCategories[interaction] ?: forInteraction(interaction)
             else -> forInteraction(interaction)
         }
         val available = preferred.filter(profile.animations::containsKey)
