@@ -464,9 +464,9 @@ private fun GlassWaterToggle(
                 )
                 drawCircle(Color.White.copy(alpha = alpha * 0.72f), radius = width * 0.13f, center = androidx.compose.ui.geometry.Offset(x + width * 0.28f, y + height * 0.25f))
             }
-            drop(0.25f, dropOne, diameter * 0.075f, diameter * 0.13f, 0.82f)
-            drop(0.66f, dropTwo, diameter * 0.055f, diameter * 0.10f, 0.68f)
-            drop(0.47f, dropThree, diameter * 0.045f, diameter * 0.085f, 0.58f)
+            drop(0.25f, dropOne, diameter * 0.075f, diameter * 0.13f, 0.18f)
+            drop(0.66f, dropTwo, diameter * 0.055f, diameter * 0.10f, 0.14f)
+            drop(0.47f, dropThree, diameter * 0.045f, diameter * 0.085f, 0.11f)
         }
         // Keep the control legible while the water droplets pass behind it.
         Icon(
