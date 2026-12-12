@@ -5,6 +5,7 @@ import android.content.ComponentName
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -35,6 +36,8 @@ import androidx.compose.material.icons.filled.CollectionsBookmark
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.People
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -117,6 +120,9 @@ fun HomeScreen(vm: HomeViewModel = viewModel()) {
     val hazeState = rememberHazeState()
     val glassStyle = rememberPocketGlassStyle()
     val selectedTab = PocketTab.values().getOrElse(tabPagerState.currentPage) { PocketTab.HOME }
+    BackHandler(enabled = selectedTab != PocketTab.HOME) {
+        tabScope.launch { tabPagerState.animateScrollToPage(PocketTab.HOME.ordinal) }
+    }
     val profile = PetRegistry.getById(settings.selectedPetId)
     val runtimeProfile = PetRegistry.getRuntimeProfile(settings.selectedPetId)
 
@@ -250,13 +256,15 @@ private fun HomeDashboard(
                 }
             }
         }
-        GlassCard(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp)) {
-            Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Quick access", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    OutlinedButton(onClick = onOpenCharacters, modifier = Modifier.weight(1f).heightIn(min = 48.dp * buttonScale), colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.12f), contentColor = MaterialTheme.colorScheme.onSurface)) { Text("Characters") }
-                    OutlinedButton(onClick = onOpenCollection, modifier = Modifier.weight(1f).heightIn(min = 48.dp * buttonScale), colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.12f), contentColor = MaterialTheme.colorScheme.onSurface)) { Text("Collection") }
-                    OutlinedButton(onClick = onOpenSettings, modifier = Modifier.weight(1f).heightIn(min = 48.dp * buttonScale), colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.12f), contentColor = MaterialTheme.colorScheme.onSurface)) { Text("Settings") }
+        Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text("QUICK ACCESS", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            listOf("Characters" to onOpenCharacters, "Collection" to onOpenCollection, "Settings" to onOpenSettings).forEach { (label, action) ->
+                Row(
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+                        .clickable(onClick = action).padding(horizontal = 14.dp, vertical = 13.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(label, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface)
                 }
             }
         }
@@ -288,18 +296,34 @@ private fun HomeDashboard(
                         ) { Text("Allow") }
                     }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                    FilledTonalButton(
-                        onClick = onStart,
-                        enabled = hasOverlayPermission,
-                        modifier = Modifier.weight(1f).heightIn(min = 48.dp * buttonScale),
-                        colors = androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(
-                            containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f),
-                            contentColor = MaterialTheme.colorScheme.onSurface,
-                        ),
-                    ) { Text("Start") }
-                    OutlinedButton(onClick = onStop, modifier = Modifier.weight(1f).heightIn(min = 48.dp * buttonScale), colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.12f), contentColor = MaterialTheme.colorScheme.onSurface)) { Text("Stop") }
+                var companionRunning by rememberSaveable { mutableStateOf(false) }
+                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    Box(
+                        modifier = Modifier.size(76.dp).clip(androidx.compose.foundation.shape.CircleShape)
+                            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.10f))
+                            .clickable(enabled = hasOverlayPermission) {
+                                if (companionRunning) onStop() else onStart()
+                                companionRunning = !companionRunning
+                            }
+                            .semantics { contentDescription = if (companionRunning) "Stop companion" else "Start companion" },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = if (companionRunning) Icons.Default.Stop else Icons.Default.PlayArrow,
+                            contentDescription = null,
+                            modifier = Modifier.size(34.dp),
+                            tint = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
                 }
+                Text(
+                    if (!hasOverlayPermission) "Allow overlay access to start"
+                    else if (companionRunning) "COMPANION ON · TAP TO STOP" else "COMPANION OFF · TAP TO START",
+                    modifier = Modifier.fillMaxWidth(),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                )
             }
         }
         GlassCard(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp)) {
@@ -342,6 +366,7 @@ private fun SettingsScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
     val scope = rememberCoroutineScope()
 
     if (showAboutPage) {
+        BackHandler { showAboutPage = false }
         AboutScreen(
             buttonScale = settings.buttonScale,
             updateMessage = updateMessage,
