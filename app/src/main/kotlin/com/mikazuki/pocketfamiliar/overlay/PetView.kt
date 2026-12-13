@@ -46,7 +46,7 @@ class PetView(context: Context) : View(context) {
     private var edgeOffsetX: Float = 0f
     private var edgeOffsetY: Float = 0f
     private val visibleBoundsCache = WeakHashMap<Bitmap, MutableMap<Long, Rect>>()
-    private val frameAlphaBoundsCache = WeakHashMap<Bitmap, MutableMap<Int, Rect>>()
+    private val frameAlphaBoundsCache = WeakHashMap<Bitmap, MutableMap<Long, Rect>>()
     private var currentDrawable: Drawable? = null
     private var currentAtlasFrame: PetFrame.Atlas? = null
     private var currentAtlasBitmap: Bitmap? = null
@@ -434,7 +434,7 @@ class PetView(context: Context) : View(context) {
             canvas.drawBitmap(bitmap, cell, Rect(0, 0, viewWidth, viewHeight), pixelPaint)
             return
         }
-        val frameBounds = alphaBoundsForFrame(bitmap, frameIndex, frameCount)
+        val frameBounds = alphaBoundsForFrame(bitmap, cell)
         val idleFrame = profile.animations["idle"]?.frames?.firstOrNull() as? PetFrame.AssetStrip
         val idleBitmap = idleFrame?.let { strip ->
             runCatching {
@@ -446,8 +446,11 @@ class PetView(context: Context) : View(context) {
                 }
             }.getOrNull()
         }
-        val idleBounds = idleBitmap?.let { alphaBoundsForFrame(it, 0, idleFrame.frameCount) }
-            ?: Rect(0, 0, profile.frameWidth, profile.frameHeight)
+        val idleBounds = idleBitmap?.let { idleBitmap ->
+            val idleCellWidth = (idleBitmap.width / idleFrame.columns).coerceAtLeast(1)
+            val idleCellHeight = (idleBitmap.height / idleFrame.rows).coerceAtLeast(1)
+            alphaBoundsForFrame(idleBitmap, Rect(0, 0, idleCellWidth, idleCellHeight))
+        } ?: Rect(0, 0, profile.frameWidth, profile.frameHeight)
 
         val sourceWidth = frameBounds.width().coerceAtLeast(1)
         val sourceHeight = frameBounds.height().coerceAtLeast(1)
@@ -468,14 +471,20 @@ class PetView(context: Context) : View(context) {
         canvas.drawBitmap(bitmap, frameBounds, destination, pixelPaint)
     }
 
-    /** Alpha bounds for one frame cell, cached per decoded strip bitmap. */
-    private fun alphaBoundsForFrame(bitmap: Bitmap, frameIndex: Int, frameCount: Int): Rect {
-        frameAlphaBoundsCache[bitmap]?.get(frameIndex)?.let { return it }
-        val cellWidth = (bitmap.width / frameCount).coerceAtLeast(1)
-        val cellHeight = bitmap.height.coerceAtLeast(1)
-        val originX = frameIndex * cellWidth
+    /** Alpha bounds for one atlas cell, including its row and column offset. */
+    private fun alphaBoundsForFrame(bitmap: Bitmap, cell: Rect): Rect {
+        val cacheKey = (cell.top.toLong() shl 32) or (cell.left.toLong() and 0xFFFFFFFFL)
+        frameAlphaBoundsCache[bitmap]?.get(cacheKey)?.let { return it }
+
+        val left = cell.left.coerceIn(0, bitmap.width)
+        val top = cell.top.coerceIn(0, bitmap.height)
+        val right = cell.right.coerceIn(left, bitmap.width)
+        val bottom = cell.bottom.coerceIn(top, bitmap.height)
+        val cellWidth = (right - left).coerceAtLeast(1)
+        val cellHeight = (bottom - top).coerceAtLeast(1)
         val pixels = IntArray(cellWidth * cellHeight)
-        bitmap.getPixels(pixels, 0, cellWidth, originX, 0, cellWidth, cellHeight)
+        bitmap.getPixels(pixels, 0, cellWidth, left, top, cellWidth, cellHeight)
+
         var minX = cellWidth
         var minY = cellHeight
         var maxX = -1
@@ -491,9 +500,9 @@ class PetView(context: Context) : View(context) {
                 }
             }
         }
-        val bounds = if (maxX < minX || maxY < minY) Rect(originX, 0, originX + cellWidth, cellHeight)
-            else Rect(originX + minX, minY, originX + maxX + 1, maxY + 1)
-        frameAlphaBoundsCache.getOrPut(bitmap) { mutableMapOf() }[frameIndex] = bounds
+        val bounds = if (maxX < minX || maxY < minY) Rect(left, top, right, bottom)
+            else Rect(left + minX, top + minY, left + maxX + 1, top + maxY + 1)
+        frameAlphaBoundsCache.getOrPut(bitmap) { mutableMapOf() }[cacheKey] = bounds
         return bounds
     }
 
