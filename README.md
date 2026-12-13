@@ -119,9 +119,9 @@ A local release build is unsigned unless all four `POCKET_RELEASE_*` signing val
 - Version: **5.5.0**, Android versionCode **5005000**.
 - Source branch: `pocket-development`.
 - This candidate adds a measured camera-safe top boundary, individual character perches, authored-character swing support, and a persisted haptic-feedback setting.
-- The previous v5.4.0 baseline included the Red Bouncer rebound/throw tuning. v5.5.0 validation is pending until the new branch commit completes Android CI.
-- Build artifact: [workflow artifact](https://github.com/saed7396-lgtm/Pocket/actions/runs/49135201065).
-- The release candidate APK has passed CI signing checks. Publication and physical-device installation/verification are separate steps; do not treat CI as proof of on-device behavior.
+- The previous v5.4.0 baseline included the Red Bouncer rebound/throw tuning.
+- v5.5.0 Android validation and artifact/signature checks are pending for the current branch commit.
+- No v5.5.0 tag or public release has been created. Physical-device installation and behavior verification remain separate from CI.
 - See [implementation status](docs/ROADMAP_IMPLEMENTATION_STATUS.md) and [device checklist](docs/FINAL_DEVICE_TEST_CHECKLIST.md).
 
 ## v5.1.0 release and verification

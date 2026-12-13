@@ -9,7 +9,7 @@ All notable Pocket Familiar changes are recorded here. See `docs/ROADMAP_IMPLEME
 - Added a measured top safe area using system-bar and display-cutout insets, including manual-drag and visitor positioning.
 - Added distinct favorite top-edge perches for all eleven built-in characters while preserving Pet-left, Pimon-center, and Hsin-right.
 - Limited swing behavior to characters with authored looping swing strips (Abby and Forest Fairy), with character-specific seat geometry and synchronized motion.
-- Added a persisted Haptic feedback setting, enabled by default, gating collision and throw vibrations.
+- Added a persisted Haptic feedback setting, enabled by default, gating collision and throw vibrations; included it in portable backup and restore.
 - Added regression coverage for top-inset physics, per-character perch uniqueness, and the haptic default.
 
 ### v5.4.0 release preparation
