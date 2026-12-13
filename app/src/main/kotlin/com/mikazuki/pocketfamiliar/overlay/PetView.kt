@@ -404,7 +404,7 @@ class PetView(context: Context) : View(context) {
                     (row + 1) * cellHeight,
                 )
                 if (profile.usesSpecialCharacterRuntime && specialCharacterProfile != null) {
-                    drawNormalizedSpecialFrame(canvas, bitmap, source, frame.frameIndex, frame.columns, w, h)
+                    drawNormalizedSpecialFrame(canvas, bitmap, source, w, h)
                 } else {
                     canvas.drawBitmap(bitmap, source, Rect(0, 0, w, h), pixelPaint)
                 }
@@ -425,8 +425,6 @@ class PetView(context: Context) : View(context) {
         canvas: Canvas,
         bitmap: Bitmap,
         cell: Rect,
-        frameIndex: Int,
-        frameCount: Int,
         viewWidth: Int,
         viewHeight: Int,
     ) {
@@ -446,11 +444,13 @@ class PetView(context: Context) : View(context) {
                 }
             }.getOrNull()
         }
-        val idleBounds = idleBitmap?.let { idleBitmap ->
+        val idleBounds = if (idleBitmap != null && idleFrame != null) {
             val idleCellWidth = (idleBitmap.width / idleFrame.columns).coerceAtLeast(1)
             val idleCellHeight = (idleBitmap.height / idleFrame.rows).coerceAtLeast(1)
             alphaBoundsForFrame(idleBitmap, Rect(0, 0, idleCellWidth, idleCellHeight))
-        } ?: Rect(0, 0, profile.frameWidth, profile.frameHeight)
+        } else {
+            Rect(0, 0, profile.frameWidth, profile.frameHeight)
+        }
 
         val sourceWidth = frameBounds.width().coerceAtLeast(1)
         val sourceHeight = frameBounds.height().coerceAtLeast(1)
