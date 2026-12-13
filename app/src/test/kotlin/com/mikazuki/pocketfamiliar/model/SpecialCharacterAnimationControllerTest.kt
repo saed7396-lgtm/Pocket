@@ -354,61 +354,66 @@ class SpecialCharacterAnimationControllerTest {
     }
 
     @Test
-    fun redBouncerTouchRoutingFallsBackToItsAvailableManifestCategories() {
+    fun redBouncerTouchRoutingUsesTheCompleteHdAnimationSet() {
         val redBouncer = profile(
             animations = listOf(
-                "idle", "interact", "happy", "special_ability", "bounce", "surprise", "angry", "play",
+                "idle", "interaction", "happy", "throw", "bounce", "surprised",
+                "hit", "hit_bounce", "roll",
             ).associateWith { animation(it) },
             id = "red_bouncer",
         )
 
         assertEquals(
-            listOf("happy"),
-            SpecialCharacterInteractionCategories.candidatesForInteraction(TouchInteraction.PET, redBouncer),
+            setOf("happy", "interaction"),
+            SpecialCharacterInteractionCategories.candidatesForInteraction(TouchInteraction.PET, redBouncer).toSet(),
         )
         assertEquals(
-            listOf("interact"),
-            SpecialCharacterInteractionCategories.candidatesForInteraction(TouchInteraction.TICKLE, redBouncer),
+            setOf("hit", "happy"),
+            SpecialCharacterInteractionCategories.candidatesForInteraction(TouchInteraction.TICKLE, redBouncer).toSet(),
         )
         assertEquals(
-            listOf("bounce", "surprise", "angry", "interact"),
-            SpecialCharacterInteractionCategories.candidatesForInteraction(TouchInteraction.BOOP, redBouncer),
+            setOf("surprised", "hit_bounce"),
+            SpecialCharacterInteractionCategories.candidatesForInteraction(TouchInteraction.BOOP, redBouncer).toSet(),
         )
         assertEquals(
-            listOf("special_ability", "bounce", "play", "interact"),
-            SpecialCharacterInteractionCategories.candidatesForInteraction(TouchInteraction.JUGGLE, redBouncer),
+            setOf("hit_bounce", "bounce"),
+            SpecialCharacterInteractionCategories.candidatesForInteraction(TouchInteraction.JUGGLE, redBouncer).toSet(),
         )
         assertEquals(
-            listOf("special_ability"),
-            SpecialCharacterInteractionCategories.candidatesForInteraction(TouchInteraction.THROW, redBouncer),
+            setOf("throw"),
+            SpecialCharacterInteractionCategories.candidatesForInteraction(TouchInteraction.THROW, redBouncer).toSet(),
+        )
+        assertEquals(
+            setOf("roll", "bounce"),
+            SpecialCharacterInteractionCategories.candidatesForInteraction(TouchInteraction.DOUBLE_TAP, redBouncer).toSet(),
         )
     }
 
     @Test
-    fun redBouncerPhysicalStatesUseItsAuthoredMovementAndRecoveryStrips() {
+    fun redBouncerPhysicalStatesUseItsAuthoredBallMovementAndRecoveryAnimations() {
         val redBouncer = profile(
             animations = listOf(
-                "idle", "walk", "run", "jump", "fall", "land",
-                "special_ability", "climb", "ceiling_crawl", "confused",
+                "idle", "bounce", "throw", "hit", "hit_bounce", "fall",
+                "fall_hit_bounce", "roll", "sleep", "happy", "surprised", "interaction",
             ).associateWith { animation(it) },
             id = "red_bouncer",
         )
         val controller = SpecialCharacterAnimationController(redBouncer)
 
         val expected = listOf(
-            PetState.WalkLeft to "walk",
-            PetState.RunRight to "run",
-            PetState.Jumping to "jump",
+            PetState.WalkLeft to "bounce",
+            PetState.RunRight to "bounce",
+            PetState.Jumping to "bounce",
             PetState.Falling to "fall",
-            PetState.Thrown to "special_ability",
-            PetState.HardLanding to "land",
-            PetState.ClimbRight to "climb",
-            PetState.CeilingCrawlLeft to "ceiling_crawl",
-            PetState.Recovering to "confused",
+            PetState.Thrown to "throw",
+            PetState.HardLanding to "idle",
+            PetState.ClimbRight to "bounce",
+            PetState.CeilingCrawlLeft to "bounce",
+            PetState.Recovering to "idle",
         )
         expected.forEach { (state, category) ->
             assertEquals(
-                "Red Bouncer must use its own $category strip for $state",
+                "Red Bouncer must use its own $category animation for $state",
                 redBouncer.animations.getValue(category),
                 controller.animationForState(state),
             )
