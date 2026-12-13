@@ -188,7 +188,7 @@ class PetOverlayManager(
                 val topCutoutBottom = insets.displayCutout?.boundingRects
                     ?.filter { it.top <= statusTop + (8f * density).roundToInt() }
                     ?.maxOfOrNull { it.bottom } ?: 0
-                maxOf(statusTop, topCutoutBottom)
+                maxOf(statusTop, topCutoutBottom, fallback)
             }.getOrDefault(fallback)
         } else fallback
         return (systemTop + (12f*density).roundToInt())
