@@ -40,29 +40,30 @@ data class FamiliarProgress(
     val bestAirTimeMs: Long = 0L,
     val unlockedAchievements: Set<String> = emptySet(),
 ) {
-    /** Bond progression is the familiar's primary level. */
-    val level: Int get() = levelForXp(bondXp)
-    val bondLevel: Int get() = level
+    /** Levels are derived from persisted XP, including values earned by older app versions. */
+    val level: Int get() = bondLevel
+    val bondLevel: Int get() = levelForXp(bondXp)
     val playLevel: Int get() = levelForXp(playXp)
 
-    /**
-     * Story memories are earned from three different play styles instead of a
-     * separate grind: relationship, play mastery, and lived experiences.
-     */
+    fun applyReward(reward: FamiliarReward): FamiliarProgress = copy(
+        bondXp = (bondXp.toLong() + reward.bondXp.coerceAtLeast(0)).coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
+        playXp = (playXp.toLong() + reward.playXp.coerceAtLeast(0)).coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
+        charms = (charms.toLong() + reward.charms.coerceAtLeast(0)).coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
+    )
+
+    /** Concrete discoveries replace relationship and XP milestones. */
     val signatureMemories: Int get() = listOf(
-        bondLevel >= 5,
-        playLevel >= 5,
-        giftsGiven >= 3 || unlockedAchievements.size >= 3,
+        lifetimeSteps >= 1_000,
+        bestJuggleCombo >= 5,
+        giftsGiven >= 1 || unlockedAchievements.isNotEmpty(),
     ).count { it }
 
-    val ascendedSpiritUnlocked: Boolean get() =
-        bondLevel >= 10 && playLevel >= 10 && signatureMemories >= 3
-
+    val ascendedSpiritUnlocked: Boolean get() = signatureMemories >= 3
     val nextMemoryHint: String get() = when {
-        bondLevel < 5 -> "Reach Bond Lv 5"
-        playLevel < 5 -> "Reach Play Lv 5"
-        giftsGiven < 3 && unlockedAchievements.size < 3 -> "Give 3 gifts or earn 3 achievements"
-        else -> "All signature memories recovered"
+        lifetimeSteps < 1_000 -> "Walk 1,000 steps together"
+        bestJuggleCombo < 5 -> "Reach a five-catch combo"
+        giftsGiven < 1 && unlockedAchievements.isEmpty() -> "Share a gift or earn an achievement"
+        else -> "All signature discoveries found"
     }
 
     companion object {

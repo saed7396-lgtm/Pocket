@@ -6,6 +6,8 @@ import com.mikazuki.pocketfamiliar.model.FamiliarReward
 
 class FamiliarProgressRepository(context: Context) {
     private val store = context.getSharedPreferences("familiar_progress", Context.MODE_PRIVATE)
+    private val gameplayStore = context.getSharedPreferences("familiar_gameplay", Context.MODE_PRIVATE)
+    private val memories = FamiliarMemoryRepository(context)
 
     fun load(id: String): FamiliarProgress = FamiliarProgress(
         familiarId = id,
@@ -14,16 +16,15 @@ class FamiliarProgressRepository(context: Context) {
         charms = store.getInt("${id}_charms", 0),
         lifetimeSteps = store.getInt("${id}_steps", 0),
         bestJuggleCombo = store.getInt("${id}_juggle", 0),
+        giftsGiven = gameplayStore.getInt("${id}_gifts", 0),
+        unlockedAchievements = gameplayStore.getStringSet("${id}_achievements", emptySet())?.toSet() ?: emptySet(),
     )
 
     fun addReward(id: String, reward: FamiliarReward): FamiliarProgress {
         val current = load(id)
-        val next = current.copy(
-            bondXp = current.bondXp + reward.bondXp,
-            playXp = current.playXp + reward.playXp,
-            charms = current.charms + reward.charms,
-        )
+        val next = current.applyReward(reward)
         save(next)
+        memories.discoverMilestones(id, next.giftsGiven, next.lifetimeSteps)
         return next
     }
 
@@ -31,6 +32,7 @@ class FamiliarProgressRepository(context: Context) {
         val current = load(id)
         val next = current.copy(lifetimeSteps = current.lifetimeSteps + amount.coerceAtLeast(0))
         save(next)
+        memories.discoverMilestones(id, next.giftsGiven, next.lifetimeSteps)
         return next
     }
 
@@ -39,8 +41,11 @@ class FamiliarProgressRepository(context: Context) {
         if (combo <= current.bestJuggleCombo) return current
         val next = current.copy(bestJuggleCombo = combo)
         save(next)
+        if (next.bestJuggleCombo >= 5) memories.discover(id, "play_mastery")
         return next
     }
+
+    fun memoryIds(id: String): Set<String> = memories.memoryIds(id)
 
     private fun save(value: FamiliarProgress) {
         store.edit()

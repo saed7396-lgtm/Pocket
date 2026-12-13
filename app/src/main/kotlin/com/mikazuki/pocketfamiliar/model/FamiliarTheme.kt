@@ -51,7 +51,7 @@ object FamiliarThemeCatalog {
             description = "Soft petals tumble across the screen.",
             category = ThemeCategory.ATMOSPHERE,
             visual = ThemeVisual.SAKURA_DRIFT,
-            unlock = ThemeUnlock.BondLevel(3),
+            unlock = ThemeUnlock.AchievementCount(1),
             signatureCharacterId = "kaelani",
         ),
         FamiliarTheme(
@@ -60,7 +60,7 @@ object FamiliarThemeCatalog {
             description = "A sharp cyber HUD frames the display.",
             category = ThemeCategory.FRAME,
             visual = ThemeVisual.NEON_TECH_FRAME,
-            unlock = ThemeUnlock.FamiliarLevel(4),
+            unlock = ThemeUnlock.AchievementCount(2),
             signatureCharacterId = "emi",
         ),
         FamiliarTheme(
@@ -69,7 +69,7 @@ object FamiliarThemeCatalog {
             description = "Warm lamp-light motes gather at the edges.",
             category = ThemeCategory.AURA,
             visual = ThemeVisual.COZY_STUDY_GLOW,
-            unlock = ThemeUnlock.BondLevel(5),
+            unlock = ThemeUnlock.AchievementCount(3),
             signatureCharacterId = "mira",
         ),
         FamiliarTheme(
@@ -87,7 +87,7 @@ object FamiliarThemeCatalog {
             description = "Slow silver-blue motes drift like night pollen.",
             category = ThemeCategory.ATMOSPHERE,
             visual = ThemeVisual.MOON_DUST,
-            unlock = ThemeUnlock.FamiliarLevel(7),
+            unlock = ThemeUnlock.AchievementCount(4),
         ),
         FamiliarTheme(
             id = "bloom_garden",
@@ -104,15 +104,15 @@ object FamiliarThemeCatalog {
 
     fun isUnlocked(theme: FamiliarTheme, progress: FamiliarProgress, achievementCount: Int): Boolean = when (val rule = theme.unlock) {
         ThemeUnlock.Starter -> true
-        is ThemeUnlock.BondLevel -> progress.level >= rule.level
-        is ThemeUnlock.FamiliarLevel -> progress.playLevel >= rule.level
+        is ThemeUnlock.BondLevel -> achievementCount >= rule.level
+        is ThemeUnlock.FamiliarLevel -> achievementCount >= rule.level
         is ThemeUnlock.AchievementCount -> achievementCount >= rule.count
     }
 
     fun unlockLabel(theme: FamiliarTheme): String = when (val rule = theme.unlock) {
         ThemeUnlock.Starter -> "Starter"
-        is ThemeUnlock.BondLevel -> "Bond ${rule.level}"
-        is ThemeUnlock.FamiliarLevel -> "Familiar ${rule.level}"
+        is ThemeUnlock.BondLevel -> "${rule.level} achievements"
+        is ThemeUnlock.FamiliarLevel -> "${rule.level} achievements"
         is ThemeUnlock.AchievementCount -> "${rule.count} achievements"
     }
 }

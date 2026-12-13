@@ -2,11 +2,12 @@ package com.mikazuki.pocketfamiliar.pet.physics
 
 import com.mikazuki.pocketfamiliar.pet.behavior.PetState
 import kotlin.math.hypot
+import kotlin.math.sqrt
 import kotlin.random.Random
 
 private const val BASE_GRAVITY = 1400f
 private const val MAX_FALL_SPEED = 2400f
-private const val CLIMB_SPEED = 120f
+private const val CLIMB_SPEED = 180f
 private const val RUN_MULTIPLIER = 2.2f
 private const val SETTLE_VERTICAL_SPEED = 150f
 
@@ -25,14 +26,20 @@ class PetPhysicsEngine {
         private set
     var wallBouncesThisFlight: Int = 0
         private set
+    var impactCount: Int = 0
+        private set
+    private var autonomousHighJumpInProgress = false
 
     var screenWidth: Int = 1080
     var screenHeight: Int = 1920
     var petWidth: Int = 128
     var petHeight: Int = 128
     var bottomInsetPx: Int = 0
+    var keyboardInsetPx: Int = 0
+    /** Gravity points toward the screen bottom normally and toward the top when inverted. */
+    var gravityDirection: Float = 1f
 
-    private val climbCeilingFraction = 0.15f
+    private val climbCeilingFraction = 0f
     private val maxX get() = (screenWidth - petWidth).toFloat().coerceAtLeast(0f)
     private val maxY get() = (screenHeight - petHeight - bottomInsetPx).toFloat().coerceAtLeast(0f)
     private val climbCeiling get() = screenHeight * climbCeilingFraction
@@ -43,11 +50,13 @@ class PetPhysicsEngine {
             is PetState.WalkRight -> updateWalk(movementSpeed, deltaSeconds)
             is PetState.RunLeft -> updateWalk(-movementSpeed * RUN_MULTIPLIER, deltaSeconds)
             is PetState.RunRight -> updateWalk(movementSpeed * RUN_MULTIPLIER, deltaSeconds)
-            is PetState.ClimbLeft -> updateClimb(true, deltaSeconds)
-            is PetState.ClimbRight -> updateClimb(false, deltaSeconds)
+            is PetState.ClimbLeft -> updateClimb(true, deltaSeconds, movementSpeed)
+            is PetState.ClimbRight -> updateClimb(false, deltaSeconds, movementSpeed)
+            is PetState.CeilingCrawlLeft -> updateCeilingCrawl(true, deltaSeconds, movementSpeed)
+            is PetState.CeilingCrawlRight -> updateCeilingCrawl(false, deltaSeconds, movementSpeed)
             is PetState.Falling,
             is PetState.Thrown,
-            is PetState.Jumping -> updateAirborne(deltaSeconds)
+            is PetState.Jumping -> updateAirborne(deltaSeconds, isHighJump = autonomousHighJumpInProgress)
             else -> null
         }
 
@@ -67,19 +76,49 @@ class PetPhysicsEngine {
             if (leftEdge) ForcedTransition.TurnRight else ForcedTransition.TurnLeft
         }
 
-    private fun updateClimb(onLeftWall: Boolean, delta: Float): ForcedTransition? {
+    private fun updateClimb(onLeftWall: Boolean, delta: Float, movementSpeed: Float): ForcedTransition? {
         x = if (onLeftWall) 0f else maxX
-        y -= CLIMB_SPEED * delta
-        return if (y <= climbCeiling) {
-            y = climbCeiling
-            ForcedTransition.JumpOff
+        val climbSpeed = CLIMB_SPEED * (movementSpeed / 80f).coerceIn(0.375f, 2.5f)
+        val targetY = if (keyboardInsetPx > 0) {
+            (screenHeight - keyboardInsetPx - petHeight).coerceAtLeast(0).toFloat()
+        } else climbCeiling
+
+        if (keyboardInsetPx > 0) {
+            // Keyboard climbing is owned by the service's four-stage loop.
+            if (y > targetY) y = (y - climbSpeed * delta).coerceAtLeast(targetY)
+            return null
+        }
+
+        y = (y - climbSpeed * delta).coerceAtLeast(targetY)
+        return if (y <= targetY) {
+            // Keep the familiar attached to the ceiling and crawl across it
+            // before launching off the opposite wall.
+            if (onLeftWall) ForcedTransition.CeilingCrawlRight
+            else ForcedTransition.CeilingCrawlLeft
         } else null
     }
 
-    private fun updateAirborne(delta: Float): ForcedTransition? {
+    private fun updateCeilingCrawl(movingLeft: Boolean, delta: Float, movementSpeed: Float): ForcedTransition? {
+        y = climbCeiling
+        val speed = movementSpeed.coerceIn(30f, 200f)
+        x += (if (movingLeft) -speed else speed) * delta
+        return when {
+            movingLeft && x <= 0f -> {
+                x = 0f
+                ForcedTransition.JumpOff
+            }
+            !movingLeft && x >= maxX -> {
+                x = maxX
+                ForcedTransition.JumpOff
+            }
+            else -> null
+        }
+    }
+
+    private fun updateAirborne(delta: Float, isHighJump: Boolean = false): ForcedTransition? {
         currentAirTimeSeconds += delta
-        val gravity = BASE_GRAVITY * profile.gravityScale
-        velocityY = (velocityY + gravity * delta).coerceAtMost(MAX_FALL_SPEED)
+        val gravity = BASE_GRAVITY * profile.gravityScale * gravityDirection
+        velocityY = (velocityY + gravity * delta).coerceIn(-MAX_FALL_SPEED, MAX_FALL_SPEED)
 
         val dragFactor = (1f - profile.airDrag * delta).coerceIn(0f, 1f)
         velocityX *= dragFactor
@@ -88,23 +127,45 @@ class PetPhysicsEngine {
         x += velocityX * delta
         y += velocityY * delta
 
+        if (isHighJump && velocityY >= 0f) {
+            autonomousHighJumpInProgress = false
+            return ForcedTransition.BeginFalling
+        }
+
         if (x < 0f) {
             x = 0f
             velocityX = -velocityX * profile.restitution
             wallBouncesThisFlight += 1
+            impactCount += 1
+            impactCount += 1
         } else if (x > maxX) {
             x = maxX
             velocityX = -velocityX * profile.restitution
             wallBouncesThisFlight += 1
         }
 
-        if (y >= maxY) {
-            y = maxY
+        // The surface opposite gravity is a real screen boundary too.
+        // A thrown familiar hitting the ceiling must rebound into the play area
+        // instead of escaping above the overlay.
+        val hitOppositeSurface = if (gravityDirection >= 0f) y <= 0f else y >= maxY
+        if (hitOppositeSurface) {
+            y = if (gravityDirection >= 0f) 0f else maxY
             val impactSpeed = kotlin.math.abs(velocityY)
             lastImpactSeverity = severityForImpact(impactSpeed)
+            impactCount += 1
+            velocityY = gravityDirection * impactSpeed * profile.restitution
+            return null
+        }
+
+        val hitGravitySurface = if (gravityDirection >= 0f) y >= maxY else y <= 0f
+        if (hitGravitySurface) {
+            y = if (gravityDirection >= 0f) maxY else 0f
+            val impactSpeed = kotlin.math.abs(velocityY)
+            lastImpactSeverity = severityForImpact(impactSpeed)
+            impactCount += 1
 
             if (impactSpeed > SETTLE_VERTICAL_SPEED) {
-                velocityY = -impactSpeed * profile.restitution
+                velocityY = -gravityDirection * impactSpeed * profile.restitution
                 velocityX *= profile.floorFriction
                 if (kotlin.math.abs(velocityY) > SETTLE_VERTICAL_SPEED) return null
             }
@@ -119,7 +180,19 @@ class PetPhysicsEngine {
     fun launchFromEdge(fromLeftWall: Boolean) {
         beginFlight()
         velocityX = if (fromLeftWall) 400f else -400f
-        velocityY = -600f
+        // Jump back into the visible screen instead of launching above the top edge.
+        velocityY = 600f
+    }
+
+    /** Launches an occasional autonomous jump high enough to peak around mid-screen. */
+    fun launchHighJump(horizontalVelocity: Float = 0f) {
+        beginFlight()
+        autonomousHighJumpInProgress = true
+        velocityX = horizontalVelocity.coerceIn(-220f, 220f)
+        val targetApexY = (screenHeight * 0.5f - petHeight * 0.5f).coerceAtLeast(0f)
+        val rise = (maxY - targetApexY).coerceAtLeast(0f)
+        val effectiveGravity = BASE_GRAVITY * profile.gravityScale
+        velocityY = -sqrt(2f * effectiveGravity * rise)
     }
 
     fun onThrown(releaseVelocityX: Float, releaseVelocityY: Float) {
@@ -140,6 +213,7 @@ class PetPhysicsEngine {
     private fun beginFlight() {
         currentAirTimeSeconds = 0f
         wallBouncesThisFlight = 0
+        autonomousHighJumpInProgress = false
     }
 
     private fun severityForImpact(speed: Float): ImpactSeverity = when {
@@ -150,9 +224,9 @@ class PetPhysicsEngine {
     }
 
     fun onScreenSizeChanged(newWidth: Int, newHeight: Int, newBottomInset: Int = bottomInsetPx) {
-        screenWidth = newWidth
-        screenHeight = newHeight
-        bottomInsetPx = newBottomInset
+        screenWidth = newWidth.coerceAtLeast(0)
+        screenHeight = newHeight.coerceAtLeast(0)
+        bottomInsetPx = newBottomInset.coerceAtLeast(0)
         x = x.coerceIn(0f, maxX)
         y = y.coerceIn(0f, maxY)
     }
@@ -163,6 +237,9 @@ enum class ForcedTransition {
     TurnRight,
     ClimbLeft,
     ClimbRight,
+    CeilingCrawlLeft,
+    CeilingCrawlRight,
     JumpOff,
+    BeginFalling,
     Land,
 }

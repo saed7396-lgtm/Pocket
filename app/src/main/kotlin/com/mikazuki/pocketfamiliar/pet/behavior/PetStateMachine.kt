@@ -21,7 +21,20 @@ class PetStateMachine(
 
     private var transitionJob: Job? = null
 
-    fun start() { transitionTo(PetState.Idle) }
+    /** Keeps a familiar attached to the wall while the keyboard is open. */
+    var holdClimb: Boolean = false
+
+    /** Locks the sleep state while the service is running a deliberate resting sequence. */
+    var holdSleep: Boolean = false
+
+    fun start() {
+        if (currentState == PetState.Idle) {
+            transitionJob?.cancel()
+            transitionJob = scheduleFromIdle()
+        } else {
+            transitionTo(PetState.Idle)
+        }
+    }
 
     fun stop() {
         transitionJob?.cancel()
@@ -31,6 +44,11 @@ class PetStateMachine(
     fun forceState(newState: PetState) { transitionTo(newState) }
 
     private fun transitionTo(newState: PetState) {
+        // Repeated forceState calls can arrive from overlapping service loops.
+        // Do not restart timed transitions or replay state-entry side effects
+        // (notably jump impulses and landing one-shots) for the same state.
+        if (newState == currentState) return
+
         transitionJob?.cancel()
         currentState = newState
         onStateChanged(newState)
@@ -42,19 +60,21 @@ class PetStateMachine(
             is PetState.WalkRight -> scheduleFromWalk()
             is PetState.RunLeft,
             is PetState.RunRight -> scheduleFromRun()
-            is PetState.Sleep -> scheduleFromSleep()
+            is PetState.Sleep -> if (holdSleep) null else scheduleFromSleep()
             is PetState.DeepSleep -> scheduleReactionReturn(6_000L..12_000L)
             is PetState.ClimbLeft,
-            is PetState.ClimbRight -> scheduleFromClimb()
+            is PetState.ClimbRight,
+            is PetState.CeilingCrawlLeft,
+            is PetState.CeilingCrawlRight -> null
             is PetState.Eating -> scheduleReactionReturn(1_800L..3_200L)
             is PetState.Grooming -> scheduleReactionReturn(1_800L..3_000L)
             is PetState.Happy -> scheduleReactionReturn(1_200L..2_400L)
             is PetState.StepActivity -> scheduleReactionReturn(1_600L..2_800L)
             is PetState.HardLanding -> scheduleRecover()
             is PetState.Recovering -> scheduleReactionReturn(700L..1_400L)
+            is PetState.Charging -> scheduleReactionReturn(2_500L..4_000L)
+            is PetState.LowBattery -> scheduleReactionReturn(2_500L..4_000L)
             is PetState.Music,
-            is PetState.Charging,
-            is PetState.LowBattery,
             is PetState.Held,
             is PetState.Thrown,
             is PetState.Falling,
@@ -67,12 +87,12 @@ class PetStateMachine(
         delay(Random.nextLong(behavior.idleDelayMs.first, behavior.idleDelayMs.last + 1))
 
         val sleep = if (isSleepEnabled()) behavior.sleepWeight.coerceAtLeast(0f) else 0f
-        val eat = behavior.eatWeight.coerceAtLeast(0f)
-        val groom = behavior.groomWeight.coerceAtLeast(0f)
-        val happy = behavior.happyWeight.coerceAtLeast(0f)
+        // Eating and grooming require an activity context (food or a deliberate
+        // self-care action) that the idle scheduler does not currently possess.
+        // Happiness is an event reaction, not an autonomous idle activity.
         val walk = behavior.walkWeight.coerceAtLeast(0f)
         val run = behavior.runWeight.coerceAtLeast(0f)
-        val total = sleep + eat + groom + happy + walk + run
+        val total = sleep + walk + run
         if (total <= 0f) {
             transitionTo(PetState.Idle)
             return@launch
@@ -86,9 +106,6 @@ class PetStateMachine(
 
         val next = when {
             take(sleep) -> PetState.Sleep
-            take(eat) -> PetState.Eating
-            take(groom) -> PetState.Grooming
-            take(happy) -> PetState.Happy
             take(walk) -> if (Random.nextBoolean()) PetState.WalkLeft else PetState.WalkRight
             else -> if (Random.nextBoolean()) PetState.RunLeft else PetState.RunRight
         }
@@ -108,11 +125,6 @@ class PetStateMachine(
     private fun scheduleFromSleep(): Job = scope.launch {
         delay(Random.nextLong(4_000, 9_000))
         transitionTo(if (isSleepEnabled() && Random.nextFloat() < 0.35f) PetState.DeepSleep else PetState.Idle)
-    }
-
-    private fun scheduleFromClimb(): Job = scope.launch {
-        delay(Random.nextLong(800, 2_500))
-        transitionTo(PetState.Jumping)
     }
 
     private fun scheduleReactionReturn(duration: LongRange): Job = scope.launch {

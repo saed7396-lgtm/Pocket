@@ -1,128 +1,154 @@
 # Pocket Familiar
 
-A free, ad-free Android companion app where animated familiars live on top of other apps as persistent floating characters.
+A free, ad-free Android companion app where animated characters live in a floating overlay above other apps.
 
-Pocket Familiar combines overlay pets, tactile physics, touch play, progression, gifts, activity rewards, character preferences, and a light story about restoring the celestial boss **Seraphi Astrea**.
+- **Package:** `com.mikazuki.pocketfamiliar`
+- **Platform:** Kotlin, Android, Jetpack Compose
+- **Minimum Android:** 8.0 (API 26)
+- **Target Android:** 15 (API 35)
+- **Latest published release:** [v5.1.0](https://github.com/saed7396-lgtm/Pocket/releases/tag/v5.1.0)
+- **Next release target:** v5.3.0 (Android versionCode 5003000), pending release validation and publication.
+- **Release date:** 2026-12-11
+- **Development branch:** `pocket-development`
+- **Interface guide:** [docs/INTERFACE_GUIDE.md](docs/INTERFACE_GUIDE.md)
 
-**Package:** `com.mikazuki.pocketfamiliar`  
-**Min SDK:** 26 (Android 8.0)  
-**Target SDK:** 35 (Android 15)
+## Built-in character roster
 
----
+**Companions**
+- Pet
+- Pimon
+- Hsin
 
-## Current gameplay direction
+**Special Companions**
+- Abby
+- Red Bouncer
+- Sonic
+- Forest Fairy
+- ChatGPT Cloud
 
-- Persistent familiar overlay with walking, running, climbing, sleeping, falling, grabbing, throwing, bouncing, and recovery
-- Tactile interactions including taps, boops, petting, tickling, catches, juggling, airtime, and trick throws
-- Bond XP, Play XP, per-familiar saved progression, achievements, steps, Charms, and gifts
-- Character preferences that provide bonus flavor/rewards without ever blocking progression
-- Cute autonomous behaviors including eating, grooming, happy reactions, sleep, and deep sleep
-- Atlas-backed multi-character animation system
-- Battery/activity reaction hooks for charging, low battery, music, and walking
+**Experimental**
+- MonoPixelArt Test Warrior
+- Male Hero
+- Split Golem
 
----
+The current development branch has **11 selectable built-in characters**. Split Golem is classified as a Standard Companion at runtime and appears in the Experimental gallery section. Its detachable-arm sequence is baked into ordinary sprite frames, so it does not add a second physics object or alter shared collision behavior. Blue-haired Girl has been completely removed from the development code, sprite-import pipeline, generated-resource configuration, and source archive. Unknown or retired character IDs resolve to the default Pet profile. Existing unrelated progress and custom familiar data are not intentionally cleared. Custom familiars are also supported; they can use Pet, Pimon, or Hsin as their foundation and store an individual name, personality, tint, and accessory.
 
-## Canon story
+## App navigation
 
-**Seraphi Astrea** is a Seraphim, Celestial Keeper, and boss of Emi, Kaelani, and Mira (EMK). She has lost her human form and begins the story sealed in a small celestial spirit-familiar body.
+The app has four main destinations:
 
-EMK help the player restore Seraphi by building Bond, Play mastery, achievements, memories, and activity progress.
+- **Home:** active companion preview, steps, best juggle, battery state, and overlay controls.
+- **Characters:** categorized gallery with live animation previews and individual character profiles.
+- **Collection:** achievements, per-character progress, and discovery/memory history. Custom familiar creation and backup/restore controls are available from the collection/workshop area.
+- **Settings:** swipeable Access, Movement, Display, Behavior, and Visitors categories with Android permission shortcuts.
 
-### Day / night forms
+The old visible Developer Tools, Gifts, and Theme Rewards sections are not part of the current navigation. Their removal from the UI does not authorize deleting shared persistence or retained-character data.
 
-- **Emi, Kaelani, Mira by day:** humanoid/chibi familiar forms
-- **Emi, Kaelani, Mira by night:** anime spirit-animal forms
-- Their personality remains consistent across both forms
+## Current interface behavior (v5.3.0 candidate)
 
-### Seraphi progression
+The current development UI uses the Android system wallpaper as the activity backdrop, with a translucent full-screen Compose surface, Android wallpaper blur where supported, and Haze-backed glass cards/navigation. The latest glass pass lowers surface opacity so the wallpaper remains visible instead of being covered by opaque panels. The activity requests a 68 dp wallpaper blur on Android 12+; glass surfaces use a 26 dp Haze blur with a translucent fallback when blur support is unavailable.
 
-1. **Base Spirit Form** — initial mascot/boss state
-2. **Ascended Seraphim Spirit** — six wings fully manifest after meaningful EMK progress
-3. **Restored Human Form** — major story unlock earned by progressing all three attendants
+- **Home:** active familiar preview, overlay start/stop, permission status, lifetime steps, best juggle, and battery/charging state.
+- **Characters:** horizontally browsable character cards grouped into Companions, Special Companions, Experimental, and My Creation. Each card has its own animated preview and opens that character's profile.
+- **Character profile:** preview, description, separate **Make active companion** and **Start** actions, plus **Stop**. Start passes the profile's own character ID directly to the overlay service. Selecting a character and starting a character are separate actions.
+- **Collection:** achievement progress with all-character or per-character filtering, followed by the custom familiar workshop and backup/sync controls.
+- **Settings:** swipeable Access, Movement, Display, Behavior, and Visitors categories.
 
-See [`docs/CHARACTER_BIBLE.md`](docs/CHARACTER_BIBLE.md) for the locked character/lore spec.
+See the [interface guide](docs/INTERFACE_GUIDE.md) for the screen map and interaction rules. The current UI implementation is in `app/src/main/kotlin/com/mikazuki/pocketfamiliar/ui/`.
 
----
+## Gameplay and shared systems
 
-## Build
+- Throw physics uses stronger default collision restitution (`0.52`) and now rebounds from the ceiling; inverted gravity treats the bottom edge as the opposite surface.
+
+- Floating overlay with walking, running, climbing, ceiling crawling, jumping, falling, grabbing, throwing, bouncing, landing, and recovery.
+- Touch interactions including petting, booping, tickling, catching, and juggling.
+- Shared behavior state machine and physics engine with per-character preferences and physical profiles.
+- Bond/Play XP, levels, steps, Charms, achievements, and discovery journal.
+- Music playback reactions, battery/charging reactions, keyboard-aware behavior, and optional gyroscope steering.
+- Clean mode, size/speed controls, surprise visitors, and resting places.
+- Manual JSON backup/restore and optional scheduled backup to a user-selected folder.
+
+Bond and Play levels are derived from persisted XP. Existing XP values are retained and continue to count; reward calculations update XP instead of silently discarding it.
+
+## Character assets
+
+- A complete, frame-accurate manifest set is generated at `docs/art/manifests/` for all 11 built-in characters. It includes every animation's exact frame count, frame dimensions, playback timing, loop flag, and source/runtime image mapping. The exporter checks the PNG dimensions against the declared frame counts before writing; Red Bouncer and Sonic manifests are exported from their actual imported source-pack manifests.
+
+- Pet, Pimon, Hsin, and Split Golem use the standard sprite-strip runtime. Split Golem's seven runtime strips are generated from the retained 200×200 source sheets by `tools/generate_split_golem_pack.py`: 100 frames total (16 idle, 16 walk, 12 run, 12 jump/land, 20 special, 12 happy, 12 sleep), plus the supplied 200×200 portrait. The frame-by-frame source-cell and runtime-strip mapping is recorded in [the 100-frame manifest](docs/art/source-packs/special/SPLIT_GOLEM_100_FRAME_MANIFEST.json).
+- Abby, Red Bouncer, Sonic, Forest Fairy, ChatGPT Cloud, and Male Hero use the manifest-driven special-character runtime.
+- Forest Fairy and ChatGPT Cloud each include **30 animation categories and 194 frames**, with 200×200 frame cells and portraits generated from their own packs. Forest Fairy's stale 197-frame target is normalized to the verified 194-frame total; the three absent frames are not fabricated.
+- ChatGPT Cloud's source pack is generated reproducibly by `tools/generate_chatgpt_cloud_pack.py` before the special-character importer runs.
+- Forest Fairy's original source archive is retained at `docs/art/source-packs/special/ForestFairy.zip`.
+- Red Bouncer and Sonic source ZIPs are retained in `docs/art/source-packs/special/`; Abby's converted runtime pack and Male Hero's licensed runtime assets are bundled in the repository.
+- Gallery portraits are generated from a character's own idle frame where the pack specifies an animation portrait. Abby and Male Hero retain their supplied UI portraits.
+
+A missing special-character manifest or strip is logged and does not silently substitute another character's artwork.
+
+## Build from a fresh checkout
+
+Requirements:
+- JDK 17
+- Android SDK for API 35
+- Python 3
+- Pillow for PNG validation and sprite import
+
+Install Pillow:
 
 ```bash
-./gradlew assembleDebug
-# Output: app/build/outputs/apk/debug/app-debug.apk
+python3 -m pip install Pillow
 ```
 
-Requirements: JDK 17 and Android SDK API 35.
+On Windows:
 
----
+```powershell
+py -3 -m pip install Pillow
+```
 
-## Install and run
+Build and validate:
 
 ```bash
-adb install -r app/build/outputs/apk/debug/app-debug.apk
-adb shell am start -n com.mikazuki.pocketfamiliar/.MainActivity
+./gradlew lint testDebugUnitTest assembleDebug assembleRelease
 ```
 
-1. Grant overlay permission
-2. Start the familiar
-3. Open another app and interact with the overlay
-4. Drag, flick, catch, pet, boop, and experiment with reactions
-5. Progress is persisted locally per familiar
+On Windows, use `gradlew.bat` instead of `./gradlew`.
 
----
+The Android `preBuild` task generates Split Golem's standard-runtime sprite strips and runs the regular and special-character sprite importers before resources are compiled. Android validation also exports and verifies the 11 canonical character manifests, then commits any refreshed manifest files to `pocket-development`. The importers validate complete source packs, stage outputs, and replace generated files only after validation. Generated sprite PNGs are excluded from Git where they are build outputs; active source archives remain preserved in `docs/art/source-packs/`.
 
-## Architecture
+If Python is not on PATH or a different interpreter is required, set the Gradle property:
 
-The runtime is split into familiar definitions, behavior/state, physics, overlay rendering, progression/rewards, and persistent repositories. Canon/story definitions are deliberately kept separate from the currently selectable runtime roster so unfinished characters and future forms can be designed without forcing incomplete assets into production.
-
-Key areas:
-
-```text
-app/src/main/kotlin/com/mikazuki/pocketfamiliar/
-├── model/        familiar definitions, preferences, progression, canon, story rules
-├── data/         settings and familiar progression persistence
-├── pet/          animation, behavior/state, and physics
-├── overlay/      WindowManager overlay and sprite renderer
-├── service/      foreground overlay service and gameplay integration
-├── ui/           Compose controls, progression, gifts, settings
-└── util/         battery and step monitoring
+```bash
+./gradlew -PpocketPython=/absolute/path/to/python lint testDebugUnitTest assembleDebug
 ```
 
----
+The Abby conversion workflow is an explicit maintenance action because its source parts are fetched separately. It is not required for an ordinary build of the checked-in Abby runtime pack.
 
-## Progression philosophy
+A local release build is unsigned unless all four `POCKET_RELEASE_*` signing values are configured. The signed release workflow requires all four values. See [release signing certificate](docs/RELEASE_SIGNING_CERTIFICATE.md).
 
-Pocket Familiar should reward normal life rather than dictate it.
+## v5.3.0 release candidate
 
-- All activities can progress every character
-- Favorite activities only add modest bonuses and special reactions
-- Non-preferred activities never reduce XP
-- No punishment for missed streaks or inactivity
-- Gifts, play, steps, music, discoveries, and memories all contribute to the relationship loop
+- Release target: **v5.3.0**, Android versionCode **5003000**.
+- Source branch: `pocket-development`; the signed release workflow must run tests and verify continuity with the existing signing certificate before publication.
+- Android validation run [#955](https://github.com/saed7396-lgtm/Pocket/actions/runs/49036046930) passed on commit `efd339e6e53b5a2e04176878ed7574d5ebfbcf21`, including tests, lint, APK assembly, and release signature continuity. This is CI validation, not physical-device verification.
+- The release is not published yet. v5.1.0 remains the latest public release until a signed release workflow completes.
+- Physical-device checks remain outstanding. See [the device verification checklist](docs/FINAL_DEVICE_TEST_CHECKLIST.md); CI success alone does not close those checks.
 
----
+## v5.1.0 release and verification
 
-## Roadmap
+- Published release: **v5.1.0**, Android versionCode **5001000**.
+- Release source: `pocket-development` commit `c9b6a718e534b5064d8e99b0f65160f69b93e4d2`. That published build predates the complete Blue-haired Girl removal now applied on `pocket-development`.
+- APK: [app-release.apk](https://github.com/saed7396-lgtm/Pocket/releases/download/v5.1.0/app-release.apk).
+- APK SHA-256: `0ffa5653ac6930e6eda3330d87a0b946487713dca0296e3bf406a5e4be471e89`.
+- Android validation run [#842](https://github.com/saed7396-lgtm/Pocket/actions/runs/48809688398) passed on the release source commit. It ran workflow syntax validation, Python importer tests, Forest Fairy import/validation, Android Lint, Kotlin unit tests, debug/release APK assembly, and Android instrumentation-test compilation.
+- Signed release run [#211](https://github.com/saed7396-lgtm/Pocket/actions/runs/48812615607) passed. It used the workflow definition on `main`, checked out the development branch at the same source commit, built the signed APK, and verified the APK signature. The newer release guard on `pocket-development` was not the workflow definition used for this release.
+- Forest Fairy importer output reported 30 categories / 194 frames. It emitted zero-edge-clearance warnings for `jump.png`, `happy.png`, and `play.png`. These warnings require visual review; they are not proof of clipping.
+- **Physical-device verification for v5.1.0 is not recorded.** CI success and APK assembly do not prove on-device animation scale, baseline consistency, overlay lifecycle, touch behavior, battery use, or backup/restore.
 
-- [x] Multi-character sprite/atlas support
-- [x] Grab and two-dimensional throw physics
-- [x] Per-familiar physical profiles
-- [x] Cute reaction animation states
-- [x] Touch play and juggle/catch scoring foundation
-- [x] Bond XP, Play XP, Charms, gifts, achievements, step rewards
-- [x] Locked EMK + Seraphi Astrea canon/story foundation
-- [ ] Day/night form switching
-- [ ] EMK production day-form sprite packs
-- [ ] EMK production night spirit-animal sprite packs
-- [ ] Seraphi Base Spirit runtime character
-- [ ] Seraphi Ascended Spirit unlock
-- [ ] Memory/discovery system
-- [ ] Seraphi Restored Human story unlock
-- [ ] Music playback reactions
-- [ ] Cloud backup/sync
-- [ ] Original-character familiar creator
+See [the device verification checklist](docs/FINAL_DEVICE_TEST_CHECKLIST.md) and [implementation status](docs/ROADMAP_IMPLEMENTATION_STATUS.md) for outstanding work.
 
----
+## Development safety
 
-## License
-
-MIT
+- Keep active work on `pocket-development`.
+- Do not rewrite published release tags.
+- Preserve active character artwork, source archives, licenses, and retained user data.
+- Do not describe CI compilation as a completed physical-device test.
+- Keep changes small and reversible.

@@ -9,7 +9,7 @@ data class FamiliarPhysicsProfile(
     val mass: Float = 1.0f,
     val gravityScale: Float = 1.0f,
     val airDrag: Float = 0.65f,
-    val restitution: Float = 0.34f,
+    val restitution: Float = 0.52f,
     val floorFriction: Float = 0.72f,
     val maxThrowSpeed: Float = 2600f,
     val angularDamping: Float = 0.93f,

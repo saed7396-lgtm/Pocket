@@ -6,6 +6,7 @@ import android.graphics.Point
 import android.os.Build
 import android.util.Log
 import android.view.Gravity
+import android.view.View
 import android.view.MotionEvent
 import android.view.VelocityTracker
 import android.view.WindowManager
@@ -17,12 +18,12 @@ import kotlin.math.hypot
 import kotlin.math.roundToInt
 
 private const val TAG = "PetOverlayManager"
-private const val TAP_MAX_MS = 220L
-private const val DOUBLE_TAP_WINDOW_MS = 320L
-private const val TAP_MOVE_FRACTION = 0.18f
+private const val TAP_MAX_MS = 380L
+private const val DOUBLE_TAP_WINDOW_MS = 360L
+private const val TAP_MOVE_FRACTION = 0.24f
 private const val PET_MOVE_FRACTION = 0.65f
 private const val TICKLE_MAX_MS = 900L
-private const val FLICK_OVERRIDE_PX_S = 180f
+private const val FLICK_OVERRIDE_PX_S = 550f
 
 class PetOverlayManager(
     private val context: Context,
@@ -92,12 +93,39 @@ class PetOverlayManager(
         params.x = x.roundToInt()
         params.y = y.roundToInt()
         try { windowManager.updateViewLayout(view, params) } catch (e: Exception) { Log.e(TAG, "updatePosition failed", e) }
+        refreshScreenEdgeAlignment()
+    }
+
+    private fun refreshScreenEdgeAlignment() {
+        val params = layoutParams ?: return
+        petView?.setScreenEdgeAlignment(
+            atLeft = params.x <= 0,
+            atRight = params.x >= getScreenWidth() - params.width,
+            atTop = params.y <= 0,
+            atBottom = params.y >= getScreenHeight() - params.height - getNavBarHeightPx(),
+        )
     }
 
     fun applyState(state: PetState) { petView?.applyState(state) }
     fun setProfile(profile: PetProfile) { petView?.setProfile(profile) }
+    fun setSpecialCharacterProfile(profile: com.mikazuki.pocketfamiliar.model.SpecialCharacterProfile?) {
+        petView?.setSpecialCharacterProfile(profile)
+    }
+    fun playSpecialAnimation(category: String, loop: Boolean? = null, forceRestart: Boolean = false): Boolean =
+        petView?.playSpecialAnimation(category, loop, forceRestart) ?: false
+    fun playMusicAnimation(category: String): Boolean = petView?.playMusicAnimation(category) ?: false
+    fun playMusicRest(): Boolean = petView?.playMusicRest() ?: false
+    fun cancelMusicAnimation() { petView?.cancelMusicAnimation() }
     fun setTheme(theme: FamiliarTheme) { themeView?.setTheme(theme) }
-    fun tick() { petView?.tick() }
+
+    fun setCleanMode(enabled: Boolean) {
+        themeView?.visibility = if (enabled) View.INVISIBLE else View.VISIBLE
+    }
+    fun setAnimationSpeed(multiplier: Float) { petView?.setAnimationSpeed(multiplier) }
+    fun tick() {
+        petView?.tick()
+        refreshScreenEdgeAlignment()
+    }
 
     fun updatePetSize(petScale: Float) {
         val params = layoutParams ?: return
@@ -106,6 +134,7 @@ class PetOverlayManager(
         params.width = sizePx
         params.height = sizePx
         try { windowManager.updateViewLayout(view, params) } catch (e: Exception) { Log.e(TAG, "updatePetSize failed", e) }
+        refreshScreenEdgeAlignment()
     }
 
     fun currentX(): Int = layoutParams?.x ?: 0
@@ -119,6 +148,15 @@ class PetOverlayManager(
         @Suppress("DEPRECATION") Point().also { windowManager.defaultDisplay.getSize(it) }.y
     }
 
+    fun getImeInsetPx(): Int = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        runCatching {
+            val metrics = windowManager.currentWindowMetrics
+            if (metrics.windowInsets.isVisible(android.view.WindowInsets.Type.ime())) {
+                metrics.windowInsets.getInsets(android.view.WindowInsets.Type.ime()).bottom
+            } else 0
+        }.getOrDefault(0)
+    } else 0
+
     fun getNavBarHeightPx(): Int = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
         windowManager.currentWindowMetrics.windowInsets.getInsets(android.view.WindowInsets.Type.navigationBars()).bottom
     } else {
@@ -126,12 +164,22 @@ class PetOverlayManager(
         if (id > 0) context.resources.getDimensionPixelSize(id) else 0
     }
 
+    /** Track screen-space motion because the overlay window follows the finger during a drag. */
+    private fun addRawMovement(event: MotionEvent) {
+        val tracker = velocityTracker ?: return
+        val rawEvent = MotionEvent.obtain(event)
+        rawEvent.setLocation(event.rawX, event.rawY)
+        tracker.addMovement(rawEvent)
+        rawEvent.recycle()
+    }
+
     private fun handleTouch(event: MotionEvent): Boolean {
         val params = layoutParams ?: return false
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 velocityTracker?.recycle()
-                velocityTracker = VelocityTracker.obtain().also { it.addMovement(event) }
+                velocityTracker = VelocityTracker.obtain()
+                addRawMovement(event)
                 grabOffsetX = event.x
                 grabOffsetY = event.y
                 touchDownRawX = event.rawX
@@ -144,26 +192,32 @@ class PetOverlayManager(
                 return true
             }
             MotionEvent.ACTION_MOVE -> {
-                velocityTracker?.addMovement(event)
+                addRawMovement(event)
                 totalTouchTravel += hypot(event.rawX - lastRawX, event.rawY - lastRawY)
                 lastRawX = event.rawX
                 lastRawY = event.rawY
                 params.x = (event.rawX - grabOffsetX).roundToInt()
                 params.y = (event.rawY - grabOffsetY).roundToInt()
                 try { windowManager.updateViewLayout(petView, params) } catch (e: Exception) { Log.e(TAG, "Drag move update failed", e) }
+                refreshScreenEdgeAlignment()
                 onDragMoved(params.x.toFloat(), params.y.toFloat())
                 return true
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                velocityTracker?.addMovement(event)
-                velocityTracker?.computeCurrentVelocity(1000)
-                val vx = velocityTracker?.xVelocity ?: 0f
-                val vy = velocityTracker?.yVelocity ?: 0f
+                val wasCancelled = event.actionMasked == MotionEvent.ACTION_CANCEL
+                if (wasCancelled) {
+                    velocityTracker?.clear()
+                } else {
+                    addRawMovement(event)
+                    velocityTracker?.computeCurrentVelocity(1000)
+                }
+                val vx = if (wasCancelled) 0f else velocityTracker?.xVelocity ?: 0f
+                val vy = if (wasCancelled) 0f else velocityTracker?.yVelocity ?: 0f
                 val releaseSpeed = hypot(vx, vy)
                 velocityTracker?.recycle()
                 velocityTracker = null
 
-                if (event.actionMasked == MotionEvent.ACTION_UP && releaseSpeed < FLICK_OVERRIDE_PX_S) {
+                if (!wasCancelled && releaseSpeed < FLICK_OVERRIDE_PX_S) {
                     classifyTouch(event.eventTime, event.x, event.y)?.let(onTouchInteraction)
                 }
                 onDragReleased(vx, vy)
@@ -203,7 +257,17 @@ class PetOverlayManager(
 
     private fun scaleToPx(petScale: Float): Int {
         val density = context.resources.displayMetrics.density
-        return (petScale * 64f * density).roundToInt().coerceAtLeast(32)
+        return (petScale.coerceIn(0.35f, 3f) * 64f * density).roundToInt().coerceIn((24f * density).roundToInt(), (192f * density).roundToInt())
+    }
+
+    /** Allow both overlay layers to occupy the display cutout/status-bar region. */
+    private fun WindowManager.LayoutParams.allowDisplayCutout() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            @Suppress("DEPRECATION")
+            layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+        }
     }
 
     private fun buildLayoutParams(sizePx: Int, x: Int, y: Int): WindowManager.LayoutParams = WindowManager.LayoutParams(
@@ -212,6 +276,7 @@ class PetOverlayManager(
         PixelFormat.TRANSLUCENT,
     ).apply {
         gravity = Gravity.TOP or Gravity.START
+        allowDisplayCutout()
         this.x = x
         this.y = y
     }
@@ -228,5 +293,6 @@ class PetOverlayManager(
         PixelFormat.TRANSLUCENT,
     ).apply {
         gravity = Gravity.TOP or Gravity.START
+        allowDisplayCutout()
     }
 }

@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "character_id": "mono_pixel_test",
+  "display_name": "MonoPixelArt · Test Warrior",
+  "manifest_type": "regular_sprite_strip",
+  "frame_dimensions": {
+    "width": 96,
+    "height": 64
+  },
+  "animations": {
+    "idle": {
+      "file": "mono_test_idle.png",
+      "frame_count": 11,
+      "frame_width": 96,
+      "frame_height": 64,
+      "frame_duration_ms": 260,
+      "fps": 3.8462,
+      "loop": true,
+      "frame_order": "left_to_right"
+    },
+    "walk": {
+      "file": "mono_test_walk.png",
+      "frame_count": 10,
+      "frame_width": 96,
+      "frame_height": 64,
+      "frame_duration_ms": 135,
+      "fps": 7.4074,
+      "loop": true,
+      "frame_order": "left_to_right"
+    },
+    "run": {
+      "file": "mono_test_run.png",
+      "frame_count": 8,
+      "frame_width": 96,
+      "frame_height": 64,
+      "frame_duration_ms": 105,
+      "fps": 9.5238,
+      "loop": true,
+      "frame_order": "left_to_right"
+    },
+    "jump": {
+      "file": "mono_test_jump.png",
+      "frame_count": 6,
+      "frame_width": 96,
+      "frame_height": 64,
+      "frame_duration_ms": 115,
+      "fps": 8.6957,
+      "loop": false,
+      "frame_order": "left_to_right"
+    },
+    "fall": {
+      "file": "mono_test_fall.png",
+      "frame_count": 4,
+      "frame_width": 96,
+      "frame_height": 64,
+      "frame_duration_ms": 145,
+      "fps": 6.8966,
+      "loop": true,
+      "frame_order": "left_to_right"
+    },
+    "climb": {
+      "file": "mono_test_climb.png",
+      "frame_count": 6,
+      "frame_width": 96,
+      "frame_height": 64,
+      "frame_duration_ms": 165,
+      "fps": 6.0606,
+      "loop": true,
+      "frame_order": "left_to_right"
+    },
+    "sleep": {
+      "file": "mono_test_sleep.png",
+      "frame_count": 5,
+      "frame_width": 96,
+      "frame_height": 64,
+      "frame_duration_ms": 650,
+      "fps": 1.5385,
+      "loop": true,
+      "frame_order": "left_to_right"
+    },
+    "special": {
+      "file": "mono_test_special.png",
+      "frame_count": 11,
+      "frame_width": 96,
+      "frame_height": 64,
+      "frame_duration_ms": 125,
+      "fps": 8.0,
+      "loop": false,
+      "frame_order": "left_to_right"
+    },
+    "dash": {
+      "file": "mono_test_dash.png",
+      "frame_count": 5,
+      "frame_width": 96,
+      "frame_height": 64,
+      "frame_duration_ms": 90,
+      "fps": 11.1111,
+      "loop": false,
+      "frame_order": "left_to_right"
+    },
+    "hurt": {
+      "file": "mono_test_hurt.png",
+      "frame_count": 3,
+      "frame_width": 96,
+      "frame_height": 64,
+      "frame_duration_ms": 180,
+      "fps": 5.5556,
+      "loop": false,
+      "frame_order": "left_to_right"
+    }
+  },
+  "animation_count": 10,
+  "total_frames": 69,
+  "avatar_source": {
+    "type": "drawable",
+    "file": "mono_test_preview.png"
+  }
+}

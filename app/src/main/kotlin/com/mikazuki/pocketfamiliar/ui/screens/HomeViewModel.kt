@@ -24,9 +24,6 @@ import com.mikazuki.pocketfamiliar.model.PetSettings
 import com.mikazuki.pocketfamiliar.service.ACTION_DEBUG_STATE
 import com.mikazuki.pocketfamiliar.service.EXTRA_DEBUG_STATE
 import com.mikazuki.pocketfamiliar.service.PetOverlayService
-import com.mikazuki.pocketfamiliar.story.data.StoryProgressRepository
-import com.mikazuki.pocketfamiliar.story.model.StoryEpisode
-import com.mikazuki.pocketfamiliar.story.model.StoryProgress
 import com.mikazuki.pocketfamiliar.util.BatteryMonitor
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -34,20 +31,21 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.net.HttpURLConnection
+import java.net.URL
+import org.json.JSONObject
 
 class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repository = PetSettingsRepository(application)
     private val progressRepository = FamiliarProgressRepository(application)
     private val gameplayRepository = FamiliarGameplayRepository(application)
-    private val storyRepository = StoryProgressRepository(application)
     private val batteryMonitor = BatteryMonitor(application)
 
     val settings: StateFlow<PetSettings> = repository.settingsFlow
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PetSettings())
-
-    val storyProgress: StateFlow<StoryProgress> = storyRepository.progressFlow
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), StoryProgress())
 
     val batteryState: StateFlow<BatteryState> = batteryMonitor.batteryState
     val giftCatalog: List<FamiliarGift> = FamiliarGiftCatalog.all
@@ -66,10 +64,11 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     val achievementCount: StateFlow<Int> = _achievementCount.asStateFlow()
 
     private val _giftMessage = MutableStateFlow<String?>(null)
+    private val _updateCheckMessage = MutableStateFlow<String?>(null)
+    val updateCheckMessage: StateFlow<String?> = _updateCheckMessage.asStateFlow()
+    private val _latestReleaseUrl = MutableStateFlow<String?>(null)
+    val latestReleaseUrl: StateFlow<String?> = _latestReleaseUrl.asStateFlow()
     val giftMessage: StateFlow<String?> = _giftMessage.asStateFlow()
-
-    private val _storyMessage = MutableStateFlow<String?>(null)
-    val storyMessage: StateFlow<String?> = _storyMessage.asStateFlow()
 
     init {
         batteryMonitor.register()
@@ -97,7 +96,12 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         Build.VERSION.SDK_INT < Build.VERSION_CODES.Q ||
             getApplication<Application>().checkSelfPermission(Manifest.permission.ACTIVITY_RECOGNITION) == PackageManager.PERMISSION_GRANTED
 
-    fun startPet() = sendServiceIntent(Intent(getApplication(), PetOverlayService::class.java))
+    fun startPet(characterId: String? = null) = viewModelScope.launch {
+        // Gallery Start must launch the card's character, not whichever profile
+        // happened to be selected before opening the gallery.
+        if (characterId != null) repository.setSelectedPetId(characterId)
+        sendServiceIntent(Intent(getApplication(), PetOverlayService::class.java))
+    }
 
     fun stopPet() {
         getApplication<Application>().stopService(Intent(getApplication(), PetOverlayService::class.java))
@@ -117,23 +121,6 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         else context.startService(intent)
     }
 
-    fun completeStoryEpisode(episode: StoryEpisode) {
-        viewModelScope.launch {
-            val firstCompletion = storyRepository.completeEpisode(episode.id, episode.memoryRewardId)
-            if (firstCompletion) {
-                val rewardFamiliarId = episode.focusFamiliarId ?: settings.value.selectedPetId
-                val reward = FamiliarReward(bondXp = 25, charms = 10)
-                val updated = progressRepository.addReward(rewardFamiliarId, reward)
-                if (settings.value.selectedPetId == rewardFamiliarId) {
-                    _progress.value = updated
-                }
-                _storyMessage.value = "${episode.memoryRewardTitle} recovered · +25 Bond XP · +10 Charms for ${PetRegistry.getById(rewardFamiliarId).displayName}"
-            } else {
-                _storyMessage.value = "${episode.title} replay complete."
-            }
-        }
-    }
-
     fun redeemGift(gift: FamiliarGift) {
         val id = settings.value.selectedPetId
         val profile = PetRegistry.getById(id)
@@ -147,8 +134,9 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         val reward = FamiliarRewardEngine.rewardForGift(gift, profile.preferences)
         _progress.value = progressRepository.addReward(id, reward)
         gameplayRepository.addGift(id)
+        refreshProgress(id)
         _giftMessage.value = if (reward.preferenceBonusApplied) {
-            "${profile.displayName} loves ${gift.displayName}! Bonus Bond XP."
+            "${profile.displayName} loves ${gift.displayName}! a favorite gift."
         } else {
             "${profile.displayName} enjoyed ${gift.displayName}."
         }
@@ -165,7 +153,60 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
     fun clearDebugThemes() = viewModelScope.launch { repository.clearDebugThemes() }
     fun clearGiftMessage() { _giftMessage.value = null }
-    fun clearStoryMessage() { _storyMessage.value = null }
+
+    fun resetSettings() = viewModelScope.launch {
+        repository.resetSettings()
+        refreshPermissionsAndProgress()
+    }
+
+    fun checkForUpdates() = viewModelScope.launch {
+        _updateCheckMessage.value = "Checking GitHub for updates…"
+        _latestReleaseUrl.value = null
+        val result = runCatching {
+            withContext(Dispatchers.IO) {
+                val connection = (URL("https://api.github.com/repos/saed7396-lgtm/Pocket/releases/latest").openConnection() as HttpURLConnection).apply {
+                    requestMethod = "GET"
+                    connectTimeout = 8_000
+                    readTimeout = 8_000
+                    setRequestProperty("Accept", "application/vnd.github+json")
+                    setRequestProperty("X-GitHub-Api-Version", "2022-11-28")
+                }
+                try {
+                    if (connection.responseCode !in 200..299) error("GitHub returned HTTP ${connection.responseCode}")
+                    val payload = connection.inputStream.bufferedReader().use { it.readText() }
+                    val release = JSONObject(payload)
+                    val tag = release.optString("tag_name").removePrefix("v")
+                    val url = release.optString("html_url")
+                    require(tag.isNotBlank() && url.startsWith("https://github.com/")) { "Invalid release response" }
+                    tag to url
+                } finally {
+                    connection.disconnect()
+                }
+            }
+        }
+        result.onSuccess { (latest, url) ->
+            val current = getApplication<Application>().packageManager
+                .getPackageInfo(getApplication<Application>().packageName, 0).versionName.orEmpty()
+            _latestReleaseUrl.value = url
+            _updateCheckMessage.value = if (compareVersions(latest, current) > 0) {
+                "Update available: v$latest (installed: v$current)."
+            } else {
+                "You're up to date · v$current."
+            }
+        }.onFailure {
+            _updateCheckMessage.value = "Couldn't check for updates. Check your connection and try again."
+        }
+    }
+
+    private fun compareVersions(left: String, right: String): Int {
+        val a = Regex("\\d+").findAll(left).mapNotNull { it.value.toIntOrNull() }.toList()
+        val b = Regex("\\d+").findAll(right).mapNotNull { it.value.toIntOrNull() }.toList()
+        for (index in 0 until maxOf(a.size, b.size)) {
+            val comparison = (a.getOrElse(index) { 0 }).compareTo(b.getOrElse(index) { 0 })
+            if (comparison != 0) return comparison
+        }
+        return 0
+    }
 
     private fun refreshProgress(id: String) {
         _progress.value = progressRepository.load(id)
@@ -174,8 +215,17 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setPetSize(value: Float) = viewModelScope.launch { repository.setPetSize(value) }
     fun setMovementSpeed(value: Float) = viewModelScope.launch { repository.setMovementSpeed(value) }
+    fun setAnimationSpeed(value: Float) = viewModelScope.launch { repository.setAnimationSpeed(value) }
     fun setSleepEnabled(value: Boolean) = viewModelScope.launch { repository.setSleepEnabled(value) }
     fun setAutoStartOnBoot(value: Boolean) = viewModelScope.launch { repository.setAutoStartOnBoot(value) }
     fun setSelectedPetId(id: String) = viewModelScope.launch { repository.setSelectedPetId(id) }
-    fun setUseFamiliarForm(value: Boolean) = viewModelScope.launch { repository.setUseFamiliarForm(value) }
+    fun setCleanMode(value: Boolean) = viewModelScope.launch { repository.setCleanMode(value) }
+    fun setGyroscopeEnabled(value: Boolean) = viewModelScope.launch { repository.setGyroscopeEnabled(value) }
+    fun setKeyboardClimbingLoopEnabled(value: Boolean) = viewModelScope.launch { repository.setKeyboardClimbingLoopEnabled(value) }
+    fun setSurpriseVisitorsEnabled(value: Boolean) = viewModelScope.launch { repository.setSurpriseVisitorsEnabled(value) }
+    fun setTopRestingEnabled(value: Boolean) = viewModelScope.launch { repository.setTopRestingEnabled(value) }
+    fun setVisitorSizeMultiplier(value: Float) = viewModelScope.launch { repository.setVisitorSizeMultiplier(value) }
+    fun setVisitorIntervalSeconds(value: Float) = viewModelScope.launch { repository.setVisitorIntervalSeconds(value) }
+    fun setGalleryPlaybackSpeed(value: Float) = viewModelScope.launch { repository.setGalleryPlaybackSpeed(value) }
+    fun setButtonScale(value: Float) = viewModelScope.launch { repository.setButtonScale(value) }
 }

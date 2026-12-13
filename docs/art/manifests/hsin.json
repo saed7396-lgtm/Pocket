@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "character_id": "hsin",
+  "manifest_type": "regular_sprite_strip",
+  "frame_dimensions": {
+    "width": 200,
+    "height": 200
+  },
+  "animations": {
+    "idle": {
+      "file": "hsin_anim_idle.png",
+      "frame_count": 4,
+      "frame_width": 200,
+      "frame_height": 200,
+      "frame_duration_ms": 320,
+      "fps": 3.125,
+      "loop": true,
+      "frame_order": "left_to_right"
+    },
+    "walk": {
+      "file": "hsin_anim_walk.png",
+      "frame_count": 4,
+      "frame_width": 200,
+      "frame_height": 200,
+      "frame_duration_ms": 150,
+      "fps": 6.6667,
+      "loop": true,
+      "frame_order": "left_to_right"
+    },
+    "run": {
+      "file": "hsin_anim_run.png",
+      "frame_count": 4,
+      "frame_width": 200,
+      "frame_height": 200,
+      "frame_duration_ms": 105,
+      "fps": 9.5238,
+      "loop": true,
+      "frame_order": "left_to_right"
+    },
+    "jump_land": {
+      "file": "hsin_anim_jump_land.png",
+      "frame_count": 4,
+      "frame_width": 200,
+      "frame_height": 200,
+      "frame_duration_ms": 130,
+      "fps": 7.6923,
+      "loop": false,
+      "frame_order": "left_to_right"
+    },
+    "special": {
+      "file": "hsin_anim_special.png",
+      "frame_count": 4,
+      "frame_width": 200,
+      "frame_height": 200,
+      "frame_duration_ms": 160,
+      "fps": 6.25,
+      "loop": false,
+      "frame_order": "left_to_right"
+    },
+    "happy": {
+      "file": "hsin_anim_happy.png",
+      "frame_count": 3,
+      "frame_width": 200,
+      "frame_height": 200,
+      "frame_duration_ms": 230,
+      "fps": 4.3478,
+      "loop": false,
+      "frame_order": "left_to_right"
+    },
+    "sleep": {
+      "file": "hsin_anim_sleep.png",
+      "frame_count": 2,
+      "frame_width": 200,
+      "frame_height": 200,
+      "frame_duration_ms": 900,
+      "fps": 1.1111,
+      "loop": true,
+      "frame_order": "left_to_right"
+    }
+  },
+  "animation_count": 7,
+  "total_frames": 25,
+  "avatar_source": {
+    "type": "animation",
+    "animation": "idle",
+    "frame": 0
+  }
+}

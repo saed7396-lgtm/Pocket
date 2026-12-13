@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.StateFlow
  */
 class BatteryMonitor(private val context: Context) {
 
+    private var registered = false
     private val _batteryState = MutableStateFlow(BatteryState())
     val batteryState: StateFlow<BatteryState> = _batteryState
 
@@ -29,17 +30,22 @@ class BatteryMonitor(private val context: Context) {
     }
 
     fun register() {
+        if (registered) return
         val filter = IntentFilter(Intent.ACTION_BATTERY_CHANGED)
         // Sticky broadcast — registerReceiver returns the last broadcast immediately
         val stickyIntent = context.registerReceiver(receiver, filter)
+        registered = true
         stickyIntent?.let { _batteryState.value = it.toBatteryState() }
     }
 
     fun unregister() {
+        if (!registered) return
         try {
             context.unregisterReceiver(receiver)
         } catch (_: IllegalArgumentException) {
             // Already unregistered — safe to ignore
+        } finally {
+            registered = false
         }
     }
 

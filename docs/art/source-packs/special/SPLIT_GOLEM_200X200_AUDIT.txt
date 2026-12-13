@@ -1,0 +1,13 @@
+Split Golem 200x200 source archive audit
+Archive: split_golem_sheets_200x200.zip
+Files: 8
+Images: 8
+
+idle_sheet.png | 1071907 bytes | 800x800 | RGBA
+walk_sheet.png | 997321 bytes | 800x800 | RGBA
+run_sheet.png | 643566 bytes | 800x600 | RGBA
+jump_sheet.png | 684615 bytes | 800x600 | RGBA
+special_sheet.png | 1410443 bytes | 1000x800 | RGBA
+happy_sheet.png | 741443 bytes | 800x600 | RGBA
+sleep_sheet.png | 733784 bytes | 800x600 | RGBA
+portrait.png | 73741 bytes | 200x200 | RGBA

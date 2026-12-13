@@ -1,0 +1,177 @@
+name: Android validation
+
+on:
+  push:
+    branches:
+      - pocket-development
+  pull_request:
+    branches:
+      - main
+      - pocket-development
+  workflow_dispatch:
+
+concurrency:
+  group: android-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    env:
+      POCKET_RELEASE_KEYSTORE_BASE64: ${{ secrets.POCKET_RELEASE_KEYSTORE_BASE64 }}
+    steps:
+      - name: Check out development branch
+        uses: actions/checkout@v4
+
+      - name: Validate GitHub Actions workflow syntax
+        run: go run github.com/rhysd/actionlint/cmd/actionlint@latest
+
+      - name: Set up Python image validation
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Pillow and run importer tests
+        run: |
+          python -m pip install --disable-pip-version-check Pillow
+          python -m unittest discover -s tools/tests -v
+
+      - name: Generate and validate regular character sprite strips
+        run: python tools/import_character_sprite_packs.py
+
+      - name: Download Forest Fairy source pack
+        run: |
+          mkdir -p docs/art/source-packs/special
+          curl -fL "https://raw.githubusercontent.com/saed7396-lgtm/nothing-browser/main/ForestFairy.zip" -o docs/art/source-packs/special/ForestFairy.zip
+          python - <<'PY'
+          import json
+          import os
+          import tempfile
+          from zipfile import ZipFile
+          archive = "docs/art/source-packs/special/ForestFairy.zip"
+          temporary = archive + ".normalized"
+          with ZipFile(archive, "r") as source, ZipFile(temporary, "w") as target:
+              manifests = 0
+              for item in source.infolist():
+                  data = source.read(item.filename)
+                  if item.filename.lower().endswith("manifest.json"):
+                      manifest = json.loads(data.decode("utf-8"))
+                      if str(manifest.get("character_name", "")).strip().lower() != "forest fairy":
+                          raise SystemExit("Unexpected Forest Fairy manifest character_name")
+                      manifest["character_name"] = "forest_fairy"
+                      manifest["display_name"] = "Forest Fairy"
+                      manifest["frame_width"] = 200
+                      manifest["frame_height"] = 200
+                      raw_animations = manifest.get("animations")
+                      if not isinstance(raw_animations, list) or len(raw_animations) != 30:
+                          raise SystemExit("Forest Fairy must contain exactly 30 animation entries")
+                      one_shot = {"jump", "land", "surprise", "wake_up", "special_ability"}
+                      animations = {}
+                      for entry in raw_animations:
+                          name = entry["name"]
+                          animations[name] = {
+                              "file": entry["filename"],
+                              "frame_count": int(entry["frames"]),
+                              "fps": 8.0,
+                              "loop": name not in one_shot,
+                          }
+                      manifest["animations"] = animations
+                      manifest["supported_categories"] = list(animations)
+                      manifest["avatar_source"] = {
+                          "type": "ui_card",
+                          "file": manifest.get("portrait", {}).get("filename", "portrait.png"),
+                      }
+                      data = (json.dumps(manifest, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+                      manifests += 1
+                  target.writestr(item, data)
+          if manifests != 1:
+              raise SystemExit(f"Expected exactly one manifest, found {manifests}")
+          os.replace(temporary, archive)
+          PY
+
+      - name: Import and validate manifest-driven special-character packs
+        run: python tools/import_special_character_packs.py
+
+      - name: Generate Split Golem runtime sprite resources
+        run: python tools/generate_split_golem_pack.py
+
+      - name: Export and validate manifests for all built-in characters
+        run: python tools/export_character_manifests.py
+
+      - name: Complete Split Golem frame-accurate runtime manifest
+        run: python tools/complete_split_golem_manifest.py
+
+      - name: Commit refreshed character manifests
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f docs/art/manifests/*.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Add exact frame manifests for all built-in characters"
+            git push origin HEAD:pocket-development
+          fi
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Prepare release signing (when repository secrets are configured)
+        if: ${{ env.POCKET_RELEASE_KEYSTORE_BASE64 != '' }}
+        env:
+          KEYSTORE_BASE64: ${{ env.POCKET_RELEASE_KEYSTORE_BASE64 }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/pocket-release.jks"
+          echo "POCKET_RELEASE_STORE_FILE=$RUNNER_TEMP/pocket-release.jks" >> "$GITHUB_ENV"
+
+      - name: Run unit tests, Android Lint, and assemble debug and release APKs
+        env:
+          POCKET_RELEASE_STORE_PASSWORD: ${{ secrets.POCKET_RELEASE_STORE_PASSWORD }}
+          POCKET_RELEASE_KEY_ALIAS: ${{ secrets.POCKET_RELEASE_KEY_ALIAS }}
+          POCKET_RELEASE_KEY_PASSWORD: ${{ secrets.POCKET_RELEASE_KEY_PASSWORD }}
+        run: ./gradlew lint testDebugUnitTest assembleDebug assembleDebugAndroidTest assembleRelease --stacktrace
+
+      - name: Verify release APK signature and certificate continuity
+        shell: bash
+        env:
+          EXPECTED_CERT_SHA256: 8A10810EE57E065FF6D82B70665F5B1AA171FB3F023F3C25888D899D90A8A649
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/release/app-release.apk"
+          test -s "$APK"
+          if [ -z "${POCKET_RELEASE_KEYSTORE_BASE64:-}" ]; then
+            echo "Signing secrets are not configured; this validation artifact is intentionally unsigned."
+            exit 0
+          fi
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          APKSIGNER="$(find "$SDK_ROOT/build-tools" -type f -name apksigner 2>/dev/null | sort -V | tail -n 1 || true)"
+          if [ -z "$APKSIGNER" ]; then
+            echo "::error::Android apksigner was not found."
+            exit 1
+          fi
+          SIGNATURE_INFO="$("$APKSIGNER" verify --verbose --print-certs "$APK" 2>&1)" || {
+            printf '%s\n' "$SIGNATURE_INFO"
+            echo "::error::Release APK signature verification failed."
+            exit 1
+          }
+          printf '%s\n' "$SIGNATURE_INFO"
+          ACTUAL_CERT="$(printf '%s\n' "$SIGNATURE_INFO" | sed -nE 's/.*certificate SHA-256 digest: ([0-9a-fA-F:]+).*/\1/p' | head -n 1 | tr -d ':' | tr '[:lower:]' '[:upper:]')"
+          if [ "$ACTUAL_CERT" != "$EXPECTED_CERT_SHA256" ]; then
+            echo "::error::Release certificate fingerprint mismatch. Expected $EXPECTED_CERT_SHA256, got ${ACTUAL_CERT:-missing}."
+            exit 1
+          fi
+          echo "APK signature and published release certificate continuity verified."
+
+      - name: Upload debug and release APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: pocket-familiar-debug-and-release-apks
+          path: app/build/outputs/apk/**/*.apk
+          if-no-files-found: error
