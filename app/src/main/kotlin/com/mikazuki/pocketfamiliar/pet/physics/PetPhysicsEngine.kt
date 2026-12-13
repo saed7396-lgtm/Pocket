@@ -35,14 +35,14 @@ class PetPhysicsEngine {
     var petWidth: Int = 128
     var petHeight: Int = 128
     var bottomInsetPx: Int = 0
+    var topInsetPx: Int = 0
     var keyboardInsetPx: Int = 0
     /** Gravity points toward the screen bottom normally and toward the top when inverted. */
     var gravityDirection: Float = 1f
 
-    private val climbCeilingFraction = 0f
     private val maxX get() = (screenWidth - petWidth).toFloat().coerceAtLeast(0f)
     private val maxY get() = (screenHeight - petHeight - bottomInsetPx).toFloat().coerceAtLeast(0f)
-    private val climbCeiling get() = screenHeight * climbCeilingFraction
+    private val climbCeiling get() = topInsetPx.toFloat()
 
     fun update(currentState: PetState, deltaSeconds: Float, movementSpeed: Float): ForcedTransition? =
         when (currentState) {
@@ -151,9 +151,9 @@ class PetPhysicsEngine {
         // The surface opposite gravity is a real screen boundary too.
         // A thrown familiar hitting the ceiling must rebound into the play area
         // instead of escaping above the overlay.
-        val hitOppositeSurface = if (gravityDirection >= 0f) y <= 0f else y >= maxY
+        val hitOppositeSurface = if (gravityDirection >= 0f) y <= climbCeiling else y >= maxY
         if (hitOppositeSurface) {
-            y = if (gravityDirection >= 0f) 0f else maxY
+            y = if (gravityDirection >= 0f) climbCeiling else maxY
             val impactSpeed = kotlin.math.abs(velocityY)
             lastImpactSeverity = severityForImpact(impactSpeed)
             impactCount += 1
@@ -161,9 +161,9 @@ class PetPhysicsEngine {
             return null
         }
 
-        val hitGravitySurface = if (gravityDirection >= 0f) y >= maxY else y <= 0f
+        val hitGravitySurface = if (gravityDirection >= 0f) y >= maxY else y <= climbCeiling
         if (hitGravitySurface) {
-            y = if (gravityDirection >= 0f) maxY else 0f
+            y = if (gravityDirection >= 0f) maxY else climbCeiling
             val impactSpeed = kotlin.math.abs(velocityY)
             lastImpactSeverity = severityForImpact(impactSpeed)
             impactCount += 1
@@ -227,12 +227,18 @@ class PetPhysicsEngine {
         else -> ImpactSeverity.CATASTROPHIC
     }
 
-    fun onScreenSizeChanged(newWidth: Int, newHeight: Int, newBottomInset: Int = bottomInsetPx) {
+    fun onScreenSizeChanged(
+        newWidth: Int,
+        newHeight: Int,
+        newBottomInset: Int = bottomInsetPx,
+        newTopInset: Int = topInsetPx,
+    ) {
         screenWidth = newWidth.coerceAtLeast(0)
         screenHeight = newHeight.coerceAtLeast(0)
         bottomInsetPx = newBottomInset.coerceAtLeast(0)
+        topInsetPx = newTopInset.coerceAtLeast(0).coerceAtMost(maxY.toInt())
         x = x.coerceIn(0f, maxX)
-        y = y.coerceIn(0f, maxY)
+        y = y.coerceIn(topInsetPx.toFloat(), maxY)
     }
 }
 

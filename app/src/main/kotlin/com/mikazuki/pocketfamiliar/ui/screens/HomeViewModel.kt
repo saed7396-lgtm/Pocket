@@ -218,6 +218,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     fun setAnimationSpeed(value: Float) = viewModelScope.launch { repository.setAnimationSpeed(value) }
     fun setSleepEnabled(value: Boolean) = viewModelScope.launch { repository.setSleepEnabled(value) }
     fun setAutoStartOnBoot(value: Boolean) = viewModelScope.launch { repository.setAutoStartOnBoot(value) }
+    fun setHapticFeedbackEnabled(value: Boolean) = viewModelScope.launch { repository.setHapticFeedbackEnabled(value) }
     fun setSelectedPetId(id: String) = viewModelScope.launch { repository.setSelectedPetId(id) }
     fun setCleanMode(value: Boolean) = viewModelScope.launch { repository.setCleanMode(value) }
     fun setGyroscopeEnabled(value: Boolean) = viewModelScope.launch { repository.setGyroscopeEnabled(value) }

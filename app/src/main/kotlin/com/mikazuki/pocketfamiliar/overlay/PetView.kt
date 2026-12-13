@@ -38,6 +38,7 @@ class PetView(context: Context) : View(context) {
     private var specialOverrideAnimation: PetAnimation? = null
     private var specialOverrideCategory: String? = null
     private var musicOverrideActive: Boolean = false
+    private var activeSwingProfile: SwingMotion.Profile? = null
     private var currentAnimation: PetAnimation? = null
     private var currentState: PetState = PetState.Idle
     private var currentFrameIndex: Int = 0
@@ -75,6 +76,7 @@ class PetView(context: Context) : View(context) {
         specialOverrideAnimation = null
         specialOverrideCategory = null
         musicOverrideActive = false
+        activeSwingProfile = null
         assetStripCache.clear()
         visualColorFilter = newProfile.visualTint?.let { PorterDuffColorFilter(it, PorterDuff.Mode.SRC_ATOP) }
         pixelPaint.colorFilter = visualColorFilter
@@ -155,11 +157,15 @@ class PetView(context: Context) : View(context) {
         specialOverrideAnimation = null
         specialOverrideCategory = null
         musicOverrideActive = false
+        activeSwingProfile = null
         assetStripCache.clear()
         currentAnimation = null
         currentFrameIndex = 0
         loadAnimationForCurrentState()
     }
+
+    fun hasSpecialAnimation(category: String): Boolean =
+        specialCharacterProfile?.animations?.containsKey(category) == true
 
     /** Plays a manifest category using its authored loop flag unless explicitly overridden. */
     fun playSpecialAnimation(
@@ -172,6 +178,10 @@ class PetView(context: Context) : View(context) {
         if (specialOverrideAnimation != null && !musicOverrideActive &&
             specialOverrideAnimation?.loop == false && !forceRestart
         ) return false
+        val swingProfile = if (category == "swing") {
+            if (!hasSpecialAnimation("swing")) return false
+            SwingMotion.profileFor(specialCharacterProfile?.id.orEmpty()) ?: return false
+        } else null
         val animation = if (specialAnimationController != null) {
             specialAnimationController?.animationForPlayback(category, loop)
         } else {
@@ -179,6 +189,7 @@ class PetView(context: Context) : View(context) {
                 if (loop == null) candidate else candidate.copy(loop = loop)
             }
         } ?: return false
+        activeSwingProfile = swingProfile
         specialOverrideCategory = category
         specialOverrideAnimation = animation
         musicOverrideActive = false
@@ -274,6 +285,7 @@ class PetView(context: Context) : View(context) {
             // ambient prop animation such as swing or ceiling crawl.
             specialOverrideCategory = "wake_up"
             specialOverrideAnimation = wakeAnimation.copy(loop = false)
+            activeSwingProfile = null
             musicOverrideActive = false
         } else if (specialOverrideAnimation != null && specialOverrideAnimation?.loop == true) {
             // Looping locomotion/prop animations belong to their current phase only.
@@ -281,6 +293,7 @@ class PetView(context: Context) : View(context) {
             // remain stuck over sleep, falling, and landing animations.
             specialOverrideAnimation = null
             specialOverrideCategory = null
+            activeSwingProfile = null
         } else if (specialOverrideAnimation != null) {
             // Keep the action visible; the current state is restored automatically
             // when its final frame completes.
@@ -333,6 +346,7 @@ class PetView(context: Context) : View(context) {
                 val completedCategory = specialOverrideCategory
                 specialOverrideAnimation = null
                 specialOverrideCategory = null
+                activeSwingProfile = null
                 musicOverrideActive = false
                 currentAnimation = null
                 currentFrameIndex = 0
@@ -376,11 +390,9 @@ class PetView(context: Context) : View(context) {
         if (w <= 0 || h <= 0) return
 
         canvas.save()
-        if (specialOverrideCategory == "swing") {
-            // Match the rope's pivot and phase, then lower the familiar by
-            // roughly one camera-lens diameter so its body sits on the seat.
-            canvas.rotate(SwingMotion.angleDegrees(), w / 2f, 0f)
-            canvas.translate(0f, 24f * resources.displayMetrics.density)
+        activeSwingProfile?.let { swing ->
+            canvas.rotate(SwingMotion.angleDegrees(swing), w / 2f, 0f)
+            canvas.translate(0f, SwingMotion.characterVerticalOffsetPx(h, resources.displayMetrics.density, swing))
         }
         if (flipped) canvas.scale(-1f, 1f, w / 2f, h / 2f)
         canvas.translate(if (flipped) -edgeOffsetX else edgeOffsetX, edgeOffsetY)

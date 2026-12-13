@@ -697,6 +697,14 @@ private fun SettingsScreen(vm: HomeViewModel, modifier: Modifier = Modifier) {
                         Text("Adjusts button height across Home, Gallery, Collection, Settings and Workshop.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     3 -> SettingsGroup("Behavior", "Small preferences for your companion's routine.") {
+                        SettingToggle("Haptic feedback", settings.hapticFeedbackEnabled, vm::setHapticFeedbackEnabled)
+                        Text(
+                            if (settings.hapticFeedbackEnabled) "Vibrates on wall/floor impacts and throws."
+                            else "Impact and throw vibrations are disabled.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        HorizontalDivider()
                         SettingToggle("Spontaneous naps", settings.sleepEnabled, vm::setSleepEnabled)
                         Text("Allows naps during normal idle behavior. It does not disable deliberate resting-place visits.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         HorizontalDivider()

@@ -37,6 +37,7 @@ class PetSettingsRepository(private val context: Context) {
         val ANIMATION_SPEED = floatPreferencesKey("animation_speed")
         val SLEEP_ENABLED = booleanPreferencesKey("sleep_enabled")
         val AUTO_START = booleanPreferencesKey("auto_start_on_boot")
+        val HAPTIC_FEEDBACK_ENABLED = booleanPreferencesKey("haptic_feedback_enabled")
         val SELECTED_PET_ID = stringPreferencesKey("selected_pet_id")
         val CLEAN_MODE = booleanPreferencesKey("clean_mode")
         val SELECTED_THEME_ID = stringPreferencesKey("selected_theme_id")
@@ -58,6 +59,7 @@ class PetSettingsRepository(private val context: Context) {
             animationSpeed = (prefs[Keys.ANIMATION_SPEED] ?: 1.0f).coerceIn(0.1f, 2.0f),
             sleepEnabled = prefs[Keys.SLEEP_ENABLED] ?: true,
             autoStartOnBoot = prefs[Keys.AUTO_START] ?: false,
+            hapticFeedbackEnabled = prefs[Keys.HAPTIC_FEEDBACK_ENABLED] ?: true,
             selectedPetId = normalizePetId(prefs[Keys.SELECTED_PET_ID] ?: "pet"),
             cleanMode = prefs[Keys.CLEAN_MODE] ?: true,
             selectedThemeId = prefs[Keys.SELECTED_THEME_ID] ?: FamiliarThemeCatalog.DEFAULT_THEME_ID,
@@ -81,6 +83,7 @@ class PetSettingsRepository(private val context: Context) {
     suspend fun setAnimationSpeed(value: Float) = context.dataStore.edit { it[Keys.ANIMATION_SPEED] = value.coerceIn(0.1f, 2.0f) }
     suspend fun setSleepEnabled(value: Boolean) = context.dataStore.edit { it[Keys.SLEEP_ENABLED] = value }
     suspend fun setAutoStartOnBoot(value: Boolean) = context.dataStore.edit { it[Keys.AUTO_START] = value }
+    suspend fun setHapticFeedbackEnabled(value: Boolean) = context.dataStore.edit { it[Keys.HAPTIC_FEEDBACK_ENABLED] = value }
     suspend fun setSelectedPetId(value: String) = context.dataStore.edit { it[Keys.SELECTED_PET_ID] = normalizePetId(value) }
     suspend fun setCleanMode(value: Boolean) = context.dataStore.edit { it[Keys.CLEAN_MODE] = value }
     suspend fun setSelectedThemeId(value: String) = context.dataStore.edit { it[Keys.SELECTED_THEME_ID] = value }
@@ -111,6 +114,7 @@ class PetSettingsRepository(private val context: Context) {
         prefs[Keys.ANIMATION_SPEED] = value.animationSpeed.coerceIn(0.1f, 2.0f)
         prefs[Keys.SLEEP_ENABLED] = value.sleepEnabled
         prefs[Keys.AUTO_START] = value.autoStartOnBoot
+        prefs[Keys.HAPTIC_FEEDBACK_ENABLED] = value.hapticFeedbackEnabled
         prefs[Keys.SELECTED_PET_ID] = normalizePetId(value.selectedPetId)
         prefs[Keys.CLEAN_MODE] = value.cleanMode
         prefs[Keys.SELECTED_THEME_ID] = value.selectedThemeId

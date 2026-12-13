@@ -1,6 +1,9 @@
 package com.mikazuki.pocketfamiliar.data
 
+import com.mikazuki.pocketfamiliar.model.PetSettings
+import com.mikazuki.pocketfamiliar.overlay.CharacterRestingSpots
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SettingsNormalizationTest {
@@ -10,6 +13,22 @@ class SettingsNormalizationTest {
     fun retainedCharacterIdsRemainValid() {
         assertEquals("sonic", normalizeSelectedPetId("sonic", knownIds))
         assertEquals("custom_familiar", normalizeSelectedPetId("custom_familiar", knownIds))
+    }
+
+    @Test
+    fun hapticFeedbackIsEnabledByDefault() {
+        assertTrue(PetSettings().hapticFeedbackEnabled)
+    }
+
+    @Test
+    fun originalFavoritePerchesArePreservedAndBuiltInsAreDistinct() {
+        assertEquals(0f, CharacterRestingSpots.preferredFraction("pet"), 0f)
+        assertEquals(0.5f, CharacterRestingSpots.preferredFraction("pimon"), 0f)
+        assertEquals(1f, CharacterRestingSpots.preferredFraction("hsin"), 0f)
+        val ids = listOf("pet","pimon","hsin","abby","red_bouncer","sonic","forest_fairy","chatgpt_cloud","mono_pixel_test","male_hero","split_golem")
+        val fractions = ids.map(CharacterRestingSpots::preferredFraction)
+        assertEquals(ids.size, fractions.toSet().size)
+        assertTrue(fractions.all { it in 0f..1f })
     }
 
     @Test

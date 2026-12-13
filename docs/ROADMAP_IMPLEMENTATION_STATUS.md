@@ -1,6 +1,6 @@
 # Roadmap implementation status
 
-This document describes the current development state on `pocket-development`. Latest published release before the current candidate: **v5.1.0**. Current release candidate: **v5.4.0**, Android versionCode **5004000**.
+This document describes the current development state on `pocket-development`. Latest published release before the current candidate: **v5.1.0**. Current release candidate: **v5.5.0**, Android versionCode **5005000**.
 
 ## Built-in roster and categories
 
@@ -32,7 +32,10 @@ Custom familiars remain supported and use Pet, Pimon, or Hsin as their base. Blu
 | Progression and collection | Persisted Bond/Play XP, levels, achievements, per-character steps, Charms, discovery journal. | Verify persistence and refresh after gameplay/restart. |
 | Custom familiar | Name, foundation, personality, tint, and accessory saved locally. | Verify repeated creation/edit/restart and migration. |
 | Backup/restore | Manual JSON backup and optional scheduled backup to a user-selected folder. | Test invalid files, permissions, provider errors, and preservation after failed restore. |
-| Settings | Swipeable Access, Movement, Display, Behavior, Visitors categories. | Test tab/swipe synchronization and Android permission round-trips. |
+| Settings | Swipeable Access, Movement, Display, Behavior, Visitors categories; persisted haptic-feedback toggle enabled by default. | Test tab/swipe synchronization, haptic ON/OFF behavior, persistence, and Android permission round-trips. |
+| Camera-safe top boundary | Top movement, resting, manual dragging, and visitors respect the measured status-bar/display-cutout inset plus a 12 dp gap. | Verify punch-hole clearance across portrait/landscape, cutout/no-cutout devices, and display resizing. |
+| Individual resting places | All eleven built-in characters have distinct stable favorite top-edge positions; Pet/Pimon/Hsin retain left/center/right. | Verify each character reaches its own perch and random alternatives remain intentional. |
+| Character-aware swing | Only Abby and Forest Fairy, whose manifests contain looping swing strips, can use the swing; seat and character share a character-specific motion profile. Others use a natural resting pose. | Verify seat/body alignment, phase synchronization, scale changes, and fallback for characters without swing art. |
 | Music and battery | Optional media-session detection with AudioManager fallback, character reactions, battery/charging reactions, adaptive overlay pacing. | Check media apps, screen-off behavior, battery, and thermals. |
 
 ## Throwing model
@@ -50,7 +53,7 @@ For Red Bouncer, the profile now raises the speed cap to 2,800 px/s and uses 0.9
 
 ## Release and device verification
 
-- Current candidate: **v5.4.0**, Android versionCode **5004000**.
-- Latest published baseline: **v5.1.0**. A fresh v5.4.0 build and signed release workflow must complete before v5.4.0 can be called published.
+- Current candidate: **v5.5.0**, Android versionCode **5005000**.
+- Latest published baseline: **v5.1.0**. A fresh v5.5.0 build and signed release workflow must complete before v5.5.0 can be called published.
 - Physical-device verification remains outstanding. See [FINAL_DEVICE_TEST_CHECKLIST.md](FINAL_DEVICE_TEST_CHECKLIST.md).
 - Required device checks include install/upgrade, retained data, gallery/profile Start target, Red Bouncer bounce/throw feel, all character animation scale/baseline, overlay lifecycle, wallpaper glass, permissions, backup/restore, and battery/thermal behavior.

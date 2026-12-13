@@ -114,12 +114,12 @@ The Android `preBuild` task generates Split Golem's standard-runtime sprite stri
 
 A local release build is unsigned unless all four `POCKET_RELEASE_*` signing values are configured. The signed release workflow verifies continuity with the published certificate before creating a GitHub Release. See [release signing certificate](docs/RELEASE_SIGNING_CERTIFICATE.md).
 
-## v5.4.0 release candidate
+## v5.5.0 release candidate
 
-- Version: **5.4.0**, Android versionCode **5004000**.
+- Version: **5.5.0**, Android versionCode **5005000**.
 - Source branch: `pocket-development`.
-- Latest application change: [`07b9e678`](https://github.com/saed7396-lgtm/Pocket/commit/07b9e6782a3ff0db09c932e094ec957dc641f25f), which makes Red Bouncer substantially bouncier and raises its throw-speed ceiling while preserving velocity-based throwing.
-- Android validation run [#985](https://github.com/saed7396-lgtm/Pocket/actions/runs/49135201065) passed on that commit. Unit tests, Android Lint, debug/release APK assembly, release-signature verification, and artifact upload all succeeded.
+- This candidate adds a measured camera-safe top boundary, individual character perches, authored-character swing support, and a persisted haptic-feedback setting.
+- The previous v5.4.0 baseline included the Red Bouncer rebound/throw tuning. v5.5.0 validation is pending until the new branch commit completes Android CI.
 - Build artifact: [workflow artifact](https://github.com/saed7396-lgtm/Pocket/actions/runs/49135201065).
 - The release candidate APK has passed CI signing checks. Publication and physical-device installation/verification are separate steps; do not treat CI as proof of on-device behavior.
 - See [implementation status](docs/ROADMAP_IMPLEMENTATION_STATUS.md) and [device checklist](docs/FINAL_DEVICE_TEST_CHECKLIST.md).

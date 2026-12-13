@@ -4,6 +4,14 @@ All notable Pocket Familiar changes are recorded here. See `docs/ROADMAP_IMPLEME
 
 ## [Unreleased] - pocket-development
 
+### v5.5.0 release preparation
+- Bumped the Android version to **5.5.0**, versionCode **5005000**.
+- Added a measured top safe area using system-bar and display-cutout insets, including manual-drag and visitor positioning.
+- Added distinct favorite top-edge perches for all eleven built-in characters while preserving Pet-left, Pimon-center, and Hsin-right.
+- Limited swing behavior to characters with authored looping swing strips (Abby and Forest Fairy), with character-specific seat geometry and synchronized motion.
+- Added a persisted Haptic feedback setting, enabled by default, gating collision and throw vibrations.
+- Added regression coverage for top-inset physics, per-character perch uniqueness, and the haptic default.
+
 ### v5.4.0 release preparation
 - Corrected the intended release version to **v5.4.0**. Android versionCode is **5004000**.
 - The earlier v5.3.0 candidate artifact is not the v5.4.0 release APK. A fresh v5.4.0 build and signature verification are required.

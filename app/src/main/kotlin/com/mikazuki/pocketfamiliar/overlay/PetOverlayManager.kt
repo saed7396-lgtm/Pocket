@@ -25,6 +25,22 @@ private const val PET_MOVE_FRACTION = 0.65f
 private const val TICKLE_MAX_MS = 900L
 private const val FLICK_OVERRIDE_PX_S = 550f
 
+/** Stable individual favorite perches. Pet/Pimon/Hsin retain left/center/right. */
+internal object CharacterRestingSpots {
+    private val fractions = mapOf(
+        "pet" to 0.00f, "pimon" to 0.50f, "hsin" to 1.00f,
+        "abby" to 0.24f, "red_bouncer" to 0.76f, "sonic" to 0.12f,
+        "forest_fairy" to 0.38f, "chatgpt_cloud" to 0.62f,
+        "mono_pixel_test" to 0.88f, "male_hero" to 0.30f,
+        "split_golem" to 0.70f, "custom_familiar" to 0.50f,
+    )
+    fun preferredX(characterId: String, availableWidth: Float): Float =
+        (availableWidth.coerceAtLeast(0f) * (fractions[characterId.lowercase()] ?: 0.50f))
+            .coerceIn(0f, availableWidth.coerceAtLeast(0f))
+    internal fun preferredFraction(characterId: String): Float =
+        fractions[characterId.lowercase()] ?: 0.50f
+}
+
 class PetOverlayManager(
     private val context: Context,
     private val onDragStarted: (startX: Float, startY: Float) -> Unit,
@@ -91,7 +107,7 @@ class PetOverlayManager(
         val params = layoutParams ?: return
         val view = petView ?: return
         params.x = x.roundToInt()
-        params.y = y.roundToInt()
+        params.y = y.roundToInt().coerceAtLeast(getSafeTopInsetPx())
         try { windowManager.updateViewLayout(view, params) } catch (e: Exception) { Log.e(TAG, "updatePosition failed", e) }
         refreshScreenEdgeAlignment()
     }
@@ -101,7 +117,7 @@ class PetOverlayManager(
         petView?.setScreenEdgeAlignment(
             atLeft = params.x <= 0,
             atRight = params.x >= getScreenWidth() - params.width,
-            atTop = params.y <= 0,
+            atTop = params.y <= getSafeTopInsetPx(),
             atBottom = params.y >= getScreenHeight() - params.height - getNavBarHeightPx(),
         )
     }
@@ -113,6 +129,7 @@ class PetOverlayManager(
     }
     fun playSpecialAnimation(category: String, loop: Boolean? = null, forceRestart: Boolean = false): Boolean =
         petView?.playSpecialAnimation(category, loop, forceRestart) ?: false
+    fun supportsSwing(): Boolean = petView?.hasSpecialAnimation("swing") == true
     fun playMusicAnimation(category: String): Boolean = petView?.playMusicAnimation(category) ?: false
     fun playMusicRest(): Boolean = petView?.playMusicRest() ?: false
     fun cancelMusicAnimation() { petView?.cancelMusicAnimation() }
@@ -157,6 +174,23 @@ class PetOverlayManager(
         }.getOrDefault(0)
     } else 0
 
+    /** Status-bar/display-cutout safe top plus a small visual clearance gap. */
+    fun getSafeTopInsetPx(): Int {
+        val density = context.resources.displayMetrics.density
+        val statusBarId = context.resources.getIdentifier("status_bar_height", "dimen", "android")
+        val fallback = if (statusBarId > 0) context.resources.getDimensionPixelSize(statusBarId) else (24f*density).roundToInt()
+        val systemTop = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            runCatching {
+                val insets = windowManager.currentWindowMetrics.windowInsets
+                val statusTop = insets.getInsets(android.view.WindowInsets.Type.statusBars()).top
+                val cutoutBottom = insets.displayCutout?.boundingRects?.maxOfOrNull { it.bottom } ?: 0
+                maxOf(statusTop, cutoutBottom)
+            }.getOrDefault(fallback)
+        } else fallback
+        return (systemTop + (12f*density).roundToInt())
+            .coerceAtMost((getScreenHeight()-petSizePx).coerceAtLeast(0))
+    }
+
     fun getNavBarHeightPx(): Int = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
         windowManager.currentWindowMetrics.windowInsets.getInsets(android.view.WindowInsets.Type.navigationBars()).bottom
     } else {
@@ -197,7 +231,7 @@ class PetOverlayManager(
                 lastRawX = event.rawX
                 lastRawY = event.rawY
                 params.x = (event.rawX - grabOffsetX).roundToInt()
-                params.y = (event.rawY - grabOffsetY).roundToInt()
+                params.y = (event.rawY - grabOffsetY).roundToInt().coerceAtLeast(getSafeTopInsetPx())
                 try { windowManager.updateViewLayout(petView, params) } catch (e: Exception) { Log.e(TAG, "Drag move update failed", e) }
                 refreshScreenEdgeAlignment()
                 onDragMoved(params.x.toFloat(), params.y.toFloat())
@@ -278,7 +312,7 @@ class PetOverlayManager(
         gravity = Gravity.TOP or Gravity.START
         allowDisplayCutout()
         this.x = x
-        this.y = y
+        this.y = y.coerceAtLeast(getSafeTopInsetPx())
     }
 
     private fun buildThemeLayoutParams(): WindowManager.LayoutParams = WindowManager.LayoutParams(

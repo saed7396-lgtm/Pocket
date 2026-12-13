@@ -153,6 +153,32 @@ class PetPhysicsEngineTest {
     }
 
     @Test
+    fun ceilingAndClimbingRespectSafeTopInset() {
+        val engine = PetPhysicsEngine().apply {
+            screenWidth=500; screenHeight=800; petWidth=100; petHeight=100
+            topInsetPx=48; x=0f; y=60f
+        }
+        val transition=engine.update(PetState.ClimbLeft,0.2f,80f)
+        assertEquals(ForcedTransition.CeilingCrawlRight,transition)
+        assertEquals(48f,engine.y,0.001f)
+        engine.update(PetState.CeilingCrawlRight,0.5f,100f)
+        assertEquals(48f,engine.y,0.001f)
+    }
+
+    @Test
+    fun oppositeSurfaceBounceStopsAtSafeTopInset() {
+        val engine=PetPhysicsEngine().apply {
+            screenWidth=500; screenHeight=800; petWidth=100; petHeight=100
+            topInsetPx=48; x=200f; y=60f
+            profile=FamiliarPhysicsProfile(airDrag=0f,gravityScale=0f,restitution=0.5f)
+        }
+        engine.velocityY=-500f
+        engine.update(PetState.Thrown,0.1f,80f)
+        assertEquals(48f,engine.y,0.001f)
+        assertEquals(250f,engine.velocityY,0.001f)
+    }
+
+    @Test
     fun ceilingJumpOffMovesBackIntoVisibleScreen() {
         val engine = PetPhysicsEngine()
 

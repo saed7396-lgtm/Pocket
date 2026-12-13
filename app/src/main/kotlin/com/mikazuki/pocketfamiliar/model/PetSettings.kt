@@ -13,6 +13,8 @@ data class PetSettings(
     val animationSpeed: Float = 1.0f,
     /** Whether the pet is allowed to enter the SLEEP state. */
     val sleepEnabled: Boolean = true,
+    /** Whether collision and throw events may trigger device vibration. */
+    val hapticFeedbackEnabled: Boolean = true,
     /** Whether the service should restart automatically after device boot. */
     val autoStartOnBoot: Boolean = false,
     /** Identifier for the selected pet sprite pack. */

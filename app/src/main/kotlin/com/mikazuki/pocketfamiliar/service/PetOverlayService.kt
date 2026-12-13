@@ -43,6 +43,7 @@ import com.mikazuki.pocketfamiliar.model.SpecialCharacterRepository
 import com.mikazuki.pocketfamiliar.model.SpecialCharacterInteractionCategories
 import com.mikazuki.pocketfamiliar.model.TouchInteraction
 import com.mikazuki.pocketfamiliar.overlay.PetOverlayManager
+import com.mikazuki.pocketfamiliar.overlay.CharacterRestingSpots
 import com.mikazuki.pocketfamiliar.overlay.TopHangoutOverlay
 import com.mikazuki.pocketfamiliar.pet.behavior.PetState
 import com.mikazuki.pocketfamiliar.pet.behavior.PetStateMachine
@@ -709,7 +710,7 @@ class PetOverlayService : Service() {
                         val id = candidates.random()
                         val fromLeft = Random.nextBoolean()
                         val size = (physics.petWidth * settings.visitorSizeMultiplier).toInt().coerceAtLeast(dp(24))
-                        val shown = hangoutOverlay.showVisitor(PetRegistry.getById(id), fromLeft, size, physics.screenWidth)
+                        val shown = hangoutOverlay.showVisitor(PetRegistry.getById(id), fromLeft, size, physics.screenWidth, physics.topInsetPx)
                         if (shown) {
                             visitorDirection = if (fromLeft) 1f else -1f
                             visitorX = if (fromLeft) -size.toFloat() else physics.screenWidth.toFloat()
@@ -738,23 +739,18 @@ class PetOverlayService : Service() {
                 !state.isClimbing
             ) {
                 val maxX = (physics.screenWidth - physics.petWidth).coerceAtLeast(0).toFloat()
-                val favorite = when (settings.selectedPetId) {
-                    "pimon" -> physics.screenWidth * 0.5f - physics.petWidth * 0.5f
-                    "hsin" -> maxX
-                    "pet" -> 0f
-                    else -> physics.screenWidth * 0.5f - physics.petWidth * 0.5f
-                }
+                val favorite = CharacterRestingSpots.preferredX(settings.selectedPetId, maxX)
                 restTargetX = (if (Random.nextFloat() < 0.62f) favorite else Random.nextFloat() * maxX).coerceIn(0f, maxX)
                 restActive = true
                 restStage = 0
                 restWallLeft = physics.x + physics.petWidth / 2f < physics.screenWidth / 2f
                 restDurationMs = 0f
-                restUseSwing = Random.nextFloat() < 0.78f
+                restUseSwing = Random.nextFloat() < 0.78f && overlayManager.supportsSwing()
             }
             return false
         }
 
-        val topY = 0f
+        val topY = physics.topInsetPx.toFloat()
         val leftX = 0f
         val rightX = (physics.screenWidth - physics.petWidth).coerceAtLeast(0).toFloat()
         val wallX = if (restWallLeft) leftX else rightX
@@ -823,7 +819,12 @@ class PetOverlayService : Service() {
                 physics.y = topY
                 if (stateMachine.currentState != PetState.Sleep) stateMachine.forceState(PetState.Sleep)
                 if (restUseSwing) {
-                    hangoutOverlay.showSwing((physics.x + physics.petWidth / 2f).toInt(), physics.screenWidth)
+                    hangoutOverlay.showSwing(
+                        centerX = (physics.x + physics.petWidth / 2f).toInt(),
+                        screenWidth = physics.screenWidth,
+                        topY = physics.y.toInt(),
+                        characterId = settings.selectedPetId,
+                    )
                 } else {
                     hangoutOverlay.hideSwing()
                 }
@@ -870,7 +871,7 @@ class PetOverlayService : Service() {
         val leftX = 0f
         val rightX = (physics.screenWidth - physics.petWidth).toFloat().coerceAtLeast(0f)
         val keyboardEdgeY = keyboardTopY()
-        val screenTopY = 0f
+        val screenTopY = physics.topInsetPx.toFloat()
         val horizontalSpeed = settings.movementSpeed
         val verticalSpeed = settings.movementSpeed * 1.5f
 
@@ -1154,6 +1155,7 @@ class PetOverlayService : Service() {
     }
 
     private fun vibrate(durationMs: Long) {
+        if (!settings.hapticFeedbackEnabled) return
         runCatching {
             val vibrator = getSystemService(Vibrator::class.java) ?: return
             if (vibrator.hasVibrator()) vibrator.vibrate(
@@ -1383,7 +1385,12 @@ class PetOverlayService : Service() {
     }
 
     private fun updateScreenDimensions() {
-        physics.onScreenSizeChanged(overlayManager.getScreenWidth(), overlayManager.getScreenHeight(), overlayManager.getNavBarHeightPx())
+        physics.onScreenSizeChanged(
+            overlayManager.getScreenWidth(),
+            overlayManager.getScreenHeight(),
+            overlayManager.getNavBarHeightPx(),
+            overlayManager.getSafeTopInsetPx(),
+        )
     }
 
     private fun createNotificationChannel() {
