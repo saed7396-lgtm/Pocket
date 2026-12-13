@@ -129,6 +129,9 @@
     "happy"
   ],
   "music_performance_style": "playful",
+  "behaviors": {
+    "autonomous_high_jump": true
+  },
   "avatar_source": {
     "type": "ui_card",
     "file": "special_red_bouncer_avatar.png"

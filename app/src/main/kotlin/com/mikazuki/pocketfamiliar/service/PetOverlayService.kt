@@ -966,6 +966,9 @@ class PetOverlayService : Service() {
         // when playback later stops.
         if (state !is PetState.Music && musicPlaybackActive) stateBeforeMusic = null
         val isRedBouncer = activeProfile().id == "red_bouncer"
+        if (isRedBouncer && state !is PetState.Thrown && state !is PetState.Falling) {
+            redBouncerThrowPending = false
+        }
         val startRedBouncerFallChain = isRedBouncer && state is PetState.Falling && redBouncerThrowPending
         if (startRedBouncerFallChain) {
             redBouncerThrowPending = false
