@@ -393,16 +393,32 @@ class PetView(context: Context) : View(context) {
                 drawable.draw(canvas)
             }
             else -> currentAtlasBitmap?.let { bitmap ->
+                if (bitmap.isRecycled || bitmap.width <= 0 || bitmap.height <= 0 ||
+                    frame.columns <= 0 || frame.rows <= 0
+                ) {
+                    Log.e(TAG, "Skipping invalid atlas frame for ${profile.id}: bitmap=${bitmap.width}x${bitmap.height}, grid=${frame.columns}x${frame.rows}")
+                    return@let
+                }
                 val cellWidth = bitmap.width / frame.columns
                 val cellHeight = bitmap.height / frame.rows
-                val column = frame.frameIndex % frame.columns
-                val row = frame.frameIndex / frame.columns
-                val source = Rect(
-                    column * cellWidth,
-                    row * cellHeight,
-                    (column + 1) * cellWidth,
-                    (row + 1) * cellHeight,
-                )
+                if (cellWidth <= 0 || cellHeight <= 0) {
+                    Log.e(TAG, "Skipping atlas with empty cells for ${profile.id}: bitmap=${bitmap.width}x${bitmap.height}, grid=${frame.columns}x${frame.rows}")
+                    return@let
+                }
+                val maxFrames = frame.columns.toLong() * frame.rows.toLong()
+                val safeIndex = if (frame.frameIndex.toLong() in 0 until maxFrames) {
+                    frame.frameIndex
+                } else {
+                    Log.e(TAG, "Atlas frame index ${frame.frameIndex} outside ${frame.columns}x${frame.rows} grid for ${profile.id}; using first frame")
+                    0
+                }
+                val column = safeIndex % frame.columns
+                val row = safeIndex / frame.columns
+                val left = (column * cellWidth).coerceIn(0, bitmap.width - 1)
+                val top = (row * cellHeight).coerceIn(0, bitmap.height - 1)
+                val right = ((column + 1) * cellWidth).coerceIn(left + 1, bitmap.width)
+                val bottom = ((row + 1) * cellHeight).coerceIn(top + 1, bitmap.height)
+                val source = Rect(left, top, right, bottom)
                 if (profile.usesSpecialCharacterRuntime && specialCharacterProfile != null) {
                     drawNormalizedSpecialFrame(canvas, bitmap, source, w, h)
                 } else {
@@ -476,12 +492,22 @@ class PetView(context: Context) : View(context) {
         val cacheKey = (cell.top.toLong() shl 32) or (cell.left.toLong() and 0xFFFFFFFFL)
         frameAlphaBoundsCache[bitmap]?.get(cacheKey)?.let { return it }
 
-        val left = cell.left.coerceIn(0, bitmap.width)
-        val top = cell.top.coerceIn(0, bitmap.height)
-        val right = cell.right.coerceIn(left, bitmap.width)
-        val bottom = cell.bottom.coerceIn(top, bitmap.height)
-        val cellWidth = (right - left).coerceAtLeast(1)
-        val cellHeight = (bottom - top).coerceAtLeast(1)
+        if (bitmap.isRecycled || bitmap.width <= 0 || bitmap.height <= 0) {
+            return Rect(0, 0, 1, 1)
+        }
+        // A malformed/out-of-grid frame can start exactly at bitmap.width/height.
+        // coerceAtLeast(1) alone would then ask getPixels() to read past the edge.
+        // Clamp the origin to the final valid pixel and guarantee a non-empty,
+        // fully in-bounds rectangle before touching the bitmap.
+        val left = cell.left.coerceIn(0, bitmap.width - 1)
+        val top = cell.top.coerceIn(0, bitmap.height - 1)
+        val right = cell.right.coerceIn(left + 1, bitmap.width)
+        val bottom = cell.bottom.coerceIn(top + 1, bitmap.height)
+        if (left != cell.left || top != cell.top || right != cell.right || bottom != cell.bottom) {
+            Log.e(TAG, "Clamped invalid sprite cell $cell to Rect($left, $top, $right, $bottom) for bitmap ${bitmap.width}x${bitmap.height}")
+        }
+        val cellWidth = right - left
+        val cellHeight = bottom - top
         val pixels = IntArray(cellWidth * cellHeight)
         bitmap.getPixels(pixels, 0, cellWidth, left, top, cellWidth, cellHeight)
 
