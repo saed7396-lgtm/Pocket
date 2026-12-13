@@ -4,6 +4,11 @@ All notable Pocket Familiar changes are recorded here. See `docs/ROADMAP_IMPLEME
 
 ## [Unreleased] - pocket-development
 
+### Interface and glass UI
+- Corrected character-profile **Start** so it starts the character whose profile is open, independently of the currently selected companion. **Make active companion** remains a separate selection action.
+- Reduced glass backdrop, card-fill, Haze tint, and fallback opacity to make the actual system wallpaper more visible. Android 12+ wallpaper blur remains enabled where supported; the glass layer uses a 26 dp Haze blur and a translucent fallback.
+- Added a current interface guide and synchronized the README and roadmap with the implemented navigation, gallery categories, profile actions, collection/workshop, settings, and glass behavior.
+
 - Added Split Golem as an Experimental-gallery Standard Companion, then replaced its first-pass geometric artwork with an illustrated ancient rune-bound guardian: layered stone armor, crowned helm, glowing eyes and chest sigil, engraved trim, and a magical detached-arm signature action. Seven deterministic sprite strips and the idle-derived portrait remain on the existing standard animation and physics runtime. Physical-device visual review remains pending.
 - Added ChatGPT Cloud as a manifest-driven Special Companion with 30 authored animation categories, 194 transparent frames, an idle-derived portrait, and a reproducible source-pack generator.
 
