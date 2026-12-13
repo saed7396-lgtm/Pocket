@@ -377,8 +377,10 @@ class PetView(context: Context) : View(context) {
 
         canvas.save()
         if (specialOverrideCategory == "swing") {
-            val swingAngle = sin(SystemClock.uptimeMillis() / 1000f * 2.8f) * 9f
-            canvas.rotate(swingAngle, w / 2f, h * 0.18f)
+            // Match the rope's pivot and phase, then lower the familiar by
+            // roughly one camera-lens diameter so its body sits on the seat.
+            canvas.rotate(SwingMotion.angleDegrees(), w / 2f, 0f)
+            canvas.translate(0f, 24f * resources.displayMetrics.density)
         }
         if (flipped) canvas.scale(-1f, 1f, w / 2f, h / 2f)
         canvas.translate(if (flipped) -edgeOffsetX else edgeOffsetX, edgeOffsetY)
