@@ -4,6 +4,10 @@ All notable Pocket Familiar changes are recorded here. See `docs/ROADMAP_IMPLEME
 
 ## [Unreleased] - pocket-development
 
+### v5.4.0 release preparation
+- Corrected the intended release version to **v5.4.0**. Android versionCode is **5004000**.
+- The earlier v5.3.0 candidate artifact is not the v5.4.0 release APK. A fresh v5.4.0 build and signature verification are required.
+
 ### Red Bouncer and physics
 - Increased Red Bouncer's collision restitution from 0.58 to **0.90**, making rebounds substantially stronger.
 - Reduced Red Bouncer gravity scale to **0.82** and air drag to **0.68** so it retains more momentum and stays airborne longer.
