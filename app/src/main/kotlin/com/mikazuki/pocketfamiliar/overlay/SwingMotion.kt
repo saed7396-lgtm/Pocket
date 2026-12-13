@@ -21,6 +21,9 @@ internal object SwingMotion {
     /** Both the seat and character read this exact phase during the same frame. */
     fun angleDegrees(profile: Profile): Float =
         sin(SystemClock.uptimeMillis() / 1000f * profile.frequencyRadiansPerSecond) * profile.amplitudeDegrees
-    fun characterVerticalOffsetPx(characterHeightPx: Int, density: Float, profile: Profile): Float =
-        profile.heightDp * density * profile.seatRatio - characterHeightPx * 0.5f
+    fun characterVerticalOffsetPx(characterHeightPx: Int, density: Float, profile: Profile): Float {
+        val scale = characterHeightPx / (64f * density).coerceAtLeast(1f)
+        val seatY = profile.heightDp * density * scale * profile.seatRatio
+        return seatY - characterHeightPx * 0.5f
+    }
 }

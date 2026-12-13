@@ -32,14 +32,15 @@ class TopHangoutOverlay(private val context: Context) {
         swingView?.setSwingProfile(profile)
     }
 
-    fun showSwing(centerX: Int, screenWidth: Int, topY: Int, characterId: String) {
+    fun showSwing(centerX: Int, screenWidth: Int, topY: Int, characterId: String, characterSizePx: Int) {
         val profile = SwingMotion.profileFor(characterId) ?: return
         prepareSwing(profile)
         val view = swingView ?: return
         val params = swingParams ?: return
-        val width = dp(profile.widthDp)
+        val scale = characterSizePx.toFloat() / dp(64).coerceAtLeast(1)
+        val width = (dp(profile.widthDp) * scale).roundToInt().coerceAtMost(screenWidth)
         params.width = width
-        params.height = dp(profile.heightDp)
+        params.height = (dp(profile.heightDp) * scale).roundToInt()
         params.x = (centerX - width / 2).coerceIn(0, (screenWidth - width).coerceAtLeast(0))
         params.y = topY.coerceAtLeast(0)
         runCatching {
@@ -113,19 +114,21 @@ class TopHangoutOverlay(private val context: Context) {
         fun setSwingProfile(profile: SwingMotion.Profile) { swingProfile=profile; invalidate() }
         override fun onDraw(canvas: Canvas) {
             super.onDraw(canvas)
-            val d=resources.displayMetrics.density
+            val unit = width.toFloat() / swingProfile.widthDp.coerceAtLeast(1)
             val cx=width/2f
             val seatY=height*swingProfile.seatRatio
+            rope.strokeWidth = 3f * unit
+            highlight.strokeWidth = 2f * unit
             canvas.save()
             canvas.rotate(SwingMotion.angleDegrees(swingProfile),cx,0f)
-            canvas.drawLine(cx-25f*d,0f,cx-18f*d,seatY,rope)
-            canvas.drawLine(cx+25f*d,0f,cx+18f*d,seatY,rope)
+            canvas.drawLine(cx-25f*unit,0f,cx-18f*unit,seatY,rope)
+            canvas.drawLine(cx+25f*unit,0f,cx+18f*unit,seatY,rope)
             val shape=Path().apply {
-                moveTo(cx-23f*d,seatY); quadTo(cx,seatY+8f*d,cx+23f*d,seatY)
-                lineTo(cx+20f*d,seatY+8f*d); quadTo(cx,seatY+15f*d,cx-20f*d,seatY+8f*d); close()
+                moveTo(cx-23f*unit,seatY); quadTo(cx,seatY+8f*unit,cx+23f*unit,seatY)
+                lineTo(cx+20f*unit,seatY+8f*unit); quadTo(cx,seatY+15f*unit,cx-20f*unit,seatY+8f*unit); close()
             }
             canvas.drawPath(shape,seat)
-            canvas.drawLine(cx-18f*d,seatY+2f*d,cx+18f*d,seatY+2f*d,highlight)
+            canvas.drawLine(cx-18f*unit,seatY+2f*unit,cx+18f*unit,seatY+2f*unit,highlight)
             canvas.restore()
             if (visibility==View.VISIBLE) postInvalidateOnAnimation()
         }

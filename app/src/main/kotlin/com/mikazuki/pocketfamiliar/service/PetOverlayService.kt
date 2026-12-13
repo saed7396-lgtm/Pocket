@@ -827,6 +827,7 @@ class PetOverlayService : Service() {
                         screenWidth = physics.screenWidth,
                         topY = physics.y.toInt(),
                         characterId = settings.selectedPetId,
+                        characterSizePx = physics.petWidth,
                     )
                 } else {
                     hangoutOverlay.hideSwing()
