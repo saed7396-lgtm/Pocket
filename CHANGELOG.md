@@ -1,3 +1,7 @@
+## Unreleased
+
+- Upgraded Red Bouncer to the supplied HD 12-animation sprite pack (462 frames), with grid-atlas playback, WebP assets, sleep loop-start support, character-specific touch routing, and chained throw/fall/impact/rebound playback.
+
 # Changelog
 
 All notable Pocket Familiar changes are recorded here. See `docs/ROADMAP_IMPLEMENTATION_STATUS.md` for current status and open verification work.

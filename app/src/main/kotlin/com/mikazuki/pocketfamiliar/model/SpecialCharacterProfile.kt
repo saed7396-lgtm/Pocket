@@ -56,10 +56,17 @@ object SpecialCharacterRepository {
             require(category.matches(Regex("[a-z0-9_]+"))) { "Invalid animation category '$category'" }
             val definition = animationJson.getJSONObject(category)
             val filename = definition.getString("file")
-            require(filename.endsWith(".png", ignoreCase = true) && filename == filename.substringAfterLast('/') && filename.indexOf(92.toChar()) < 0 && ".." !in filename) {
+            require((filename.endsWith(".png", ignoreCase = true) || filename.endsWith(".webp", ignoreCase = true)) && filename == filename.substringAfterLast('/') && filename.indexOf(92.toChar()) < 0 && ".." !in filename) {
                 "Invalid animation asset filename '$filename' in category '$category'"
             }
             val frameCount = definition.getInt("frame_count")
+            val columns = definition.optInt("columns", frameCount)
+            val rows = definition.optInt("rows", 1)
+            val loopStartValue = definition.opt("loop_start")
+            require(loopStartValue == null || loopStartValue is Number) { "Invalid loop_start in category '$category'" }
+            val loopStartFrame = (loopStartValue as? Number)?.toInt() ?: 0
+            require(columns > 0 && rows > 0 && frameCount <= columns * rows) { "Invalid sprite-sheet grid in category '$category'" }
+            require(loopStartFrame in 0 until frameCount) { "Invalid loop_start in category '$category'" }
             val fpsValue = definition.opt("fps") ?: 8.0
             require(fpsValue is Number) { "Invalid FPS value in category '$category'" }
             val fps = fpsValue.toFloat()
@@ -68,12 +75,13 @@ object SpecialCharacterRepository {
             require(frameCount > 0 && fps.isFinite() && fps > 0f) { "Invalid frame count or FPS in category '$category'" }
             val path = "$assetDirectory/$filename"
             val frames = (0 until frameCount).map { frame ->
-                PetFrame.AssetStrip(path, frame, frameCount)
+                PetFrame.AssetStrip(path, frame, frameCount, columns, rows)
             }
             animations[category] = PetAnimation(
                 frames = frames,
                 frameDurationMs = (1_000f / fps).roundToLong().coerceAtLeast(1L),
                 loop = loopValue,
+                loopStartFrame = loopStartFrame,
             )
         }
 
@@ -180,16 +188,14 @@ object SpecialCharacterInteractionCategories {
     )
 
     private val redBouncerTouchCategories = mapOf(
-        TouchInteraction.PET to listOf("happy", "shy"),
-        TouchInteraction.TAP to listOf("curious", "confused", "interact"),
-        TouchInteraction.DOUBLE_TAP to listOf("surprise", "wave", "interact"),
-        // A boop should visibly compress/rebound the ball when that authored
-        // reaction exists; emotional alternatives remain available afterward.
-        TouchInteraction.BOOP to listOf("bounce", "surprise", "angry", "interact"),
-        TouchInteraction.TICKLE to listOf("laugh", "interact"),
-        TouchInteraction.THROW to listOf("special_ability"),
-        TouchInteraction.JUGGLE to listOf("special_ability", "bounce", "play", "interact"),
-        TouchInteraction.CATCH to listOf("interact", "happy"),
+        TouchInteraction.PET to listOf("happy", "interaction"),
+        TouchInteraction.TAP to listOf("interaction", "surprised"),
+        TouchInteraction.DOUBLE_TAP to listOf("roll", "bounce"),
+        TouchInteraction.BOOP to listOf("surprised", "hit_bounce"),
+        TouchInteraction.TICKLE to listOf("hit", "happy"),
+        TouchInteraction.THROW to listOf("throw"),
+        TouchInteraction.JUGGLE to listOf("hit_bounce", "bounce"),
+        TouchInteraction.CATCH to listOf("interaction", "happy"),
     )
 
     private val chatgptCloudTouchCategories = mapOf(
@@ -294,8 +300,31 @@ class SpecialCharacterAnimationController(
         is PetState.Jumping -> "jump"
     }
 
+    /** Red Bouncer uses the full 12-state HD physics pack rather than generic humanoid actions. */
+    private fun redBouncerCategoryForState(state: PetState): String = when (state) {
+        is PetState.Idle -> chooseIdleCategory()
+        is PetState.WalkLeft, is PetState.WalkRight,
+        is PetState.RunLeft, is PetState.RunRight,
+        is PetState.ClimbLeft, is PetState.ClimbRight,
+        is PetState.CeilingCrawlLeft, is PetState.CeilingCrawlRight -> "bounce"
+        is PetState.Sleep, is PetState.DeepSleep -> "sleep"
+        is PetState.Falling -> "fall"
+        is PetState.Held -> "interaction"
+        is PetState.Thrown -> "throw"
+        is PetState.HardLanding -> "hit_bounce"
+        is PetState.Recovering -> "idle"
+        is PetState.Eating, is PetState.Grooming -> "interaction"
+        is PetState.Happy -> "happy"
+        is PetState.Music -> "bounce"
+        is PetState.StepActivity -> "roll"
+        is PetState.Charging, is PetState.LowBattery -> "sleep"
+        is PetState.Jumping -> "bounce"
+    }
+
     /** Thirty-category packs have explicit emotional, environmental, and activity actions. */
-    private fun extendedCategoryForState(state: PetState): String = when (state) {
+    private fun extendedCategoryForState(state: PetState): String =
+        if (profile.id.equals("red_bouncer", ignoreCase = true)) redBouncerCategoryForState(state)
+        else when (state) {
         is PetState.Idle -> chooseIdleCategory()
         is PetState.WalkLeft, is PetState.WalkRight -> "walk"
         is PetState.RunLeft, is PetState.RunRight -> "run"
@@ -331,7 +360,9 @@ class SpecialCharacterAnimationController(
         // Idle selection is not a generic reaction lottery. Only neutral
         // resting poses may be selected without an event or activity context.
         // Sitting needs a seat/position context; the idle scheduler has none.
-        val idleSafeCategories = setOf("idle", "idle_variation")
+        val idleSafeCategories = if (profile.id.equals("red_bouncer", ignoreCase = true)) {
+            setOf("idle", "bounce")
+        } else setOf("idle", "idle_variation")
         val available = profile.idleBehaviorWeights.entries
             .filter { entry ->
                 entry.key in idleSafeCategories &&

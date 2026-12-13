@@ -150,6 +150,8 @@ class PetOverlayService : Service() {
     private var autoHighJumpCooldownMs = Random.nextLong(18_000L, 32_001L).toFloat()
     private var pendingAutomaticHighJump = false
     private var autonomousHighJumpEnabled = false
+    private var redBouncerThrowPending = false
+    private var redBouncerFallBounceUntilMs = 0L
 
     private val rotationListener = object : SensorEventListener {
         override fun onSensorChanged(event: SensorEvent) {
@@ -963,7 +965,18 @@ class PetOverlayService : Service() {
         // Otherwise a pet woken from sleep could incorrectly return to sleep
         // when playback later stops.
         if (state !is PetState.Music && musicPlaybackActive) stateBeforeMusic = null
+        val isRedBouncer = activeProfile().id == "red_bouncer"
+        val startRedBouncerFallChain = isRedBouncer && state is PetState.Falling && redBouncerThrowPending
+        if (startRedBouncerFallChain) {
+            redBouncerThrowPending = false
+            redBouncerFallBounceUntilMs = SystemClock.uptimeMillis() + 3_000L
+        }
         overlayManager.applyState(state)
+        if (startRedBouncerFallChain) {
+            // This complete 72-frame sequence owns the fall, impact, and damped rebounds.
+            // PetView preserves one-shot overrides across Falling -> HardLanding -> Recovering.
+            overlayManager.playSpecialAnimation("fall_hit_bounce", loop = false, forceRestart = true)
+        }
         if (state is PetState.Music) {
             startMusicAnimationPlaylist()
         } else {
@@ -972,8 +985,15 @@ class PetOverlayService : Service() {
             overlayManager.cancelMusicAnimation()
         }
         if (state is PetState.HardLanding) {
-            // Preserve the authored landing strip across the short Recovering state.
-            overlayManager.playSpecialAnimation("land", loop = false, forceRestart = true)
+            if (isRedBouncer) {
+                // A thrown Red Bouncer already owns the full fall/impact/rebound chain.
+                // Ordinary impacts use the dedicated hit-and-bounce sequence.
+                if (SystemClock.uptimeMillis() >= redBouncerFallBounceUntilMs) {
+                    overlayManager.playSpecialAnimation("hit_bounce", loop = false, forceRestart = true)
+                }
+            } else {
+                overlayManager.playSpecialAnimation("land", loop = false, forceRestart = true)
+            }
         }
         if (state is PetState.Eating) {
             // Eating has a clear semantic preference. Use drink only when the
@@ -1158,12 +1178,18 @@ class PetOverlayService : Service() {
         val releaseSpeed = hypot(releaseVelocityX, releaseVelocityY)
         if (releaseSpeed >= THROW_THRESHOLD_PX_S) {
             rewardTouch(TouchInteraction.THROW, currentJuggleCombo.coerceAtLeast(1))
-            // The one-shot owns its full authored duration while physics moves through Thrown -> Falling.
-            // The renderer restores the fall strip automatically when the action finishes.
-            overlayManager.playSpecialAnimation("special_ability", loop = false, forceRestart = true)
+            // Red Bouncer has a dedicated throw launch; other characters keep their special ability.
+            if (activeProfile().id == "red_bouncer") {
+                redBouncerThrowPending = true
+                redBouncerFallBounceUntilMs = 0L
+                overlayManager.playSpecialAnimation("throw", loop = false, forceRestart = true)
+            } else {
+                overlayManager.playSpecialAnimation("special_ability", loop = false, forceRestart = true)
+            }
             stateMachine.forceState(PetState.Thrown)
             serviceScope.launch {
-                delay(260L)
+                // Let Red Bouncer's full 32-frame launch play before switching to its fall chain.
+                delay(if (activeProfile().id == "red_bouncer") 1_334L else 260L)
                 if (stateMachine.currentState is PetState.Thrown) {
                     stateMachine.forceState(PetState.Falling)
                 }

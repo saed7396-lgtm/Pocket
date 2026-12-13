@@ -10,11 +10,13 @@ package com.mikazuki.pocketfamiliar.pet.animation
 sealed interface PetFrame {
     data class Resource(val resId: Int) : PetFrame
 
-    /** One frame from a manifest-driven horizontal strip stored in app assets. */
+    /** One frame from a manifest-driven horizontal strip or multi-row sprite atlas in app assets. */
     data class AssetStrip(
         val assetPath: String,
         val frameIndex: Int,
         val frameCount: Int,
+        val columns: Int = frameCount,
+        val rows: Int = 1,
     ) : PetFrame
 
     data class Atlas(
@@ -36,9 +38,12 @@ data class PetAnimation(
     val frames: List<PetFrame>,
     val frameDurationMs: Long = 200L,
     val loop: Boolean = true,
+    /** First frame used when a looping animation wraps; supports settle-then-loop cycles. */
+    val loopStartFrame: Int = 0,
 ) {
     init {
         require(frames.isNotEmpty()) { "PetAnimation must have at least one frame." }
+        require(loopStartFrame in frames.indices) { "PetAnimation loop start must reference an existing frame." }
     }
 
     /** Total duration of one full cycle in milliseconds. */

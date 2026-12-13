@@ -54,6 +54,33 @@ class CompleteCharacterManifestCoverageTest(unittest.TestCase):
         self.assertEqual(69, result["total_frames"])
         self.assertEqual(10, result["animation_count"])
 
+    def test_special_character_manifest_accepts_grid_atlases_and_webp(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            character = root / "red_bouncer"
+            character.mkdir()
+            Image.new("RGBA", (8 * 256, 3 * 256), (0, 0, 0, 0)).save(character / "hit.webp", format="WEBP", quality=95)
+            manifest = {
+                "frame_width": 256,
+                "frame_height": 256,
+                "animations_count": 1,
+                "total_frames": 20,
+                "animations": {
+                    "hit": {
+                        "file": "hit.webp",
+                        "frame_count": 20,
+                        "frame_width": 256,
+                        "frame_height": 256,
+                        "columns": 8,
+                        "rows": 3,
+                        "fps": 24,
+                        "loop": False,
+                    }
+                },
+            }
+            with patch.object(manifests, "SPECIAL", root):
+                manifests.validate_special_manifest("red_bouncer", manifest)
+
     def test_all_exported_special_characters_have_runtime_manifest_sources(self):
         self.assertEqual(6, len(manifests.SPECIAL_IDS))
         self.assertIn("red_bouncer", manifests.SPECIAL_IDS)

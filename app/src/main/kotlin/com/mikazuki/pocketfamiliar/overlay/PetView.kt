@@ -307,6 +307,7 @@ class PetView(context: Context) : View(context) {
         // Manifest-driven special characters use the same directional convention.
         // Flip leftward locomotion consistently instead of hard-coding individual IDs.
         val specialDirectionalFlip = specialCharacterProfile != null &&
+            !specialCharacterProfile!!.id.equals("red_bouncer", ignoreCase = true) &&
             (currentState is PetState.WalkLeft || currentState is PetState.RunLeft ||
                 currentState is PetState.ClimbLeft || currentState is PetState.CeilingCrawlLeft)
         val newFlip = if (specialDirectionalFlip) true else profile.isFlippedForState(currentState)
@@ -353,7 +354,7 @@ class PetView(context: Context) : View(context) {
                 loadAnimationForCurrentState()
             } else {
                 currentFrameIndex = if (anim.loop) {
-                    (currentFrameIndex + 1) % anim.frames.size
+                    if (currentFrameIndex >= anim.frames.lastIndex) anim.loopStartFrame else currentFrameIndex + 1
                 } else {
                     (currentFrameIndex + 1).coerceAtMost(anim.frames.lastIndex)
                 }
@@ -634,8 +635,9 @@ class PetView(context: Context) : View(context) {
                         val manifest = specialCharacterProfile
                             ?: throw IllegalStateException("Missing special-character manifest for ${profile.id}")
                         require(frame.frameCount > 0 && frame.frameIndex in 0 until frame.frameCount)
-                        require(bitmap.width == frame.frameCount * manifest.frameWidth && bitmap.height == manifest.frameHeight) {
-                            "Invalid strip dimensions for ${frame.assetPath}: ${bitmap.width}x${bitmap.height}; expected ${frame.frameCount * manifest.frameWidth}x${manifest.frameHeight}"
+                        require(frame.columns > 0 && frame.rows > 0 && frame.frameCount <= frame.columns * frame.rows)
+                        require(bitmap.width == frame.columns * manifest.frameWidth && bitmap.height == frame.rows * manifest.frameHeight) {
+                            "Invalid sprite-sheet dimensions for ${frame.assetPath}: ${bitmap.width}x${bitmap.height}; expected ${frame.columns * manifest.frameWidth}x${frame.rows * manifest.frameHeight}"
                         }
                     }
                     bitmap
@@ -651,8 +653,8 @@ class PetView(context: Context) : View(context) {
                     currentAtlasFrame = PetFrame.Atlas(
                         resId = 0,
                         frameIndex = frame.frameIndex,
-                        columns = frame.frameCount,
-                        rows = 1,
+                        columns = frame.columns,
+                        rows = frame.rows,
                     )
                     currentAtlasBitmap = decoded
                 }

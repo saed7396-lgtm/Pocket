@@ -379,8 +379,17 @@ object PetRegistry {
         galleryCategory = FamiliarGalleryCategory.SPECIAL_COMPANION,
         usesSpecialCharacterRuntime = true,
         displayName = "Red Bouncer",
-        description = "A vivid red, expressive companion with a complete set of animated actions.",
+        description = "A glossy crimson sphere with expressive eyes, elastic physics, and twelve HD animation states.",
         previewResId = R.drawable.special_red_bouncer_avatar,
+        behavior = FamiliarBehaviorProfile(
+            sleepWeight = 0.12f,
+            eatWeight = 0f,
+            groomWeight = 0f,
+            happyWeight = 0.22f,
+            walkWeight = 0.36f,
+            runWeight = 0.30f,
+            idleDelayMs = 900L..2_400L,
+        ),
         physics = FamiliarPhysicsProfile(
             mass = 0.62f,
             gravityScale = 0.86f,

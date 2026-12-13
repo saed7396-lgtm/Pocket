@@ -1,0 +1,147 @@
+{
+  "character_name": "red_bouncer",
+  "display_name": "Red Bouncer",
+  "category": "SpecialCharacter",
+  "frame_width": 256,
+  "frame_height": 256,
+  "supported_categories": [
+    "idle",
+    "bounce",
+    "throw",
+    "hit",
+    "hit_bounce",
+    "fall",
+    "fall_hit_bounce",
+    "roll",
+    "sleep",
+    "happy",
+    "surprised",
+    "interaction"
+  ],
+  "animations": {
+    "idle": {
+      "file": "idle.webp",
+      "frame_count": 48,
+      "fps": 24,
+      "loop": true,
+      "columns": 8,
+      "rows": 6
+    },
+    "bounce": {
+      "file": "bounce.webp",
+      "frame_count": 24,
+      "fps": 24,
+      "loop": true,
+      "columns": 8,
+      "rows": 3
+    },
+    "throw": {
+      "file": "throw.webp",
+      "frame_count": 32,
+      "fps": 24,
+      "loop": false,
+      "columns": 8,
+      "rows": 4
+    },
+    "hit": {
+      "file": "hit.webp",
+      "frame_count": 20,
+      "fps": 24,
+      "loop": false,
+      "columns": 8,
+      "rows": 3
+    },
+    "hit_bounce": {
+      "file": "hit_bounce.webp",
+      "frame_count": 56,
+      "fps": 24,
+      "loop": false,
+      "columns": 8,
+      "rows": 7
+    },
+    "fall": {
+      "file": "fall.webp",
+      "frame_count": 28,
+      "fps": 24,
+      "loop": false,
+      "columns": 8,
+      "rows": 4
+    },
+    "fall_hit_bounce": {
+      "file": "fall_hit_bounce.webp",
+      "frame_count": 72,
+      "fps": 24,
+      "loop": false,
+      "columns": 8,
+      "rows": 9
+    },
+    "roll": {
+      "file": "roll.webp",
+      "frame_count": 36,
+      "fps": 24,
+      "loop": false,
+      "columns": 8,
+      "rows": 5
+    },
+    "sleep": {
+      "file": "sleep.webp",
+      "frame_count": 60,
+      "fps": 24,
+      "loop": true,
+      "loop_start": 10,
+      "columns": 8,
+      "rows": 8
+    },
+    "happy": {
+      "file": "happy.webp",
+      "frame_count": 36,
+      "fps": 24,
+      "loop": false,
+      "columns": 8,
+      "rows": 5
+    },
+    "surprised": {
+      "file": "surprised.webp",
+      "frame_count": 20,
+      "fps": 24,
+      "loop": false,
+      "columns": 8,
+      "rows": 3
+    },
+    "interaction": {
+      "file": "interaction.webp",
+      "frame_count": 30,
+      "fps": 24,
+      "loop": false,
+      "columns": 8,
+      "rows": 4
+    }
+  },
+  "personality": {
+    "idle_behavior_weights": {
+      "idle": 0.72,
+      "bounce": 0.28
+    }
+  },
+  "music_animation_order": [
+    "bounce",
+    "roll",
+    "happy"
+  ],
+  "music_performance_style": "playful",
+  "avatar_source": {
+    "type": "ui_card",
+    "file": "special_red_bouncer_avatar.png"
+  },
+  "animations_count": 12,
+  "total_frames": 462,
+  "anchor_px": [
+    128,
+    214
+  ],
+  "anchor_norm": [
+    0.5,
+    0.8359375
+  ],
+  "asset_encoding": "High-quality WebP atlases converted from the supplied PNG sprite sheets"
+}

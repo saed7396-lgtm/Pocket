@@ -14,7 +14,7 @@ DRAWABLE = ROOT / "app" / "src" / "main" / "res" / "drawable-nodpi"
 SPECIAL = ROOT / "app" / "src" / "main" / "assets" / "special_characters"
 
 # Keep these values aligned with PetRegistry. Frame counts are independently
-# checked against the actual PNG strip dimensions before a manifest is written.
+# checked against the actual sprite-sheet dimensions before a manifest is written.
 REGULAR = {
     "pet": {
         "idle": (4, "pet_anim_idle.png", 320, True),
@@ -148,8 +148,12 @@ def validate_special_manifest(character_id: str, manifest: dict) -> None:
         fw = int(spec.get("frame_width", manifest.get("frame_width", 200)))
         fh = int(spec.get("frame_height", manifest.get("frame_height", 200)))
         count = int(spec["frame_count"])
-        if (width, height) != (count * fw, fh):
-            raise ValueError(f"{character_id}/{name}: manifest says {count}x{fw}x{fh}, PNG is {width}x{height}")
+        columns = int(spec.get("columns", count))
+        rows = int(spec.get("rows", 1))
+        if columns <= 0 or rows <= 0 or count <= 0 or count > columns * rows:
+            raise ValueError(f"{character_id}/{name}: invalid {count}-frame {columns}x{rows} atlas grid")
+        if (width, height) != (columns * fw, rows * fh):
+            raise ValueError(f"{character_id}/{name}: manifest says {columns}x{rows} cells of {fw}x{fh}, image is {width}x{height}")
         total += count
     if manifest.get("animations_count", len(animations)) != len(animations):
         raise ValueError(f"{character_id}: animation count does not match entries")
