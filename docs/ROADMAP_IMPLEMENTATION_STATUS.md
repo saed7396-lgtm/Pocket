@@ -29,7 +29,7 @@ Custom familiars remain supported and use Pet, Pimon, or Hsin as their base. Gal
 | ChatGPT Cloud pack | Registered as a Special Companion. Its checked-in generator creates a 30-category, 194-frame pack with 200×200 transparent cells and an idle-derived portrait before import. | Verify expression quality, animation pacing, scale/baseline, and touch/state routing on a physical device. |
 | Sonic pack | Original ZIP is retained as the build source. Manifest declares 30 categories and 240 frames. Runtime routing covers idle variation, wake-up, touch reactions, eating/drinking, wall-turn push, recovery confusion, swing, climb idle, ceiling crawl, interaction, and special ability. | Exact playback pacing, loop/transition behavior, interaction priority, packaged-runtime rendering, and physical-device behavior remain outstanding. |
 | Abby conversion | Checked-in converted runtime pack is bundled. The converter uses a shared uniform scale and animation-relative baseline, stages output, and calculates totals after the final walk strip is installed. | Re-run the full external-source conversion when source parts are available; compare contact sheets and verify manifest totals before accepting regenerated output. |
-| Gallery and portraits | Gallery previews use PetView. Profile metadata controls category membership and special-runtime loading. Forest Fairy's avatar is bundled from its own pack. | Confirm portrait crop/position and preview lifecycle for every character. |
+| Gallery and portraits | Gallery cards are grouped into Companions, Special Companions, Experimental, and My Creation. Cards use animated PetView previews and open a character-specific profile. The profile keeps **Make active companion** separate from **Start**. Start passes the opened profile's own ID to `vm.startPet(characterId)`, so it starts that character even when another character is selected. | Verify each card's portrait/preview crop, character-specific Start behavior, active-selection state, and preview lifecycle on device. |
 | Overlay lifecycle | Foreground service and overlay manager own the floating window, listeners, and simulation lifecycle. Startup has an in-progress/running guard. | Test repeated start commands, receiver/listener registration counts, stop/restart, process death, permission revocation, and cleanup. |
 | Progression | Bond/Play rewards update persisted XP. Levels derive from XP thresholds; old stored XP remains usable. Charms are added from rewards. | Verify repository migration and UI refresh after gameplay changes. |
 | Achievements and memories | Local repositories persist achievement state, discovery entries, and timestamps per familiar. | Add/complete focused persistence/migration tests and verify ordering, search/filter, and timestamps after restart/restore. |
@@ -38,7 +38,18 @@ Custom familiars remain supported and use Pet, Pimon, or Hsin as their base. Gal
 | Settings | Five swipeable categories: Access, Movement, Display, Behavior, Visitors. Permission shortcuts open Android settings. | Test tab/swipe synchronization, normalization, migration, revoked permissions, and return-to-app state. |
 | Music | Optional active-media-session detection with AudioManager fallback; per-character phrase choreography and anti-repeat behavior. | Verify multiple media apps, background playback, notification-access revocation, screen-off, and interaction priority. |
 | Battery and screen state | Battery/charging reactions and adaptive overlay pacing; simulation pauses with the display off and gyroscope listeners are disabled while non-interactive. | Measure battery/thermal impact and test resume behavior on-device. |
-| Wallpaper glass UI | Translucent activity displays the actual system wallpaper; Android 12+ background blur is used when available. | Verify contrast, blur fallback, clipping, scrolling, and performance on device. |
+| Wallpaper glass UI | The activity displays the actual system wallpaper behind a transparent Compose root. Android 12+ wallpaper blur is requested at 68 dp. Haze-backed glass surfaces use 26 dp blur, very low-alpha fills/tints, and a translucent fallback when cross-window blur is unavailable. The latest transparency pass reduced surface opacity across the backdrop, cards, and fallback tint. | Verify real-device wallpaper visibility, blur/fallback behavior, contrast, clipping, scrolling, and performance. The final visual result is device-dependent and is not claimed as physically verified. |
+
+## Latest UI corrections on the current branch
+
+The current branch includes the gallery start-target correction and a second transparency pass for the glass UI:
+
+- The character profile's **Start** action calls the start handler with that profile's own ID. It no longer depends on the currently selected familiar.
+- **Make active companion** remains a separate action that changes the selected familiar without conflating selection with starting the overlay.
+- Glass backdrop veil, card fills, Haze tint, and no-blur fallback opacity were reduced so the system wallpaper remains substantially more visible.
+- The four main destinations remain Home, Characters, Collection, and Settings. The gallery includes a conditional My Creation category when a custom familiar exists.
+
+Relevant implementation: `CharacterGalleryScreen.kt`, `HomeScreen.kt`, `GlassSurface.kt`, and `MainActivity.kt`. See [the interface guide](INTERFACE_GUIDE.md) for the current screen map and behavior.
 
 ## Build and CI
 
