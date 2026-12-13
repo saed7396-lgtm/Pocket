@@ -183,8 +183,12 @@ class PetOverlayManager(
             runCatching {
                 val insets = windowManager.currentWindowMetrics.windowInsets
                 val statusTop = insets.getInsets(android.view.WindowInsets.Type.statusBars()).top
-                val cutoutBottom = insets.displayCutout?.boundingRects?.maxOfOrNull { it.bottom } ?: 0
-                maxOf(statusTop, cutoutBottom)
+                // Ignore side-edge cutouts in landscape; only a cutout touching
+                // the top edge should increase the top resting boundary.
+                val topCutoutBottom = insets.displayCutout?.boundingRects
+                    ?.filter { it.top <= statusTop + (8f * density).roundToInt() }
+                    ?.maxOfOrNull { it.bottom } ?: 0
+                maxOf(statusTop, topCutoutBottom)
             }.getOrDefault(fallback)
         } else fallback
         return (systemTop + (12f*density).roundToInt())
