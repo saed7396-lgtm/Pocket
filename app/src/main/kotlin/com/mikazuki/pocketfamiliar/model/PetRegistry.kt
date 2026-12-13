@@ -390,11 +390,15 @@ object PetRegistry {
             runWeight = 0.30f,
             idleDelayMs = 900L..2_400L,
         ),
+        // Red Bouncer should behave like a proper superball: high rebound,
+        // slightly lighter gravity, and less energy lost on each floor impact.
         physics = FamiliarPhysicsProfile(
             mass = 0.62f,
-            gravityScale = 0.86f,
-            airDrag = 0.76f,
-            restitution = 0.58f,
+            gravityScale = 0.82f,
+            airDrag = 0.68f,
+            restitution = 0.90f,
+            floorFriction = 0.90f,
+            maxThrowSpeed = 2_800f,
         ),
         proceduralMotion = false,
     )
