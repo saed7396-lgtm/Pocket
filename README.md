@@ -7,7 +7,7 @@ A free, ad-free Android companion app where animated characters live in a floati
 - **Minimum Android:** 8.0 (API 26)
 - **Target Android:** 15 (API 35)
 - **Latest published release:** [v5.1.0](https://github.com/saed7396-lgtm/Pocket/releases/tag/v5.1.0)
-- **Release candidate:** v5.3.0 (Android versionCode 5003000), signed APK build and CI validation passed; publication is being finalized.
+- **Release candidate:** v5.4.0 (Android versionCode 5004000), signed APK build and CI validation passed; publication is being finalized.
 - **Release candidate source:** `07b9e6782a3ff0db09c932e094ec957dc641f25f` (Red Bouncer physics change; documentation updates follow).
 - **Development branch:** `pocket-development`
 - **Interface guide:** [docs/INTERFACE_GUIDE.md](docs/INTERFACE_GUIDE.md)
@@ -114,9 +114,9 @@ The Android `preBuild` task generates Split Golem's standard-runtime sprite stri
 
 A local release build is unsigned unless all four `POCKET_RELEASE_*` signing values are configured. The signed release workflow verifies continuity with the published certificate before creating a GitHub Release. See [release signing certificate](docs/RELEASE_SIGNING_CERTIFICATE.md).
 
-## v5.3.0 release candidate
+## v5.4.0 release candidate
 
-- Version: **5.3.0**, Android versionCode **5003000**.
+- Version: **5.4.0**, Android versionCode **5004000**.
 - Source branch: `pocket-development`.
 - Latest application change: [`07b9e678`](https://github.com/saed7396-lgtm/Pocket/commit/07b9e6782a3ff0db09c932e094ec957dc641f25f), which makes Red Bouncer substantially bouncier and raises its throw-speed ceiling while preserving velocity-based throwing.
 - Android validation run [#985](https://github.com/saed7396-lgtm/Pocket/actions/runs/49135201065) passed on that commit. Unit tests, Android Lint, debug/release APK assembly, release-signature verification, and artifact upload all succeeded.
