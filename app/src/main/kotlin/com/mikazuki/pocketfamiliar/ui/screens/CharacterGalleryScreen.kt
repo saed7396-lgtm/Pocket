@@ -33,6 +33,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -164,31 +165,36 @@ fun AnimatedFamiliarPreview(profile: PetProfile, modifier: Modifier = Modifier, 
     val specialProfile = remember(profile.id) {
         if (profile.usesSpecialCharacterRuntime) SpecialCharacterRepository.load(context, profile.id) else null
     }
-    var petView by remember(profile.id) { mutableStateOf<PetView?>(null) }
+    // AndroidView's factory runs only when its node is created. Key the node by
+    // character ID so a selection change cannot leave the previous character's
+    // PetView attached to the new name/preview.
+    key(profile.id) {
+        var petView by remember { mutableStateOf<PetView?>(null) }
 
-    AndroidView(
-        modifier = modifier,
-        factory = { viewContext ->
-            PetView(viewContext).apply {
-                setProfile(runtimeProfile)
-                if (specialProfile != null) setSpecialCharacterProfile(specialProfile)
-                applyState(PetState.Idle)
-            }.also { petView = it }
-        },
-    )
+        AndroidView(
+            modifier = modifier,
+            factory = { viewContext ->
+                PetView(viewContext).apply {
+                    setProfile(runtimeProfile)
+                    if (specialProfile != null) setSpecialCharacterProfile(specialProfile)
+                    applyState(PetState.Idle)
+                }.also { petView = it }
+            },
+        )
 
-    LaunchedEffect(profile.id, petView, playbackSpeed) {
-        val view = petView ?: return@LaunchedEffect
-        view.setAnimationSpeed(playbackSpeed)
-        val states = listOf(PetState.Idle, PetState.WalkRight, PetState.Happy, PetState.Jumping, PetState.Sleep)
-        var index = 0
-        while (isActive) {
-            view.applyState(states[index])
-            repeat(82) {
-                delay(16L)
-                view.tick()
+        LaunchedEffect(petView, playbackSpeed) {
+            val view = petView ?: return@LaunchedEffect
+            view.setAnimationSpeed(playbackSpeed)
+            val states = listOf(PetState.Idle, PetState.WalkRight, PetState.Happy, PetState.Jumping, PetState.Sleep)
+            var index = 0
+            while (isActive) {
+                view.applyState(states[index])
+                repeat(82) {
+                    delay(16L)
+                    view.tick()
+                }
+                index = (index + 1) % states.size
             }
-            index = (index + 1) % states.size
         }
     }
 }
