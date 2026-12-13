@@ -15,6 +15,7 @@ internal object SwingMotion {
     fun profileFor(characterId: String): Profile? = when (characterId.lowercase()) {
         "abby" -> Profile(6.5f, 2.15f, 112, 88, 0.70f)
         "forest_fairy" -> Profile(8f, 1.8f, 120, 92, 0.68f)
+        "sonic" -> Profile(5.5f, 2.6f, 116, 88, 0.69f)
         else -> null
     }
     /** Both the seat and character read this exact phase during the same frame. */

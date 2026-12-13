@@ -35,7 +35,7 @@ Custom familiars remain supported and use Pet, Pimon, or Hsin as their base. Blu
 | Settings | Swipeable Access, Movement, Display, Behavior, Visitors categories; persisted haptic-feedback toggle enabled by default. | Test tab/swipe synchronization, haptic ON/OFF behavior, persistence, and Android permission round-trips. |
 | Camera-safe top boundary | Top movement, resting, manual dragging, and visitors respect the measured status-bar/display-cutout inset plus a 12 dp gap. | Verify punch-hole clearance across portrait/landscape, cutout/no-cutout devices, and display resizing. |
 | Individual resting places | All eleven built-in characters have distinct stable favorite top-edge positions; Pet/Pimon/Hsin retain left/center/right. | Verify each character reaches its own perch and random alternatives remain intentional. |
-| Character-aware swing | Only Abby and Forest Fairy, whose manifests contain looping swing strips, can use the swing; seat and character share a character-specific motion profile. Others use a natural resting pose. | Verify seat/body alignment, phase synchronization, scale changes, and fallback for characters without swing art. |
+| Character-aware swing | Only Abby, Forest Fairy, and Sonic, whose manifests contain looping swing strips, can use the swing; seat and character share a character-specific motion profile. Others use a natural resting pose. | Verify seat/body alignment, phase synchronization, scale changes, and fallback for characters without swing art. |
 | Music and battery | Optional media-session detection with AudioManager fallback, character reactions, battery/charging reactions, adaptive overlay pacing. | Check media apps, screen-off behavior, battery, and thermals. |
 
 ## Throwing model

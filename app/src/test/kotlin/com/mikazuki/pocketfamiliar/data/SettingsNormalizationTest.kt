@@ -2,7 +2,10 @@ package com.mikazuki.pocketfamiliar.data
 
 import com.mikazuki.pocketfamiliar.model.PetSettings
 import com.mikazuki.pocketfamiliar.overlay.CharacterRestingSpots
+import com.mikazuki.pocketfamiliar.overlay.SwingMotion
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -29,6 +32,16 @@ class SettingsNormalizationTest {
         val fractions = ids.map(CharacterRestingSpots::preferredFraction)
         assertEquals(ids.size, fractions.toSet().size)
         assertTrue(fractions.all { it in 0f..1f })
+    }
+
+    @Test
+    fun onlyCharactersWithAuthoredSwingStripsAreSwingCompatible() {
+        listOf("abby", "forest_fairy", "sonic").forEach {
+            assertNotNull("$it has an authored swing strip", SwingMotion.profileFor(it))
+        }
+        listOf("pet", "pimon", "hsin", "red_bouncer", "chatgpt_cloud", "male_hero", "mono_pixel_test", "split_golem").forEach {
+            assertNull("$it must not be assigned a generic swing", SwingMotion.profileFor(it))
+        }
     }
 
     @Test
