@@ -134,14 +134,18 @@ class PetPhysicsEngine {
 
         if (x < 0f) {
             x = 0f
+            val impactSpeed = kotlin.math.abs(velocityX)
+            lastImpactSeverity = severityForImpact(impactSpeed)
             velocityX = -velocityX * profile.restitution
             wallBouncesThisFlight += 1
-            impactCount += 1
             impactCount += 1
         } else if (x > maxX) {
             x = maxX
+            val impactSpeed = kotlin.math.abs(velocityX)
+            lastImpactSeverity = severityForImpact(impactSpeed)
             velocityX = -velocityX * profile.restitution
             wallBouncesThisFlight += 1
+            impactCount += 1
         }
 
         // The surface opposite gravity is a real screen boundary too.
