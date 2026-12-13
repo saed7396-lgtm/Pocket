@@ -10,6 +10,7 @@ A free, ad-free Android companion app where animated characters live in a floati
 - **Next release target:** v5.3.0 (Android versionCode 5003000), pending release validation and publication.
 - **Release date:** 2026-12-11
 - **Development branch:** `pocket-development`
+- **Interface guide:** [docs/INTERFACE_GUIDE.md](docs/INTERFACE_GUIDE.md)
 
 ## Built-in character roster
 
@@ -42,6 +43,18 @@ The app has four main destinations:
 - **Settings:** swipeable Access, Movement, Display, Behavior, and Visitors categories with Android permission shortcuts.
 
 The old visible Developer Tools, Gifts, and Theme Rewards sections are not part of the current navigation. Their removal from the UI does not authorize deleting shared persistence or retained-character data.
+
+## Current interface behavior (v5.3.0 candidate)
+
+The current development UI uses the Android system wallpaper as the activity backdrop, with a translucent full-screen Compose surface, Android wallpaper blur where supported, and Haze-backed glass cards/navigation. The latest glass pass lowers surface opacity so the wallpaper remains visible instead of being covered by opaque panels. The activity requests a 68 dp wallpaper blur on Android 12+; glass surfaces use a 26 dp Haze blur with a translucent fallback when blur support is unavailable.
+
+- **Home:** active familiar preview, overlay start/stop, permission status, lifetime steps, best juggle, and battery/charging state.
+- **Characters:** horizontally browsable character cards grouped into Companions, Special Companions, Experimental, and My Creation. Each card has its own animated preview and opens that character's profile.
+- **Character profile:** preview, description, separate **Make active companion** and **Start** actions, plus **Stop**. Start passes the profile's own character ID directly to the overlay service. Selecting a character and starting a character are separate actions.
+- **Collection:** achievement progress with all-character or per-character filtering, followed by the custom familiar workshop and backup/sync controls.
+- **Settings:** swipeable Access, Movement, Display, Behavior, and Visitors categories.
+
+See the [interface guide](docs/INTERFACE_GUIDE.md) for the screen map and interaction rules. The current UI implementation is in `app/src/main/kotlin/com/mikazuki/pocketfamiliar/ui/`.
 
 ## Gameplay and shared systems
 
