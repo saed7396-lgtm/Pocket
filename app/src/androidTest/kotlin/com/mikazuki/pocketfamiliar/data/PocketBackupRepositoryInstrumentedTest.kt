@@ -5,8 +5,11 @@ import android.content.SharedPreferences
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
@@ -29,6 +32,22 @@ class PocketBackupRepositoryInstrumentedTest {
             assertEquals(41, preferences.getInt(key, -1))
         } finally {
             restoreValue(preferences, key, previous)
+        }
+    }
+
+    @Test
+    fun hapticPreferenceSurvivesBackupRestore() = runBlocking {
+        val settings = PetSettingsRepository(context)
+        val original = settings.settingsFlow.first()
+        try {
+            settings.setHapticFeedbackEnabled(false)
+            val repository = PocketBackupRepository(context)
+            val backup = repository.createBackup()
+            settings.setHapticFeedbackEnabled(true)
+            repository.restoreBackup(backup)
+            assertFalse(settings.settingsFlow.first().hapticFeedbackEnabled)
+        } finally {
+            settings.restoreSettings(original)
         }
     }
 

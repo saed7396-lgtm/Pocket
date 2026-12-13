@@ -57,6 +57,7 @@ class PocketBackupRepository(private val context: Context) {
             .put("animationSpeed", settings.animationSpeed.toDouble())
             .put("sleepEnabled", settings.sleepEnabled)
             .put("autoStartOnBoot", settings.autoStartOnBoot)
+            .put("hapticFeedbackEnabled", settings.hapticFeedbackEnabled)
             .put("selectedPetId", settings.selectedPetId)
             .put("cleanMode", settings.cleanMode)
             .put("selectedThemeId", settings.selectedThemeId)
@@ -216,6 +217,7 @@ class PocketBackupRepository(private val context: Context) {
             animationSpeed = number("animationSpeed", defaults.animationSpeed, 0.1f, 2f),
             sleepEnabled = boolean("sleepEnabled", defaults.sleepEnabled),
             autoStartOnBoot = boolean("autoStartOnBoot", defaults.autoStartOnBoot),
+            hapticFeedbackEnabled = boolean("hapticFeedbackEnabled", defaults.hapticFeedbackEnabled),
             selectedPetId = string("selectedPetId", defaults.selectedPetId),
             cleanMode = boolean("cleanMode", defaults.cleanMode),
             selectedThemeId = string("selectedThemeId", defaults.selectedThemeId),

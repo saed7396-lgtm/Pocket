@@ -101,3 +101,16 @@
 - [ ] List every failed, blocked, or untested item. Do not turn unknown results into passes.
 
 A successful build or emulator run does not replace physical-device visual, interaction, lifecycle, battery, and persistence verification.
+
+## v5.5.0 focused verification
+
+- [ ] Verify the familiar, visitors, and swing artwork remain below the camera cutout/status-bar safe boundary.
+- [ ] Drag the familiar toward the top edge; confirm it cannot overlap the camera lens.
+- [ ] Check all eleven built-in characters reach their own favorite top-edge perch; confirm Pet-left, Pimon-center, and Hsin-right remain unchanged.
+- [ ] Confirm only characters with authored swing animations use the swing (Abby and Forest Fairy); others rest naturally without a fake swing.
+- [ ] Check swing seat/body pivot alignment and synchronized motion at multiple character sizes.
+- [ ] Turn Haptic feedback OFF and verify throws and left/right/floor impacts are silent.
+- [ ] Turn Haptic feedback ON and verify throws and left/right/floor impacts vibrate again.
+- [ ] Restart the app and confirm the haptic setting persists.
+- [ ] Export a backup with haptics OFF, restore it, and confirm the setting remains OFF.
+- [ ] Repeat top-edge and swing checks after rotation and display-size changes.
