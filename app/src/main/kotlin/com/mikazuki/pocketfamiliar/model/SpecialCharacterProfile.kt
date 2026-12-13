@@ -311,7 +311,9 @@ class SpecialCharacterAnimationController(
         is PetState.Falling -> "fall"
         is PetState.Held -> "interaction"
         is PetState.Thrown -> "throw"
-        is PetState.HardLanding -> "hit_bounce"
+        // Landing reactions are explicit one-shot overrides in PetOverlayService.
+        // Keep the state fallback neutral so a completed fall-hit-bounce chain is not replayed.
+        is PetState.HardLanding -> "idle"
         is PetState.Recovering -> "idle"
         is PetState.Eating, is PetState.Grooming -> "interaction"
         is PetState.Happy -> "happy"

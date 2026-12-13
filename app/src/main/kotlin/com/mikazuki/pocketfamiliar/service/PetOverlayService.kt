@@ -969,7 +969,7 @@ class PetOverlayService : Service() {
         val startRedBouncerFallChain = isRedBouncer && state is PetState.Falling && redBouncerThrowPending
         if (startRedBouncerFallChain) {
             redBouncerThrowPending = false
-            redBouncerFallBounceUntilMs = SystemClock.uptimeMillis() + 3_000L
+            redBouncerFallBounceUntilMs = SystemClock.uptimeMillis() + 3_200L
         }
         overlayManager.applyState(state)
         if (startRedBouncerFallChain) {
