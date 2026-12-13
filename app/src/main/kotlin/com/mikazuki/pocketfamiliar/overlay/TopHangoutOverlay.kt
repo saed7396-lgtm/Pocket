@@ -136,7 +136,7 @@ class TopHangoutOverlay(private val context: Context) {
             val d = resources.displayMetrics.density
             val cx = width / 2f
             val seatY = height * 0.72f
-            val angle = sin(SystemClock.uptimeMillis() / 1000f * 2.8f) * 9f
+            val angle = SwingMotion.angleDegrees()
             canvas.save()
             canvas.rotate(angle, cx, 0f)
             canvas.drawLine(cx - 25f * d, 0f, cx - 18f * d, seatY, rope)
