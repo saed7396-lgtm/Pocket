@@ -808,8 +808,11 @@ class PetOverlayService : Service() {
                     stateMachine.holdSleep = true
                     stateMachine.forceState(PetState.Sleep)
                     if (restUseSwing) {
-                        overlayManager.playSpecialAnimation("swing", loop = true)
-                    } else {
+                        // Do not show an empty swing if a higher-priority one-shot
+                        // is still finishing. Fall back to the character's natural rest.
+                        restUseSwing = overlayManager.playSpecialAnimation("swing", loop = true)
+                    }
+                    if (!restUseSwing) {
                         overlayManager.playSpecialAnimation("climb_idle", loop = true)
                     }
                 }
