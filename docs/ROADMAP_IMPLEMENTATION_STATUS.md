@@ -1,6 +1,6 @@
 # Roadmap implementation status
 
-This document describes the current development state on `pocket-development`. Latest published release before the current candidate: **v5.1.0**. Current release candidate: **v5.3.0**, Android versionCode **5003000**.
+This document describes the current development state on `pocket-development`. Latest published release before the current candidate: **v5.1.0**. Current release candidate: **v5.4.0**, Android versionCode **5004000**.
 
 ## Built-in roster and categories
 
@@ -43,14 +43,14 @@ For Red Bouncer, the profile now raises the speed cap to 2,800 px/s and uses 0.9
 
 ## Build and CI status
 
-- Android validation run [#985](https://github.com/saed7396-lgtm/Pocket/actions/runs/49135201065) passed on commit [`07b9e678`](https://github.com/saed7396-lgtm/Pocket/commit/07b9e6782a3ff0db09c932e094ec957dc641f25f).
+- Previous candidate validation run [#985](https://github.com/saed7396-lgtm/Pocket/actions/runs/49135201065) passed on commit [`07b9e678`](https://github.com/saed7396-lgtm/Pocket/commit/07b9e6782a3ff0db09c932e094ec957dc641f25f).
 - Passed steps: Python importer tests, regular/special sprite validation, character manifest export, Split Golem runtime generation, Kotlin unit tests, Android Lint, debug/release APK assembly, release APK signature and certificate continuity verification, and artifact upload.
 - Artifact: [pocket-familiar-debug-and-release-apks](https://github.com/saed7396-lgtm/Pocket/actions/runs/49135201065).
 - CI validates compilation, tests, and signing. It does not prove installation, animation quality, touch behavior, battery use, or backup/restore on a physical device.
 
 ## Release and device verification
 
-- Current candidate: **v5.3.0**, Android versionCode **5003000**.
-- Latest published baseline: **v5.1.0**. The v5.3.0 signed release workflow must complete before v5.3.0 can be called published.
+- Current candidate: **v5.4.0**, Android versionCode **5004000**.
+- Latest published baseline: **v5.1.0**. A fresh v5.4.0 build and signed release workflow must complete before v5.4.0 can be called published.
 - Physical-device verification remains outstanding. See [FINAL_DEVICE_TEST_CHECKLIST.md](FINAL_DEVICE_TEST_CHECKLIST.md).
 - Required device checks include install/upgrade, retained data, gallery/profile Start target, Red Bouncer bounce/throw feel, all character animation scale/baseline, overlay lifecycle, wallpaper glass, permissions, backup/restore, and battery/thermal behavior.
