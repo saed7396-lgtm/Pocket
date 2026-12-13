@@ -1,17 +1,17 @@
 # Pocket Familiar device verification checklist
 
-**Target build:** v5.3.0 release candidate (Android versionCode 5003000, source branch `pocket-development`).  
+**Target build:** v5.4.0 release candidate (Android versionCode 5004000, source branch `pocket-development`).  
 **Latest published baseline:** v5.1.0.  
 **Primary device:** Xiaomi 13T Pro.  
 **Secondary device:** one different Android manufacturer, screen size, or Android version where available.
 
-## v5.3.0 CI and release evidence
+## v5.4.0 CI and release evidence
 
-- [x] Android validation run [#985](https://github.com/saed7396-lgtm/Pocket/actions/runs/49135201065) passed on commit [`07b9e678`](https://github.com/saed7396-lgtm/Pocket/commit/07b9e6782a3ff0db09c932e094ec957dc641f25f).
+- [x] Previous v5.3.0 candidate validation run [#985](https://github.com/saed7396-lgtm/Pocket/actions/runs/49135201065) passed on commit [`07b9e678`](https://github.com/saed7396-lgtm/Pocket/commit/07b9e6782a3ff0db09c932e094ec957dc641f25f).
 - [x] Unit tests, Android Lint, debug/release APK assembly, release APK signature verification, and certificate continuity passed.
 - [x] Debug, release, and instrumentation-test APK artifacts uploaded.
-- [ ] Create and publish the signed v5.3.0 GitHub Release from the final documented `pocket-development` commit.
-- [ ] Install the published v5.3.0 APK and complete physical-device checks below.
+- [ ] Create and publish the signed v5.4.0 GitHub Release from the final documented `pocket-development` commit.
+- [ ] Install the published v5.4.0 APK and complete physical-device checks below.
 - [ ] Record APK SHA-256 and device verification results.
 
 **Important:** CI success does not equal physical-device verification. The instrumentation APK was built and uploaded; it was not run on the phone by this workflow.
@@ -30,7 +30,7 @@
 
 ## Installation, upgrade, and migration
 
-- [ ] Install v5.3.0 from a fresh APK and confirm package/version details.
+- [ ] Install v5.4.0 from a fresh APK and confirm package/version details.
 - [ ] Upgrade over the previous installed release without uninstalling. Confirm Android accepts the update and app data remains.
 - [ ] Confirm retained character progress, settings, achievements, memories, and custom familiar data survive upgrade.
 - [ ] Confirm the current gallery contains exactly 11 built-in characters plus custom familiars when created.
