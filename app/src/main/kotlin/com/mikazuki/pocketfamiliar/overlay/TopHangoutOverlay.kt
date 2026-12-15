@@ -20,7 +20,7 @@ class TopHangoutOverlay(private val context: Context) {
     private var visitorView: PetView? = null
     private var visitorParams: WindowManager.LayoutParams? = null
 
-    fun prepareSwing(profile: SwingMotion.Profile) {
+    internal fun prepareSwing(profile: SwingMotion.Profile) {
         if (swingView == null) {
             val view = SwingView(context, profile).apply { visibility = View.INVISIBLE }
             val params = overlayParams(dp(profile.widthDp), dp(profile.heightDp), 0, 0, false)
