@@ -350,7 +350,6 @@ class PetOverlayService : Service() {
         val nb = overlayManager.getNavBarHeightPx()
         val profile = activeProfile()
 
-        hangoutOverlay.prepareSwing()
         visitorTimerMs = nextVisitorDelayMs()
         overlayManager.create(settings.petSize, sw / 2, sh / 4)
         overlayManager.setProfile(profile)
